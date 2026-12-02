@@ -45,7 +45,7 @@ export class StorageService {
   }
 
   load(now: Date = new Date()): LoadResult {
-    let text: string | null = null;
+    let text: string | null;
     try {
       text = this.store.getItem(STORAGE_KEY);
     } catch {
@@ -70,7 +70,7 @@ export class StorageService {
       return { data: createDefaultData(now), status: 'recovered', messages: ['מבנה הנתונים השמורים לא היה תקין. האפליקציה התחילה מחדש.'], readOnly: false };
     }
     let migrated: Record<string, unknown>;
-    let applied: number[] = [];
+    let applied: number[];
     try {
       const res = migrate(raw as Record<string, unknown>);
       migrated = res.data;
