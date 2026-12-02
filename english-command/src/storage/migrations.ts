@@ -14,9 +14,18 @@ export const MIGRATIONS: Record<number, Migration> = {
   /** 1 → 2: adds the from-zero track (basics) and the self-reported level. */
   1: (d) => {
     const profile = typeof d.profile === 'object' && d.profile !== null ? { ...(d.profile as Record<string, unknown>) } : {};
-    // Existing users already practised exam material, so they are not beginners by default.
-    if (!('level' in profile)) profile.level = Array.isArray(d.attempts) && d.attempts.length > 0 ? 'exam' : null;
+    if (!('level' in profile)) profile.level = null;
     return { ...d, profile, basics: typeof d.basics === 'object' && d.basics !== null ? d.basics : {} };
+  },
+  /**
+   * 2 → 3: an early v2 build guessed level "exam" for anyone with practice history,
+   * which hid the level question. Ask again unless the from-zero track was used.
+   */
+  2: (d) => {
+    const profile = typeof d.profile === 'object' && d.profile !== null ? { ...(d.profile as Record<string, unknown>) } : {};
+    const basics = typeof d.basics === 'object' && d.basics !== null ? (d.basics as Record<string, unknown>) : {};
+    if (profile.level === 'exam' && Object.keys(basics).length === 0) profile.level = null;
+    return { ...d, profile };
   },
 };
 

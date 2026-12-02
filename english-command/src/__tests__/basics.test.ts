@@ -87,15 +87,24 @@ describe('basics progress and XP', () => {
 });
 
 describe('migration 1 → 2', () => {
-  it('adds basics and sets level for existing practising users', () => {
+  it('adds basics and leaves the level unset so the user is asked', () => {
     const v1 = { ...createDefaultData(now), schemaVersion: 1, attempts: [{}] } as Record<string, unknown>;
     delete v1.basics;
     delete (v1.profile as Record<string, unknown>).level;
     const { data, applied } = migrate(v1);
-    expect(applied).toEqual([1]);
+    expect(applied).toEqual([1, 2]);
     expect(data.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(data.basics).toEqual({});
-    expect((data.profile as Record<string, unknown>).level).toBe('exam');
+    expect((data.profile as Record<string, unknown>).level).toBeNull();
+  });
+  it('2 → 3 re-asks a guessed "exam" level but keeps real choices', () => {
+    const base = createDefaultData(now) as unknown as Record<string, unknown>;
+    const guessed = { ...base, schemaVersion: 2, profile: { ...(base.profile as object), level: 'exam' }, basics: {} };
+    expect((migrate(guessed).data.profile as Record<string, unknown>).level).toBeNull();
+    const used = { ...guessed, basics: { 'l-ag': { bestScore: 90, completions: 1, lastAt: now.toISOString() } } };
+    expect((migrate(used).data.profile as Record<string, unknown>).level).toBe('exam');
+    const beginner = { ...guessed, profile: { ...(base.profile as object), level: 'beginner' } };
+    expect((migrate(beginner).data.profile as Record<string, unknown>).level).toBe('beginner');
   });
   it('leaves level unset for users with no practice, and the sanitizer drops bad progress', () => {
     const v1 = { ...createDefaultData(now), schemaVersion: 1 } as Record<string, unknown>;

@@ -302,7 +302,16 @@ function StartCard() {
       </section>
     );
   }
-  if (level === 'exam') return null;
+  if (level === 'exam') {
+    return (
+      <section className="card row between" style={{ gap: 12 }}>
+        <span className="small">רוצה לחזק את הבסיס? יש מסלול מאפס: אותיות, מילים ודקדוק.</span>
+        <button className="btn sm" onClick={() => navigate('/basics')}>
+          <Icon name="star" /> למסלול מאפס
+        </button>
+      </section>
+    );
+  }
   const next = nextBasicsLesson(data);
   const { passed, total } = basicsProgress(data);
   if (!next) return null;

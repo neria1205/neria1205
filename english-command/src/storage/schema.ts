@@ -1,7 +1,7 @@
 import type { AppData, Records, Settings, Profile } from '../types';
 
 /** Bump when the persisted shape changes, and add a migration in migrations.ts. */
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 export const STORAGE_KEY = 'english-command:data';
 export const PRE_RESTORE_KEY = 'english-command:pre-restore';
 export const CORRUPT_PREFIX = 'english-command:corrupt:';
