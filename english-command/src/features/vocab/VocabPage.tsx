@@ -11,7 +11,7 @@ import { Modal, Notice, PageHead, EnBlock } from '../../ui/primitives';
 import { Icon } from '../../ui/Icon';
 import { useQuestionTimer } from '../../ui/hooks';
 
-const SOURCE_LABELS: Record<VocabSource, string> = { mechanism: 'זירת מנגנונים', unseen: 'קטע קריאה', manual: 'הוספה ידנית', sprint: 'ספרינט' };
+const SOURCE_LABELS: Record<VocabSource, string> = { mechanism: 'זירת מנגנונים', unseen: 'קטע קריאה', manual: 'הוספה ידנית', sprint: 'ספרינט', basics: 'מסלול מאפס' };
 const STATUS_ORDER: VocabStatus[] = ['needs_review', 'new', 'learning', 'learned', 'mastered'];
 type Sort = 'due' | 'alpha' | 'errors' | 'recent';
 

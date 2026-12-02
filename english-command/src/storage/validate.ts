@@ -1,4 +1,5 @@
 import type {
+  BasicsProgress,
   AppData,
   Attempt,
   CobeSessionRecord,
@@ -31,7 +32,7 @@ const isIso = (v: unknown): v is string => isStr(v) && !Number.isNaN(Date.parse(
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 const VOCAB_STATUSES = ['new', 'learning', 'needs_review', 'learned', 'mastered'];
-const VOCAB_SOURCES = ['mechanism', 'unseen', 'manual', 'sprint'];
+const VOCAB_SOURCES = ['mechanism', 'unseen', 'manual', 'sprint', 'basics'];
 const SESSION_KINDS = ['sprint', 'arena', 'unseen', 'cobe', 'vocab-review'];
 const COBE_TOPICS = ['background', 'education', 'leadership', 'interests', 'hobbies', 'experience', 'future'];
 const UNSEEN_MODES = ['guided', 'independent', 'exam'];
@@ -108,6 +109,10 @@ function isUnseenProgress(u: unknown): u is UnseenProgress {
   return isObj(u) && isNum(u.bestScore) && isNum(u.completions) && isStr(u.lastMode) && UNSEEN_MODES.includes(u.lastMode) && isIso(u.lastAt);
 }
 
+function isBasicsProgress(u: unknown): u is BasicsProgress {
+  return isObj(u) && isNum(u.bestScore) && u.bestScore >= 0 && u.bestScore <= 100 && isNum(u.completions) && u.completions >= 0 && isIso(u.lastAt);
+}
+
 function isCustomText(c: unknown): c is CustomTextRecord {
   if (!isObj(c) || !isStr(c.id) || !isIso(c.createdAt) || !isObj(c.passage)) return false;
   const p = c.passage;
@@ -168,6 +173,7 @@ export function sanitizeAppData(raw: unknown, now: Date = new Date()): SanitizeR
 
   const profileRaw = isObj(raw.profile) ? raw.profile : {};
   const profile = defaultProfile();
+  if (profileRaw.level === 'beginner' || profileRaw.level === 'basic' || profileRaw.level === 'exam') profile.level = profileRaw.level;
   if (isStr(profileRaw.displayName)) profile.displayName = profileRaw.displayName.slice(0, 60);
   if (profileRaw.examDate === null || isValidDayKey(profileRaw.examDate)) profile.examDate = (profileRaw.examDate as string | null) ?? null;
   if (isNum(profileRaw.dailyTargetMinutes)) profile.dailyTargetMinutes = clamp(Math.round(profileRaw.dailyTargetMinutes), 5, 90);
@@ -230,6 +236,7 @@ export function sanitizeAppData(raw: unknown, now: Date = new Date()): SanitizeR
   const cobeSessions = filterArr(raw.cobeSessions, isCobeSession, 'אימוני COBE', issues, counter).slice(-MAX_COBE_SESSIONS);
   const unseen = filterRecord(raw.unseen, isUnseenProgress, 'התקדמות בקטעי קריאה', issues, counter);
   const customTexts = filterArr(raw.customTexts, isCustomText, 'טקסטים אישיים', issues, counter);
+  const basics = filterRecord(raw.basics, isBasicsProgress, 'התקדמות במסלול מאפס', issues, counter);
 
   // activeSprint is transient; keep only if structurally sound.
   let activeSprint: AppData['activeSprint'] = null;
@@ -258,6 +265,7 @@ export function sanitizeAppData(raw: unknown, now: Date = new Date()): SanitizeR
     cobeSessions,
     unseen,
     customTexts,
+    basics,
   };
   return { data, issues, dropped: counter.n };
 }

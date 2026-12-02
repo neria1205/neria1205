@@ -11,6 +11,13 @@ export type Migration = (data: RawData) => RawData;
 export const MIGRATIONS: Record<number, Migration> = {
   /** 0 → 1: data without a schemaVersion (pre-release builds) becomes v1. */
   0: (d) => ({ ...d, schemaVersion: 1 }),
+  /** 1 → 2: adds the from-zero track (basics) and the self-reported level. */
+  1: (d) => {
+    const profile = typeof d.profile === 'object' && d.profile !== null ? { ...(d.profile as Record<string, unknown>) } : {};
+    // Existing users already practised exam material, so they are not beginners by default.
+    if (!('level' in profile)) profile.level = Array.isArray(d.attempts) && d.attempts.length > 0 ? 'exam' : null;
+    return { ...d, profile, basics: typeof d.basics === 'object' && d.basics !== null ? d.basics : {} };
+  },
 };
 
 export class MigrationError extends Error {

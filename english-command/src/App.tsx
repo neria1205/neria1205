@@ -5,6 +5,8 @@ import { Icon } from './ui/Icon';
 import { Modal, Notice } from './ui/primitives';
 import { addActiveTime } from './engine/actions';
 import { Dashboard } from './features/dashboard/Dashboard';
+const BasicsPage = lazy(() => import('./features/basics/BasicsPage').then((m) => ({ default: m.BasicsPage })));
+const BasicsLessonPage = lazy(() => import('./features/basics/BasicsLesson').then((m) => ({ default: m.BasicsLessonPage })));
 const SprintPage = lazy(() => import('./features/sprint/SprintPage').then((m) => ({ default: m.SprintPage })));
 const ArenaPage = lazy(() => import('./features/arena/ArenaPage').then((m) => ({ default: m.ArenaPage })));
 const UnseenLab = lazy(() => import('./features/unseen/UnseenLab').then((m) => ({ default: m.UnseenLab })));
@@ -17,6 +19,7 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage').then(
 
 const NAV = [
   { path: '/', label: 'דשבורד', en: 'Dashboard', icon: 'home' },
+  { path: '/basics', label: 'מסלול מאפס', en: 'From Zero', icon: 'star' },
   { path: '/sprint', label: 'ספרינט יומי', en: 'Daily Sprint', icon: 'bolt' },
   { path: '/arena', label: 'זירת מנגנונים', en: 'Mechanism Arena', icon: 'target' },
   { path: '/unseen', label: 'מעבדת אנסין', en: 'Unseen Lab', icon: 'book' },
@@ -25,7 +28,8 @@ const NAV = [
   { path: '/stats', label: 'סטטיסטיקה', en: 'Statistics', icon: 'chart' },
   { path: '/settings', label: 'הגדרות', en: 'Settings', icon: 'gear' },
 ];
-const BOTTOM = ['/', '/sprint', '/arena', '/unseen'];
+const BOTTOM_EXAM = ['/', '/sprint', '/arena', '/unseen'];
+const BOTTOM_BEGINNER = ['/', '/basics', '/sprint', '/arena'];
 
 function isActive(current: string, path: string) {
   if (path === '/') return current === '/';
@@ -81,7 +85,9 @@ function Brand() {
 
 export function App() {
   const route = useRoute();
-  const { loadMessages, dismissLoadMessages, readOnly } = useApp();
+  const { data, loadMessages, dismissLoadMessages, readOnly } = useApp();
+  const lvl = data.profile.level;
+  const BOTTOM = lvl === 'beginner' || lvl === 'basic' ? BOTTOM_BEGINNER : BOTTOM_EXAM;
   const [moreOpen, setMoreOpen] = useState(false);
   const online = useOnline();
   useActiveTimeTracker();
@@ -91,6 +97,9 @@ export function App() {
   switch (s0) {
     case undefined:
       page = <Dashboard />;
+      break;
+    case 'basics':
+      page = s1 ? <BasicsLessonPage key={s1} id={decodeURIComponent(s1)} /> : <BasicsPage />;
       break;
     case 'sprint':
       page = <SprintPage />;

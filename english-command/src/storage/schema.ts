@@ -1,7 +1,7 @@
 import type { AppData, Records, Settings, Profile } from '../types';
 
 /** Bump when the persisted shape changes, and add a migration in migrations.ts. */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 export const STORAGE_KEY = 'english-command:data';
 export const PRE_RESTORE_KEY = 'english-command:pre-restore';
 export const CORRUPT_PREFIX = 'english-command:corrupt:';
@@ -15,7 +15,7 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { displayName: '', examDate: null, dailyTargetMinutes: 20 };
+  return { level: null, displayName: '', examDate: null, dailyTargetMinutes: 20 };
 }
 
 export function defaultRecords(): Records {
@@ -51,5 +51,6 @@ export function createDefaultData(now: Date = new Date()): AppData {
     cobeSessions: [],
     unseen: {},
     customTexts: [],
+    basics: {},
   };
 }

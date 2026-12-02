@@ -53,7 +53,7 @@ function ProfileCard() {
   const examValid = form.examDate === null || isValidDayKey(form.examDate);
   const save = () => {
     const target = Math.min(90, Math.max(5, Math.round(form.dailyTargetMinutes) || 20));
-    const profile: Profile = { displayName: form.displayName.trim().slice(0, 40), examDate: form.examDate || null, dailyTargetMinutes: target };
+    const profile: Profile = { level: form.level, displayName: form.displayName.trim().slice(0, 40), examDate: form.examDate || null, dailyTargetMinutes: target };
     apply((d, now) => finalize({ ...d, profile }, now));
     setForm(profile);
     toast('הפרופיל נשמר', 'success');
@@ -71,6 +71,15 @@ function ProfileCard() {
         <div className="field">
           <label htmlFor="pf-exam">תאריך הבחינה</label>
           <input id="pf-exam" type="date" className="input" value={form.examDate ?? ''} onChange={(e) => setForm({ ...form, examDate: e.target.value || null })} />
+        </div>
+        <div className="field">
+          <label htmlFor="pf-level">הרמה שלי</label>
+          <select id="pf-level" className="select" value={form.level ?? ''} onChange={(e) => setForm({ ...form, level: (e.target.value || null) as Profile['level'] })}>
+            <option value="">לא נבחרה</option>
+            <option value="beginner">מתחיל מאפס</option>
+            <option value="basic">יודע קצת</option>
+            <option value="exam">מוכן לחומר בגרות</option>
+          </select>
         </div>
         <div className="field">
           <label htmlFor="pf-target">יעד יומי (דקות, 5–90)</label>

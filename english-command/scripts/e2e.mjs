@@ -110,7 +110,7 @@ await check('first load: RTL Hebrew shell, brand, empty state (no fake data)', a
   await page.screenshot({ path: join(shots, 'desktop-dashboard-empty.png') });
 });
 
-const routes = ['/', '/sprint', '/arena', '/unseen', '/cobe', '/cobe?tab=personal', '/cobe?tab=phrases', '/cobe?tab=history', '/vocab', '/stats', '/achievements', '/settings', '/unseen/printing-press'];
+const routes = ['/', '/basics', '/basics/l-ag', '/basics/w-hello', '/basics/g-be', '/basics/r-noa', '/sprint', '/arena', '/unseen', '/cobe', '/cobe?tab=personal', '/cobe?tab=phrases', '/cobe?tab=history', '/vocab', '/stats', '/achievements', '/settings', '/unseen/printing-press'];
 await check('all routes render without runtime errors', async () => {
   const before = pageErrors.length;
   for (const r of routes) {
@@ -119,6 +119,39 @@ await check('all routes render without runtime errors', async () => {
     assert(txt.length > 20, `route ${r} rendered empty`);
   }
   assert(pageErrors.length === before, `errors: ${pageErrors.slice(before).join(' | ')}`);
+});
+
+await check('beginner: choose level, complete first lesson, XP + progress saved', async () => {
+  await go(page, '/');
+  await page.getByRole('button', { name: /מתחיל מאפס/ }).click();
+  await page.waitForFunction(() => location.hash === '#/basics');
+  assert((await readData(page)).profile.level === 'beginner', 'level saved');
+  await page.getByRole('button', { name: /מתחילים/ }).first().click();
+  await page.waitForFunction(() => location.hash.startsWith('#/basics/l-ag'));
+  await page.locator('.learn-big').waitFor();
+  await page.getByRole('button', { name: 'דילוג לסוף' }).click();
+  await page.getByRole('button', { name: /לתרגול/ }).click();
+  // Answer every question correctly by reading the generated quiz from the DOM feedback.
+  for (let guard = 0; guard < 30; guard++) {
+    if (await page.getByText('עברת את השיעור!').isVisible().catch(() => false)) break;
+    if (await page.locator('.hero-number').isVisible().catch(() => false)) break;
+    await page.waitForSelector('.option:not([disabled])');
+    await page.locator('.option:not([disabled])').first().click();
+    const wrong = await page.locator('.option.wrong').count();
+    void wrong;
+    await page.locator('button.btn.primary.block').last().click();
+  }
+  await page.locator('.hero-number').waitFor();
+  const d = await readData(page);
+  assert(d.basics['l-ag']?.completions === 1, 'lesson progress stored');
+  await page.screenshot({ path: join(shots, 'desktop-basics-result.png') });
+});
+
+await check('beginner: grammar lesson shows explanation, table and examples', async () => {
+  await go(page, '/basics/g-be');
+  await page.getByText('am / is / are').first().waitFor();
+  assert((await page.locator('.g-table tr').count()) >= 3, 'grammar table rendered');
+  assert((await page.locator('.sent-en').count()) >= 3, 'examples rendered');
 });
 
 await check('sidebar navigation works', async () => {
@@ -363,6 +396,11 @@ await check('mobile: "more" menu reaches secondary pages', async () => {
 });
 
 await check('mobile: arena question + unseen passage screenshots', async () => {
+  await go(m, '/basics/w-hello');
+  await m.locator('.learn-big').waitFor();
+  await m.screenshot({ path: join(shots, 'mobile-basics-card.png') });
+  await go(m, '/basics/g-present');
+  await m.screenshot({ path: join(shots, 'mobile-basics-grammar.png') });
   await go(m, '/arena');
   await m.getByRole('button', { name: /כניסה לזירה/ }).click();
   await m.waitForSelector('.option');

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import { useQuestionTimer } from './hooks';
+import { MixedText } from './MixedText';
 
 export interface McqData {
   key: string;
@@ -69,7 +70,7 @@ export function McqView({ q, onAnswer, onContinue, continueLabel = 'המשך', h
 
   return (
     <div className="fade-in">
-      {q.instruction && <p className="q-instruction">{q.instruction}</p>}
+      {q.instruction && <p className="q-instruction"><MixedText text={q.instruction} /></p>}
       <div className={`q-stem ${q.stemDir === 'ltr' ? 'en-block' : ''}`} dir={q.stemDir} lang={q.stemDir === 'ltr' ? 'en' : 'he'}>
         {q.stem}
       </div>
@@ -111,7 +112,7 @@ export function McqView({ q, onAnswer, onContinue, continueLabel = 'המשך', h
           <div className={`feedback-title ${correct ? 'success-text' : 'danger-text'}`}>
             <Icon name={correct ? 'check' : 'x'} /> {correct ? 'תשובה נכונה' : 'תשובה שגויה'}
           </div>
-          <div className="small">{q.explanation}</div>
+          <div className="small"><MixedText text={q.explanation} /></div>
           {extraFeedback && <div className="small gold-text" style={{ marginTop: 6 }}>{extraFeedback}</div>}
         </div>
       )}

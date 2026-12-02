@@ -11,6 +11,8 @@ import { dueQueue } from '../../engine/srs';
 import { recommend } from '../../engine/recommend';
 import { dailySeries } from '../../engine/stats';
 import { ACHIEVEMENTS } from '../../engine/achievements';
+import { basicsProgress, nextBasicsLesson } from '../../engine/basics';
+import type { Level } from '../../types';
 import { dayKey, daysBetween, isValidDayKey, parseDay } from '../../lib/dates';
 
 export function Dashboard() {
@@ -52,6 +54,8 @@ export function Dashboard() {
           </p>
         </div>
       </header>
+
+      <StartCard />
 
       <section className="card gold">
         <div className="row" style={{ gap: 20, alignItems: 'center' }}>
@@ -256,5 +260,71 @@ export function Dashboard() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+const LEVELS: { id: Level; title: string; desc: string }[] = [
+  { id: 'beginner', title: 'מתחיל מאפס', desc: 'קשה לי לקרוא באנגלית. רוצה להתחיל מהאותיות.' },
+  { id: 'basic', title: 'יודע קצת', desc: 'מכיר אותיות ומילים בסיסיות, אבל חסר לי הרבה.' },
+  { id: 'exam', title: 'מוכן לחומר בגרות', desc: 'קורא משפטים פשוטים ורוצה לתרגל לבחינה.' },
+];
+
+/** First-run level choice, then the from-zero track card for beginners. */
+function StartCard() {
+  const { data, apply } = useApp();
+  const level = data.profile.level;
+  if (!level) {
+    return (
+      <section className="card gold stack" aria-labelledby="lvl-h">
+        <h2 id="lvl-h" style={{ fontSize: '1.2rem', margin: 0 }}>
+          מאיפה מתחילים?
+        </h2>
+        <p className="small muted" style={{ margin: 0 }}>
+          בחרו את הרמה שלכם עכשיו. אפשר לשנות אותה בכל רגע בהגדרות.
+        </p>
+        <div className="level-choice">
+          {LEVELS.map((l) => (
+            <button
+              key={l.id}
+              className="option"
+              onClick={() => {
+                apply((d) => ({ ...d, profile: { ...d.profile, level: l.id } }));
+                if (l.id !== 'exam') navigate('/basics');
+              }}
+            >
+              <span className="grow">
+                <span style={{ display: 'block', fontWeight: 650 }}>{l.title}</span>
+                <span className="small muted">{l.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  if (level === 'exam') return null;
+  const next = nextBasicsLesson(data);
+  const { passed, total } = basicsProgress(data);
+  if (!next) return null;
+  return (
+    <section className="card gold stack" style={{ gap: 10 }} aria-labelledby="track-h">
+      <div className="row between">
+        <div>
+          <h2 id="track-h" style={{ fontSize: '1.15rem', margin: 0 }}>
+            המסלול שלך: מאפס לבגרות
+          </h2>
+          <div className="small muted">
+            <span className="num">{passed}</span> מתוך <span className="num">{total}</span> שיעורים · הבא: {next.title}
+          </div>
+        </div>
+        <button className="btn primary lg" onClick={() => navigate(`/basics/${next.id}`)}>
+          <Icon name="play" /> {passed === 0 ? 'מתחילים' : 'לשיעור הבא'}
+        </button>
+      </div>
+      <Bar value={passed / total} label="התקדמות במסלול מאפס" />
+      <p className="tiny faint" style={{ margin: 0 }}>
+        מומלץ לסיים את המסלול לפני הספרינט והזירה, כי הם בנויים על חומר ברמת בגרות.
+      </p>
+    </section>
   );
 }

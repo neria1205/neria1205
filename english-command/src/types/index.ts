@@ -165,7 +165,7 @@ export interface CobePrompt {
 
 export type VocabStatus = 'new' | 'learning' | 'needs_review' | 'learned' | 'mastered';
 
-export type VocabSource = 'mechanism' | 'unseen' | 'manual' | 'sprint';
+export type VocabSource = 'mechanism' | 'unseen' | 'manual' | 'sprint' | 'basics';
 
 export interface VocabError {
   at: string; // ISO date-time
@@ -327,7 +327,17 @@ export interface Settings {
   transcription: boolean;
 }
 
+/** Self-reported starting level: beginners get the from-zero track first. */
+export type Level = 'beginner' | 'basic' | 'exam';
+
+export interface BasicsProgress {
+  bestScore: number; // 0..100
+  completions: number;
+  lastAt: string;
+}
+
 export interface Profile {
+  level: Level | null;
   displayName: string;
   examDate: string | null; // YYYY-MM-DD
   dailyTargetMinutes: number;
@@ -368,4 +378,5 @@ export interface AppData {
   cobeSessions: CobeSessionRecord[];
   unseen: Record<string, UnseenProgress>;
   customTexts: CustomTextRecord[];
+  basics: Record<string, BasicsProgress>;
 }

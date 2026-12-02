@@ -85,15 +85,16 @@ export function parseBackup(text: string, current: AppData, now: Date = new Date
   if (typeof env.data !== 'object' || env.data === null || Array.isArray(env.data)) {
     return { ok: false, errors: ['בקובץ הגיבוי חסרים נתוני המשתמש.'] };
   }
+  // Check the file's own content: migrations add default sections.
+  const known = ['vocab', 'attempts', 'xp', 'profile', 'settings'];
+  if (!known.some((k) => k in (env.data as Record<string, unknown>))) {
+    return { ok: false, errors: ['בקובץ לא נמצאו מקטעי נתונים מוכרים.'] };
+  }
   let migrated: Record<string, unknown>;
   try {
     migrated = migrate(env.data as Record<string, unknown>).data;
   } catch (e) {
     return { ok: false, errors: [e instanceof MigrationError ? e.message : 'שדרוג נתוני הגיבוי נכשל.'] };
-  }
-  const known = ['vocab', 'attempts', 'xp', 'profile', 'settings'];
-  if (!known.some((k) => k in migrated)) {
-    return { ok: false, errors: ['בקובץ לא נמצאו מקטעי נתונים מוכרים.'] };
   }
   const { data, issues } = sanitizeAppData(migrated, now);
   const preview = buildPreview(data, current, typeof env.exportedAt === 'string' ? env.exportedAt : null);
@@ -296,8 +297,15 @@ export function mergeAppData(current: AppData, incoming: AppData): { data: AppDa
       : u;
   }
 
+  const basics = { ...current.basics };
+  for (const [k, b] of Object.entries(incoming.basics)) {
+    const c = basics[k];
+    basics[k] = c ? { bestScore: Math.max(c.bestScore, b.bestScore), completions: Math.max(c.completions, b.completions), lastAt: Date.parse(b.lastAt) > Date.parse(c.lastAt) ? b.lastAt : c.lastAt } : b;
+  }
+
   const data: AppData = {
     ...current,
+    basics,
     vocab,
     attempts,
     itemStats,
