@@ -10,6 +10,7 @@ import { canInstall, getPwaStatus, isStandalone, onInstallAvailability, onPwaSta
 import { recorderSupported, transcriptionSupported } from '../cobe/useRecorder';
 import { Modal, Notice, PageHead } from '../../ui/primitives';
 import { Icon } from '../../ui/Icon';
+import { EMBEDDED } from '../../lib/env';
 
 const APP_VERSION = '1.0.0';
 const RESET_WORD = 'מחק';
@@ -27,6 +28,7 @@ function download(name: string, text: string) {
 }
 
 function exportData(data: AppData, prefix = '') {
+  if (EMBEDDED) return;
   const now = new Date();
   download(prefix + backupFileName(now), JSON.stringify(createBackup(data, now), null, 2));
 }
@@ -170,7 +172,8 @@ function BackupCard() {
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [resetOpen, setResetOpen] = useState(false);
   const [resetText, setResetText] = useState('');
-  const hasPreRestore = !!storage.readPreRestore();
+  const hasPreRestore = !EMBEDDED && !!storage.readPreRestore();
+  const [backupText, setBackupText] = useState<string | null>(null);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -213,7 +216,7 @@ function BackupCard() {
     replaceData(createDefaultData(now));
     setResetOpen(false);
     setResetText('');
-    toast('כל הנתונים נמחקו. עותק גיבוי הורד למכשיר.', 'info');
+    toast(EMBEDDED ? 'כל הנתונים נמחקו.' : 'כל הנתונים נמחקו. עותק גיבוי הורד למכשיר.', 'info');
   };
 
   const p = pending?.preview;
@@ -227,6 +230,10 @@ function BackupCard() {
         <button
           className="btn primary"
           onClick={() => {
+            if (EMBEDDED) {
+              setBackupText(JSON.stringify(createBackup(data, new Date())));
+              return;
+            }
             exportData(data);
             toast('קובץ הגיבוי הורד', 'success');
           }}
@@ -264,6 +271,24 @@ function BackupCard() {
           <Icon name="trash" /> מחיקת כל הנתונים
         </button>
       </div>
+
+      <Modal open={backupText !== null} onClose={() => setBackupText(null)} title="גיבוי כטקסט">
+        <div className="stack">
+          <p className="small muted">בגרסת הדפדפן הזו אי אפשר להוריד קבצים. העתיקו את הטקסט ושמרו אותו (למשל בהודעה לעצמכם או בקובץ ‎.json). לשחזור: שמרו אותו כקובץ ‎.json ובחרו "ייבוא גיבוי".</p>
+          <textarea className="textarea en-block" dir="ltr" readOnly value={backupText ?? ''} style={{ minHeight: 140, fontSize: 12 }} onFocus={(e) => e.currentTarget.select()} aria-label="טקסט הגיבוי" />
+          <button
+            className="btn primary"
+            onClick={() => {
+              navigator.clipboard
+                ?.writeText(backupText ?? '')
+                .then(() => toast('הגיבוי הועתק', 'success'))
+                .catch(() => toast('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.', 'error'));
+            }}
+          >
+            <Icon name="file" /> העתקה
+          </button>
+        </div>
+      </Modal>
 
       <Modal open={!!pending} onClose={() => setPending(null)} title="תצוגה מקדימה של הגיבוי">
         {pending && p && (
@@ -312,7 +337,7 @@ function BackupCard() {
               {mode === 'merge'
                 ? 'הנתונים הנוכחיים נשמרים; רשומות חדשות מהגיבוי מתווספות. מילים כפולות מאוחדות לפי ההתקדמות הטובה יותר, ו-XP אינו נספר פעמיים.'
                 : 'כל הנתונים הנוכחיים יוחלפו בתוכן הגיבוי.'}{' '}
-              לפני השחזור יורד אוטומטית קובץ גיבוי של המצב הנוכחי, ועותק נשמר גם בדפדפן.
+              {EMBEDDED ? 'לפני השחזור נשמר עותק של המצב הנוכחי בדפדפן.' : 'לפני השחזור יורד אוטומטית קובץ גיבוי של המצב הנוכחי, ועותק נשמר גם בדפדפן.'}
             </p>
             <div className="row">
               <button className={`btn ${mode === 'replace' ? 'danger' : 'primary'}`} onClick={restore}>
@@ -336,7 +361,7 @@ function BackupCard() {
       >
         <div className="stack">
           <Notice kind="danger" icon="alert">
-            הפעולה מוחקת את כל ההתקדמות, המילים, התשובות האישיות וההיסטוריה מהמכשיר. לפני המחיקה יורד קובץ גיבוי אוטומטית.
+            הפעולה מוחקת את כל ההתקדמות, המילים, התשובות האישיות וההיסטוריה מהמכשיר. {EMBEDDED ? 'מומלץ להעתיק גיבוי כטקסט לפני כן.' : 'לפני המחיקה יורד קובץ גיבוי אוטומטית.'}
           </Notice>
           <div className="field">
             <label htmlFor="reset-confirm">
@@ -450,7 +475,9 @@ function AppInfoCard() {
         </div>
         <div className="muted">מצב רשת כרגע: {online ? 'מחובר' : 'לא מחובר'}</div>
       </div>
-      {standalone ? (
+      {EMBEDDED ? (
+        <p className="small muted">זו גרסת דפדפן שמוצגת דרך claude.ai: אין בה התקנה כאפליקציה, עבודה בלי אינטרנט, הקלטה או הורדת קבצים. ההתקדמות נשמרת בדפדפן של המכשיר הזה.</p>
+      ) : standalone ? (
         <div className="small success-text">האפליקציה מותקנת ופועלת כאפליקציה עצמאית.</div>
       ) : installable ? (
         <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => promptInstall()}>

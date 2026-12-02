@@ -1,9 +1,10 @@
 import { registerSW } from 'virtual:pwa-register';
+import { EMBEDDED } from './env';
 
 export type PwaStatus = 'unsupported' | 'registering' | 'offline-ready' | 'error';
 type Listener = (s: PwaStatus) => void;
 
-let status: PwaStatus = 'serviceWorker' in navigator ? 'registering' : 'unsupported';
+let status: PwaStatus = !EMBEDDED && 'serviceWorker' in navigator ? 'registering' : 'unsupported';
 const listeners = new Set<Listener>();
 
 export function getPwaStatus() {
@@ -19,7 +20,7 @@ function set(s: PwaStatus) {
 }
 
 export function registerServiceWorker() {
-  if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
+  if (EMBEDDED || !('serviceWorker' in navigator) || import.meta.env.DEV) return;
   registerSW({
     immediate: true,
     onOfflineReady: () => set('offline-ready'),

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { EMBEDDED } from '../../lib/env';
 
 export type RecorderError = 'unsupported' | 'denied' | 'no-device' | 'insecure' | 'failed';
 
@@ -11,7 +12,7 @@ export const RECORDER_ERRORS: Record<RecorderError, string> = {
 };
 
 export function recorderSupported(): boolean {
-  return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined';
+  return !EMBEDDED && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined';
 }
 
 /** Records microphone audio in memory. Audio is never uploaded or persisted. */
@@ -108,7 +109,7 @@ function getSR(): (new () => SpeechRecognitionLike) | null {
 }
 
 export function transcriptionSupported(): boolean {
-  return getSR() !== null;
+  return !EMBEDDED && getSR() !== null;
 }
 
 /** Browser speech recognition. Accuracy varies; some browsers send audio to an online service. */
