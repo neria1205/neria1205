@@ -1,0 +1,236 @@
+[
+  {
+    "key": "metzuda",
+    "name": "מצודה",
+    "shortName": "מצודה",
+    "color": "#3b6fd4",
+    "ballotLetters": "מצ",
+    "type": "primaries",
+    "closed": false,
+    "ideology": { "security": 65, "economy": 40, "religionState": 20, "judiciary": 55 },
+    "members": 120000,
+    "seatTarget": 33,
+    "surplusPartner": "shorashim",
+    "leader": "ronen_almog",
+    "treasury": 4000000,
+    "brand": 60,
+    "listRules": {
+      "voteSeniorityWeeks": 26,
+      "runSeniorityWeeks": 52,
+      "votesPerMember": 10,
+      "primariesTurnout": 0.55,
+      "reservedSlots": [
+        { "slot": 2, "kind": "leader_pick" },
+        { "slot": 6, "kind": "woman" },
+        { "slot": 9, "kind": "leader_pick" },
+        { "slot": 14, "kind": "young" }
+      ],
+      "candidacyFee": 5000,
+      "spendingCap": 600000,
+      "donationCapPerDonor": 2000
+    },
+    "camps": [
+      { "key": "metzuda_young", "name": "המחנה הצעיר", "leader": "michal_stern" },
+      { "key": "metzuda_vet", "name": "המחנה הוותיק", "leader": "yigal_dahan" }
+    ]
+  },
+  {
+    "key": "yesod",
+    "name": "יסוד",
+    "shortName": "יסוד",
+    "color": "#e0a43a",
+    "ballotLetters": "יס",
+    "type": "leader",
+    "closed": false,
+    "ideology": { "security": 15, "economy": 35, "religionState": -45, "judiciary": -40 },
+    "members": 0,
+    "seatTarget": 26,
+    "surplusPartner": "maagal",
+    "leader": "noa_barak_levi",
+    "treasury": 6000000,
+    "brand": 65,
+    "listRules": {
+      "voteSeniorityWeeks": 0,
+      "runSeniorityWeeks": 0,
+      "votesPerMember": 0,
+      "primariesTurnout": 0,
+      "reservedSlots": [],
+      "candidacyFee": 0,
+      "spendingCap": 0,
+      "donationCapPerDonor": 2000
+    },
+    "camps": []
+  },
+  {
+    "key": "maagal",
+    "name": "מעגל",
+    "shortName": "מעגל",
+    "color": "#d4503b",
+    "ballotLetters": "מע",
+    "type": "primaries",
+    "closed": false,
+    "ideology": { "security": -45, "economy": -40, "religionState": -60, "judiciary": -65 },
+    "members": 40000,
+    "seatTarget": 13,
+    "surplusPartner": "yesod",
+    "leader": "david_elkayam",
+    "treasury": 1500000,
+    "brand": 50,
+    "listRules": {
+      "voteSeniorityWeeks": 26,
+      "runSeniorityWeeks": 52,
+      "votesPerMember": 8,
+      "primariesTurnout": 0.55,
+      "reservedSlots": [
+        { "slot": 2, "kind": "leader_pick" },
+        { "slot": 5, "kind": "woman" }
+      ],
+      "candidacyFee": 3000,
+      "spendingCap": 300000,
+      "donationCapPerDonor": 2000
+    },
+    "camps": [
+      { "key": "maagal_young", "name": "מחנה הצעירים", "leader": "tamar_golan" },
+      { "key": "maagal_chair", "name": "מחנה היו\"ר", "leader": "david_elkayam" }
+    ]
+  },
+  {
+    "key": "shorashim",
+    "name": "שורשים",
+    "shortName": "שורשים",
+    "color": "#2e8b57",
+    "ballotLetters": "שר",
+    "type": "primaries",
+    "closed": false,
+    "ideology": { "security": 85, "economy": 20, "religionState": 65, "judiciary": 75 },
+    "members": 30000,
+    "seatTarget": 10,
+    "surplusPartner": "metzuda",
+    "leader": "elitzur_nachmani",
+    "treasury": 1200000,
+    "brand": 50,
+    "listRules": {
+      "voteSeniorityWeeks": 26,
+      "runSeniorityWeeks": 52,
+      "votesPerMember": 8,
+      "primariesTurnout": 0.6,
+      "reservedSlots": [
+        { "slot": 2, "kind": "leader_pick" },
+        { "slot": 6, "kind": "woman" }
+      ],
+      "candidacyFee": 3000,
+      "spendingCap": 250000,
+      "donationCapPerDonor": 2000
+    },
+    "camps": [
+      { "key": "shorashim_vet", "name": "הוותיקים", "leader": "elitzur_nachmani" },
+      { "key": "shorashim_young", "name": "דור ההמשך", "leader": "gen:shorashim" }
+    ]
+  },
+  {
+    "key": "shaarei_zion",
+    "name": "שערי ציון",
+    "shortName": "שערי ציון",
+    "color": "#7b4b94",
+    "ballotLetters": "שצ",
+    "type": "sectoral_council",
+    "closed": true,
+    "ideology": { "security": 45, "economy": -60, "religionState": 80, "judiciary": 55 },
+    "members": 0,
+    "seatTarget": 10,
+    "surplusPartner": "degel",
+    "leader": "moshe_abutbul",
+    "treasury": 2000000,
+    "brand": 55,
+    "listRules": {
+      "voteSeniorityWeeks": 0,
+      "runSeniorityWeeks": 0,
+      "votesPerMember": 0,
+      "primariesTurnout": 0,
+      "reservedSlots": [],
+      "candidacyFee": 0,
+      "spendingCap": 0,
+      "donationCapPerDonor": 2000
+    },
+    "camps": []
+  },
+  {
+    "key": "degel",
+    "name": "דגל ההיכל",
+    "shortName": "דגל",
+    "color": "#5b5b5b",
+    "ballotLetters": "דג",
+    "type": "sectoral_council",
+    "closed": true,
+    "ideology": { "security": 30, "economy": -50, "religionState": 95, "judiciary": 60 },
+    "members": 0,
+    "seatTarget": 8,
+    "surplusPartner": "shaarei_zion",
+    "leader": "yaakov_fogel",
+    "treasury": 2000000,
+    "brand": 55,
+    "listRules": {
+      "voteSeniorityWeeks": 0,
+      "runSeniorityWeeks": 0,
+      "votesPerMember": 0,
+      "primariesTurnout": 0,
+      "reservedSlots": [],
+      "candidacyFee": 0,
+      "spendingCap": 0,
+      "donationCapPerDonor": 2000
+    },
+    "camps": []
+  },
+  {
+    "key": "tzaad",
+    "name": "צעד",
+    "shortName": "צעד",
+    "color": "#2aa3a3",
+    "ballotLetters": "צד",
+    "type": "leader",
+    "closed": false,
+    "ideology": { "security": 60, "economy": 40, "religionState": -70, "judiciary": 15 },
+    "members": 0,
+    "seatTarget": 8,
+    "leader": "vladimir_kogan",
+    "treasury": 1000000,
+    "brand": 50,
+    "listRules": {
+      "voteSeniorityWeeks": 0,
+      "runSeniorityWeeks": 0,
+      "votesPerMember": 0,
+      "primariesTurnout": 0,
+      "reservedSlots": [],
+      "candidacyFee": 0,
+      "spendingCap": 0,
+      "donationCapPerDonor": 2000
+    },
+    "camps": []
+  },
+  {
+    "key": "aljisr",
+    "name": "אל-ג'סר (הגשר)",
+    "shortName": "הגשר",
+    "color": "#8a6d3b",
+    "ballotLetters": "גש",
+    "type": "sectoral_council",
+    "closed": true,
+    "ideology": { "security": -70, "economy": -40, "religionState": 0, "judiciary": -30 },
+    "members": 0,
+    "seatTarget": 12,
+    "leader": "samer_khatib",
+    "treasury": 1200000,
+    "brand": 50,
+    "listRules": {
+      "voteSeniorityWeeks": 0,
+      "runSeniorityWeeks": 0,
+      "votesPerMember": 0,
+      "primariesTurnout": 0,
+      "reservedSlots": [],
+      "candidacyFee": 0,
+      "spendingCap": 0,
+      "donationCapPerDonor": 2000
+    },
+    "camps": []
+  }
+]

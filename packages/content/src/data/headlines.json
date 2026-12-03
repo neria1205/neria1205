@@ -1,0 +1,34 @@
+{
+  "poll_published": [
+    "סקר חדש: {leader} מובילה",
+    "הסקר האחרון: מצודה, יסוד ומעגל במאבק",
+    "סקר מנדטים חדש מגיע לשולחן",
+    "סקר: {leader} עם {n} מנדטים"
+  ],
+  "quote_made": [
+    "{actor} {actor:[אמר/אמרה]}: \"{quote}\"",
+    "\"{quote}\": {actor} בראיון",
+    "{actor} {actor:[הצהיר/הצהירה]} על {topic}"
+  ],
+  "promise_kept": ["{actor} {actor:[קיים/קיימה]} הבטחה", "הבטחה שהתקיימה: {actor}"],
+  "promise_broken": [
+    "{actor} {actor:[הפר/הפרה]} הבטחה",
+    "הפרת הבטחה: {actor} בסערה",
+    "סערה סביב הבטחה שלא קוימה"
+  ],
+  "npc_attack": [
+    "{actor} {actor:[תוקף/תוקפת]} את {target}",
+    "{actor} נגד {target}: \"עד כאן\"",
+    "מתיחות: {actor} ו{target}"
+  ],
+  "npc_endorse": [
+    "{actor} {actor:[תומך/תומכת]} ב{target}",
+    "{actor} {actor:[הכריז/הכריזה]} על תמיכה ב{target}"
+  ],
+  "primaries_result": [
+    "תוצאות הפריימריז ב{party}: {winner} בראש",
+    "{winner} ניצח בפריימריז ב{party}"
+  ],
+  "election_result": ["ליל הבחירות: {winner} המפלגה הגדולה", "בחירות: חלוקת המנדטים הסתיימה"],
+  "party_candidate_registered": ["{actor} {actor:[נרשם/נרשמה]} להתמודדות", "{actor} הגיש מועמדות"]
+}

@@ -1,0 +1,1271 @@
+[
+  {
+    "id": "branch_chair_feud",
+    "category": "political",
+    "weight": 1.0,
+    "cooldownWeeks": 26,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "playerHasPosition",
+        "args": {
+          "kind": "branch_activist"
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$chair"
+        }
+      },
+      {
+        "fn": "relationBelow",
+        "args": {
+          "to": "$chair",
+          "field": "affinity",
+          "value": 15
+        }
+      }
+    ],
+    "title": "סכסוך עם יו\"ר הסניף",
+    "body": "{$chair} מאשים אותך בכך שאתה מתקדם על חשבון הסניף. הפעילים מסתכלים.",
+    "options": [
+      {
+        "id": "apologize",
+        "label": "להתנצל בפומבי",
+        "cost": {
+          "politicalCapital": 2
+        },
+        "effects": [
+          {
+            "fn": "addMemory",
+            "args": {
+              "holder": "$chair",
+              "kind": "helped",
+              "weight": 10
+            }
+          },
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$chair",
+              "field": "affinity",
+              "delta": 8
+            }
+          }
+        ]
+      },
+      {
+        "id": "confront",
+        "label": "להתעמת מולו",
+        "chance": {
+          "base": 0.45,
+          "skill": "rhetoric",
+          "w": 0.25
+        },
+        "onSuccess": [
+          {
+            "fn": "adjustPC",
+            "args": {
+              "delta": 4
+            }
+          },
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 2
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "addMemory",
+            "args": {
+              "holder": "$chair",
+              "kind": "attacked_publicly",
+              "weight": -40
+            }
+          },
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$chair",
+              "field": "trust",
+              "delta": -10
+            }
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "להתעלם",
+        "effects": []
+      }
+    ],
+    "headlines": [
+      "{$chair} נגד {actor}: סכסוך בסניף",
+      "בסניף רותח: {$chair} ו{actor} בעימות גלוי",
+      "סערה בסניף בעקבות עימות עם {actor}"
+    ],
+    "bind": {
+      "$chair": {
+        "fn": "branchChairOf"
+      }
+    }
+  },
+  {
+    "id": "camp_offer",
+    "category": "political",
+    "weight": 0.8,
+    "cooldownWeeks": 30,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      },
+      {
+        "fn": "playerNoCamp",
+        "args": {}
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$leader"
+        }
+      }
+    ],
+    "title": "מחנה מציע הצטרפות",
+    "body": "{$leader}, ראש מחנה, מציע לך להצטרף אליו. בתמורה תקבל גב בפריימריז, אבל גם יריבים ממחנות אחרים.",
+    "options": [
+      {
+        "id": "join",
+        "label": "להצטרף למחנה",
+        "effects": [
+          {
+            "fn": "joinCamp",
+            "args": {
+              "leader": "$leader"
+            }
+          },
+          {
+            "fn": "addMemory",
+            "args": {
+              "holder": "$leader",
+              "kind": "joined_camp",
+              "weight": 15
+            }
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "label": "לסרב בנימוס",
+        "effects": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "affinity",
+              "delta": -4
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "{$leader} מגייס את {actor} למחנה",
+      "{actor} {actor:[מקבל/מקבלת]} הצעה מ{$leader}",
+      "מחנה {$leader} מרחיב שורות"
+    ],
+    "bind": {
+      "$leader": {
+        "fn": "campLeaderForPlayer"
+      }
+    }
+  },
+  {
+    "id": "vote_broker_deal",
+    "category": "political",
+    "weight": 0.7,
+    "cooldownWeeks": 26,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$broker"
+        }
+      },
+      {
+        "fn": "playerHasPosition",
+        "args": {
+          "kind": "member"
+        }
+      }
+    ],
+    "title": "קבלן קולות מציע עסקה",
+    "body": "{$broker} מציע להעביר לך מתפקדים בתמורה לתמיכה בעתיד. זה חוקי, אבל לא יפה.",
+    "options": [
+      {
+        "id": "accept",
+        "label": "לקבל את העסקה",
+        "effects": [
+          {
+            "fn": "adjustRecruited",
+            "args": {
+              "delta": 25
+            }
+          },
+          {
+            "fn": "addPromise",
+            "args": {
+              "to": "$broker",
+              "kind": "endorse",
+              "text": "תמיכה בקבלן הקולות"
+            }
+          },
+          {
+            "fn": "addMemory",
+            "args": {
+              "holder": "$broker",
+              "kind": "helped",
+              "weight": 15
+            }
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "לדחות",
+        "effects": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 2
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "קבלן קולות מציע עסקה ל{actor}",
+      "{$broker} מנסה לגייס את {actor}",
+      "עסקת קולות בסניף: {$broker} ו{actor}"
+    ],
+    "bind": {
+      "$broker": {
+        "fn": "branchChairOf"
+      }
+    }
+  },
+  {
+    "id": "leader_task",
+    "category": "political",
+    "weight": 0.8,
+    "cooldownWeeks": 20,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "playerInParty",
+        "args": {}
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$leader"
+        }
+      },
+      {
+        "fn": "playerHasPosition",
+        "args": {
+          "kind": "member"
+        }
+      }
+    ],
+    "title": "משימה מהיו\"ר",
+    "body": "{$leader} מבקש ממך לבצע משימה ציבורית למען המפלגה.",
+    "options": [
+      {
+        "id": "accept",
+        "label": "לקבל את המשימה",
+        "cost": {
+          "energy": 10
+        },
+        "chance": {
+          "base": 0.55,
+          "skill": "organizing",
+          "w": 0.25
+        },
+        "onSuccess": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "respect",
+              "delta": 8
+            }
+          },
+          {
+            "fn": "adjustPC",
+            "args": {
+              "delta": 2
+            }
+          },
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 3
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "respect",
+              "delta": -5
+            }
+          }
+        ]
+      },
+      {
+        "id": "pass",
+        "label": "לסרב",
+        "effects": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "trust",
+              "delta": -4
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "{$leader} מטיל משימה על {actor}",
+      "{actor} נבחר למשימה מיוחדת מטעם {$leader}",
+      "המפלגה מגייסת את {actor}"
+    ],
+    "bind": {
+      "$leader": {
+        "fn": "playerLeader"
+      }
+    }
+  },
+  {
+    "id": "leadership_challenge",
+    "category": "political",
+    "weight": 3.0,
+    "cooldownWeeks": 40,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "partyCohesionBelow",
+        "args": {
+          "value": 30
+        }
+      },
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$leader"
+        }
+      }
+    ],
+    "title": "אתגור הנהגה",
+    "body": "הקוהזיה במפלגה נמוכה והיריבים מרימים ראש נגד {$leader}. מבקשים ממך להכריע.",
+    "options": [
+      {
+        "id": "support",
+        "label": "לתמוך ביו\"ר",
+        "effects": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "trust",
+              "delta": 10
+            }
+          },
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "rebel",
+        "label": "להצטרף למרד",
+        "chance": {
+          "base": 0.4,
+          "skill": "negotiation",
+          "w": 0.3
+        },
+        "onSuccess": [
+          {
+            "fn": "adjustPC",
+            "args": {
+              "delta": 5
+            }
+          },
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": -3
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$leader",
+              "field": "trust",
+              "delta": -15
+            }
+          },
+          {
+            "fn": "addMemory",
+            "args": {
+              "holder": "$leader",
+              "kind": "betrayed",
+              "weight": -30
+            }
+          }
+        ]
+      },
+      {
+        "id": "stay_out",
+        "label": "לא להתערב",
+        "effects": []
+      }
+    ],
+    "headlines": [
+      "אתגור על ההנהגה: {$leader} תחת לחץ",
+      "מרד במפלגה נגד {$leader}",
+      "{actor} בין המתלבטים בעימות על ההנהגה"
+    ],
+    "bind": {
+      "$leader": {
+        "fn": "playerLeader"
+      }
+    }
+  },
+  {
+    "id": "split_threat",
+    "category": "political",
+    "weight": 3.0,
+    "cooldownWeeks": 60,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "partyCohesionBelow",
+        "args": {
+          "value": 15
+        }
+      },
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      }
+    ],
+    "title": "איום פיצול",
+    "body": "המפלגה על סף פיצול. כל צד דורש ממך הצהרת נאמנות.",
+    "options": [
+      {
+        "id": "unity",
+        "label": "לקרוא לאחדות",
+        "cost": {
+          "politicalCapital": 3
+        },
+        "effects": [
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": 8
+            }
+          },
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "neutral",
+        "label": "להישאר מחוץ לזה",
+        "effects": [
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": -2
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "איום פיצול במפלגה",
+      "המפלגה על הסף: קריאות לפרוש",
+      "סערה פנימית: {actor} קורא לאחדות"
+    ]
+  },
+  {
+    "id": "mk_retires",
+    "category": "political",
+    "weight": 0.5,
+    "cooldownWeeks": 30,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$mk"
+        }
+      }
+    ],
+    "title": "ח\"כ פורש ופותח מקום",
+    "body": "{$mk} הודיע על פרישה ופותח מקום ברשימה.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "retireMk",
+            "args": {
+              "who": "$mk"
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "{$mk} פורש מהזירה הפוליטית",
+      "ח\"כ {$mk} מודיע על פרישה",
+      "פרישה ברשימה: {$mk} עוזב"
+    ],
+    "bind": {
+      "$mk": {
+        "fn": "randomMkOfPlayerParty"
+      }
+    }
+  },
+  {
+    "id": "panel_invite",
+    "category": "media",
+    "weight": 0.9,
+    "cooldownWeeks": 18,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "recognitionAbove",
+        "args": {
+          "value": 8
+        }
+      }
+    ],
+    "title": "הזמנה לפאנל",
+    "body": "הוזמנת לפאנל בתוכנית פוליטית. זו הזדמנות וגם סיכון.",
+    "options": [
+      {
+        "id": "go",
+        "label": "להשתתף",
+        "cost": {
+          "energy": 8
+        },
+        "chance": {
+          "base": 0.5,
+          "skill": "media",
+          "w": 0.3
+        },
+        "onSuccess": [
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 6
+            }
+          },
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 3
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 2
+            }
+          },
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -4
+            }
+          },
+          {
+            "fn": "addQuote",
+            "args": {
+              "problem": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "skip",
+        "label": "לדחות",
+        "effects": []
+      }
+    ],
+    "headlines": [
+      "{actor} {actor:[מוזמן/מוזמנת]} לפאנל פוליטי",
+      "{actor} בפאנל: מה אמר?",
+      "פאנל סוער בהשתתפות {actor}"
+    ]
+  },
+  {
+    "id": "journalist_old_quote",
+    "category": "media",
+    "weight": 0.4,
+    "cooldownWeeks": 30,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "hasQuoteCommitment",
+        "args": {
+          "min": 2
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$j"
+        }
+      }
+    ],
+    "title": "עיתונאי מבקש תגובה על ציטוט ישן",
+    "body": "{$j} פונה אליך עם ציטוט ישן שלך שסותר את עמדתך היום.",
+    "options": [
+      {
+        "id": "explain",
+        "label": "להסביר ולהתנצל",
+        "chance": {
+          "base": 0.5,
+          "skill": "rhetoric",
+          "w": 0.3
+        },
+        "onSuccess": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 1
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -6
+            }
+          },
+          {
+            "fn": "addQuote",
+            "args": {
+              "problem": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "attack",
+        "label": "לתקוף את העיתונאי",
+        "chance": {
+          "base": 0.3,
+          "skill": "media",
+          "w": 0.3
+        },
+        "onSuccess": [
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 3
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -8
+            }
+          },
+          {
+            "fn": "relDelta",
+            "args": {
+              "to": "$j",
+              "field": "trust",
+              "delta": -15
+            }
+          }
+        ]
+      },
+      {
+        "id": "no_comment",
+        "label": "לא להגיב",
+        "effects": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -2
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "{$j} חושפת ציטוט ישן של {actor}",
+      "{actor} מול הציטוט הישן שלו",
+      "סתירה? {actor} מתבקש להסביר"
+    ],
+    "bind": {
+      "$j": {
+        "fn": "character",
+        "key": "orit_sagi"
+      }
+    }
+  },
+  {
+    "id": "viral_video",
+    "category": "media",
+    "weight": 0.5,
+    "cooldownWeeks": 20,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "recognitionAbove",
+        "args": {
+          "value": 4
+        }
+      }
+    ],
+    "title": "סרטון ויראלי",
+    "body": "קטע ממך הופץ ברשת בהיקף גדול.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "מעולה",
+        "effects": [
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 7
+            }
+          },
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 2
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "סרטון של {actor} הופך ויראלי",
+      "{actor} בלב הסערה ברשת",
+      "הסרטון של {actor} נצפה אלפי פעמים"
+    ]
+  },
+  {
+    "id": "gaffe",
+    "category": "media",
+    "weight": 0.5,
+    "cooldownWeeks": 26,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "recognitionAbove",
+        "args": {
+          "value": 6
+        }
+      }
+    ],
+    "title": "פליטת פה",
+    "body": "משפט שאמרת התפרש רע ברשת.",
+    "options": [
+      {
+        "id": "apologize",
+        "label": "להתנצל",
+        "effects": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -3
+            }
+          },
+          {
+            "fn": "addQuote",
+            "args": {
+              "problem": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "double_down",
+        "label": "להתעקש",
+        "chance": {
+          "base": 0.35,
+          "skill": "rhetoric",
+          "w": 0.3
+        },
+        "onSuccess": [
+          {
+            "fn": "recognition",
+            "args": {
+              "delta": 4
+            }
+          }
+        ],
+        "onFailure": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -9
+            }
+          },
+          {
+            "fn": "addQuote",
+            "args": {
+              "problem": true
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "פליטת פה של {actor}",
+      "{actor} בסערה אחרי אמירה בעייתית",
+      "מחאה על דבריו של {actor}"
+    ]
+  },
+  {
+    "id": "job_offer",
+    "category": "personal",
+    "weight": 0.5,
+    "cooldownWeeks": 52,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "weekBetween",
+        "args": {
+          "from_": 8,
+          "to": 80
+        }
+      }
+    ],
+    "title": "הצעת עבודה מפתה",
+    "body": "הוצעה לך משרה בשכר גבוה בסקטור הפרטי, על חשבון הפעילות הפוליטית.",
+    "options": [
+      {
+        "id": "accept",
+        "label": "לקבל",
+        "effects": [
+          {
+            "fn": "setEmployment",
+            "args": {
+              "value": "full"
+            }
+          },
+          {
+            "fn": "adjustMoney",
+            "args": {
+              "delta": 15000
+            }
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "label": "לדחות",
+        "effects": [
+          {
+            "fn": "adjustMoney",
+            "args": {
+              "delta": 0
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "הצעת עבודה ל{actor}",
+      "{actor} {actor:[שוקל/שוקלת]} לעזוב את הפוליטיקה",
+      "משרה בהייטק מחכה ל{actor}"
+    ]
+  },
+  {
+    "id": "burnout",
+    "category": "personal",
+    "weight": 0.8,
+    "cooldownWeeks": 26,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "energyBelow",
+        "args": {
+          "value": 25
+        }
+      }
+    ],
+    "title": "שחיקה",
+    "body": "הצטברו עומס וחוסר שינה. השבוע הבא יהיה קצר.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "להבין",
+        "effects": [
+          {
+            "fn": "burnoutWeek",
+            "args": {}
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "{actor} במצב שחיקה",
+      "{actor} {actor:[קורס/קורסת]} מעומס",
+      "{actor} {actor:[לוקח/לוקחת]} הפסקה"
+    ]
+  },
+  {
+    "id": "shady_donor",
+    "category": "personal",
+    "weight": 0.5,
+    "cooldownWeeks": 40,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "playerHasFundraised",
+        "args": {}
+      }
+    ],
+    "title": "תורם עם אינטרס בעייתי",
+    "body": "תורם גדול מציע סכום נכבד אבל מבקש שתקדם את האינטרס שלו.",
+    "options": [
+      {
+        "id": "take",
+        "label": "לקחת את התרומה",
+        "effects": [
+          {
+            "fn": "adjustFunds",
+            "args": {
+              "delta": 40000
+            }
+          },
+          {
+            "fn": "addPromise",
+            "args": {
+              "to": "",
+              "kind": "policy",
+              "text": "קידום אינטרס התורם"
+            }
+          },
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": -2
+            }
+          }
+        ]
+      },
+      {
+        "id": "refuse",
+        "label": "לסרב",
+        "effects": [
+          {
+            "fn": "favorability",
+            "args": {
+              "delta": 2
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "תורם בעייתי מציע כסף ל{actor}",
+      "{actor} מול הצעת תרומה מפוקפקת",
+      "סיפור תרומות סביב {actor}"
+    ]
+  },
+  {
+    "id": "war_round",
+    "category": "national",
+    "weight": 0.35,
+    "cooldownWeeks": 40,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "always",
+        "args": {}
+      }
+    ],
+    "title": "סבב לחימה",
+    "body": "סבב לחימה בדרום ובצפון. החרדה הביטחונית גוברת.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "moodShift",
+            "args": {
+              "field": "securityAnxiety",
+              "delta": 15
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "סבב לחימה: המדינה בכוננות",
+      "החרדה הביטחונית עולה בעקבות הלחימה",
+      "סבב לחימה חדש: מה זה אומר לפוליטיקה"
+    ]
+  },
+  {
+    "id": "price_hike",
+    "category": "national",
+    "weight": 0.35,
+    "cooldownWeeks": 30,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "always",
+        "args": {}
+      }
+    ],
+    "title": "קפיצת מחירים",
+    "body": "מחירי המזון והדיור קפצו. החרדה הכלכלית עולה.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "moodShift",
+            "args": {
+              "field": "economyAnxiety",
+              "delta": 12
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": ["קפיצת מחירים בכל התחומים", "יוקר המחיה בשיא", "הציבור לוחץ: המחירים מאמירים"]
+  },
+  {
+    "id": "mass_protest",
+    "category": "national",
+    "weight": 0.3,
+    "cooldownWeeks": 40,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "always",
+        "args": {}
+      }
+    ],
+    "title": "מחאה המונית",
+    "body": "מחאה גדולה ברחובות נגד הממסד.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "moodShift",
+            "args": {
+              "field": "antiEstablishment",
+              "delta": 12
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": ["מחאה המונית ברחובות", "אלפים מפגינים נגד הממסד", "גל מחאה חדש"]
+  },
+  {
+    "id": "early_elections",
+    "category": "national",
+    "weight": 0.0,
+    "cooldownWeeks": 200,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "weekBetween",
+        "args": {
+          "from_": 20,
+          "to": 70
+        }
+      },
+      {
+        "fn": "notElectionAnnounced",
+        "args": {}
+      }
+    ],
+    "title": "פיזור הכנסת ובחירות מוקדמות",
+    "body": "הכנסת התפזרה. הבחירות יתקיימו מוקדם מהצפוי.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "earlyElection",
+            "args": {}
+          }
+        ]
+      }
+    ],
+    "headlines": [
+      "הכנסת התפזרה: בחירות מוקדמות",
+      "בחירות בקרוב: הכנסת מתפזרת",
+      "פיזור הכנסת מקדים את מועד הבחירות"
+    ]
+  },
+  {
+    "id": "mk_investigation",
+    "category": "legal",
+    "weight": 0.4,
+    "cooldownWeeks": 30,
+    "blocking": false,
+    "conditions": [
+      {
+        "fn": "playerInPartyType",
+        "args": {
+          "type": "primaries"
+        }
+      },
+      {
+        "fn": "hasBind",
+        "args": {
+          "name": "$mk"
+        }
+      }
+    ],
+    "title": "תחקיר על ח\"כ",
+    "body": "תחקיר חושף התנהלות בעייתית של {$mk}. מקומו ברשימה נפתח לתחרות.",
+    "options": [
+      {
+        "id": "ok",
+        "label": "הבנתי",
+        "effects": [
+          {
+            "fn": "scandal",
+            "args": {
+              "who": "$mk",
+              "value": 0.25
+            }
+          },
+          {
+            "fn": "retireMk",
+            "args": {
+              "who": "$mk"
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": ["תחקיר על {$mk}", "{$mk} בחשד: פרשה חדשה", "הפרשה סביב {$mk} מסלימה"],
+    "bind": {
+      "$mk": {
+        "fn": "randomMkOfPlayerParty"
+      }
+    }
+  },
+  {
+    "id": "primaries_petition",
+    "category": "legal",
+    "weight": 0.0,
+    "cooldownWeeks": 100,
+    "blocking": true,
+    "conditions": [
+      {
+        "fn": "flagSet",
+        "args": {
+          "key": "primariesDone"
+        }
+      }
+    ],
+    "title": "עתירה נגד תוצאות הפריימריז",
+    "body": "מתמודד שהפסיד עתר נגד התוצאות. בית הדין הפנימי מחכה לעמדתך.",
+    "options": [
+      {
+        "id": "support_result",
+        "label": "לתמוך בתוצאות",
+        "effects": [
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "support_petition",
+        "label": "לתמוך בעתירה",
+        "effects": [
+          {
+            "fn": "partyStat",
+            "args": {
+              "field": "cohesion",
+              "delta": -5
+            }
+          }
+        ]
+      }
+    ],
+    "headlines": ["עתירה נגד תוצאות הפריימריז", "מתמודד עותר נגד הפריימריז", "הפריימריז בבית הדין"]
+  }
+]

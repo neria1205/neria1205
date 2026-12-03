@@ -1,0 +1,98 @@
+[
+  {
+    "id": "secular_center",
+    "label": "חילונים מרכז",
+    "share": 0.17,
+    "baseTurnout": 0.72,
+    "ideology": { "security": 10, "economy": 30, "religionState": -60, "judiciary": -45 },
+    "lead": "economy"
+  },
+  {
+    "id": "traditional_periphery",
+    "label": "מסורתיים פריפריה",
+    "share": 0.14,
+    "baseTurnout": 0.66,
+    "ideology": { "security": 60, "economy": -20, "religionState": 25, "judiciary": 45 },
+    "lead": "security"
+  },
+  {
+    "id": "religious_zionist",
+    "label": "דתיים לאומיים",
+    "share": 0.09,
+    "baseTurnout": 0.8,
+    "ideology": { "security": 80, "economy": 20, "religionState": 60, "judiciary": 70 },
+    "lead": "security"
+  },
+  {
+    "id": "secular_right",
+    "label": "חילונים ימין",
+    "share": 0.09,
+    "baseTurnout": 0.68,
+    "ideology": { "security": 65, "economy": 50, "religionState": -30, "judiciary": 40 },
+    "lead": "security"
+  },
+  {
+    "id": "secular_left",
+    "label": "חילונים שמאל",
+    "share": 0.08,
+    "baseTurnout": 0.75,
+    "ideology": { "security": -55, "economy": -30, "religionState": -75, "judiciary": -70 },
+    "lead": "judiciary"
+  },
+  {
+    "id": "russian_speaking",
+    "label": "דוברי רוסית",
+    "share": 0.08,
+    "baseTurnout": 0.6,
+    "ideology": { "security": 55, "economy": 35, "religionState": -65, "judiciary": 10 },
+    "lead": "religionState"
+  },
+  {
+    "id": "arab_secular",
+    "label": "ערבים חילוניים",
+    "share": 0.08,
+    "baseTurnout": 0.5,
+    "ideology": { "security": -70, "economy": -40, "religionState": -40, "judiciary": -30 },
+    "lead": "economy"
+  },
+  {
+    "id": "arab_religious",
+    "label": "ערבים דתיים",
+    "share": 0.07,
+    "baseTurnout": 0.48,
+    "ideology": { "security": -65, "economy": -45, "religionState": 40, "judiciary": -20 },
+    "lead": "economy"
+  },
+  {
+    "id": "haredi_ashkenazi",
+    "label": "חרדים אשכנזים",
+    "share": 0.06,
+    "baseTurnout": 0.85,
+    "ideology": { "security": 30, "economy": -50, "religionState": 95, "judiciary": 60 },
+    "lead": "religionState"
+  },
+  {
+    "id": "young_first_time",
+    "label": "מצביעים צעירים",
+    "share": 0.05,
+    "baseTurnout": 0.55,
+    "ideology": { "security": 20, "economy": 0, "religionState": -20, "judiciary": 0 },
+    "lead": "economy"
+  },
+  {
+    "id": "haredi_sephardi",
+    "label": "חרדים ספרדים",
+    "share": 0.05,
+    "baseTurnout": 0.78,
+    "ideology": { "security": 45, "economy": -60, "religionState": 80, "judiciary": 55 },
+    "lead": "religionState"
+  },
+  {
+    "id": "kibbutz_moshav",
+    "label": "קיבוצים ומושבים",
+    "share": 0.04,
+    "baseTurnout": 0.78,
+    "ideology": { "security": 0, "economy": 0, "religionState": -50, "judiciary": -40 },
+    "lead": "security"
+  }
+]

@@ -1,26 +1,359 @@
 :root {
   color-scheme: dark;
   --bg: #12151a;
+  --panel: #1b2028;
+  --panel2: #232a35;
   --fg: #e8ebf0;
+  --muted: #9aa4b2;
   --accent: #5aa9ff;
+  --good: #4cc38a;
+  --bad: #ff6b6b;
+  --warn: #f2b84b;
+  --line: #2f3846;
+  --fs: 16px;
   font-family: 'Heebo', system-ui, sans-serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --panel: #fff;
+  --panel2: #eef1f5;
+  --fg: #16191f;
+  --muted: #5b6574;
+  --accent: #1e6fd0;
+  --good: #16805a;
+  --bad: #c43d3d;
+  --warn: #9a6a00;
+  --line: #d5dbe3;
+}
+:root[data-size='small'] {
+  --fs: 14px;
+}
+:root[data-size='large'] {
+  --fs: 19px;
+}
+html {
+  font-size: var(--fs);
 }
 html,
 body,
 #root {
-  min-height: 100%;
+  min-block-size: 100%;
   margin: 0;
 }
 body {
   background: var(--bg);
   color: var(--fg);
+  line-height: 1.5;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+h1 {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
+  color: var(--muted);
 }
 .page {
   padding-inline: 1rem;
-  padding-block: 2rem;
+  padding-block: 1rem 5rem;
+  max-inline-size: 60rem;
+  margin-inline: auto;
 }
-h1 {
+.narrow {
+  max-inline-size: 34rem;
+}
+.shell {
+  min-block-size: 100vh;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.card.warn {
+  border-color: var(--warn);
+}
+.card.result {
+  border-color: var(--accent);
+}
+.card.locked {
+  opacity: 0.6;
+}
+.list {
+  list-style: none;
+  padding: 0;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.list.small {
+  font-size: 0.85rem;
+}
+.muted {
+  color: var(--muted);
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+.warn {
+  color: var(--warn);
+}
+.error {
+  color: var(--bad);
+}
+.btn {
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  background: var(--panel2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--accent);
+  color: #06121f;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn.big {
+  inline-size: 100%;
+}
+.btn.block {
+  inline-size: 100%;
+  text-align: start;
+  padding-block: 0.5rem;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn:focus-visible,
+.link:focus-visible,
+.tabbar button:focus-visible {
+  outline: 3px solid var(--warn);
+  outline-offset: 2px;
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-align: start;
+  min-block-size: 32px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: start;
+  inline-size: 100%;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.choice.row {
+  flex-direction: row;
+}
+.choice.sel {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+input,
+select {
+  font: inherit;
+  min-block-size: 44px;
+  padding-inline: 0.5rem;
+  background: var(--panel2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  inline-size: 100%;
+}
+input[type='radio'],
+input[type='checkbox'] {
+  inline-size: auto;
+  min-block-size: 0;
+}
+input[type='range'] {
+  padding: 0;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+label.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+.grid dd {
+  margin: 0;
+  text-align: end;
+}
+dt {
+  color: var(--muted);
+}
+.chip {
+  background: var(--panel2);
+  border-radius: 1rem;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.85rem;
+}
+.dot {
+  display: inline-block;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  margin-inline-end: 0.3rem;
+}
+.track {
+  block-size: 0.5rem;
+  background: var(--panel2);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.fill {
+  block-size: 100%;
+}
+.seg {
+  display: flex;
+  gap: 0.25rem;
+}
+.seg button {
+  flex: 1;
+  min-block-size: 44px;
+  background: var(--panel2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.seg .on {
+  background: var(--accent);
+  color: #06121f;
+}
+.tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  background: var(--panel);
+  border-block-start: 1px solid var(--line);
+  z-index: 5;
+}
+.tabbar button {
+  flex: 1;
+  min-block-size: 56px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.tabbar .on {
   color: var(--accent);
   font-weight: 700;
+}
+.sticky {
+  position: sticky;
+  inset-block-end: 0;
+  background: var(--bg);
+  padding-block: 0.5rem;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+}
+.modal {
+  background: var(--panel);
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  max-block-size: 92vh;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 1rem 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.row.you {
+  color: var(--accent);
+  font-weight: 700;
+}
+.hemi {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+}
+@media (min-width: 700px) {
+  .overlay {
+    align-items: center;
+  }
+  .modal {
+    border-radius: 1rem;
+  }
 }

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "tel_aviv",
+    "name": "תל אביב",
+    "region": "center",
+    "mix": {
+      "secular_center": 0.45,
+      "secular_left": 0.2,
+      "secular_right": 0.1,
+      "young_first_time": 0.1,
+      "russian_speaking": 0.05,
+      "traditional_periphery": 0.1
+    }
+  },
+  {
+    "id": "jerusalem",
+    "name": "ירושלים",
+    "region": "jerusalem",
+    "mix": {
+      "haredi_ashkenazi": 0.2,
+      "religious_zionist": 0.2,
+      "secular_center": 0.15,
+      "traditional_periphery": 0.15,
+      "haredi_sephardi": 0.1,
+      "arab_religious": 0.1,
+      "young_first_time": 0.1
+    }
+  },
+  {
+    "id": "haifa",
+    "name": "חיפה",
+    "region": "north",
+    "mix": {
+      "secular_center": 0.25,
+      "russian_speaking": 0.2,
+      "secular_left": 0.15,
+      "arab_secular": 0.15,
+      "traditional_periphery": 0.15,
+      "young_first_time": 0.1
+    }
+  },
+  {
+    "id": "beer_sheva",
+    "name": "באר שבע",
+    "region": "south",
+    "mix": {
+      "traditional_periphery": 0.3,
+      "russian_speaking": 0.2,
+      "secular_right": 0.15,
+      "young_first_time": 0.15,
+      "secular_center": 0.1,
+      "religious_zionist": 0.1
+    }
+  },
+  {
+    "id": "ashdod",
+    "name": "אשדוד",
+    "region": "south",
+    "mix": {
+      "traditional_periphery": 0.3,
+      "russian_speaking": 0.2,
+      "haredi_sephardi": 0.15,
+      "secular_right": 0.15,
+      "religious_zionist": 0.1,
+      "young_first_time": 0.1
+    }
+  },
+  {
+    "id": "petah_tikva",
+    "name": "פתח תקווה",
+    "region": "center",
+    "mix": {
+      "secular_center": 0.25,
+      "traditional_periphery": 0.2,
+      "religious_zionist": 0.15,
+      "secular_right": 0.15,
+      "haredi_ashkenazi": 0.1,
+      "young_first_time": 0.15
+    }
+  },
+  {
+    "id": "kiryat_shmona",
+    "name": "קריית שמונה",
+    "region": "north",
+    "mix": {
+      "traditional_periphery": 0.45,
+      "russian_speaking": 0.2,
+      "secular_right": 0.15,
+      "kibbutz_moshav": 0.1,
+      "young_first_time": 0.1
+    }
+  },
+  {
+    "id": "netanya",
+    "name": "נתניה",
+    "region": "center",
+    "mix": {
+      "traditional_periphery": 0.25,
+      "russian_speaking": 0.25,
+      "secular_center": 0.2,
+      "secular_right": 0.15,
+      "young_first_time": 0.15
+    }
+  }
+]
