@@ -124,3 +124,31 @@ export type FnCall = z.infer<typeof fnCall>;
 
 export const loyaltySchema = z.record(z.string(), z.record(z.string(), z.number()));
 export type LoyaltyContent = z.infer<typeof loyaltySchema>;
+
+const axis100 = z.number().min(-100).max(100);
+export const scenarioSchema = z.object({
+  id: z.string(),
+  nameHe: z.string(),
+  source: z.string(),
+  verified: z.boolean(),
+  axes: z.array(z.string()),
+  parties: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      shortName: z.string(),
+      color: z.string(),
+      leader: z.object({ name: z.string(), role: z.string(), gender: z.enum(['m', 'f']), collective: z.boolean() }),
+      kind: z.enum(['party', 'joint_list', 'faction']),
+      bloc: z.string(),
+      seats26: z.number().int().min(0),
+      ideology: z.record(z.string(), axis100),
+      coreSegments: z.array(z.string()),
+      partners: z.array(z.string()),
+      rivals: z.array(z.string()),
+    }),
+  ),
+  historical: z.array(z.object({ key: z.string(), name: z.string(), note: z.string(), foundedYear: z.number().nullable(), endedYear: z.number().nullable() })),
+  notes: z.array(z.string()),
+});
+export type ScenarioContent = z.infer<typeof scenarioSchema>;
