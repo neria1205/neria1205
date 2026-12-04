@@ -1,0 +1,216 @@
+{
+  "portfolios": [
+    {
+      "id": "defense",
+      "nameHe": "הביטחון",
+      "weight": 10,
+      "axes": {
+        "security": 1
+      },
+      "segments": []
+    },
+    {
+      "id": "finance",
+      "nameHe": "האוצר",
+      "weight": 10,
+      "axes": {
+        "economy": 1
+      },
+      "segments": []
+    },
+    {
+      "id": "foreign",
+      "nameHe": "החוץ",
+      "weight": 8,
+      "axes": {
+        "diplomatic": 1
+      },
+      "segments": []
+    },
+    {
+      "id": "justice",
+      "nameHe": "המשפטים",
+      "weight": 7,
+      "axes": {
+        "liberal": 1,
+        "diplomatic": 0.5
+      },
+      "segments": []
+    },
+    {
+      "id": "interior",
+      "nameHe": "הפנים",
+      "weight": 6,
+      "axes": {
+        "religion": 0.7,
+        "periphery": 0.5
+      },
+      "segments": ["haredi_sephardi", "haredi_ashkenazi"]
+    },
+    {
+      "id": "national_security",
+      "nameHe": "הביטחון הלאומי",
+      "weight": 6,
+      "axes": {
+        "security": 1,
+        "nationalism": 0.8
+      },
+      "segments": []
+    },
+    {
+      "id": "education",
+      "nameHe": "החינוך",
+      "weight": 5,
+      "axes": {
+        "religion": 0.6,
+        "liberal": 0.6
+      },
+      "segments": []
+    },
+    {
+      "id": "health",
+      "nameHe": "הבריאות",
+      "weight": 5,
+      "axes": {
+        "periphery": 0.6
+      },
+      "segments": []
+    },
+    {
+      "id": "economy",
+      "nameHe": "הכלכלה",
+      "weight": 5,
+      "axes": {
+        "economy": 0.8
+      },
+      "segments": []
+    },
+    {
+      "id": "transport",
+      "nameHe": "התחבורה",
+      "weight": 3,
+      "axes": {
+        "periphery": 0.7
+      },
+      "segments": []
+    },
+    {
+      "id": "energy",
+      "nameHe": "האנרגיה",
+      "weight": 3,
+      "axes": {
+        "economy": 0.6
+      },
+      "segments": []
+    },
+    {
+      "id": "culture_sport",
+      "nameHe": "התרבות והספורט",
+      "weight": 2,
+      "axes": {
+        "liberal": 0.8
+      },
+      "segments": []
+    },
+    {
+      "id": "religions",
+      "nameHe": "הדתות",
+      "weight": 3,
+      "axes": {
+        "religion": 1
+      },
+      "segments": ["haredi_sephardi", "haredi_ashkenazi", "religious_zionist"]
+    },
+    {
+      "id": "welfare",
+      "nameHe": "הרווחה",
+      "weight": 3,
+      "axes": {
+        "economy": 0.9,
+        "periphery": 0.6
+      },
+      "segments": ["haredi_sephardi", "haredi_ashkenazi", "arab_religious", "arab_secular"]
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "defense_budget",
+      "nameHe": "הגדלת תקציב הביטחון",
+      "axes": {
+        "security": 1
+      }
+    },
+    {
+      "id": "welfare_expansion",
+      "nameHe": "הרחבת תקציבי הרווחה",
+      "axes": {
+        "economy": -1,
+        "periphery": 0.5
+      }
+    },
+    {
+      "id": "judicial_reform",
+      "nameHe": "רפורמה בסמכויות בתי המשפט",
+      "axes": {
+        "liberal": 0.8,
+        "diplomatic": 0.6
+      }
+    },
+    {
+      "id": "equal_burden",
+      "nameHe": "שוויון בנטל השירות",
+      "axes": {
+        "religion": -1,
+        "liberal": -0.5
+      }
+    },
+    {
+      "id": "periphery_plan",
+      "nameHe": "תוכנית לפריפריה",
+      "axes": {
+        "periphery": 1,
+        "economy": -0.3
+      }
+    },
+    {
+      "id": "cost_of_living",
+      "nameHe": "הורדת יוקר המחיה",
+      "axes": {
+        "economy": -0.4,
+        "periphery": 0.3
+      }
+    },
+    {
+      "id": "diplomatic_track",
+      "nameHe": "מהלך מדיני אזורי",
+      "axes": {
+        "diplomatic": -1,
+        "security": -0.5
+      }
+    },
+    {
+      "id": "status_quo",
+      "nameHe": "שימור הסטטוס קוו בדת ומדינה",
+      "axes": {
+        "religion": 0.8,
+        "liberal": 0.5
+      }
+    },
+    {
+      "id": "market_reforms",
+      "nameHe": "רפורמות שוק",
+      "axes": {
+        "economy": 1
+      }
+    },
+    {
+      "id": "civil_marriage",
+      "nameHe": "נישואים אזרחיים",
+      "axes": {
+        "religion": -1,
+        "liberal": -1
+      }
+    }
+  ],
+  "axes": ["diplomatic", "liberal", "religion", "economy", "periphery", "security", "nationalism"]
+}
