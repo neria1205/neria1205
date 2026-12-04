@@ -97,10 +97,12 @@ export function Parliament({
   book,
   hasMine,
   onBack,
+  onCoalition,
 }: {
   book: Book;
   hasMine: boolean;
   onBack?: () => void;
+  onCoalition?: () => void;
 }) {
   const [seg, setSeg] = useState<Seg>('hemicycle');
   const [sel, setSel] = useState<string | undefined>(undefined);
@@ -125,6 +127,11 @@ export function Parliament({
         {onBack && (
           <button className="btn" onClick={onBack}>
             {t('explorer.back')}
+          </button>
+        )}
+        {onCoalition && (
+          <button className="btn primary" onClick={onCoalition}>
+            {t('coal.open')}
           </button>
         )}
       </div>

@@ -25,3 +25,4 @@ export * from './actions/legal';
 export * from './save/save';
 export * from './save/sha256';
 export * from './save/explain';
+export * from './coalition/coalition';

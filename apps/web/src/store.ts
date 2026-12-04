@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   ACTIONS,
   type Command,
+  type CoalitionParty,
   type GameState,
   type Id,
   type PlayerConfig,
@@ -15,7 +16,7 @@ import {
 import { content } from '@ipg/content';
 import { AUTO_SLOTS, MANUAL_SLOTS, writeSlot, readSlot, exportFile, importText } from './persist';
 
-export type Screen = 'start' | 'create' | 'game' | 'summary' | 'explore';
+export type Screen = 'start' | 'create' | 'game' | 'summary' | 'explore' | 'coalition';
 export type Tab = 'dashboard' | 'actions' | 'people' | 'knesset' | 'more';
 export type MoreTab = 'polls' | 'news' | 'settings';
 export interface Settings {
@@ -58,6 +59,8 @@ interface Store {
   night: 'primaries' | 'election' | null;
   skipNote: string | null;
   actionPreset: { actionId: string; targetId?: string } | null;
+  coalitionParties: CoalitionParty[] | null;
+  openCoalition: (p: CoalitionParty[]) => void;
   go: (s: Screen) => void;
   setTab: (t: Tab) => void;
   setMore: (t: MoreTab) => void;
@@ -134,6 +137,8 @@ export const useStore = create<Store>((set, get) => ({
   night: null,
   skipNote: null,
   actionPreset: null,
+  coalitionParties: null,
+  openCoalition: (coalitionParties) => set({ coalitionParties, screen: 'coalition' }),
   go: (screen) => set({ screen }),
   setTab: (tab) => set({ tab, selectedChar: null }),
   setMore: (moreTab) => set({ moreTab }),

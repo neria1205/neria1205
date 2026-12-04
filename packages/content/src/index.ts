@@ -8,9 +8,11 @@ import eventsRaw from './data/events.json';
 import headlinesRaw from './data/headlines.json';
 import loyaltyRaw from './data/loyalty.json';
 import israel2026Raw from './data/scenario_israel2026.json';
+import coalitionRaw from './data/coalition.json';
 import { buildIsraelPack, type Pack, type ScenarioId } from './packs';
 import {
   characterSchema,
+  coalitionDataSchema,
   citySchema,
   eventSchema,
   headlinesSchema,
@@ -33,6 +35,7 @@ export const content = {
   events: z.array(eventSchema).parse(eventsRaw),
   headlines: headlinesSchema.parse(headlinesRaw),
   loyalty: loyaltySchema.parse(loyaltyRaw),
+  coalition: coalitionDataSchema.parse(coalitionRaw),
   scenarios: { israel2026: scenarioSchema.parse(israel2026Raw) },
 };
 export type Content = typeof content;

@@ -165,3 +165,20 @@ export const scenarioSchema = z.object({
   notes: z.array(z.string()),
 });
 export type ScenarioContent = z.infer<typeof scenarioSchema>;
+
+export const coalitionDataSchema = z.object({
+  axes: z.array(z.string()),
+  portfolios: z.array(
+    z.object({
+      id: z.string(),
+      nameHe: z.string(),
+      weight: z.number(),
+      axes: z.record(z.string(), z.number()),
+      segments: z.array(z.string()),
+    }),
+  ),
+  guidelines: z.array(
+    z.object({ id: z.string(), nameHe: z.string(), axes: z.record(z.string(), z.number()) }),
+  ),
+});
+export type CoalitionData = z.infer<typeof coalitionDataSchema>;

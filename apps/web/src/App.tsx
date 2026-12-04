@@ -7,6 +7,8 @@ import { Dashboard } from './screens/Dashboard';
 import { Actions } from './screens/Actions';
 import { People } from './screens/People';
 import { Parliament } from './screens/Parliament';
+import { Coalition } from './screens/Coalition';
+import { partiesFromScenario } from '@ipg/engine';
 import { gameBook, scenarioBook } from './books';
 import { dateText, playerParty } from './selectors';
 import { useMemo } from 'react';
@@ -33,6 +35,17 @@ export function App() {
           book={scBook}
           hasMine={false}
           onBack={() => useStore.getState().go(state ? 'game' : 'start')}
+          onCoalition={() => useStore.getState().openCoalition(partiesFromScenario())}
+        />
+      </main>
+    );
+  if (screen === 'coalition')
+    return (
+      <main className="page">
+        <Coalition
+          parties={useStore.getState().coalitionParties ?? partiesFromScenario()}
+          title={t('explorer.israel2026')}
+          onBack={() => useStore.getState().go(state?.done ? 'summary' : 'explore')}
         />
       </main>
     );

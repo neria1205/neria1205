@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { useStore } from '../store';
 import { player } from '../selectors';
+import { partiesFromGame } from '@ipg/engine';
 
 export function Summary() {
   const s = useStore((x) => x.state)!;
@@ -71,6 +72,14 @@ export function Summary() {
         <button className="btn" onClick={doExport}>
           {t('summary.export')}
         </button>
+        {partiesFromGame(s) && (
+          <button
+            className="btn primary"
+            onClick={() => useStore.getState().openCoalition(partiesFromGame(s)!)}
+          >
+            {t('coal.open')}: {t('coal.fromGame')}
+          </button>
+        )}
       </div>
     </main>
   );
