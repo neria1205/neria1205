@@ -82,7 +82,8 @@
     "more": "עוד",
     "polls": "סקרים",
     "news": "חדשות",
-    "settings": "הגדרות"
+    "settings": "הגדרות",
+    "knesset": "כנסת ומפלגות"
   },
   "dash": {
     "date": "שבוע {week} · {month} {year}",
@@ -532,6 +533,88 @@
       "primaries_result": "תוצאות הפריימריז",
       "election_result": "ליל הבחירות",
       "event_resolved": "אירוע הוכרע"
+    }
+  },
+  "cc": {
+    "brand": "ישראל: המשחק הפוליטי",
+    "state": "מדינת ישראל · הכנסת",
+    "status": "משחק פעיל",
+    "statusDone": "המשחק הסתיים",
+    "settings": "הגדרות",
+    "alerts": "התראות",
+    "noAlerts": "אין התראות חדשות",
+    "menu": "תפריט ראשי",
+    "kpiSeats": "מנדטים (המפלגה שלך)",
+    "kpiSupport": "תמיכה בסקרים",
+    "kpiWeeks": "שבועות לבחירות",
+    "kpiEvents": "אירועים פעילים",
+    "kpiCoalition": "גוש קואליציה (נוכחי)",
+    "seatsChart": "התפתחות המנדטים בסקרים",
+    "noHistory": "עדיין אין מספיק סקרים לגרף",
+    "openEvents": "החלטות הממתינות",
+    "trend": "מגמה",
+    "up": "עולה",
+    "down": "יורדת",
+    "flat": "יציבה"
+  },
+  "explorer": {
+    "title": "כנסת ומפלגות",
+    "open": "סייר תרחיש",
+    "scenario": "תרחיש",
+    "israel2026": "ישראל 2026 — הכנסת ה-26",
+    "gameBook": "המשחק הנוכחי",
+    "back": "חזרה",
+    "hemicycle": "מליאה",
+    "parties": "מפלגות",
+    "table": "טבלה",
+    "mine": "המפלגה שלי",
+    "filterParty": "סינון לפי מפלגה",
+    "filterBloc": "סינון לפי גוש",
+    "allParties": "כל המפלגות",
+    "allBlocs": "כל הגושים",
+    "seatsTotal": "סך הכל {n} מושבים",
+    "seat": "מושב {n}",
+    "mkLine": "חבר/ת כנסת מס' {n} ברשימת {p}",
+    "leaderLine": "{n}, {r}",
+    "collective": "הנהגה משותפת",
+    "bloc": {
+      "right_religious": "גוש ימין-דתי",
+      "center_opposition": "מרכז ואופוזיציה",
+      "arab": "מפלגות ערביות",
+      "game": "כל המפלגות"
+    },
+    "source": "מקור הנתונים",
+    "unverified": "טרם אומת מול מקור רשמי",
+    "assumption": "ערכי אידיאולוגיה וגושים הם הערכות משחקיות גנריות וניתנות לעריכה",
+    "chart": "מפת אידיאולוגיה",
+    "axisX": "ציר אופקי",
+    "axisY": "ציר אנכי",
+    "pickParty": "בחרו מפלגה או מושב לפרטים",
+    "partners": "שותפים אפשריים",
+    "rivals": "יריבים",
+    "core": "קהל מצביעים מרכזי",
+    "leader": "מנהיג",
+    "seats": "מנדטים",
+    "power": "מדד כוח פוליטי",
+    "history": "מפלגות היסטוריות",
+    "historicalNote": "{n} · {note}",
+    "voters": "מצביעים מרכזיים",
+    "kind": {
+      "party": "מפלגה",
+      "joint_list": "רשימה משותפת",
+      "faction": "סיעה"
+    },
+    "axis": {
+      "diplomatic": "מדיני: שמאל ← ימין",
+      "liberal": "ערכי: ליברלי ← שמרני",
+      "religion": "דת: חילוני ← דתי",
+      "economy": "כלכלה: סוציאלית ← שוק",
+      "periphery": "בסיס: מרכז ← פריפריה",
+      "security": "ביטחון: יוני ← ניצי",
+      "nationalism": "זהות: גלובלי ← לאומי",
+      "economyGame": "כלכלה",
+      "religionState": "דת ומדינה",
+      "judiciary": "מערכת משפט"
     }
   }
 }

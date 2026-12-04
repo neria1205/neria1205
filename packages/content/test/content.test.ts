@@ -20,7 +20,8 @@ describe('content', () => {
     expect(sc.parties.reduce((a, p) => a + p.seats26, 0)).toBe(120);
     const keys = new Set(sc.parties.map((p) => p.key));
     for (const p of sc.parties) {
-      for (const k of [...p.partners, ...p.rivals]) expect(keys.has(k), `${p.key}->${k}`).toBe(true);
+      for (const k of [...p.partners, ...p.rivals])
+        expect(keys.has(k), `${p.key}->${k}`).toBe(true);
       expect(Object.keys(p.ideology).sort()).toEqual([...sc.axes].sort());
       expect(p.seats26).toBeGreaterThanOrEqual(4);
     }

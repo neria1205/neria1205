@@ -138,7 +138,12 @@ export const scenarioSchema = z.object({
       name: z.string(),
       shortName: z.string(),
       color: z.string(),
-      leader: z.object({ name: z.string(), role: z.string(), gender: z.enum(['m', 'f']), collective: z.boolean() }),
+      leader: z.object({
+        name: z.string(),
+        role: z.string(),
+        gender: z.enum(['m', 'f']),
+        collective: z.boolean(),
+      }),
       kind: z.enum(['party', 'joint_list', 'faction']),
       bloc: z.string(),
       seats26: z.number().int().min(0),
@@ -148,7 +153,15 @@ export const scenarioSchema = z.object({
       rivals: z.array(z.string()),
     }),
   ),
-  historical: z.array(z.object({ key: z.string(), name: z.string(), note: z.string(), foundedYear: z.number().nullable(), endedYear: z.number().nullable() })),
+  historical: z.array(
+    z.object({
+      key: z.string(),
+      name: z.string(),
+      note: z.string(),
+      foundedYear: z.number().nullable(),
+      endedYear: z.number().nullable(),
+    }),
+  ),
   notes: z.array(z.string()),
 });
 export type ScenarioContent = z.infer<typeof scenarioSchema>;

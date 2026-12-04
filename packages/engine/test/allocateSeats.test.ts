@@ -60,6 +60,13 @@ describe('allocateSeats golden (SPEC §9)', () => {
   });
 });
 
+describe('allocateSeats degenerate input', () => {
+  it('regression: floored quota over-allocation still sums to 120', () => {
+    const res = allocateSeats({ votes: { A: 104, B: 17 }, agreements: [], law });
+    expect(Object.values(res.seats).reduce((a, b) => a + b, 0)).toBe(120);
+  });
+});
+
 describe('allocateSeats properties', () => {
   const arb = fc.array(fc.integer({ min: 0, max: 900000 }), { minLength: 2, maxLength: 12 });
   it('sums to 120, below-threshold gets 0, matches d’Hondt without agreements', () => {

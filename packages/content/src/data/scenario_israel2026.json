@@ -1,516 +1,397 @@
 {
- "id": "israel2026",
- "nameHe": "ישראל 2026 — הכנסת ה-26",
- "source": "הודעת המשתמש 2026-12-04; לא אומת מול מקור רשמי (TODO_VERIFY)",
- "verified": false,
- "axes": [
-  "diplomatic",
-  "liberal",
-  "religion",
-  "economy",
-  "periphery",
-  "security",
-  "nationalism"
- ],
- "parties": [
-  {
-   "key": "likud",
-   "name": "הליכוד",
-   "shortName": "הליכוד",
-   "color": "#1f6fd1",
-   "leader": {
-    "name": "בנימין נתניהו",
-    "role": "יו\"ר הליכוד",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "right_religious",
-   "seats26": 27,
-   "ideology": {
-    "diplomatic": 70,
-    "liberal": 45,
-    "religion": 30,
-    "economy": 55,
-    "periphery": 40,
-    "security": 70,
-    "nationalism": 65
-   },
-   "coreSegments": [
-    "traditional_periphery",
-    "secular_right",
-    "russian_speaking"
-   ],
-   "partners": [
-    "shas",
-    "utj",
-    "otzma",
-    "rz"
-   ],
-   "rivals": [
-    "yashar",
-    "democrats",
-    "together"
-   ]
-  },
-  {
-   "key": "yashar",
-   "name": "ישר!",
-   "shortName": "ישר!",
-   "color": "#1fb5a8",
-   "leader": {
-    "name": "גדי איזנקוט",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "center_opposition",
-   "seats26": 21,
-   "ideology": {
-    "diplomatic": 0,
-    "liberal": -10,
-    "religion": -30,
-    "economy": 10,
-    "periphery": -10,
-    "security": 35,
-    "nationalism": 15
-   },
-   "coreSegments": [
-    "secular_center",
-    "kibbutz_moshav",
-    "young_first_time"
-   ],
-   "partners": [
-    "together",
-    "democrats",
-    "yisrael_beiteinu"
-   ],
-   "rivals": [
-    "likud",
-    "otzma"
-   ]
-  },
-  {
-   "key": "together",
-   "name": "ביחד",
-   "shortName": "ביחד",
-   "color": "#f08a24",
-   "leader": {
-    "name": "נפתלי בנט",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "center_opposition",
-   "seats26": 12,
-   "ideology": {
-    "diplomatic": 55,
-    "liberal": 15,
-    "religion": 10,
-    "economy": 45,
-    "periphery": -5,
-    "security": 60,
-    "nationalism": 45
-   },
-   "coreSegments": [
-    "secular_center",
-    "secular_right",
-    "religious_zionist"
-   ],
-   "partners": [
-    "yashar",
-    "yisrael_beiteinu",
-    "likud"
-   ],
-   "rivals": [
-    "democrats",
-    "otzma"
-   ]
-  },
-  {
-   "key": "joint_list",
-   "name": "הרשימה המשותפת",
-   "shortName": "המשותפת",
-   "color": "#2e9e5b",
-   "leader": {
-    "name": "הנהגה משותפת",
-    "role": "הנהגה משותפת של הרשימה",
-    "gender": "m",
-    "collective": true
-   },
-   "kind": "joint_list",
-   "bloc": "arab",
-   "seats26": 11,
-   "ideology": {
-    "diplomatic": -85,
-    "liberal": -35,
-    "religion": -25,
-    "economy": -60,
-    "periphery": 50,
-    "security": -80,
-    "nationalism": -60
-   },
-   "coreSegments": [
-    "arab_secular",
-    "arab_religious"
-   ],
-   "partners": [
-    "democrats",
-    "raam"
-   ],
-   "rivals": [
-    "otzma",
-    "rz",
-    "likud"
-   ]
-  },
-  {
-   "key": "democrats",
-   "name": "הדמוקרטים",
-   "shortName": "הדמוקרטים",
-   "color": "#d6403a",
-   "leader": {
-    "name": "יאיר גולן",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "center_opposition",
-   "seats26": 8,
-   "ideology": {
-    "diplomatic": -70,
-    "liberal": -75,
-    "religion": -70,
-    "economy": -55,
-    "periphery": -20,
-    "security": -55,
-    "nationalism": -55
-   },
-   "coreSegments": [
-    "secular_left",
-    "kibbutz_moshav",
-    "young_first_time"
-   ],
-   "partners": [
-    "yashar",
-    "joint_list"
-   ],
-   "rivals": [
-    "likud",
-    "rz",
-    "otzma"
-   ]
-  },
-  {
-   "key": "raam",
-   "name": "רע\"ם",
-   "shortName": "רע\"ם",
-   "color": "#4aa36a",
-   "leader": {
-    "name": "מנסור עבאס",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "arab",
-   "seats26": 8,
-   "ideology": {
-    "diplomatic": -20,
-    "liberal": 55,
-    "religion": 55,
-    "economy": -30,
-    "periphery": 60,
-    "security": -35,
-    "nationalism": -20
-   },
-   "coreSegments": [
-    "arab_religious"
-   ],
-   "partners": [
-    "yashar",
-    "together",
-    "likud"
-   ],
-   "rivals": [
-    "otzma",
-    "rz"
-   ]
-  },
-  {
-   "key": "yisrael_beiteinu",
-   "name": "ישראל ביתנו",
-   "shortName": "ישראל ביתנו",
-   "color": "#27a6d9",
-   "leader": {
-    "name": "אביגדור ליברמן",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "center_opposition",
-   "seats26": 7,
-   "ideology": {
-    "diplomatic": 45,
-    "liberal": -60,
-    "religion": -80,
-    "economy": 35,
-    "periphery": 10,
-    "security": 65,
-    "nationalism": 50
-   },
-   "coreSegments": [
-    "russian_speaking",
-    "secular_right"
-   ],
-   "partners": [
-    "together",
-    "yashar"
-   ],
-   "rivals": [
-    "utj",
-    "shas",
-    "raam"
-   ]
-  },
-  {
-   "key": "otzma",
-   "name": "עוצמה יהודית",
-   "shortName": "עוצמה יהודית",
-   "color": "#7b3fa0",
-   "leader": {
-    "name": "איתמר בן גביר",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "right_religious",
-   "seats26": 7,
-   "ideology": {
-    "diplomatic": 95,
-    "liberal": 60,
-    "religion": 35,
-    "economy": 10,
-    "periphery": 55,
-    "security": 95,
-    "nationalism": 95
-   },
-   "coreSegments": [
-    "traditional_periphery",
-    "religious_zionist"
-   ],
-   "partners": [
-    "likud",
-    "rz"
-   ],
-   "rivals": [
-    "yashar",
-    "democrats",
-    "joint_list"
-   ]
-  },
-  {
-   "key": "utj",
-   "name": "יהדות התורה",
-   "shortName": "יהדות התורה",
-   "color": "#6b7b8c",
-   "leader": {
-    "name": "הנהגה חרדית אשכנזית",
-    "role": "הנהגה משותפת",
-    "gender": "m",
-    "collective": true
-   },
-   "kind": "party",
-   "bloc": "right_religious",
-   "seats26": 7,
-   "ideology": {
-    "diplomatic": 25,
-    "liberal": 85,
-    "religion": 100,
-    "economy": -30,
-    "periphery": 40,
-    "security": 20,
-    "nationalism": 20
-   },
-   "coreSegments": [
-    "haredi_ashkenazi"
-   ],
-   "partners": [
-    "likud",
-    "shas"
-   ],
-   "rivals": [
-    "yisrael_beiteinu",
-    "democrats"
-   ]
-  },
-  {
-   "key": "shas",
-   "name": "ש\"ס",
-   "shortName": "ש\"ס",
-   "color": "#2f6b4f",
-   "leader": {
-    "name": "אריה דרעי",
-    "role": "יו\"ר ש\"ס",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "right_religious",
-   "seats26": 6,
-   "ideology": {
-    "diplomatic": 20,
-    "liberal": 55,
-    "religion": 85,
-    "economy": -25,
-    "periphery": 70,
-    "security": 25,
-    "nationalism": 30
-   },
-   "coreSegments": [
-    "haredi_sephardi",
-    "traditional_periphery"
-   ],
-   "partners": [
-    "likud",
-    "utj"
-   ],
-   "rivals": [
-    "yisrael_beiteinu",
-    "democrats"
-   ]
-  },
-  {
-   "key": "rz",
-   "name": "הציונות הדתית וזֵהוּת",
-   "shortName": "הציונות הדתית",
-   "color": "#a2622b",
-   "leader": {
-    "name": "בצלאל סמוטריץ'",
-    "role": "יו\"ר המפלגה",
-    "gender": "m",
-    "collective": false
-   },
-   "kind": "party",
-   "bloc": "right_religious",
-   "seats26": 6,
-   "ideology": {
-    "diplomatic": 95,
-    "liberal": 75,
-    "religion": 80,
-    "economy": 40,
-    "periphery": 30,
-    "security": 90,
-    "nationalism": 85
-   },
-   "coreSegments": [
-    "religious_zionist"
-   ],
-   "partners": [
-    "likud",
-    "otzma"
-   ],
-   "rivals": [
-    "yashar",
-    "democrats",
-    "joint_list"
-   ]
-  }
- ],
- "historical": [
-  {
-   "key": "yesh_atid",
-   "name": "יש עתיד",
-   "note": "פעילה/היסטורית",
-   "foundedYear": 2012,
-   "endedYear": null
-  },
-  {
-   "key": "blue_white",
-   "name": "כחול לבן",
-   "note": "היסטורית",
-   "foundedYear": 2019,
-   "endedYear": null
-  },
-  {
-   "key": "labor",
-   "name": "העבודה",
-   "note": "פעילה/היסטורית",
-   "foundedYear": null,
-   "endedYear": null
-  },
-  {
-   "key": "meretz",
-   "name": "מרצ",
-   "note": "פעילה/היסטורית",
-   "foundedYear": null,
-   "endedYear": null
-  },
-  {
-   "key": "new_hope",
-   "name": "תקווה חדשה",
-   "note": "היסטורית",
-   "foundedYear": 2021,
-   "endedYear": null
-  },
-  {
-   "key": "kulanu",
-   "name": "כולנו",
-   "note": "היסטורית",
-   "foundedYear": 2014,
-   "endedYear": null
-  },
-  {
-   "key": "kadima",
-   "name": "קדימה",
-   "note": "היסטורית",
-   "foundedYear": 2005,
-   "endedYear": null
-  },
-  {
-   "key": "shinui",
-   "name": "שינוי",
-   "note": "היסטורית",
-   "foundedYear": null,
-   "endedYear": null
-  },
-  {
-   "key": "mafdal",
-   "name": "מפד\"ל",
-   "note": "היסטורית",
-   "foundedYear": null,
-   "endedYear": null
-  },
-  {
-   "key": "mapam",
-   "name": "מפ\"ם",
-   "note": "התמזגה במרצ ב-1992",
-   "foundedYear": null,
-   "endedYear": 1992
-  },
-  {
-   "key": "mapai",
-   "name": "מפא\"י",
-   "note": "התמזגה בעבודה ב-1968",
-   "foundedYear": null,
-   "endedYear": 1968
-  },
-  {
-   "key": "herut",
-   "name": "חירות",
-   "note": "התמזגה בליכוד ב-1973",
-   "foundedYear": null,
-   "endedYear": 1973
-  }
- ],
- "notes": [
-  "אחוז החסימה והקצאת מנדטים לפי lawAt; חבילה זו נותנת מנדטים בלבד.",
-  "ערכי האידיאולוגיה, הגושים, השותפים והיריבים הם הערכות משחקיות גנריות וניתנות לעריכה.",
-  "הרשימה המשותפת מוצגת כרשימה אחת; הרכב המפלגות בתוכה TODO_VERIFY."
- ]
+  "id": "israel2026",
+  "nameHe": "ישראל 2026 — הכנסת ה-26",
+  "source": "הודעת המשתמש 2026-12-04; לא אומת מול מקור רשמי (TODO_VERIFY)",
+  "verified": false,
+  "axes": ["diplomatic", "liberal", "religion", "economy", "periphery", "security", "nationalism"],
+  "parties": [
+    {
+      "key": "likud",
+      "name": "הליכוד",
+      "shortName": "הליכוד",
+      "color": "#1f6fd1",
+      "leader": {
+        "name": "בנימין נתניהו",
+        "role": "יו\"ר הליכוד",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "right_religious",
+      "seats26": 27,
+      "ideology": {
+        "diplomatic": 70,
+        "liberal": 45,
+        "religion": 30,
+        "economy": 55,
+        "periphery": 40,
+        "security": 70,
+        "nationalism": 65
+      },
+      "coreSegments": ["traditional_periphery", "secular_right", "russian_speaking"],
+      "partners": ["shas", "utj", "otzma", "rz"],
+      "rivals": ["yashar", "democrats", "together"]
+    },
+    {
+      "key": "yashar",
+      "name": "ישר!",
+      "shortName": "ישר!",
+      "color": "#1fb5a8",
+      "leader": {
+        "name": "גדי איזנקוט",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "center_opposition",
+      "seats26": 21,
+      "ideology": {
+        "diplomatic": 0,
+        "liberal": -10,
+        "religion": -30,
+        "economy": 10,
+        "periphery": -10,
+        "security": 35,
+        "nationalism": 15
+      },
+      "coreSegments": ["secular_center", "kibbutz_moshav", "young_first_time"],
+      "partners": ["together", "democrats", "yisrael_beiteinu"],
+      "rivals": ["likud", "otzma"]
+    },
+    {
+      "key": "together",
+      "name": "ביחד",
+      "shortName": "ביחד",
+      "color": "#f08a24",
+      "leader": {
+        "name": "נפתלי בנט",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "center_opposition",
+      "seats26": 12,
+      "ideology": {
+        "diplomatic": 55,
+        "liberal": 15,
+        "religion": 10,
+        "economy": 45,
+        "periphery": -5,
+        "security": 60,
+        "nationalism": 45
+      },
+      "coreSegments": ["secular_center", "secular_right", "religious_zionist"],
+      "partners": ["yashar", "yisrael_beiteinu", "likud"],
+      "rivals": ["democrats", "otzma"]
+    },
+    {
+      "key": "joint_list",
+      "name": "הרשימה המשותפת",
+      "shortName": "המשותפת",
+      "color": "#2e9e5b",
+      "leader": {
+        "name": "הנהגה משותפת",
+        "role": "הנהגה משותפת של הרשימה",
+        "gender": "m",
+        "collective": true
+      },
+      "kind": "joint_list",
+      "bloc": "arab",
+      "seats26": 11,
+      "ideology": {
+        "diplomatic": -85,
+        "liberal": -35,
+        "religion": -25,
+        "economy": -60,
+        "periphery": 50,
+        "security": -80,
+        "nationalism": -60
+      },
+      "coreSegments": ["arab_secular", "arab_religious"],
+      "partners": ["democrats", "raam"],
+      "rivals": ["otzma", "rz", "likud"]
+    },
+    {
+      "key": "democrats",
+      "name": "הדמוקרטים",
+      "shortName": "הדמוקרטים",
+      "color": "#d6403a",
+      "leader": {
+        "name": "יאיר גולן",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "center_opposition",
+      "seats26": 8,
+      "ideology": {
+        "diplomatic": -70,
+        "liberal": -75,
+        "religion": -70,
+        "economy": -55,
+        "periphery": -20,
+        "security": -55,
+        "nationalism": -55
+      },
+      "coreSegments": ["secular_left", "kibbutz_moshav", "young_first_time"],
+      "partners": ["yashar", "joint_list"],
+      "rivals": ["likud", "rz", "otzma"]
+    },
+    {
+      "key": "raam",
+      "name": "רע\"ם",
+      "shortName": "רע\"ם",
+      "color": "#4aa36a",
+      "leader": {
+        "name": "מנסור עבאס",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "arab",
+      "seats26": 8,
+      "ideology": {
+        "diplomatic": -20,
+        "liberal": 55,
+        "religion": 55,
+        "economy": -30,
+        "periphery": 60,
+        "security": -35,
+        "nationalism": -20
+      },
+      "coreSegments": ["arab_religious"],
+      "partners": ["yashar", "together", "likud"],
+      "rivals": ["otzma", "rz"]
+    },
+    {
+      "key": "yisrael_beiteinu",
+      "name": "ישראל ביתנו",
+      "shortName": "ישראל ביתנו",
+      "color": "#27a6d9",
+      "leader": {
+        "name": "אביגדור ליברמן",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "center_opposition",
+      "seats26": 7,
+      "ideology": {
+        "diplomatic": 45,
+        "liberal": -60,
+        "religion": -80,
+        "economy": 35,
+        "periphery": 10,
+        "security": 65,
+        "nationalism": 50
+      },
+      "coreSegments": ["russian_speaking", "secular_right"],
+      "partners": ["together", "yashar"],
+      "rivals": ["utj", "shas", "raam"]
+    },
+    {
+      "key": "otzma",
+      "name": "עוצמה יהודית",
+      "shortName": "עוצמה יהודית",
+      "color": "#7b3fa0",
+      "leader": {
+        "name": "איתמר בן גביר",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "right_religious",
+      "seats26": 7,
+      "ideology": {
+        "diplomatic": 95,
+        "liberal": 60,
+        "religion": 35,
+        "economy": 10,
+        "periphery": 55,
+        "security": 95,
+        "nationalism": 95
+      },
+      "coreSegments": ["traditional_periphery", "religious_zionist"],
+      "partners": ["likud", "rz"],
+      "rivals": ["yashar", "democrats", "joint_list"]
+    },
+    {
+      "key": "utj",
+      "name": "יהדות התורה",
+      "shortName": "יהדות התורה",
+      "color": "#6b7b8c",
+      "leader": {
+        "name": "הנהגה חרדית אשכנזית",
+        "role": "הנהגה משותפת",
+        "gender": "m",
+        "collective": true
+      },
+      "kind": "party",
+      "bloc": "right_religious",
+      "seats26": 7,
+      "ideology": {
+        "diplomatic": 25,
+        "liberal": 85,
+        "religion": 100,
+        "economy": -30,
+        "periphery": 40,
+        "security": 20,
+        "nationalism": 20
+      },
+      "coreSegments": ["haredi_ashkenazi"],
+      "partners": ["likud", "shas"],
+      "rivals": ["yisrael_beiteinu", "democrats"]
+    },
+    {
+      "key": "shas",
+      "name": "ש\"ס",
+      "shortName": "ש\"ס",
+      "color": "#2f6b4f",
+      "leader": {
+        "name": "אריה דרעי",
+        "role": "יו\"ר ש\"ס",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "right_religious",
+      "seats26": 6,
+      "ideology": {
+        "diplomatic": 20,
+        "liberal": 55,
+        "religion": 85,
+        "economy": -25,
+        "periphery": 70,
+        "security": 25,
+        "nationalism": 30
+      },
+      "coreSegments": ["haredi_sephardi", "traditional_periphery"],
+      "partners": ["likud", "utj"],
+      "rivals": ["yisrael_beiteinu", "democrats"]
+    },
+    {
+      "key": "rz",
+      "name": "הציונות הדתית וזֵהוּת",
+      "shortName": "הציונות הדתית",
+      "color": "#a2622b",
+      "leader": {
+        "name": "בצלאל סמוטריץ'",
+        "role": "יו\"ר המפלגה",
+        "gender": "m",
+        "collective": false
+      },
+      "kind": "party",
+      "bloc": "right_religious",
+      "seats26": 6,
+      "ideology": {
+        "diplomatic": 95,
+        "liberal": 75,
+        "religion": 80,
+        "economy": 40,
+        "periphery": 30,
+        "security": 90,
+        "nationalism": 85
+      },
+      "coreSegments": ["religious_zionist"],
+      "partners": ["likud", "otzma"],
+      "rivals": ["yashar", "democrats", "joint_list"]
+    }
+  ],
+  "historical": [
+    {
+      "key": "yesh_atid",
+      "name": "יש עתיד",
+      "note": "פעילה/היסטורית",
+      "foundedYear": 2012,
+      "endedYear": null
+    },
+    {
+      "key": "blue_white",
+      "name": "כחול לבן",
+      "note": "היסטורית",
+      "foundedYear": 2019,
+      "endedYear": null
+    },
+    {
+      "key": "labor",
+      "name": "העבודה",
+      "note": "פעילה/היסטורית",
+      "foundedYear": null,
+      "endedYear": null
+    },
+    {
+      "key": "meretz",
+      "name": "מרצ",
+      "note": "פעילה/היסטורית",
+      "foundedYear": null,
+      "endedYear": null
+    },
+    {
+      "key": "new_hope",
+      "name": "תקווה חדשה",
+      "note": "היסטורית",
+      "foundedYear": 2021,
+      "endedYear": null
+    },
+    {
+      "key": "kulanu",
+      "name": "כולנו",
+      "note": "היסטורית",
+      "foundedYear": 2014,
+      "endedYear": null
+    },
+    {
+      "key": "kadima",
+      "name": "קדימה",
+      "note": "היסטורית",
+      "foundedYear": 2005,
+      "endedYear": null
+    },
+    {
+      "key": "shinui",
+      "name": "שינוי",
+      "note": "היסטורית",
+      "foundedYear": null,
+      "endedYear": null
+    },
+    {
+      "key": "mafdal",
+      "name": "מפד\"ל",
+      "note": "היסטורית",
+      "foundedYear": null,
+      "endedYear": null
+    },
+    {
+      "key": "mapam",
+      "name": "מפ\"ם",
+      "note": "התמזגה במרצ ב-1992",
+      "foundedYear": null,
+      "endedYear": 1992
+    },
+    {
+      "key": "mapai",
+      "name": "מפא\"י",
+      "note": "התמזגה בעבודה ב-1968",
+      "foundedYear": null,
+      "endedYear": 1968
+    },
+    {
+      "key": "herut",
+      "name": "חירות",
+      "note": "התמזגה בליכוד ב-1973",
+      "foundedYear": null,
+      "endedYear": 1973
+    }
+  ],
+  "notes": [
+    "אחוז החסימה והקצאת מנדטים לפי lawAt; חבילה זו נותנת מנדטים בלבד.",
+    "ערכי האידיאולוגיה, הגושים, השותפים והיריבים הם הערכות משחקיות גנריות וניתנות לעריכה.",
+    "הרשימה המשותפת מוצגת כרשימה אחת; הרכב המפלגות בתוכה TODO_VERIFY."
+  ]
 }

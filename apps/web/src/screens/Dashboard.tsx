@@ -1,4 +1,6 @@
 import { t, fmt, fmtPct } from '../i18n';
+import { LineChart } from '../components/Charts';
+import { useCountUp } from '../components/useCountUp';
 import { useStore } from '../store';
 import {
   dateText,
@@ -10,6 +12,27 @@ import {
   weeksToElection,
 } from '../selectors';
 
+function Kpi({
+  label,
+  value,
+  sub,
+  color,
+}: {
+  label: string;
+  value: number;
+  sub?: string | undefined;
+  color?: string | undefined;
+}) {
+  const v = useCountUp(value);
+  return (
+    <div className="kpi" style={color ? { borderInlineStartColor: color } : undefined}>
+      <span className="muted">{label}</span>
+      <strong>{fmt(v)}</strong>
+      {sub && <span className="muted small">{sub}</span>}
+    </div>
+  );
+}
+
 export function Dashboard() {
   const s = useStore((x) => x.state)!;
   const { endWeek, skip, setTab, skipNote, errorText } = useStore();
@@ -20,8 +43,59 @@ export function Dashboard() {
   const poll = lastPoll(s);
   const rec = Object.values(p.publicImage.recognition);
   const heads = s.news.slice(-4).reverse();
+  const weeks = [...new Set(s.polls.map((x) => x.week))].sort((a, b) => a - b).slice(-24);
+  const avgSeats = (id: string, w: number): number => {
+    const ps = s.polls.filter((x) => x.week === w);
+    return ps.reduce((a, x) => a + (x.seats[id] ?? 0), 0) / Math.max(1, ps.length);
+  };
+  const topIds = poll
+    ? Object.entries(poll.seats)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([id]) => id)
+    : [];
+  const series = topIds.map((id) => ({
+    key: id,
+    name: s.parties[id]?.shortName ?? '',
+    color: s.parties[id]?.color ?? '#888',
+    points: weeks.map((w) => avgSeats(id, w)),
+  }));
+  const mySeats = party && poll ? (poll.seats[party.id] ?? 0) : 0;
+  const myPct = party && poll ? (poll.results[party.id] ?? 0) * 100 : 0;
+  const prevPoll = s.polls.length > 1 ? s.polls[s.polls.length - 2] : undefined;
+  const trend =
+    party && poll && prevPoll ? (poll.seats[party.id] ?? 0) - (prevPoll.seats[party.id] ?? 0) : 0;
   return (
     <section className="stack">
+      <div className="kpis">
+        <Kpi
+          label={t('cc.kpiSeats')}
+          value={mySeats}
+          sub={`${t('cc.trend')}: ${trend > 0 ? t('cc.up') : trend < 0 ? t('cc.down') : t('cc.flat')}`}
+          color={party?.color}
+        />
+        <Kpi label={t('cc.kpiSupport')} value={myPct} sub="%" />
+        <Kpi label={t('cc.kpiWeeks')} value={weeksToElection(s)} />
+        <Kpi label={t('cc.kpiEvents')} value={pend} />
+      </div>
+      <div className="card chart-card">
+        <h2>{t('cc.seatsChart')}</h2>
+        {weeks.length >= 2 ? (
+          <>
+            <LineChart series={series} labels={weeks} />
+            <ul className="legend">
+              {series.map((x) => (
+                <li key={x.key}>
+                  <i className="dot" style={{ background: x.color }} />
+                  {x.name}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="muted">{t('cc.noHistory')}</p>
+        )}
+      </div>
       <div className="card">
         <div className="row">
           <strong>{p.name}</strong>

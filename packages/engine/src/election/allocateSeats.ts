@@ -57,6 +57,9 @@ export function allocateSeats(input: AllocateInput): AllocateResult {
   audit.quota = quota;
   const first: Record<Id, number> = {};
   for (const id of passed) first[id] = quota > 0 ? Math.floor((votes[id] ?? 0) / quota) : 0;
+  // Degenerate tiny electorates: a floored quota can over-allocate. Fall back to the exact rational quota (D-030).
+  if (passed.reduce((a, id) => a + (first[id] ?? 0), 0) > law.seats)
+    for (const id of passed) first[id] = Math.floor(((votes[id] ?? 0) * law.seats) / passedVotes);
   audit.firstAllocation = { ...first };
   audit.firstTotal = passed.reduce((s, id) => s + (first[id] ?? 0), 0);
 

@@ -15,8 +15,8 @@ import {
 import { content } from '@ipg/content';
 import { AUTO_SLOTS, MANUAL_SLOTS, writeSlot, readSlot, exportFile, importText } from './persist';
 
-export type Screen = 'start' | 'create' | 'game' | 'summary';
-export type Tab = 'dashboard' | 'actions' | 'people' | 'party' | 'more';
+export type Screen = 'start' | 'create' | 'game' | 'summary' | 'explore';
+export type Tab = 'dashboard' | 'actions' | 'people' | 'knesset' | 'more';
 export type MoreTab = 'polls' | 'news' | 'settings';
 export interface Settings {
   theme: 'dark' | 'light';

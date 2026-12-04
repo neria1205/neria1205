@@ -27,6 +27,9 @@ export function Start() {
       <button className="btn primary big" onClick={() => go('create')}>
         {t('start.newGame')}
       </button>
+      <button className="btn big" onClick={() => go('explore')}>
+        {t('explorer.open')}: {t('explorer.israel2026')}
+      </button>
       <h2>{t('start.load')}</h2>
       {used.length === 0 && <p className="muted">{t('start.noSaves')}</p>}
       <ul className="list">
