@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { content } from '@ipg/content';
+import { LineChart } from './Charts';
 import {
   getTemplate,
   optionChance,
@@ -192,6 +194,10 @@ function Hemicycle({
   );
 }
 
+const countedAt = (rec: ElectionRecord, stage: number, id: string): number =>
+  rec.countStages?.find((x) => x.pct === stage)?.votes[id] ??
+  Math.round(((rec.votes[id] ?? 0) * stage) / 100);
+
 function ElectionNight({
   rec,
   s,
@@ -220,7 +226,7 @@ function ElectionNight({
       </p>
       <ul className="list">
         {ids.slice(0, 14).map((id) => {
-          const v = Math.round(((rec.votes[id] ?? 0) * stage) / 100);
+          const v = countedAt(rec, stage, id);
           const pass = rec.passed.includes(id);
           return (
             <li key={id} className="row">
@@ -237,9 +243,25 @@ function ElectionNight({
           );
         })}
       </ul>
+      <h3>{t('election.progress')}</h3>
+      <LineChart
+        labels={[25, 50, 75, 100].filter((x) => x <= stage)}
+        series={ids.slice(0, 5).map((id) => ({
+          key: id,
+          name: s.parties[id]?.shortName ?? '',
+          color: s.parties[id]?.color ?? '#888',
+          points: [25, 50, 75, 100]
+            .filter((x) => x <= stage)
+            .map((x) => {
+              const tot = ids.reduce((a, k) => a + countedAt(rec, x, k), 0);
+              return (countedAt(rec, x, id) / Math.max(1, tot)) * 100;
+            }),
+        }))}
+      />
       {final && (
         <>
           <Hemicycle seats={rec.seats} order={seatOrder} s={s} />
+          <BlocBalance rec={rec} s={s} />
           <div className="card">
             {mySlot === undefined
               ? t('election.noList')
@@ -289,6 +311,55 @@ function ElectionNight({
         </button>
       )}
     </Modal>
+  );
+}
+
+function BlocBalance({ rec, s }: { rec: ElectionRecord; s: GameState }) {
+  const sc = content.scenarios.israel2026;
+  const blocOf = (key: string): string | undefined => sc.parties.find((p) => p.key === key)?.bloc;
+  const totals: Record<string, number> = {};
+  for (const [id, n] of Object.entries(rec.seats)) {
+    const b = blocOf(s.parties[id]?.key ?? '');
+    if (b) totals[b] = (totals[b] ?? 0) + n;
+  }
+  const entries = Object.entries(totals);
+  return (
+    <div className="card stack">
+      {entries.length > 0 && (
+        <>
+          <h3>{t('election.blocs')}</h3>
+          <ul className="list">
+            {entries.map(([b, n]) => (
+              <li key={b}>
+                <div className="row">
+                  <span>{t(`explorer.bloc.${b}`)}</span>
+                  <span>{t('ui.seatLine', { n })}</span>
+                </div>
+                <div className="track">
+                  <div
+                    className="fill"
+                    style={{ inlineSize: `${(n / 120) * 100}%`, background: 'var(--accent)' }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">{t('election.majorityLine')}</p>
+        </>
+      )}
+      <h3>{t('election.vsPrev')}</h3>
+      <ul className="list small">
+        {Object.entries(rec.seats)
+          .filter(([, n]) => n > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map(([id, n]) => (
+            <li key={id} className="row">
+              <span>{s.parties[id]?.shortName}</span>
+              <span>{fmtSigned(n - (s.parties[id]?.seatTarget ?? n))}</span>
+            </li>
+          ))}
+      </ul>
+    </div>
   );
 }
 

@@ -4,6 +4,7 @@ import { t, fmt, fmtPct } from '../i18n';
 import { useStore } from '../store';
 import { AUTO_SLOTS, MANUAL_SLOTS } from '../persist';
 import { lastPoll } from '../selectors';
+import { weekCheckpoints } from '../history';
 
 function Polls() {
   const s = useStore((x) => x.state)!;
@@ -135,6 +136,38 @@ function News() {
   );
 }
 
+function History() {
+  const { commands, rewind } = useStore();
+  const [pending, setPending] = useState<number | null>(null);
+  const weeks = weekCheckpoints(commands).slice(-20).reverse();
+  return (
+    <div className="stack">
+      <h3>{t('history.title')}</h3>
+      <p className="muted small">{t('history.hint')}</p>
+      <ul className="list small">
+        {weeks.map((w) => (
+          <li key={w.week} className="row">
+            <span>
+              {t('ui.weekLine', { n: w.week + 1 })}:{' '}
+              {w.labels.length ? w.labels.join(', ') : t('history.noActions')}
+            </span>
+            <button
+              className="btn"
+              onClick={() =>
+                pending === w.startIdx
+                  ? (rewind(w.startIdx), setPending(null))
+                  : setPending(w.startIdx)
+              }
+            >
+              {pending === w.startIdx ? t('history.confirm') : t('history.back')}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Settings() {
   const { settings, setSettings, saveManual, doExport, state, loadSlot } = useStore();
   const [saved, setSaved] = useState<number | null>(null);
@@ -237,6 +270,7 @@ function Settings() {
       <p className="muted">
         {t('settings.autoSaved')} ({AUTO_SLOTS.length})
       </p>
+      <History />
       <button className="btn" onClick={doExport}>
         {t('settings.exportFile')}
       </button>

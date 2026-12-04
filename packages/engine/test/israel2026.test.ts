@@ -85,3 +85,17 @@ describe('real-person safeguards (D-029)', () => {
     }
   });
 });
+
+describe('election night count stages', () => {
+  it('are monotone, deterministic and end exactly at the final votes', () => {
+    const a = play(3).elections['knesset']!;
+    const b = play(3).elections['knesset']!;
+    expect(a.countStages).toEqual(b.countStages);
+    const st = a.countStages!;
+    expect(st.map((x) => x.pct)).toEqual([25, 50, 75, 100]);
+    expect(st[3]!.votes).toEqual(a.votes);
+    for (let i = 1; i < st.length; i++)
+      for (const id of Object.keys(a.votes))
+        expect(st[i]!.votes[id]!).toBeGreaterThanOrEqual(st[i - 1]!.votes[id]!);
+  });
+});

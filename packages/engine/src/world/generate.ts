@@ -37,7 +37,7 @@ export interface PlayerConfig {
   createdAt?: string;
 }
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const SEGS = content.segments.map((s) => s.id as SegmentId);

@@ -30,6 +30,8 @@ export const migrations: Array<(p: SavePayload) => SavePayload> = [
     ...p,
     state: { ...p.state, schemaVersion: 2, meta: { ...p.state.meta, scenarioId: 'fictional' } },
   }),
+  // v2 -> v3: Knesset count stages are optional and absent in older saves; only the version changes.
+  (p) => ({ ...p, state: { ...p.state, schemaVersion: 3 } }),
 ];
 
 const obj = z.record(z.string(), z.unknown());

@@ -9,6 +9,7 @@ import {
   type SavePayload,
   type StepResult,
   createGame,
+  replay,
   step,
   BALANCE,
   legalActions,
@@ -78,6 +79,7 @@ interface Store {
   loadSlot: (slot: string) => Promise<boolean>;
   importFromText: (t: string) => Promise<boolean>;
   doExport: () => void;
+  rewind: (commandCount: number) => void;
   preset: (actionId: string, targetId?: string) => void;
 }
 
@@ -151,9 +153,10 @@ export const useStore = create<Store>((set, get) => ({
       tab: 'actions',
       selectedChar: null,
     }),
-  newGame: (cfg) =>
+  newGame: (base) => {
+    const cfg = { ...base, createdAt: new Date().toISOString() };
     set({
-      state: createGame({ ...cfg, createdAt: new Date().toISOString() }),
+      state: createGame(cfg),
       config: cfg,
       commands: [],
       screen: 'game',
@@ -161,7 +164,8 @@ export const useStore = create<Store>((set, get) => ({
       report: null,
       night: null,
       errorText: null,
-    }),
+    });
+  },
   dispatch: (cmd) => {
     const s = get().state;
     if (!s) return undefined;
@@ -367,6 +371,20 @@ export const useStore = create<Store>((set, get) => ({
       set({ errorText: (e as { reasonHe?: string }).reasonHe ?? String(e) });
       return false;
     }
+  },
+  rewind: (n) => {
+    const { config, commands } = get();
+    if (!config) return;
+    const kept = commands.slice(0, n);
+    set({
+      state: replay(config, kept),
+      commands: kept,
+      report: null,
+      night: null,
+      actionResult: null,
+      errorText: null,
+      screen: 'game',
+    });
   },
   doExport: () => {
     const { state, config, commands } = get();

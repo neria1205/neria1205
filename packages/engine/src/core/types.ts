@@ -320,6 +320,8 @@ export interface ElectionRecord {
   audit?: AllocationAudit;
   playerSlot?: number;
   forecast?: Record<Id, number>;
+  /** Knesset only: cumulative counted votes at 25/50/75/100% of ballot boxes (early boxes skew; the last stage equals `votes`). */
+  countStages?: Array<{ pct: number; votes: Record<Id, number> }>;
 }
 
 export interface GameEvent {

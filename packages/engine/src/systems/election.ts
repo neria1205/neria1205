@@ -305,6 +305,23 @@ export function electionNight(ctx: Ctx): void {
   for (const p of Object.values(s.parties).sort((a, b) => (a.id < b.id ? -1 : 1)))
     votes[p.id] = Math.max(1000, Math.round((votesF[p.id] ?? 0) * (1 + rng.normal(0, 0.012))));
   const valid = Object.values(votes).reduce((a, b) => a + b, 0);
+  const countRng = ctx.rng.fork('count');
+  const skew: Record<Id, number> = {};
+  for (const id of Object.keys(votes).sort()) skew[id] = countRng.normal(0, 0.08);
+  const countStages: NonNullable<ElectionRecord['countStages']> = [];
+  for (const pct of [25, 50, 75, 100]) {
+    const prev = countStages[countStages.length - 1]?.votes ?? {};
+    const sv: Record<Id, number> = {};
+    for (const id of Object.keys(votes).sort()) {
+      const f = pct / 100;
+      const raw =
+        pct === 100
+          ? (votes[id] ?? 0)
+          : Math.round((votes[id] ?? 0) * f * (1 + (skew[id] ?? 0) * (1 - f)));
+      sv[id] = Math.max(prev[id] ?? 0, Math.min(votes[id] ?? 0, raw));
+    }
+    countStages.push({ pct, votes: sv });
+  }
   const res = allocateSeats({ votes, agreements: surplusPairs(s), law });
   const lists: Record<Id, Id[]> = {};
   const elected: Id[] = [];
@@ -336,6 +353,7 @@ export function electionNight(ctx: Ctx): void {
     validVotes: valid,
     invalidVotes: Math.round(valid * BALANCE.voting.invalidShare),
     votes,
+    countStages,
     threshold: res.threshold,
     passed: res.passed,
     seats: res.seats,

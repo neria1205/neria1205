@@ -57,6 +57,24 @@ describe('migration v1 -> v2', () => {
     };
     const back = loadSave(file);
     expect(back.state.meta.scenarioId).toBe('fictional');
-    expect(back.state.schemaVersion).toBe(2);
+    expect(back.state.schemaVersion).toBe(3); // migrated through the whole chain
+  });
+});
+
+describe('migration v2 -> v3', () => {
+  it('loads a v2 payload (no countStages) and bumps the version', () => {
+    const c = defaultConfig(12);
+    const v2 = JSON.parse(JSON.stringify({ state: createGame(c), config: c, commands: [] }));
+    v2.state.schemaVersion = 2;
+    const payload = JSON.stringify(v2);
+    const back = loadSave({
+      format: 'ipg-save',
+      schemaVersion: 2,
+      savedAt: '2026-01-01T00:00:00Z',
+      checksum: sha256Hex(payload),
+      payload,
+    });
+    expect(back.state.schemaVersion).toBe(3);
+    expect(back.state.meta.scenarioId).toBe('fictional');
   });
 });
