@@ -27,6 +27,8 @@ export interface PlayerConfig {
   gender: 'm' | 'f';
   cityId: string;
   archetype: ArchetypeId;
+  /** Party key for archetypes that start inside a party (D-037). */
+  startPartyKey?: string;
   traits: [TraitId, TraitId];
   skillPoints: Partial<Record<SkillId, number>>;
   ideology: Record<Axis, number>;
@@ -565,6 +567,39 @@ export function createGame(cfg: PlayerConfig): GameState {
   }
   state.characters[pl.id] = pl;
   state.playerId = pl.id;
+  if (arch.start) {
+    const sp = Object.values(state.parties).find((x) => x.key === cfg.startPartyKey);
+    if (!sp) throw new Error(`archetype ${arch.id} requires a valid startPartyKey`);
+    if (sp.closed) throw new Error(`party ${sp.key} is closed to new members`);
+    const needsPrimaries = arch.start === 'branch_chair' || arch.start === 'central_committee';
+    if (needsPrimaries && sp.type !== 'primaries')
+      throw new Error(`${arch.start} requires a primaries party`);
+    pl.partyId = sp.id;
+    const kind =
+      arch.start === 'member'
+        ? sp.type === 'primaries'
+          ? 'member'
+          : 'branch_activist'
+        : arch.start;
+    if (arch.start === 'branch_chair') {
+      for (const c of Object.values(state.characters))
+        for (const p of c.positions)
+          if (
+            c !== pl &&
+            p.kind === 'branch_chair' &&
+            p.partyId === sp.id &&
+            p.branchCity === city.id &&
+            p.toWeek === undefined
+          )
+            p.toWeek = -1;
+    }
+    pl.positions.push({ kind, partyId: sp.id, branchCity: city.id, fromWeek: 0 });
+    const camp = sp.campIds.length ? state.camps[sp.campIds[0] as Id] : undefined;
+    if (camp && !pl.campId) {
+      pl.campId = camp.id;
+      camp.memberIds.push(pl.id);
+    }
+  }
 
   // Alon: the mirror of the player (peer) — party set at join time.
   for (const c of Object.values(state.characters)) if (c.name === 'אלון מזרחי') c.city = city.id;

@@ -35,7 +35,16 @@ export type ArchetypeId =
   | 'ex_journalist'
   | 'political_prince'
   | 'academic'
-  | 'local_activist';
+  | 'local_activist'
+  | 'branch_head'
+  | 'central_committee_member'
+  | 'party_adviser'
+  | 'parliamentary_assistant'
+  | 'youth_leader'
+  | 'spokesperson'
+  | 'commentator'
+  | 'businessperson'
+  | 'civil_servant';
 export type LoyaltyStyle = 'loyal' | 'transactional' | 'ideological';
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'simulation';
 export type ActionId =

@@ -10,7 +10,7 @@ import {
   type SkillId,
   type TraitId,
 } from '@ipg/engine';
-import { content } from '@ipg/content';
+import { content, getPack } from '@ipg/content';
 import { t } from '../i18n';
 import { useStore } from '../store';
 
@@ -34,6 +34,7 @@ export function Create() {
     religionState: 0,
     judiciary: 0,
   });
+  const [startParty, setStartParty] = useState('');
   const [diff, setDiff] = useState<Difficulty>('normal');
   const [scenario, setScenario] = useState<'fictional' | 'israel2026'>('israel2026');
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
@@ -43,9 +44,22 @@ export function Create() {
     setTraits((cur) =>
       cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < 2 ? [...cur, id] : cur,
     );
+  const startOptions = (() => {
+    const st = ARCHETYPES[arch].start;
+    if (!st) return [];
+    const needsPrimaries = st === 'branch_chair' || st === 'central_committee';
+    return getPack(scenario).parties.filter(
+      (p) => !p.closed && (!needsPrimaries || p.type === 'primaries'),
+    );
+  })();
+  const startKey = startOptions.some((p) => p.key === startParty)
+    ? startParty
+    : (startOptions[0]?.key ?? '');
   const canNext =
     step === 1
       ? name.trim().length > 0
+      : step === 2
+        ? !ARCHETYPES[arch].start || startKey !== ''
       : step === 3
         ? traits.length === 2
         : step === 4
@@ -58,6 +72,7 @@ export function Create() {
         gender,
         cityId: city,
         archetype: arch,
+        ...(ARCHETYPES[arch].start ? { startPartyKey: startKey } : {}),
         traits: [traits[0]!, traits[1]!],
         skillPoints: pts,
         ideology: ideo,
@@ -123,6 +138,19 @@ export function Create() {
               </span>
             </button>
           ))}
+          {startOptions.length > 0 && (
+            <label className="stack">
+              {t('create.startParty')}
+              <select value={startKey} onChange={(e) => setStartParty(e.target.value)}>
+                {startOptions.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <span className="muted">{t('create.startPartyHint')}</span>
+            </label>
+          )}
         </section>
       )}
       {step === 3 && (
