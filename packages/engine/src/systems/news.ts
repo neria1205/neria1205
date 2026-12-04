@@ -23,7 +23,13 @@ function nameOf(s: GameState, id: string | undefined): string {
   return (id && s.characters[id]?.name) || '';
 }
 
+const REAL_SAFE = new Set(['election_result', 'primaries_result', 'poll_published']);
+
 export function headlineFor(s: GameState, ev: GameEvent, pickIdx: number): string | undefined {
+  // Real public figures appear only in neutral facts (results, polls), never in invented stories (D-029).
+  const bound = Object.values((ev.payload['bindings'] ?? {}) as Record<string, string>);
+  if (!REAL_SAFE.has(ev.type) && [...ev.actors, ...bound].some((id) => s.characters[id]?.real))
+    return undefined;
   const env = {
     vars: {} as Record<string, string>,
     chars: {} as Record<string, Pick<Character, 'gender'> | undefined>,

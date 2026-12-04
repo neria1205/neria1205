@@ -152,6 +152,8 @@ export interface Character {
   hidden: { integrity: number; riskTolerance: number };
   scandal?: number;
   endorsements?: number;
+  /** Represents a real public figure: never bound to invented events or headlines (D-029). */
+  real?: boolean;
 }
 
 export interface Relation {
@@ -368,7 +370,13 @@ export interface CandidacyEntry {
 
 export interface GameState {
   schemaVersion: number;
-  meta: { createdAt: string; difficulty: Difficulty; lawVersionId: string; startDateISO: string };
+  meta: {
+    createdAt: string;
+    difficulty: Difficulty;
+    lawVersionId: string;
+    startDateISO: string;
+    scenarioId: 'fictional' | 'israel2026';
+  };
   rng: { seed: number; cursors: Record<string, number> };
   clock: {
     week: Week;

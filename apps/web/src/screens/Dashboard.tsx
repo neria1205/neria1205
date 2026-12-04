@@ -178,6 +178,7 @@ export function Dashboard() {
             ))}
           </ul>
         )}
+        <p className="muted small">{t('cc.fiction')}</p>
       </div>
       <div className="card">
         <h2>{t('dash.lastPoll')}</h2>

@@ -5,6 +5,7 @@ import {
   loadSave,
   makeSave,
   replay,
+  sha256Hex,
   step,
   SaveError,
   type Command,
@@ -36,5 +37,26 @@ describe('save', () => {
       expect(e).toBeInstanceOf(SaveError);
       expect((e as SaveError).reasonHe.length).toBeGreaterThan(3);
     }
+  });
+});
+
+describe('migration v1 -> v2', () => {
+  it('adds scenarioId=fictional to a v1 payload and loads', () => {
+    const cfg2 = defaultConfig(11);
+    const state = createGame(cfg2);
+    const v1 = JSON.parse(JSON.stringify({ state, config: cfg2, commands: [] }));
+    v1.state.schemaVersion = 1;
+    delete v1.state.meta.scenarioId;
+    const payload = JSON.stringify(v1);
+    const file = {
+      format: 'ipg-save',
+      schemaVersion: 1,
+      savedAt: '2026-01-01T00:00:00Z',
+      checksum: sha256Hex(payload),
+      payload,
+    };
+    const back = loadSave(file);
+    expect(back.state.meta.scenarioId).toBe('fictional');
+    expect(back.state.schemaVersion).toBe(2);
   });
 });

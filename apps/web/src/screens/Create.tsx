@@ -35,6 +35,7 @@ export function Create() {
     judiciary: 0,
   });
   const [diff, setDiff] = useState<Difficulty>('normal');
+  const [scenario, setScenario] = useState<'fictional' | 'israel2026'>('israel2026');
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const spent = Object.values(pts).reduce((a, b) => a + (b ?? 0), 0);
   const left = POINTS - spent;
@@ -61,6 +62,7 @@ export function Create() {
         skillPoints: pts,
         ideology: ideo,
         difficulty: diff,
+        scenario,
       }),
     );
   const A = ARCHETYPES[arch];
@@ -194,6 +196,17 @@ export function Create() {
               </span>
             </label>
           ))}
+          <label>
+            {t('create.scenario')}
+            <select
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value as 'fictional' | 'israel2026')}
+            >
+              <option value="israel2026">{t('create.scenarioIsrael')}</option>
+              <option value="fictional">{t('create.scenarioFictional')}</option>
+            </select>
+          </label>
+          {scenario === 'israel2026' && <p className="note">{t('create.scenarioNote')}</p>}
           <label>
             {t('ui.diffHint')}
             <select value={diff} onChange={(e) => setDiff(e.target.value as Difficulty)}>

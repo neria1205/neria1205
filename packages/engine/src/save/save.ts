@@ -24,7 +24,13 @@ export class SaveError extends Error {
 }
 
 /** Ordered migrations: migrations[n] upgrades payload of schemaVersion n+1 to n+2. */
-export const migrations: Array<(p: SavePayload) => SavePayload> = [];
+export const migrations: Array<(p: SavePayload) => SavePayload> = [
+  // v1 -> v2: scenario packs (D-029). Existing saves are the fictional pack.
+  (p) => ({
+    ...p,
+    state: { ...p.state, schemaVersion: 2, meta: { ...p.state.meta, scenarioId: 'fictional' } },
+  }),
+];
 
 const obj = z.record(z.string(), z.unknown());
 const stateSchema = z.object({

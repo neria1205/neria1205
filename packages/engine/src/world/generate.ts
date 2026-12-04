@@ -1,4 +1,4 @@
-import { content } from '@ipg/content';
+import { content, getPack, type ScenarioId } from '@ipg/content';
 import { newId } from '../core/ids';
 import { createRng, streamFromKey, type Stream } from '../core/rng';
 import { weekToDateISO } from '../core/clock';
@@ -32,45 +32,17 @@ export interface PlayerConfig {
   ideology: Record<Axis, number>;
   difficulty: Difficulty;
   seed: number;
+  /** Content pack; default 'fictional' (D-029). */
+  scenario?: ScenarioId;
   createdAt?: string;
 }
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const SEGS = content.segments.map((s) => s.id as SegmentId);
 const zeroSeg = (): Record<SegmentId, number> =>
   Object.fromEntries(SEGS.map((s) => [s, 0])) as Record<SegmentId, number>;
-
-const MEMBER_MIX: Record<string, Partial<Record<SegmentId, number>>> = {
-  metzuda: {
-    traditional_periphery: 0.4,
-    secular_right: 0.25,
-    secular_center: 0.1,
-    religious_zionist: 0.1,
-    russian_speaking: 0.1,
-    kibbutz_moshav: 0.05,
-  },
-  maagal: {
-    secular_left: 0.45,
-    kibbutz_moshav: 0.2,
-    secular_center: 0.2,
-    young_first_time: 0.1,
-    arab_secular: 0.05,
-  },
-  shorashim: { religious_zionist: 0.7, traditional_periphery: 0.15, secular_right: 0.15 },
-};
-
-const GENERATED_PER_PARTY: Record<string, { mks: number; chairs: number }> = {
-  metzuda: { mks: 9, chairs: 2 },
-  yesod: { mks: 6, chairs: 0 },
-  maagal: { mks: 4, chairs: 2 },
-  shorashim: { mks: 4, chairs: 2 },
-  shaarei_zion: { mks: 2, chairs: 0 },
-  degel: { mks: 2, chairs: 0 },
-  tzaad: { mks: 2, chairs: 0 },
-  aljisr: { mks: 2, chairs: 0 },
-};
 
 function emptyResources(): Character['resources'] {
   return {
@@ -193,12 +165,13 @@ export function hydrateLight(
 }
 
 export function createGame(cfg: PlayerConfig): GameState {
+  const pack = getPack(cfg.scenario ?? 'fictional');
   const rngState = { seed: cfg.seed >>> 0, cursors: {} as Record<string, number> };
   const rng = createRng(rngState);
   const ids = rng.fork('ids');
   const wr = rng.fork('world');
   const used = new Set<string>();
-  for (const k of content.characters) used.add(k.name);
+  for (const k of pack.characters) used.add(k.name);
   used.add(cfg.name);
 
   const law = lawAt(BALANCE.startDateISO);
@@ -211,6 +184,7 @@ export function createGame(cfg: PlayerConfig): GameState {
       createdAt: cfg.createdAt ?? '',
       difficulty: cfg.difficulty,
       lawVersionId: law.id,
+      scenarioId: pack.id,
       startDateISO: BALANCE.startDateISO,
     },
     rng: rngState,
@@ -247,10 +221,10 @@ export function createGame(cfg: PlayerConfig): GameState {
 
   // Parties
   const partyId: Record<string, Id> = {};
-  for (const p of content.parties) partyId[p.key] = newId('pty', ids);
-  for (const p of content.parties) {
+  for (const p of pack.parties) partyId[p.key] = newId('pty', ids);
+  for (const p of pack.parties) {
     const mix = zeroSeg();
-    const raw = MEMBER_MIX[p.key] ?? {};
+    const raw = pack.memberMix[p.key] ?? {};
     for (const s of SEGS) mix[s] = raw[s] ?? 0;
     const party: Party = {
       id: partyId[p.key] as Id,
@@ -284,8 +258,7 @@ export function createGame(cfg: PlayerConfig): GameState {
     const sal = {} as Record<Axis, number>;
     for (const a of AXES) sal[a] = a === s.lead ? 0.4 : 0.2;
     const loyal: Record<Id, number> = {};
-    for (const p of content.parties)
-      loyal[partyId[p.key] as Id] = content.loyalty[s.id]?.[p.key] ?? 0;
+    for (const p of pack.parties) loyal[partyId[p.key] as Id] = pack.loyalty[s.id]?.[p.key] ?? 0;
     state.segments[s.id as SegmentId] = {
       id: s.id as SegmentId,
       label: s.label,
@@ -303,11 +276,11 @@ export function createGame(cfg: PlayerConfig): GameState {
 
   // Key characters
   const keyId: Record<string, Id> = {};
-  for (const k of content.characters) keyId[k.key] = newId('chr', ids);
+  for (const k of pack.characters) keyId[k.key] = newId('chr', ids);
   const cityPick = (): string => (wr.pick(content.cities) as { id: string }).id;
-  for (const k of content.characters) {
+  for (const k of pack.characters) {
     const party =
-      k.party && k.party !== '@player' ? content.parties.find((p) => p.key === k.party) : undefined;
+      k.party && k.party !== '@player' ? pack.parties.find((p) => p.key === k.party) : undefined;
     const c = baseChar(
       keyId[k.key] as Id,
       k.name,
@@ -316,6 +289,7 @@ export function createGame(cfg: PlayerConfig): GameState {
       k.playerCity ? city.id : cityPick(),
     );
     c.traits = k.traits as TraitId[];
+    if (pack.id === 'israel2026' && k.key.startsWith('leader_')) c.real = true;
     c.loyaltyStyle = k.style;
     const boost = k.skill as SkillId;
     for (const s of SKILLS)
@@ -359,7 +333,7 @@ export function createGame(cfg: PlayerConfig): GameState {
     }
     state.characters[c.id] = c;
   }
-  for (const p of content.parties) {
+  for (const p of pack.parties) {
     const pt = state.parties[partyId[p.key] as Id] as Party;
     pt.leaderId = keyId[p.leader] as Id;
   }
@@ -367,15 +341,15 @@ export function createGame(cfg: PlayerConfig): GameState {
   // Generated characters
   const genCount: Record<string, number> = {};
   const partySegs = (key: string): SegmentId[] => {
-    const raw = MEMBER_MIX[key];
+    const raw = pack.memberMix[key];
     if (raw) return Object.keys(raw) as SegmentId[];
     const loyal = content.segments
-      .filter((s) => (content.loyalty[s.id]?.[key] ?? 0) >= 1)
+      .filter((s) => (pack.loyalty[s.id]?.[key] ?? 0) >= 1)
       .map((s) => s.id as SegmentId);
     return loyal.length ? loyal : SEGS;
   };
   const makeGen = (pKey: string, role: 'mk' | 'chair', slot: number): Character => {
-    const pc = content.parties.find((p) => p.key === pKey);
+    const pc = pack.parties.find((p) => p.key === pKey);
     if (!pc) throw new Error('party');
     const segs = partySegs(pKey);
     const seg = wr.pick(segs);
@@ -415,14 +389,14 @@ export function createGame(cfg: PlayerConfig): GameState {
     mkSlotOf[pKey] = (mkSlotOf[pKey] ?? 0) + 1;
     return used2 + mkSlotOf[pKey]!;
   };
-  for (const p of content.parties) {
-    const spec = GENERATED_PER_PARTY[p.key] ?? { mks: 0, chairs: 0 };
+  for (const p of pack.parties) {
+    const spec = pack.generated[p.key] ?? { mks: 0, chairs: 0 };
     for (let i = 0; i < spec.mks; i++) {
       makeGen(p.key, 'mk', i + 2);
       genCount[p.key] = (genCount[p.key] ?? 0) + 1;
     }
     // The player's city needs a branch chair in every primaries party (Shalom serves metzuda).
-    if (p.type === 'primaries' && p.key !== 'metzuda') {
+    if (p.type === 'primaries' && p.key !== pack.mainKey) {
       const chair = makeGen(p.key, 'chair', 0);
       chair.city = city.id;
       const pos = chair.positions.find((x) => x.kind === 'branch_chair');
@@ -451,7 +425,7 @@ export function createGame(cfg: PlayerConfig): GameState {
     c.ambition = wr.int(30, 80);
     c.loyaltyStyle = genStyle(wr);
     c.traits = [wr.pick(TRAIT_IDS)];
-    const pk = wr.pick(['metzuda', 'maagal', 'shorashim']);
+    const pk = wr.pick(pack.youngKeys);
     c.partyId = partyId[pk] as Id;
     c.positions.push({
       kind: 'branch_activist',
@@ -465,7 +439,7 @@ export function createGame(cfg: PlayerConfig): GameState {
   }
 
   // Assign MK slots for characters holding the 'mk' position (stable order by id within party).
-  for (const p of content.parties) {
+  for (const p of pack.parties) {
     const pid = partyId[p.key] as Id;
     const mks = Object.values(state.characters).filter(
       (c) =>
@@ -482,7 +456,7 @@ export function createGame(cfg: PlayerConfig): GameState {
     });
     // Light MK records for the rest of the seat count.
     const have = mks.length;
-    const poolN = Math.max(p.seatTarget, BALANCE.primaries.poolSize[p.key] ?? 0);
+    const poolN = Math.max(p.seatTarget, pack.poolSize[p.key] ?? 0);
     for (let i = have; i < poolN; i++) {
       const gender: 'm' | 'f' = wr.chance(0.4) ? 'f' : 'm';
       const seg = wr.pick(partySegs(p.key));
@@ -498,7 +472,7 @@ export function createGame(cfg: PlayerConfig): GameState {
   }
 
   // Camps
-  for (const p of content.parties) {
+  for (const p of pack.parties) {
     const pt = state.parties[partyId[p.key] as Id] as Party;
     for (const cp of p.camps) {
       let leader: Id | undefined = keyId[cp.leader];

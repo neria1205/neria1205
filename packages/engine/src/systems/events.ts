@@ -1,4 +1,4 @@
-import { content, type EventTemplate, type FnCall } from '@ipg/content';
+import { content, getPack, type EventTemplate, type FnCall } from '@ipg/content';
 import { BALANCE } from '../rules/balance';
 import { emit, type Ctx, type Effect } from '../core/ctx';
 import { applyEffects } from '../core/effects';
@@ -11,11 +11,25 @@ const pl = (s: GameState): Character => s.characters[s.playerId] as Character;
 const party = (s: GameState) => (pl(s).partyId ? s.parties[pl(s).partyId as Id] : undefined);
 
 export function characterByName(s: GameState, key: string): Id | undefined {
-  const k = content.characters.find((c) => c.key === key);
+  const k = getPack(s.meta.scenarioId).characters.find((c) => c.key === key);
   return k ? Object.values(s.characters).find((c) => c.name === k.name)?.id : undefined;
 }
 
+/** Real public figures never take part in invented events: swap in a generated senior MK of the same party. */
 function evalBind(s: GameState, call: FnCall, rng: () => number): Id | undefined {
+  const id = evalBindRaw(s, call, rng);
+  const c = id ? s.characters[id] : undefined;
+  if (!c?.real) return id;
+  const stand = Object.values(s.characters)
+    .filter(
+      (x) =>
+        x.partyId === c.partyId && !x.real && x.active && x.positions.some((p) => p.kind === 'mk'),
+    )
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  return stand.length ? stand[Math.floor(rng() * stand.length)]?.id : undefined;
+}
+
+function evalBindRaw(s: GameState, call: FnCall, rng: () => number): Id | undefined {
   const p = pl(s);
   const pt = party(s);
   const a = call.args as Record<string, unknown>;

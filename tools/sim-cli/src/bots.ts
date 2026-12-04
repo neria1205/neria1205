@@ -1,4 +1,4 @@
-import { content } from '@ipg/content';
+import { content, getPack } from '@ipg/content';
 import {
   legalActions,
   step,
@@ -54,7 +54,7 @@ export function runBot(initial: GameState, bot: BotName, seedForBot: number): Ru
   const rng = createRng({ seed: seedForBot, cursors: {} }).fork(`bot:${bot}`);
   const actions: Record<string, number> = {};
   let tuSpent = 0;
-  const partyKey = 'metzuda';
+  const partyKey = getPack(initial.meta.scenarioId).mainKey;
   let guard = 0;
   while (!s.done && guard++ < 400) {
     // Always join Metzuda first.
@@ -116,7 +116,7 @@ export function runBot(initial: GameState, bot: BotName, seedForBot: number): Ru
     }
     s = r.state;
   }
-  const prm = s.elections['prm_metzuda'];
+  const prm = s.elections[`prm_${partyKey}`];
   const slot = prm?.playerSlot;
   const k = s.elections['knesset'];
   const realistic =
