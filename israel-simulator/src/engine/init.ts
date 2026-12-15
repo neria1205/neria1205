@@ -4,6 +4,7 @@ import { defaultMinistries, GROUPS } from '../data/world'
 import { defaultEconomy, defaultIndicators } from './economy'
 import { uid } from '../utils/misc'
 import { initMembers } from './members'
+import { ensureIntl } from './context'
 
 export const SCHEMA_VERSION = 3
 export const START_DATE = '2026-12-15'
@@ -38,6 +39,7 @@ export function newGame(name = 'משחק חדש', seed = Math.floor(Math.random(
   // the Knesset database replaces the old fictional MPs; party leaders come from the verified roster when listed
   state.politicians = state.politicians.filter(p => p.source !== 'fictional')
   initMembers(state)
+  ensureIntl(state)
   state.politicians = state.politicians.filter(p => state.members.some(m => m.id === p.id) || state.parties.some(x => x.leaderId === p.id))
   return state
 }

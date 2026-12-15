@@ -8,6 +8,7 @@ import { coalitionHealth } from './politics'
 import { pollPoint } from './campaign'
 import { generateEvent } from './eventgen'
 import { Rng } from './rng'
+import { ensureIntl, refreshProfile } from './context'
 
 export interface FormationCheck { ok: boolean; errors: string[]; warnings: string[] }
 
@@ -82,6 +83,7 @@ export function confirmGovernment(s: GameState) {
   const h = coalitionHealth(s)
   s.indicators.coalitionStability = Math.round(h.stability); s.indicators.coalitionTension = Math.round(h.tension)
   s.formationReport = buildFormationReport(s)
+  ensureIntl(s); refreshProfile(s)
   s.phase = 'simulation'; s.currentTurn = 1
   s.polls.push(pollPoint(s))
   const rng = new Rng(s)

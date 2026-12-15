@@ -202,6 +202,7 @@ export interface ConsequenceReport {
   groups: GroupReaction[]
   headlines: Headline[]
   economicNote: string
+  intl?: { actorId: string; name: string; delta: number; note: string }[]
   longTerm: string[]
   departures: string[]
   overridden: boolean

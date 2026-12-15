@@ -9,6 +9,7 @@ import { majorityInfo } from './coalition'
 import { Rng } from './rng'
 import { clamp, clone, round1, uid } from '../utils/misc'
 import { startCampaign } from './campaign'
+import { intlReact, refreshProfile } from './context'
 
 export interface DecisionInput { optionId: string; customText?: string; extraInstructions?: string }
 
@@ -96,8 +97,10 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   const ctx = { actors: event.actors, fulfills: option.fulfills, strength: 1, label: option.title.slice(0, 40) }
   const pr = reactParties(s, option.stance, ctx, bag)
   const groups = reactGroups(s, option.stance, applied, ctx, bag)
+  const intl = intlReact(s, option.stance, option.title.slice(0, 40))
   const departures = checkDepartures(s, rng, prevStatus)
   recomputeDerived(s, prevInd, bag, approvalBefore)
+  refreshProfile(s)
 
   // status resolution
   const sev = SEVERITY_ORDER.indexOf(event.severity)
@@ -142,7 +145,7 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   const report: ConsequenceReport = {
     decisionId: decision.id, turn: s.currentTurn, date: s.currentDate, eventTitle: event.title, interpretation, changes,
     coalitionReactions: pr.coalition, oppositionReactions: pr.opposition, oppositionSummary, groups, headlines,
-    economicNote: econNote, longTerm, departures, overridden: false,
+    economicNote: econNote, longTerm, departures, overridden: false, intl,
   }
   s.lastReport = report
   return { state: s, report }
