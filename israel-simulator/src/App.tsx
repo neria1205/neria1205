@@ -11,6 +11,7 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   elections: lazy(() => import('./pages/Elections')),
   knesset: lazy(() => import('./pages/Knesset')),
   government: lazy(() => import('./pages/GovernmentPage')),
+  politics: lazy(() => import('./pages/Politics')),
   parties: lazy(() => import('./pages/Parties')),
   politicians: lazy(() => import('./pages/Politicians')),
   coalition: lazy(() => import('./pages/Coalition')),
@@ -63,14 +64,14 @@ export default function App() {
             <Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 pb-24 lg:pb-5" id="main">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
           </div>
         </main>
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2 border-t border-line grid grid-cols-5" aria-label="ניווט מהיר">
-          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold min-h-[52px] ${route === n.id ? 'text-accent' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
-          <button onClick={() => setMore(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[52px]"><Menu size={20} />עוד</button>
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2 border-t border-line grid grid-cols-6 mobile-nav" aria-label="ניווט מהיר">
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold min-h-[56px] ${route === n.id ? 'text-accent' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+          <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">

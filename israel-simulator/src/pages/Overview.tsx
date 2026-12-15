@@ -36,11 +36,15 @@ export default function Overview() {
       right={<div className="flex items-center gap-2 text-sm"><label className="text-tx2" htmlFor="tl">אורך תור:</label>
         <select id="tl" className="input !w-auto !min-h-[34px]" value={g.settings.turnLength} onChange={ev2 => mutate(s => { s.settings.turnLength = ev2.target.value as TurnLength }, { silent: true })}>
           <option value="week">שבוע</option><option value="month">חודש</option><option value="quarter">רבעון</option><option value="halfyear">חצי שנה</option></select></div>} />
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
       <Stat label="קואליציה" value={coalitionSeats(g)} suffix=" / 120" tone={m.hasMajority ? 'good' : 'bad'} />
       <Stat label="אופוזיציה" value={oppositionSeats(g)} />
       <Stat label="יציבות קואליציה" value={i.coalitionStability} tone={tone(i.coalitionStability)} delta={d('coalitionStability')} />
       <Stat label="תמיכה ציבורית" value={i.publicSupport} tone={tone(i.publicSupport)} delta={d('publicSupport')} />
+    </div>
+    <div className="flex flex-wrap items-center gap-2 mb-3 text-sm"><Badge tone={m.hasMajority ? 'ok' : 'bad'}>{m.hasMajority ? `רוב (+${m.margin})` : 'ממשלת מיעוט'}</Badge>{g.govProfile?.labels.map(l => <Badge key={l} tone="info">{l}</Badge>)}<Btn size="sm" onClick={() => go('politics')}>ניתוח פוליטי</Btn></div>
+    <details className="card mb-4 p-3"><summary className="cursor-pointer font-bold text-sm tap flex items-center">מדדים מתקדמים</summary>
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 mt-3">
       <Stat label="מצב כלכלי" value={i.economyCondition} tone={tone(i.economyCondition)} delta={d('economyCondition')} />
       <Stat label="מצב ביטחוני" value={i.securityCondition} tone={tone(i.securityCondition)} delta={d('securityCondition')} />
       <Stat label="תפקוד הממשלה" value={i.governmentPerformance} tone={tone(i.governmentPerformance)} delta={d('governmentPerformance')} />
@@ -49,7 +53,7 @@ export default function Overview() {
       <Stat label="אבטלה" value={e.unemployment} digits={1} suffix="%" />
       <Stat label="צמיחה" value={e.gdpGrowth} digits={1} suffix="%" tone={e.gdpGrowth < 1 ? 'bad' : undefined} />
       <div className="card p-3"><div className="text-[11px] text-tx2">דירוג אשראי (סימולציה)</div><div className="text-2xl font-extrabold num">{ratingLetter(e.creditScore)}</div></div>
-    </div>
+    </div></details>
     <div className="grid xl:grid-cols-3 gap-4">
       <div className="xl:col-span-2 space-y-4">
         {ev ? <EventPanel /> : <Empty>אין אירוע פעיל.</Empty>}

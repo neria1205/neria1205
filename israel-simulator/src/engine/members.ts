@@ -2,6 +2,7 @@ import type { GameState, InternalFaction, KnessetMember, Party, Politician } fro
 import { GameError } from '../types'
 import { ROSTER_26, ROSTER_SOURCE, type RosterEntry } from '../data/knesset26'
 import { clamp, uid } from '../utils/misc'
+import { Rng } from './rng'
 
 /* Knesset members + parliamentary arithmetic. All functions mutate an (already cloned) draft state
  * and throw GameError on invalid input. party.seats is DERIVED from active members via syncSeats(),
@@ -311,4 +312,43 @@ export function validateMembers(s: GameState): MemberValidation {
   info.push('פער ידוע: המקור אינו מונה את כל מי שהתפטר (למשל ש"ס, מקומות 1, 6, 7), ולכן רק התפטרויות שהמקור מציין נרשמו.')
   info.push(`נרשמו ${s.members.filter(m => m.status === 'resigned').length} חברי כנסת שהתפטרו ו-${s.members.filter(m => m.entry === 'replacement' && m.status === 'active').length} שנכנסו כמחליפים.`)
   return { ok: errors.length === 0, errors, warnings, info }
+}
+
+/* ---- party war-room helpers ---- */
+export function setPartyRole(s: GameState, partyId: string, role: 'deputy' | 'secretaryGeneral', memberId: string | null) {
+  const p = party(s, partyId)
+  if (memberId) { const m = member(s, memberId); if (m.currentPartyId !== partyId || m.status !== 'active') throw new GameError('התפקיד שייך לחבר כנסת מכהן במפלגה.', 'BAD_ROLE') }
+  if (role === 'deputy') p.deputyId = memberId; else p.secretaryGeneralId = memberId
+}
+export function setPartyStrategy(s: GameState, partyId: string, patch: Partial<NonNullable<Party['strategy']>>, platform?: string) {
+  const p = party(s, partyId)
+  p.strategy = { electoral: '', coalition: '', opposition: '', messaging: '', ...p.strategy, ...patch }
+  if (platform !== undefined) p.platform = platform.slice(0, 1200)
+}
+/** Members with the highest simulated risk of defecting: ambitious, weakly loyal, in a party with low unity. */
+export function defectionRisk(s: GameState, partyId: string): { member: KnessetMember; risk: number }[] {
+  const p = party(s, partyId)
+  return partyMembers(s, partyId).filter(m => m.id !== p.leaderId)
+    .map(m => ({ member: m, risk: Math.round(clamp(m.leadershipAmbition * 0.45 + (100 - m.loyaltyToLeader) * 0.4 + (100 - p.unity) * 0.35 - 12)) }))
+    .sort((a, b) => b.risk - a.risk)
+}
+/** Simulated internal leadership election: weighted by influence and ambition, with party unity limiting the margin. */
+export function holdInternalElection(s: GameState, partyId: string): { winner: KnessetMember; changed: boolean; tally: { member: KnessetMember; votes: number }[] } {
+  const p = party(s, partyId); const mine = partyMembers(s, partyId)
+  if (mine.length < 2) throw new GameError('נדרשים לפחות שני חברי כנסת לבחירות פנימיות.', 'TOO_FEW')
+  const cands = [...mine].sort((a, b) => (b.politicalInfluence + b.leadershipAmbition) - (a.politicalInfluence + a.leadershipAmbition)).slice(0, 3)
+  const rng = new Rng(s)
+  const tally = cands.map(m => ({ member: m, votes: 0 }))
+  for (const v of mine) {
+    const weights = cands.map(c => (c.id === p.leaderId ? 1 + v.loyaltyToLeader / 60 : 0.6 + (100 - v.loyaltyToLeader) / 90) * (0.5 + c.politicalInfluence / 100))
+    const pick = rng.weighted(weights.map((w, i) => ({ item: i, weight: w })))
+    tally[pick ?? 0].votes++
+  }
+  tally.sort((a, b) => b.votes - a.votes)
+  const winner = tally[0].member; const changed = winner.id !== p.leaderId
+  if (changed) setPartyLeader(s, partyId, winner.id)
+  p.unity = clamp(Math.round(p.unity + (changed ? -8 : 4)))
+  const txt = `בחירות פנימיות ב${p.hebrewName}: ${winner.fullName} ${changed ? 'נבחר/ה ליו"ר' : 'המשיך/ה כיו"ר'} (${tally.map(t => `${t.member.fullName} ${t.votes}`).join(' · ')})`
+  p.reasonLog.push({ date: s.currentDate, text: txt }); log(s, 'coalition', txt)
+  return { winner, changed, tally }
 }

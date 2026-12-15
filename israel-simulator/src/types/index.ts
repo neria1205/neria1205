@@ -44,6 +44,9 @@ export interface Party {
   /** for splits/merges: the party this one came from */
   originId?: string
   platform?: string
+  deputyId?: string | null
+  secretaryGeneralId?: string | null
+  strategy?: { electoral: string; coalition: string; opposition: string; messaging: string }
 }
 
 /** A sitting (or former) member of the Knesset. Verified facts and simulation attributes are kept apart. */

@@ -82,7 +82,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   return <label className="block"><span className="label">{label}</span>{children}{hint && <span className="text-[11px] text-tx2 mt-1 block">{hint}</span>}</label>
 }
 
-export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, wide, full }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean; full?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -103,7 +103,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={`card fade-in w-full ${wide ? 'sm:max-w-4xl' : 'sm:max-w-xl'} max-h-[92vh] overflow-y-auto rounded-b-none sm:rounded-b-[14px]`}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} className={`card slide-up w-full ${wide ? 'sm:max-w-4xl' : 'sm:max-w-xl'} ${full ? 'sheet-full' : 'max-h-[92vh] rounded-b-none sm:rounded-b-[14px]'} overflow-y-auto pb-safe`}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-line sticky top-0 bg-card z-10"><h2 className="font-bold">{title}</h2>
           <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="סגירה"><X size={16} /></button></div>
         <div className="p-4">{children}</div>

@@ -43,3 +43,19 @@ input, select, textarea { font: inherit; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .seat { transition: fill .35s ease, opacity .2s, r .2s; }
 @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .seat { transition: none; } }
+
+/* ---- mobile-first additions ---- */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
+.main-pad { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .main-pad { padding-bottom: 1.25rem; } }
+@media (pointer: coarse) { .btn { min-height: 44px; } .btn-sm { min-height: 44px; padding-inline: .8rem; } .input { min-height: 46px; } select.input { padding-inline-end: 1.6rem; } }
+.tap { min-height: 48px; }
+.sheet-full { height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; }
+@media (min-width: 640px) { .sheet-full { height: auto; max-height: 92vh !important; border-radius: 14px !important; } }
+.chip-scroll { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .25rem; scrollbar-width: none; }
+.chip-scroll::-webkit-scrollbar { display: none; }
+.slide-up { animation: slideup .22s ease-out; }
+@keyframes slideup { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slide-up { animation: none; } }
+.seat-tile { min-width: 44px; min-height: 44px; }
