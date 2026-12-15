@@ -52,7 +52,7 @@ export default function App() {
           <div className="text-tx2 hidden md:block">·</div>
           <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>
           <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b className="whitespace-nowrap text-xs sm:text-sm">{formatDate(game.currentDate)}</b></div>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap">{PHASE_LABEL[game.phase]}</span>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-[430px]:hidden">{PHASE_LABEL[game.phase]}</span>
           {game.settings.paused && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">מושהה</span>}
           <div className="ms-auto flex items-center gap-2">
             <span className="flex items-center gap-1 text-xs text-tx2 [&>span]:hidden sm:[&>span]:inline" role="status" aria-live="polite">
