@@ -26,7 +26,7 @@ export default function Knesset() {
     <PageTitle title={`הכנסת ה-${g.currentKnesset}`} sub="120 חברי כנסת – לחצו על חבר כנסת לפרופיל ולניהול"
       right={<div className="flex gap-2"><Btn size="sm" onClick={() => setReport(true)}>{v.ok ? '✓ אימות מאגר' : '⚠ אימות מאגר'}</Btn></div>} />
     <div className="grid lg:grid-cols-3 gap-4">
-      <Card className="lg:col-span-2" title="חברי הכנסת" pad>
+      <Card className="lg:col-span-2 min-w-0" title="חברי הכנסת" pad>
         <Tabs tabs={[{ id: 'map' as View, label: 'מפה' }, { id: 'tiles' as View, label: 'אריחים' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />
         <MemberFilters g={g} {...flt} />
         {view === 'map' && <MemberSeatMap g={g} members={members} selectedId={member} onSelect={setMember} />}
@@ -38,7 +38,7 @@ export default function Knesset() {
             <span className="w-3 h-3 rounded-full" style={{ background: x.color }} aria-hidden />{x.shortName}<span className="num text-tx2">{x.seats}</span></button>))}</div>
         <div className="mt-3"><SeatBar parties={g.parties} /></div>
       </Card>
-      <div className="space-y-4">
+      <div className="space-y-4 min-w-0">
         {showCo && <Card title="רוב פרלמנטרי"><div className="grid grid-cols-2 gap-2 text-sm">
           <div>קואליציה: <b className="num">{m.paper}</b></div><div>אופוזיציה: <b className="num">{m.opposition}</b></div>
           <div>תמיכה אמינה: <b className="num">{m.reliable}</b></div><div>מורדים משוערים: <b className="num">{m.rebels}</b></div></div>

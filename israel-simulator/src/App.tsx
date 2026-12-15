@@ -46,20 +46,20 @@ export default function App() {
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="flex items-center gap-3 px-3 sm:px-5 py-2.5 bg-bg2 border-b border-line text-sm flex-wrap">
-          <div className="lg:hidden font-extrabold">ישראל</div>
-          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b>{pm?.name ?? 'טרם נבחר'}</b></div>
+        <header className="flex items-center gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 pt-[max(.5rem,env(safe-area-inset-top))]">
+          <div className="lg:hidden font-extrabold text-accent">ישראל</div>
+          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate max-w-[7rem] sm:max-w-none">{pm?.name ?? 'טרם נבחר'}</b></div>
           <div className="text-tx2 hidden md:block">·</div>
           <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>
-          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b>{formatDate(game.currentDate)}</b></div>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40">{PHASE_LABEL[game.phase]}</span>
+          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b className="whitespace-nowrap text-xs sm:text-sm">{formatDate(game.currentDate)}</b></div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap">{PHASE_LABEL[game.phase]}</span>
           {game.settings.paused && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">מושהה</span>}
           <div className="ms-auto flex items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-tx2" role="status" aria-live="polite">
-              {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" />נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</>}
-              {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" />שומר…</>}
-              {saveStatus === 'unsaved' && <>שינויים ממתינים</>}
-              {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" />שמירה נכשלה</>}
+            <span className="flex items-center gap-1 text-xs text-tx2 [&>span]:hidden sm:[&>span]:inline" role="status" aria-live="polite">
+              {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" /><span>נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</span></>}
+              {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" /><span>שומר…</span></>}
+              {saveStatus === 'unsaved' && <><span className="w-2 h-2 rounded-full bg-orange-400 !inline-block" aria-hidden /><span>שינויים ממתינים</span></>}
+              {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
             <Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn>
           </div>

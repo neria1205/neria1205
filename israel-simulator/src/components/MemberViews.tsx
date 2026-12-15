@@ -17,7 +17,7 @@ export function orderedMembers(g: Pick<GameState, 'members' | 'parties'>, filter
   return g.members.filter(m => m.status === 'active' && (!filter || filter(m)))
     .sort((a, b) => (order.get(a.currentPartyId) ?? 99) - (order.get(b.currentPartyId) ?? 99) || a.originalListPosition - b.originalListPosition)
 }
-const initials = (n: string) => n.replace(/[^א-תA-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+const initials = (n: string) => { const w = n.replace(/[^א-תA-Za-z' ]/g, '').split(' ').filter(Boolean); return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] ?? '').slice(0, 2) }
 
 export function MemberSeatMap({ g, members, selectedId, onSelect }: { g: GameState; members: KnessetMember[]; selectedId?: string | null; onSelect: (id: string) => void }) {
   const total = members.length
@@ -38,7 +38,7 @@ export function MemberSeatMap({ g, members, selectedId, onSelect }: { g: GameSta
 
 export function MemberTiles({ g, members, selectedId, onSelect }: { g: GameState; members: KnessetMember[]; selectedId?: string | null; onSelect: (id: string) => void }) {
   return (
-    <div className="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-12 gap-1.5" role="list">
+    <div className="grid grid-cols-5 min-[400px]:grid-cols-6 sm:grid-cols-10 lg:grid-cols-12 gap-1.5" role="list">
       {members.map(m => { const c = g.parties.find(p => p.id === m.currentPartyId)?.color ?? '#64748b'
         return <button key={m.id} role="listitem" onClick={() => onSelect(m.id)} aria-label={m.fullName} title={m.fullName}
           className={`seat-tile rounded-lg text-[12px] font-bold grid place-items-center border-2 ${selectedId === m.id ? 'border-white' : 'border-transparent'}`} style={{ background: c, color: onColor(c) }}>{initials(m.fullName)}</button> })}

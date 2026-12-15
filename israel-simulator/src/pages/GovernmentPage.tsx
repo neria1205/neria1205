@@ -34,7 +34,7 @@ export default function GovernmentPage() {
     if (ok) close(); else if (!pick && ['appoint', 'deputy', 'merge'].includes(dlg.kind)) useGame.getState().toast('error', 'יש לבחור מהרשימה.')
   }
   return (<>
-    <PageTitle title="הממשלה" sub="מבנה ממשלתי, שרים ותיקים" right={<div className="flex gap-2"><input aria-label="שם משרד חדש" className="input !w-44" placeholder="משרד חדש" value={newMin} onChange={e => setNewMin(e.target.value)} /><Btn onClick={() => { if (mutate(s => { createMinistry(s, newMin); return 'המשרד נוצר' })) setNewMin('') }}><Plus size={14} />צור משרד</Btn></div>} />
+    <PageTitle title="הממשלה" sub="מבנה ממשלתי, שרים ותיקים" right={<div className="flex gap-2 w-full sm:w-auto"><input aria-label="שם משרד חדש" className="input flex-1 sm:!w-44" placeholder="משרד חדש" value={newMin} onChange={e => setNewMin(e.target.value)} /><Btn onClick={() => { if (mutate(s => { createMinistry(s, newMin); return 'המשרד נוצר' })) setNewMin('') }}><Plus size={14} />צור</Btn></div>} />
     <CabinetPanel />
     <div className="flex flex-col items-center mb-4">
       <div className="card p-4 w-full max-w-sm text-center border-accent/60" style={{ borderTop: `4px solid ${partyOf(pm?.partyId)?.color ?? '#4b9eff'}` }}>

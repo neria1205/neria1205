@@ -69,7 +69,7 @@ export function reviewCabinet(s: GameState): Review {
   if (!g.coalitionPartyIds.length) errors.push('הקואליציה ריקה.')
   if (m.minority) (g.minorityAccepted ? warnings : errors).push(`${m.paper} מנדטים בקואליציה – ממשלת מיעוט${g.minorityAccepted ? '' : ' (נדרש אישור מפורש)'}.`)
   const vacant = g.ministries.filter(x => x.active && !x.ministerId)
-  if (vacant.length) warnings.push(`משרדים ללא שר: ${vacant.map(v => v.name).join(', ')}.`)
+  if (vacant.length) warnings.push(`${vacant.length} משרדים ללא שר (${vacant.slice(0, 3).map(v => v.name).join(', ')}${vacant.length > 3 ? '…' : ''}).`)
   for (const d of distribution(s)) if (d.warn) { const p = s.parties.find(x => x.id === d.partyId); warnings.push(`${p?.shortName} (${d.seats} מנדטים) מקבלת ${d.ministries} משרדים לעומת ~${d.fair} לפי יחס – צפוי מתח.`) }
   const seen = new Map<string, string[]>()
   for (const x of g.ministries.filter(y => y.active && y.ministerId)) seen.set(x.ministerId!, [...(seen.get(x.ministerId!) ?? []), x.name])
