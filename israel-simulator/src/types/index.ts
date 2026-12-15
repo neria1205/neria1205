@@ -1,0 +1,282 @@
+// ===== Core domain types for ISRAEL: THE POLITICAL SIMULATOR =====
+// All entities use stable string IDs. State is plain JSON (serialisable).
+
+export type Axis = 'security' | 'economy' | 'religion' | 'judiciary'
+/** -100..100. security: dove→hawk, economy: welfare→free-market, religion: secular→religious, judiciary: court-defender→reformer */
+export type Positions = Record<Axis, number>
+export type Stance = Partial<Positions>
+
+export type Phase = 'election' | 'campaign' | 'formation' | 'simulation'
+export type TurnLength = 'week' | 'month' | 'quarter' | 'halfyear'
+export type DataSource = 'verified' | 'assumption' | 'fictional' | 'player'
+
+export type PartyStatus =
+  | 'loyal' | 'supportive' | 'dissatisfied' | 'demanding' | 'threatening' | 'rebellion' | 'left'
+
+export interface PartyHistoryEntry { knesset: number; seats: number; source: DataSource }
+export interface ReasonEntry { date: string; text: string }
+
+export interface Party {
+  id: string
+  name: string
+  shortName: string
+  hebrewName: string
+  leaderId: string | null
+  logo?: string
+  color: string
+  seats: number
+  ideology: string
+  /** 0 (left) .. 100 (right): ordering for charts / seat map */
+  spectrum: number
+  positions: Positions
+  /** poll support, vote-share % (all parties sum ≈ 100) */
+  popularity: number
+  unity: number // 0-100
+  loyalty: number // 0-100 loyalty to the government
+  satisfaction: number // 0-100 satisfaction with coalition agreement
+  ambition: number // 0-100 leadership ambition
+  status: PartyStatus
+  history: PartyHistoryEntry[]
+  reasonLog: ReasonEntry[]
+  source: DataSource
+}
+
+export interface Politician {
+  id: string
+  name: string
+  partyId: string | null
+  position: string
+  ambitions: string
+  loyalty: number
+  popularity: number
+  influence: number
+  leadership: number
+  personality: string
+  relationships: Record<string, number> // politicianId → -100..100
+  rivalries: string[]
+  positions: Positions
+  redLines: string[]
+  history: ReasonEntry[]
+  source: DataSource
+}
+
+export interface Ministry { id: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
+export type PositionKind = 'withoutPortfolio' | 'committeeChair' | 'whip' | 'coalitionChair' | 'govCommittee'
+export interface ExtraPosition { id: string; kind: PositionKind; title: string; holderId: string | null }
+
+export type AgreementCategory =
+  | 'policy' | 'budget' | 'legislation' | 'religion' | 'security' | 'judiciary' | 'economy'
+  | 'authority' | 'promise' | 'party'
+export interface Agreement {
+  id: string
+  category: AgreementCategory
+  text: string
+  partyId: string | null
+  /** engine tag used to match events, e.g. 'conscription', 'religious_budget' */
+  tag: string
+  fulfilled: boolean | null // null = pending
+  signedDate: string
+}
+
+export interface Government {
+  id: string
+  primeMinisterId: string | null
+  coalitionPartyIds: string[]
+  externalSupportPartyIds: string[]
+  ministries: Ministry[]
+  extraPositions: ExtraPosition[]
+  agreements: Agreement[]
+  formationDate: string | null
+  minorityAccepted: boolean
+}
+
+export type EventCategory =
+  | 'security' | 'foreign' | 'economy' | 'religion' | 'society' | 'law' | 'coalition'
+export type Severity = 'low' | 'moderate' | 'high' | 'critical'
+export type OptionKind = 'firm' | 'negotiate' | 'alternative' | 'custom'
+export type IndicatorKey =
+  | 'coalitionStability' | 'publicSupport' | 'economyCondition' | 'securityCondition'
+  | 'governmentPerformance' | 'coalitionTension' | 'publicTrust' | 'intlRelations'
+  | 'healthcare' | 'education' | 'infrastructure' | 'socialCohesion'
+export type EconKey =
+  | 'gdpGrowth' | 'inflation' | 'unemployment' | 'deficit' | 'debt' | 'costOfLiving'
+  | 'expenditure' | 'taxRevenue' | 'defenseSpend' | 'housingIndex' | 'investment'
+export type EffectKey = IndicatorKey | EconKey
+
+export interface Effect { key: EffectKey; delta: number; reason: string }
+
+export interface DecisionOption {
+  id: string
+  kind: OptionKind
+  title: string
+  description: string
+  stance: Stance
+  effects: Effect[]
+  /** tag of a coalition agreement this option fulfils */
+  fulfills?: string
+  /** probability the event ends with this decision (else it persists) */
+  resolveChance: number
+  volatility: number // 0..1
+}
+
+export interface EventHistoryEntry { date: string; text: string }
+export type EventStatus = 'pending' | 'ongoing' | 'resolved'
+
+export interface GameEvent {
+  id: string
+  templateId: string
+  title: string
+  category: EventCategory
+  date: string
+  background: string
+  development: string
+  actors: string[] // party ids
+  interests: string
+  publicImplications: string
+  severity: Severity
+  status: EventStatus
+  history: EventHistoryEntry[]
+  availableDecisions: DecisionOption[]
+  possibleOutcomes: string[]
+  persistent: boolean
+  /** 'player'|'sim' source flags: sim events are fictional in-game */
+  fictional: true
+}
+
+export interface IndicatorChange { key: EffectKey; label: string; before: number; after: number; reasons: string[] }
+export interface PartyReaction {
+  partyId: string
+  coalition: boolean
+  alignment: number // -1..1
+  statusBefore: PartyStatus
+  statusAfter: PartyStatus
+  text: string
+}
+export interface GroupReaction { groupId: string; before: number; after: number; text: string }
+export interface Headline { id: string; outlet: string; headline: string; tone: 'positive' | 'negative' | 'neutral' }
+
+export interface ConsequenceReport {
+  decisionId: string
+  turn: number
+  date: string
+  eventTitle: string
+  interpretation: string
+  changes: IndicatorChange[]
+  coalitionReactions: PartyReaction[]
+  oppositionReactions: PartyReaction[]
+  oppositionSummary: string
+  groups: GroupReaction[]
+  headlines: Headline[]
+  economicNote: string
+  longTerm: string[]
+  departures: string[]
+  overridden: boolean
+}
+
+export interface Decision {
+  id: string
+  eventId: string
+  turn: number
+  date: string
+  optionKind: OptionKind
+  title: string
+  description: string
+  customText?: string
+  extraInstructions?: string
+  consequenceSummary: string[]
+  selectedByPlayer: true
+}
+
+export interface Indicators {
+  coalitionStability: number; publicSupport: number; economyCondition: number
+  securityCondition: number; governmentPerformance: number; coalitionTension: number
+  publicTrust: number; intlRelations: number; healthcare: number; education: number
+  infrastructure: number; socialCohesion: number
+}
+export interface Economy {
+  gdpGrowth: number; inflation: number; unemployment: number; deficit: number; debt: number
+  costOfLiving: number; expenditure: number; taxRevenue: number; defenseSpend: number
+  housingIndex: number; investment: number; creditScore: number // 0-100 → rating letter
+  budgetApproved: boolean
+  budgetOverdueMonths: number
+}
+export interface ScheduledEffect { id: string; dueDate: string; effects: Effect[]; label: string }
+
+export interface GroupDef { id: string; name: string; positions: Positions; sensitivity: Partial<Record<EffectKey, number>>; coalitionAffinity: number }
+export interface PublicOpinion { groups: Record<string, number> }
+
+export interface NewsItem {
+  id: string; date: string; headline: string; summary: string
+  category: 'politics' | 'security' | 'economy' | 'society' | 'foreign'
+  severity: Severity; partyIds: string[]; outlet: string
+}
+export interface PollPoint { date: string; seats: Record<string, number>; support: Record<string, number> }
+export interface IndicatorPoint { date: string; turn: number; values: Indicators; econ: Pick<Economy, 'gdpGrowth' | 'inflation' | 'unemployment' | 'deficit'> }
+export interface ElectionRecord { id: string; knesset: number; date: string; results: Record<string, number>; names: Record<string, string>; colors: Record<string, string>; source: DataSource }
+export interface TimelineEntry { id: string; date: string; kind: 'decision' | 'event' | 'coalition' | 'election' | 'command' | 'economy' | 'system'; text: string }
+
+export interface Campaign { weeksLeft: number; strategy: Record<string, CampaignStrategy>; log: string[]; proposal: Record<string, number> | null; reason: string }
+export type CampaignFocus = 'security' | 'economy' | 'religion' | 'judiciary' | 'personal'
+export interface CampaignStrategy { focus: CampaignFocus; spend: number }
+
+export interface GameSettings {
+  threshold: number // % of vote
+  turnLength: TurnLength
+  omnipotent: boolean
+  simulateOverrides: boolean
+  paused: boolean
+  difficulty: 'easy' | 'normal' | 'hard'
+}
+
+export interface GameState {
+  schemaVersion: number
+  id: string
+  name: string
+  phase: Phase
+  currentDate: string // ISO yyyy-mm-dd
+  currentTurn: number
+  currentKnesset: number
+  seed: number
+  rngState: number
+  settings: GameSettings
+  parties: Party[]
+  politicians: Politician[]
+  government: Government
+  events: GameEvent[]
+  currentEventId: string | null
+  lastReport: ConsequenceReport | null
+  economy: Economy
+  indicators: Indicators
+  publicOpinion: PublicOpinion
+  scheduled: ScheduledEffect[]
+  news: NewsItem[]
+  polls: PollPoint[]
+  indicatorHistory: IndicatorPoint[]
+  historicalDecisions: Decision[]
+  electionHistory: ElectionRecord[]
+  timeline: TimelineEntry[]
+  campaign: Campaign | null
+  formationReport: FormationReport | null
+  createdAt: string
+}
+
+export interface FormationReport {
+  date: string
+  composition: string[]
+  coalitionSeats: number
+  oppositionSeats: number
+  ministerial: { ministry: string; holder: string; party: string }[]
+  stability: number
+  disagreements: string[]
+  expectedConflicts: string[]
+  oppositionStrategy: string
+  publicReaction: string
+  assessment: string
+}
+
+export interface SaveMeta { id: string; name: string; updatedAt: string; date: string; turn: number; phase: Phase }
+export interface SaveFile { format: 'israel-sim-save'; schemaVersion: number; exportedAt: string; state: GameState }
+
+export class GameError extends Error {
+  constructor(message: string, public code: string = 'GAME_ERROR') { super(message); this.name = 'GameError' }
+}

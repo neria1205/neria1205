@@ -1,0 +1,46 @@
+import { useRef, useState } from 'react'
+import { Download, Trash2, Upload } from 'lucide-react'
+import { useGame } from '../store/gameStore'
+import { Badge, Btn, Card, Confirm, Empty, Field, PageTitle } from '../components/ui'
+import { connectedProvider } from '../engine/narrative'
+import type { GameSettings } from '../types'
+
+export default function SettingsPage() {
+  const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
+  const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [newOk, setNewOk] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
+  const set = (patch: Partial<GameSettings>) => mutate(s => { Object.assign(s.settings, patch) }, { silent: true })
+  const download = () => { const blob = new Blob([exportJson()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `israel-sim-${g.name.replace(/\s+/g, '-')}-${g.currentDate}.json`; a.click(); URL.revokeObjectURL(a.href); toast('success', 'הקובץ יוצא') }
+  const onFile = async (f?: File) => { if (!f) return; const t = await f.text(); await importJson(t); if (file.current) file.current.value = '' }
+  return (<>
+    <PageTitle title="שמירות והגדרות" />
+    <div className="grid lg:grid-cols-2 gap-4">
+      <Card title="המשחק הנוכחי">
+        <div className="flex gap-2 items-end"><Field label="שם השמירה"><input className="input" value={name} onChange={e => setName(e.target.value)} /></Field><Btn variant="primary" onClick={() => void saveNow(name.trim() || g.name)}>שמירה ידנית</Btn></div>
+        <p className="text-xs text-tx2 mt-2" role="status">מצב: {{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים לשמירה אוטומטית', error: 'שגיאת שמירה' }[saveStatus]}{lastSavedAt && ` · שמירה אחרונה ${new Date(lastSavedAt).toLocaleTimeString('he-IL')}`}. השמירה האוטומטית פועלת לאחר כל פעולה חשובה.</p>
+        <div className="flex flex-wrap gap-2 mt-3"><Btn onClick={download}><Download size={14} />ייצוא JSON</Btn><Btn onClick={() => file.current?.click()}><Upload size={14} />ייבוא JSON</Btn><input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="בחירת קובץ שמירה" onChange={e => void onFile(e.target.files?.[0])} /><Btn variant="danger" onClick={() => setNewOk(true)}>משחק חדש</Btn></div>
+      </Card>
+      <Card title="הגדרות משחק">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="אורך תור"><select className="input" value={g.settings.turnLength} onChange={e => set({ turnLength: e.target.value as GameSettings['turnLength'] })}><option value="week">שבוע</option><option value="month">חודש</option><option value="quarter">רבעון</option><option value="halfyear">חצי שנה</option></select></Field>
+          <Field label="רמת קושי"><select className="input" value={g.settings.difficulty} onChange={e => set({ difficulty: e.target.value as GameSettings['difficulty'] })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>
+          <Field label="אחוז חסימה (%)"><input type="number" step="0.05" min={0} max={10} className="input" value={g.settings.threshold} onChange={e => set({ threshold: Math.max(0, Math.min(10, +e.target.value || 0)) })} /></Field>
+          <Field label="זרע אקראי (קבוע לשחזור)"><input readOnly className="input num" value={g.seed} /></Field></div>
+        <label className="flex gap-2 text-sm mt-3"><input type="checkbox" checked={g.settings.omnipotent} onChange={e => set({ omnipotent: e.target.checked })} />מצב כל-יכול (עקיפת כללים רגילים)</label>
+        <label className="flex gap-2 text-sm mt-1"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => set({ simulateOverrides: e.target.checked })} />דמה השלכות של פקודות כל-יכול</label>
+      </Card>
+      <Card title="שמירות שמורות" className="lg:col-span-2">
+        {saves.length === 0 ? <Empty>אין שמירות.</Empty> : <ul className="divide-y divide-line">{saves.map(s => (
+          <li key={s.id} className="py-2 flex flex-wrap items-center gap-2 text-sm"><b className="flex-1 min-w-32">{s.name}</b>{s.id === g.id && <Badge tone="ok">פעיל</Badge>}<span className="text-tx2 text-xs">{s.date} · תור {s.turn} · {new Date(s.updatedAt).toLocaleString('he-IL')}</span>
+            <Btn size="sm" onClick={() => void loadSave(s.id)}>טעינה</Btn><Btn size="sm" onClick={() => { const n = prompt('שם חדש', s.name); if (n?.trim()) void renameSave(s.id, n.trim()) }}>שינוי שם</Btn><Btn size="sm" variant="danger" aria-label="מחיקה" onClick={() => setDel(s.id)}><Trash2 size={13} /></Btn></li>))}</ul>}
+      </Card>
+      <Card title="על הנתונים והאינטגרציות" className="lg:col-span-2"><ul className="text-sm text-tx2 space-y-1.5 list-disc ps-5">
+        <li>נתוני הפתיחה (מנדטים, מנהיגים, עמדות, מדדים) הם <b className="text-tx">הנחות משחק</b> הניתנות לעריכה – לא תוצאות בחירות מאומתות. יש לאמת מול מקורות אמינים לפני שימוש כעובדה.</li>
+        <li>אירועים, כותרות, כלי תקשורת ודמויות "פיקטיביות" הם בדיוניים ואינם חדשות או עובדות אמיתיות.</li>
+        <li>מדדי הסימולציה (0–100) אינם סטטיסטיקה רשמית. הסמלים הם מציינים-מיקום ולא לוגואים רשמיים.</li>
+        <li>מנוע הסימולציה דטרמיניסטי ומקומי (זרע אקראי שמור). שילוב מודל שפה לטקסט ופרשנות פקודות: <Badge tone="warn">{connectedProvider ? 'מחובר' : 'לא מחובר'}</Badge> – נדרש שרת-צד עם מפתח API (לא בקוד הלקוח).</li></ul></Card>
+    </div>
+    <Confirm open={!!del} danger yes="מחיקה" text="למחוק את השמירה לצמיתות?" onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
+    <Confirm open={newOk} danger yes="משחק חדש" text="להתחיל משחק חדש? המשחק הנוכחי נשמר ונשאר ברשימת השמירות." onNo={() => setNewOk(false)} onYes={async () => { await saveNow(); setNewOk(false); await startNew() }} />
+  </>)
+}

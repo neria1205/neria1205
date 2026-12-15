@@ -1,0 +1,94 @@
+import type { GameState, SaveFile } from '../types'
+import { SCHEMA_VERSION } from './init'
+import { sum } from '../utils/misc'
+
+export class SaveError extends Error {}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
+const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  1: s => {
+    // v1 → v2: economy gained budgetOverdueMonths, campaign gained proposal/reason
+    const eco = s.economy as Record<string, unknown>
+    if (eco && eco.budgetOverdueMonths === undefined) eco.budgetOverdueMonths = 0
+    const c = s.campaign as Record<string, unknown> | null
+    if (c) { if (c.proposal === undefined) c.proposal = null; if (c.reason === undefined) c.reason = '' }
+    return s
+  },
+}
+
+export function migrate(raw: Record<string, unknown>): Record<string, unknown> {
+  let v = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 1
+  if (v > SCHEMA_VERSION) throw new SaveError(`הקובץ נשמר בגרסה חדשה יותר (${v}) מהנתמכת (${SCHEMA_VERSION}).`)
+  const s = raw
+  while (v < SCHEMA_VERSION) { const m = MIGRATIONS[v]; if (!m) throw new SaveError(`אין מסלול מיגרציה מגרסה ${v}.`); m(s); v++ }
+  s.schemaVersion = SCHEMA_VERSION
+  return s
+}
+
+const REQUIRED = ['id', 'name', 'phase', 'currentDate', 'currentKnesset', 'settings', 'parties', 'politicians', 'government', 'economy', 'indicators', 'publicOpinion', 'events', 'historicalDecisions', 'electionHistory', 'timeline'] as const
+
+/** Validate a game state. Throws SaveError with a clear Hebrew message. */
+export function validateState(raw: unknown): GameState {
+  if (!isObj(raw)) throw new SaveError('מבנה הנתונים אינו אובייקט תקין.')
+  const s = migrate(raw)
+  for (const k of REQUIRED) if (s[k] === undefined || s[k] === null) throw new SaveError(`שדה חובה חסר: ${k}`)
+  const st = s as unknown as GameState
+  if (!['election', 'campaign', 'formation', 'simulation'].includes(st.phase)) throw new SaveError('שלב משחק לא תקין.')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(st.currentDate)) throw new SaveError('תאריך משחק לא תקין.')
+  if (!Array.isArray(st.parties) || !st.parties.length) throw new SaveError('רשימת המפלגות ריקה.')
+  const ids = new Set<string>()
+  for (const p of st.parties) {
+    if (!isObj(p) || typeof p.id !== 'string' || typeof p.hebrewName !== 'string') throw new SaveError('נתוני מפלגה פגומים.')
+    if (ids.has(p.id)) throw new SaveError(`מזהה מפלגה כפול: ${p.id}`)
+    ids.add(p.id)
+    if (!Number.isInteger(p.seats) || p.seats < 0) throw new SaveError(`מספר מנדטים לא תקין: ${p.hebrewName}`)
+    if (!/^#[0-9a-f]{3,6}$/i.test(p.color)) throw new SaveError(`צבע לא תקין למפלגה ${p.hebrewName}`)
+    if (!isObj(p.positions)) throw new SaveError(`עמדות חסרות למפלגה ${p.hebrewName}`)
+  }
+  const total = sum(st.parties.map(p => p.seats))
+  if (total !== 120) throw new SaveError(`סך המנדטים ${total} ואינו 120.`)
+  const pids = new Set<string>()
+  for (const p of st.politicians) {
+    if (pids.has(p.id)) throw new SaveError(`מזהה פוליטיקאי כפול: ${p.id}`)
+    pids.add(p.id)
+    if (p.partyId && !ids.has(p.partyId)) throw new SaveError(`פוליטיקאי ${p.name} מפנה למפלגה שאינה קיימת.`)
+  }
+  const g = st.government
+  for (const id of [...g.coalitionPartyIds, ...g.externalSupportPartyIds]) if (!ids.has(id)) throw new SaveError(`הממשלה מפנה למפלגה שאינה קיימת: ${id}`)
+  if (g.coalitionPartyIds.some(id => g.externalSupportPartyIds.includes(id))) throw new SaveError('מפלגה מוגדרת גם כקואליציה וגם כתמיכה חיצונית.')
+  if (new Set(g.coalitionPartyIds).size !== g.coalitionPartyIds.length) throw new SaveError('מפלגה כפולה בקואליציה.')
+  if (g.primeMinisterId && !pids.has(g.primeMinisterId)) throw new SaveError('ראש הממשלה אינו קיים במאגר.')
+  const mids = new Set<string>()
+  for (const m of g.ministries) {
+    if (mids.has(m.id)) throw new SaveError(`מזהה משרד כפול: ${m.id}`); mids.add(m.id)
+    if (m.ministerId && !pids.has(m.ministerId)) throw new SaveError(`שר לא קיים במשרד ${m.name}`)
+  }
+  const eids = new Set<string>()
+  for (const e of st.events) { if (eids.has(e.id)) throw new SaveError(`מזהה אירוע כפול: ${e.id}`); eids.add(e.id) }
+  if (st.currentEventId && !eids.has(st.currentEventId)) throw new SaveError('האירוע הנוכחי אינו קיים.')
+  if (st.phase === 'simulation' && st.currentEventId) {
+    const ev = st.events.find(e => e.id === st.currentEventId)!
+    if (ev.availableDecisions.length !== 4) throw new SaveError('באירוע הנוכחי חייבות להיות בדיוק ארבע אפשרויות החלטה.')
+  }
+  for (const k of ['polls', 'news', 'indicatorHistory', 'scheduled'] as const) if (!Array.isArray((st as unknown as Record<string, unknown>)[k])) (st as unknown as Record<string, unknown>)[k] = []
+  if (st.campaign === undefined) st.campaign = null
+  if (st.formationReport === undefined) st.formationReport = null
+  if (st.lastReport === undefined) st.lastReport = null
+  if (typeof st.rngState !== 'number') st.rngState = (typeof st.seed === 'number' ? st.seed : 1) >>> 0
+  return st
+}
+
+export function parseSaveFile(text: string): GameState {
+  let obj: unknown
+  try { obj = JSON.parse(text) } catch { throw new SaveError('הקובץ אינו JSON תקין.') }
+  if (!isObj(obj)) throw new SaveError('מבנה הקובץ אינו תקין.')
+  if (obj.format !== 'israel-sim-save') throw new SaveError('זה אינו קובץ שמירה של המשחק.')
+  return validateState(obj.state)
+}
+
+export function exportSave(state: GameState): string {
+  const file: SaveFile = { format: 'israel-sim-save', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), state }
+  return JSON.stringify(file, null, 1)
+}
