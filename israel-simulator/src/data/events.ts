@@ -336,7 +336,8 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
 ]
 
 import { MORE_TEMPLATES } from './events2'
-EVENT_TEMPLATES.push(...MORE_TEMPLATES)
+import { EVEN_MORE_TEMPLATES } from './events3'
+EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES)
 
 export const TEMPLATE_BY_ID: Record<string, EventTemplate> = Object.fromEntries(EVENT_TEMPLATES.map(t => [t.id, t]))
 export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה תקיפה', negotiate: 'משא ומתן ופשרה', alternative: 'אסטרטגיה חלופית', custom: 'החלטה מותאמת אישית' }
