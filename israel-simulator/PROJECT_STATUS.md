@@ -8,7 +8,7 @@ _Last updated: after Phase 8 (polish & testing). Location: `israel-simulator/` (
 - **Knesset**: 120-seat hemicycle + proportional bar, click-to-inspect party, coalition/external rings.
 - **Formation**: PM selection, per-party role (coalition / external / opposition), majority indicator (paper / reliable / rebels / conditional external), explicit minority-government confirmation, agreements editor (stored, referenced by later events), formation report.
 - **Government**: org chart, appoint/dismiss, deputies, create/rename/merge/abolish ministries, extra positions, double-portfolio guard.
-- **Simulation**: 149 event templates × 3 authored options + custom; consequence engine; persistent crises (≤5); turn lengths; coalition monitoring with reasons, rebellion/leave probabilities; departures; no-confidence & budget-failure → elections.
+- **Simulation**: 157 event templates (incl. 8 context-driven) × 3 authored options + custom; consequence engine; persistent crises (≤5); turn lengths; coalition monitoring with reasons, rebellion/leave probabilities; departures; no-confidence & budget-failure → elections.
 - **Economy**: interconnected model, 8 policies with benefits/costs/political cost/risks/short & long term, delayed effects, budget cycle. **Security**, **Media** (news, polls, public opinion, outlets), **History**, **Opposition**, **Politicians**, **Parties** pages.
 - **Omnipotent commands**: dissolve, replace PM, appoint/fire, change coalition, create/merge/split party, legislation & free-text “change reality”, advance time, pause, restart; consequences simulated unless disabled.
 - **Persistence**: IndexedDB autosave/manual save, rename/delete, JSON export/import, validation + migration.
@@ -21,7 +21,7 @@ _Last updated: after Phase 8 (polish & testing). Location: `israel-simulator/` (
 ## Known limitations / not done
 - **Real-world facts are unverified**: Dec-2026 seats/leaders are the spec's assumptions; a web search only returned pre-election polls. Verify before presenting as fact (`source` field marks provenance).
 - **No LLM integration** (interface only). Custom-decision interpretation is a keyword-based Hebrew parser: unrecognised text gets a small “perceived indecision” effect and says so.
-- Event library is finite (149 templates); long games will repeat themes (a recency penalty reduces repeats).
+- Event library is finite (157 templates); long games will repeat themes (a recency penalty reduces repeats).
 - Party-specific logos, minister photographs and MP-level names for all 120 seats are not modelled (seats are anonymous dots; ~3 fictional MPs per party).
 - Mobile/tablet checked via automated overflow tests and screenshots at 390 px & desktop only; no manual screen-reader or keyboard-only audit beyond focus rings/ARIA labels.
 - No unit tests for React components (UI covered by the e2e script).
@@ -30,4 +30,13 @@ _Last updated: after Phase 8 (polish & testing). Location: `israel-simulator/` (
 Derived indicators (stability, tension, support, performance) instead of authored deltas → every change explainable. Party coalition status lives only in `government.*PartyIds` (no duplicate field → cannot be both). Election edits use a local draft committed only when valid. Store actions run on clones and are consistency-checked before commit.
 
 ## Next steps
-Server-side LLM narrative provider; more event templates & chained storylines; MP-level seat roster and rebellion votes; legislation vote simulation; tablet-specific layouts; component tests.
+Server-side LLM narrative provider; more event templates & chained storylines; legislation-level rebellion votes; legislation vote simulation; tablet-specific layouts; component tests.
+
+
+## Upgrade: mobile-first + Knesset-26 database + political intelligence
+- **Save schema v3** (migrations 1→2→3, automatic backup row `<id>-backup-v<old>` before migrating older saves).
+- **Knesset-26 roster** (`src/data/knesset26.ts`): 126 source records (120 active, 6 resigned). Sources retrieved: apolitit.co.il (names/lists/positions) and idi.org.il (list totals). The official Knesset site served only a JS challenge, so **official roles are not independently verified**; the source does not name every resignee. Each member keeps `originalElectoralList` / `originalListPosition` separate from the current faction. Sim attributes (influence, ambition, loyalty) are fictional and labelled as such. In-game replacements beyond the source are flagged "בדיוני".
+- **Engine**: member moves, party create/rename/colour/merge/dissolve, faction vs list splits, internal factions, party roles/strategy, defection risk, internal elections, drafts/presets/review for cabinets, political-context analysis (15 public groups), international reactions (9 actors; start values are game assumptions).
+- **UI**: bottom nav (5 + "more"), safe-area, full-screen sheets, per-member Knesset map/tiles/list with search+filters+profile, DB validation report, Party War Room (6 tabs) + split workspace, cabinet panel on the Government page, Politics page.
+- **Tests**: 50 unit tests; `scripts/e2e.cjs` (desktop + mobile), `scripts/mobile.cjs` (360×800, 384×854, 393×873, 412×915, 440×956, desktop: no horizontal overflow on 8 pages, member sheet).
+- **Not done / honest gaps**: 38th-government reference scenario is not preloaded (only the recorded-faction arrangement is available via "החלת הרכב הסיעות"); party organization (branches/activists) is not simulated; ministers from outside the Knesset use the existing politician-creation flow rather than a dedicated picker; no confidence-vote readout.
