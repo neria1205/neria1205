@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { useGame } from '../store/gameStore'
+import { Badge, Bar, Btn, Card, Field, PartyChip } from './ui'
+import { applyPreset, distribution, loadDraft, PRESETS, reviewCabinet, saveDraft } from '../engine/cabinet'
+import { confirmGovernment } from '../engine/formation'
+import { majorityInfo } from '../engine/coalition'
+import { analyzeGovernment } from '../engine/context'
+import { go } from '../utils/useRoute'
+
+/** One-screen cabinet overview: composition, distribution, review, drafts, presets and confirmation. */
+export function CabinetPanel() {
+  const { game: g, mutate, act } = useGame()
+  const [preset, setPreset] = useState('')
+  const m = majorityInfo(g); const rev = reviewCabinet(g); const dist = distribution(g); const prof = analyzeGovernment(g)
+  const forming = g.phase !== 'simulation'
+  return (
+    <Card title={forming ? 'בונה הקבינט' : 'ניהול הממשלה'} className="mb-4"
+      actions={<div className="flex gap-1.5 flex-wrap"><Btn size="sm" onClick={() => mutate(s => { saveDraft(s); return 'טיוטת הממשלה נשמרה' })}>שמירת טיוטה</Btn>
+        <Btn size="sm" disabled={!g.govDraft} onClick={() => mutate(s => { loadDraft(s); return 'הטיוטה נטענה' })}>טעינת טיוטה{g.govDraft ? ` (${g.govDraft.savedAt})` : ''}</Btn></div>}>
+      <div className="flex flex-wrap gap-1.5 mb-3"><Badge tone={m.hasMajority ? 'ok' : 'bad'}>{m.hasMajority ? `רוב: ${m.paper}/120` : `מיעוט: ${m.paper}/120`}</Badge>
+        <Badge tone="mute">אופוזיציה {m.opposition}</Badge>{prof.labels.map(l => <Badge key={l} tone="info">{l}</Badge>)}</div>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div><div className="label">חלוקה לפי מפלגה</div>
+          {dist.length === 0 && <p className="text-sm text-tx2">אין מפלגות בקואליציה.</p>}
+          {dist.map(d => { const p = g.parties.find(x => x.id === d.partyId); return (
+            <div key={d.partyId} className="flex items-center gap-2 py-1.5 border-b border-line/50 text-sm"><span className="w-28 shrink-0"><PartyChip party={p} /></span><span className="num text-tx2 w-8">{d.seats}</span>
+              <div className="flex-1"><Bar value={d.ministries} max={Math.max(6, ...dist.map(x => x.ministries))} color={p?.color} showNum={false} /></div>
+              <span className="num w-16 text-end">{d.ministries} משרדים{d.warn && <span title="פער מהיחס" aria-label="אזהרה"> ⚠</span>}</span></div>) })}</div>
+        <div><div className="label">בדיקת הקבינט</div>
+          {rev.errors.map(e => <p key={e} className="text-sm text-red-300">✗ {e}</p>)}{rev.warnings.map(e => <p key={e} className="text-sm text-orange-300">⚠ {e}</p>)}
+          {!rev.errors.length && !rev.warnings.length && <p className="text-sm text-emerald-300">✓ אין בעיות.</p>}</div></div>
+      <div className="grid sm:grid-cols-2 gap-3 mt-4 items-end">
+        <Field label="תבנית קואליציה" hint="מחליפה את הרכב הקואליציה; שרים ממפלגות שיוצאות יוסרו. ניתן להמשיך לערוך ידנית."><select aria-label="תבנית קואליציה" className="input" value={preset} onChange={e => setPreset(e.target.value)}>
+          <option value="">בחרו תבנית…</option>{PRESETS.map(p => <option key={p.id} value={p.id}>{p.name} – {p.desc}</option>)}</select></Field>
+        <div className="flex gap-2 flex-wrap"><Btn disabled={!preset} onClick={() => { if (mutate(s => { applyPreset(s, preset); return 'התבנית הוחלה' })) setPreset('') }}>החלת תבנית</Btn>
+          <Btn onClick={() => go('coalition')}>הסכמים ותפקידי מפלגות</Btn>
+          {forming && <Btn variant="primary" disabled={rev.errors.length > 0} onClick={() => act(s => { confirmGovernment(s); return { state: s, message: 'הממשלה הוקמה! הסימולציה החלה.' } }) && go('overview')}>אישור הממשלה</Btn>}</div></div>
+    </Card>)
+}

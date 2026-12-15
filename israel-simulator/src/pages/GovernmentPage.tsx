@@ -5,6 +5,7 @@ import { Badge, Bar, Btn, Card, Confirm, Field, Modal, PageTitle, PartyChip } fr
 import { abolishMinistry, addExtraPosition, appointDeputy, createMinistry, mergeMinistries, removeDeputy, removeExtraPosition, renameMinistry, setExtraHolder } from '../engine/government'
 import { appointMinisterCmd, fireMinister } from '../engine/commands'
 import { eligibleForPost, ministerPerformance, ministerSatisfaction } from '../components/ministers'
+import { CabinetPanel } from '../components/CabinetPanel'
 import type { Ministry, PositionKind } from '../types'
 
 type Dlg = null | { kind: 'appoint' | 'deputy' | 'rename' | 'merge' | 'abolish' | 'fire'; m: Ministry }
@@ -34,6 +35,7 @@ export default function GovernmentPage() {
   }
   return (<>
     <PageTitle title="הממשלה" sub="מבנה ממשלתי, שרים ותיקים" right={<div className="flex gap-2"><input aria-label="שם משרד חדש" className="input !w-44" placeholder="משרד חדש" value={newMin} onChange={e => setNewMin(e.target.value)} /><Btn onClick={() => { if (mutate(s => { createMinistry(s, newMin); return 'המשרד נוצר' })) setNewMin('') }}><Plus size={14} />צור משרד</Btn></div>} />
+    <CabinetPanel />
     <div className="flex flex-col items-center mb-4">
       <div className="card p-4 w-full max-w-sm text-center border-accent/60" style={{ borderTop: `4px solid ${partyOf(pm?.partyId)?.color ?? '#4b9eff'}` }}>
         <Crown className="mx-auto text-accent" size={22} /><div className="text-xs text-tx2">ראש הממשלה</div><div className="font-extrabold text-lg">{pm?.name ?? 'לא נבחר'}</div>
