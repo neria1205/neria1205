@@ -24,7 +24,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
   const risks = tab === 'politics' ? defectionRisk(g, p.id) : []
   return (
     <Card title={<span>חדר מלחמה – {p.hebrewName}</span>} actions={<div className="flex gap-1.5 flex-wrap"><Btn size="sm" onClick={onSplit} disabled={mine.length < 2}>פיצול</Btn><Btn size="sm" onClick={onMerge}>איחוד</Btn><Btn size="sm" variant="danger" onClick={onDissolve}>פירוק</Btn></div>}>
-      <div className="chip-scroll mb-3"><Tabs tabs={TABS} value={tab} onChange={setTab} /></div>
+      <div className="min-w-0 max-w-full"><Tabs tabs={TABS} value={tab} onChange={setTab} /></div>
       {tab === 'overview' && <div className="grid sm:grid-cols-2 gap-3 text-sm">
         <div>יו"ר: <b>{name_(p.leaderId)}</b></div><div>סגן/ית: <b>{name_(p.deputyId)}</b></div><div>מזכ"ל: <b>{name_(p.secretaryGeneralId)}</b></div>
         <div>חברי כנסת: <b className="num">{mine.length}</b> {inCoalition(g, p.id) ? <Badge tone="ok">קואליציה</Badge> : <Badge tone="mute">אופוזיציה</Badge>}</div>

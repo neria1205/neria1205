@@ -26,10 +26,10 @@ export default function Parties() {
   return (<>
     <PageTitle title="מפלגות" sub="פרופיל לכל מפלגה" />
     <div className="grid lg:grid-cols-4 gap-4">
-      <div className="space-y-1.5 lg:max-h-[75vh] overflow-y-auto" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (
+      <div className="min-w-0 flex lg:block gap-1.5 overflow-x-auto lg:overflow-x-visible lg:space-y-1.5 lg:max-h-[75vh] lg:overflow-y-auto pb-1 [&>button]:shrink-0 max-lg:[&>button]:w-auto" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (
         <button key={x.id} role="option" aria-selected={x.id === p.id} onClick={() => setSel(x.id)} className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-sm text-start ${x.id === p.id ? 'border-accent bg-accent/10' : 'border-line hover:border-slate-500'}`}
           style={{ borderInlineStartWidth: 5, borderInlineStartColor: x.color }}><PartyChip party={x} /><span className="num text-tx2">{x.seats}</span></button>))}</div>
-      <div className="lg:col-span-3 space-y-4">
+      <div className="lg:col-span-3 space-y-4 min-w-0">
         <Btn onClick={() => setRoom(!room)} aria-expanded={room}>{room ? 'חזרה לפרופיל' : '⚔ חדר מלחמה, פיצול ואיחוד'}</Btn>
         {room && <WarRoom partyId={p.id} onSplit={() => setDlg('split')} onMerge={() => setDlg('merge')} onDissolve={() => setDlg('dissolve')} />}
         {!room && <>

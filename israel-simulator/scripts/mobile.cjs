@@ -17,6 +17,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       ok(over <= 1, `${w}x${h} ${p} no horizontal overflow (${over})`)
     }
+    {
+      await page.evaluate(() => { location.hash = '#/parties' }); await page.waitForTimeout(300)
+      await page.getByRole('button', { name: /חדר מלחמה/ }).click(); await page.waitForTimeout(300)
+      for (const tab of ['הנהגה', 'חברים', 'אגפים', 'אסטרטגיה', 'פוליטיקה פנימית']) {
+        await page.getByRole('tab', { name: tab }).click(); await page.waitForTimeout(150)
+        const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        ok(o <= 1, `${w}x${h} war room tab ${tab} no overflow (${o})`)
+      }
+      await page.screenshot({ path: `${SHOTS}/${w}-warroom.png` })
+    }
     if (w < 600) {
       await page.evaluate(() => { location.hash = '#/knesset' }); await page.waitForTimeout(300)
       const tile = page.locator('[role=listitem]').first(); await tile.click()
