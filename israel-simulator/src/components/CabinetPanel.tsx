@@ -5,12 +5,14 @@ import { applyPreset, distribution, loadDraft, PRESETS, reviewCabinet, saveDraft
 import { confirmGovernment } from '../engine/formation'
 import { majorityInfo } from '../engine/coalition'
 import { analyzeGovernment } from '../engine/context'
+import { createPolitician } from '../engine/government'
 import { go } from '../utils/useRoute'
 
 /** One-screen cabinet overview: composition, distribution, review, drafts, presets and confirmation. */
 export function CabinetPanel() {
   const { game: g, mutate, act } = useGame()
   const [preset, setPreset] = useState('')
+  const [outsider, setOutsider] = useState('')
   const m = majorityInfo(g); const rev = reviewCabinet(g); const dist = distribution(g); const prof = analyzeGovernment(g)
   const forming = g.phase !== 'simulation'
   return (
@@ -35,5 +37,7 @@ export function CabinetPanel() {
         <div className="flex gap-2 flex-wrap"><Btn disabled={!preset} onClick={() => { if (mutate(s => { applyPreset(s, preset); return 'התבנית הוחלה' })) setPreset('') }}>החלת תבנית</Btn>
           <Btn onClick={() => go('coalition')}>הסכמים ותפקידי מפלגות</Btn>
           {forming && <Btn variant="primary" disabled={rev.errors.length > 0} onClick={() => act(s => { confirmGovernment(s); return { state: s, message: 'הממשלה הוקמה! הסימולציה החלה.' } }) && go('overview')}>אישור הממשלה</Btn>}</div></div>
+      <div className="flex gap-2 mt-4 items-end"><Field label="איש/אשת ציבור מחוץ לכנסת (למינוי כשר/ה)"><input aria-label="שם איש ציבור חיצוני" className="input" value={outsider} onChange={e => setOutsider(e.target.value)} placeholder="שם מלא (דמות שנוצרה על ידך)" /></Field>
+        <Btn disabled={outsider.trim().length < 2} onClick={() => { if (mutate(s => { createPolitician(s, { name: outsider, partyId: null, position: 'מחוץ לכנסת' }); return 'הדמות נוספה וזמינה למינוי' })) setOutsider('') }}>הוספה</Btn></div>
     </Card>)
 }
