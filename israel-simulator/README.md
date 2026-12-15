@@ -19,7 +19,7 @@ Stack: React 19, TypeScript (strict), Vite, Tailwind CSS 4, Zustand, Recharts, l
 ```
 src/
   types/        all domain types (Party, Politician, Government, GameEvent, GameState, SaveFile…)
-  data/         default parties/politicians, ministries, public groups, fictional outlets, event templates (events.ts + events2.ts + events3.ts + events4.ts + events5.ts + events6.ts + events7.ts)
+  data/         default parties/politicians, ministries, public groups, fictional outlets, event templates (events.ts + events2.ts + events3.ts + events4.ts + events5.ts + events6.ts + events7.ts + events8.ts)
   engine/       PURE simulation – no React/DOM imports
     rng.ts            seeded PRNG (state stored in the save → reproducible)
     seats.ts          120-seat validation, threshold, largest-remainder allocation, hemicycle geometry

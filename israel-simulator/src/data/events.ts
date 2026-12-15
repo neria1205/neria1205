@@ -341,7 +341,8 @@ import { EVENT_BATCH_4 } from './events4'
 import { EVENT_BATCH_5 } from './events5'
 import { EVENT_BATCH_6 } from './events6'
 import { EVENT_BATCH_7 } from './events7'
-EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7)
+import { EVENT_BATCH_8 } from './events8'
+EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7, ...EVENT_BATCH_8)
 
 export const TEMPLATE_BY_ID: Record<string, EventTemplate> = Object.fromEntries(EVENT_TEMPLATES.map(t => [t.id, t]))
 export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה תקיפה', negotiate: 'משא ומתן ופשרה', alternative: 'אסטרטגיה חלופית', custom: 'החלטה מותאמת אישית' }
