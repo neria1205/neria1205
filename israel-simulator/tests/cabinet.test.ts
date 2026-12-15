@@ -42,3 +42,26 @@ describe('party war-room engine', () => {
     expect(validateMembers(s).errors).toEqual([])
   })
 })
+
+import { applyGovernment38 } from '../src/engine/scenario38'
+import { validateMembers as vm } from '../src/engine/members'
+import { checkConsistency } from '../src/engine/coalition'
+describe('38th government scenario', () => {
+  it('loads the sourced coalition, PM, ministers, rebels; keeps 120 seats', () => {
+    const s = newGame('t', 5); const r = applyGovernment38(s)
+    expect(r.unresolved).toEqual([])
+    expect(s.government.primeMinisterId).toBe('p-eisenkot')
+    expect(majorityInfo(s).paper).toBe(55)
+    expect(s.government.externalSupportPartyIds).toEqual(['raam'])
+    expect(s.parties.find(p => p.id === 'yashar')!.seats).toBe(27)
+    expect(s.parties.find(p => p.id === 'yeshatid')!.seats).toBe(5)
+    expect(s.parties.find(p => p.id === 'zehut')!.seats).toBe(1)
+    expect(s.parties.find(p => p.id === 'rzp')!.seats).toBe(5)
+    expect(majorityInfo(s).rebelMembers).toBe(5)
+    const byName = (n: string) => s.government.ministries.find(m => m.name === n)!
+    expect(s.politicians.find(p => p.id === byName('משרד האוצר').ministerId)!.name).toContain('אבישר')
+    expect(s.politicians.find(p => p.id === byName('משרד הביטחון').ministerId)!.name).toContain('ליברמן')
+    expect(vm(s).errors).toEqual([]); expect(checkConsistency(s)).toEqual([])
+    expect(reviewCabinet(s).errors).toEqual([])
+  })
+})
