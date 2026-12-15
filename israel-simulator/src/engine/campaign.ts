@@ -1,0 +1,99 @@
+import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
+import { GameError } from '../types'
+import { allocateSeats, validateElection } from './seats'
+import { Rng } from './rng'
+import { addDays, clamp, round1, uid, sum } from '../utils/misc'
+import { colorMap } from '../utils/partyColors'
+
+export const FOCUS_LABEL: Record<CampaignFocus, string> = { security: 'ביטחון', economy: 'כלכלה', religion: 'דת ומדינה', judiciary: 'משפט ושלטון', personal: 'אישיות המנהיג' }
+
+export function normalizePopularity(s: GameState) {
+  const active = s.parties.filter(p => p.seats > 0 || p.popularity > 0)
+  const tot = sum(active.map(p => p.popularity)) || 1
+  for (const p of active) p.popularity = round1(Math.max(0.1, (p.popularity / tot) * 100))
+}
+
+export function pollPoint(s: GameState, rng?: Rng): PollPoint {
+  const support: Record<string, number> = {}
+  for (const p of s.parties) if (p.popularity > 0) support[p.id] = round1(p.popularity * (rng ? 1 + rng.range(-0.04, 0.04) : 1))
+  return { date: s.currentDate, support, seats: allocateSeats(support, s.settings.threshold) }
+}
+
+export function startCampaign(s: GameState, reason: string) {
+  s.phase = 'campaign'; s.currentEventId = null
+  s.campaign = {
+    weeksLeft: 12, reason, proposal: null, log: [`נפתח קמפיין בחירות: ${reason}.`],
+    strategy: Object.fromEntries(s.parties.filter(p => p.seats > 0).map(p => [p.id, { focus: 'personal' as CampaignFocus, spend: 3 }])),
+  }
+  s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `פתיחת קמפיין בחירות – ${reason}` })
+  normalizePopularity(s)
+}
+
+/** Advance the campaign by `weeks` (default 4). */
+export function runCampaign(s: GameState, weeks = 4) {
+  const c = s.campaign; if (!c) throw new GameError('אין קמפיין פעיל.', 'NO_CAMPAIGN')
+  if (c.weeksLeft <= 0) throw new GameError('הקמפיין הסתיים. ניתן לקיים בחירות.', 'CAMPAIGN_DONE')
+  const rng = new Rng(s)
+  const w = Math.min(weeks, c.weeksLeft)
+  const i = s.indicators
+  const mood: Record<CampaignFocus, number> = {
+    security: (60 - i.securityCondition) / 60, economy: (60 - i.economyCondition) / 60,
+    religion: (50 - i.socialCohesion) / 50, judiciary: (50 - i.publicTrust) / 50, personal: 0.15,
+  }
+  for (const p of s.parties.filter(x => x.seats > 0 || x.popularity > 0)) {
+    const st = c.strategy[p.id] ?? { focus: 'personal' as CampaignFocus, spend: 3 }
+    const fit = st.focus === 'personal' ? 0.15 : mood[st.focus] * (Math.abs(p.positions[st.focus]) / 100 + 0.2)
+    const incumbent = s.government.coalitionPartyIds.includes(p.id) ? ((i.publicSupport - 50) / 50) * 0.8 : -((i.publicSupport - 50) / 50) * 0.3
+    const gain = (st.spend * 0.05 + fit * 0.8 + incumbent + rng.range(-0.35, 0.35)) * (w / 4)
+    p.popularity = Math.max(0.2, round1(p.popularity + gain))
+  }
+  if (rng.chance(0.3)) {
+    const cand = s.parties.filter(p => p.seats > 0); const p = rng.pick(cand); const d = rng.range(-1.2, 1.2)
+    p.popularity = Math.max(0.2, round1(p.popularity + d))
+    c.log.unshift(`${s.currentDate}: ${d > 0 ? 'עימות טלוויזיוני מוצלח' : 'שערורייה תקשורתית'} משפיעים על ${p.shortName} (${d > 0 ? '+' : ''}${round1(d)} נק')`)
+  }
+  normalizePopularity(s)
+  c.weeksLeft -= w
+  s.currentDate = addDays(s.currentDate, w * 7)
+  c.log.unshift(`עברו ${w} שבועות של קמפיין. נותרו ${c.weeksLeft}.`)
+  s.polls.push(pollPoint(s, rng)); s.polls = s.polls.slice(-40)
+}
+
+/** Produce an election-result proposal from current support (player may edit before confirming). */
+export function holdElection(s: GameState) {
+  const c = s.campaign; if (!c) throw new GameError('אין קמפיין פעיל.', 'NO_CAMPAIGN')
+  const rng = new Rng(s)
+  const shares: Record<string, number> = {}
+  for (const p of s.parties) if (p.popularity > 0) shares[p.id] = p.popularity * (1 + rng.range(-0.05, 0.05))
+  c.proposal = allocateSeats(shares, s.settings.threshold)
+}
+
+/** Commit election results: validates, archives, resets government. */
+export function confirmElection(s: GameState, results: Record<string, number>) {
+  const check = validateElection(s.parties.map(p => ({ id: p.id, name: p.hebrewName, seats: results[p.id] ?? 0 })), s.settings)
+  if (!check.valid) throw new GameError(check.errors[0], 'INVALID_ELECTION')
+  const subsequent = s.campaign !== null
+  if (subsequent) s.currentKnesset += 1
+  for (const p of s.parties) {
+    p.seats = results[p.id] ?? 0
+    p.history = p.history.filter(h => h.knesset !== s.currentKnesset)
+    p.history.push({ knesset: s.currentKnesset, seats: p.seats, source: subsequent ? 'player' : 'assumption' })
+    p.status = 'supportive'; p.loyalty = 60; p.satisfaction = 60
+    if (!subsequent) p.popularity = round1((p.seats / 120) * 100)
+  }
+  if (subsequent) for (const p of s.parties) p.popularity = round1((p.seats / 120) * 100)
+  const rec: ElectionRecord = {
+    id: uid('elec'), knesset: s.currentKnesset, date: s.currentDate, results: { ...Object.fromEntries(s.parties.filter(p => p.seats > 0).map(p => [p.id, p.seats])) },
+    names: Object.fromEntries(s.parties.map(p => [p.id, p.hebrewName])), colors: colorMap(s.parties), source: subsequent ? 'player' : 'assumption',
+  }
+  s.electionHistory.push(rec)
+  const g = s.government
+  g.primeMinisterId = null; g.coalitionPartyIds = []; g.externalSupportPartyIds = []; g.agreements = []; g.formationDate = null; g.minorityAccepted = false
+  for (const m of g.ministries) { m.ministerId = null; m.deputyIds = [] }
+  for (const e of g.extraPositions) e.holderId = null
+  s.campaign = null; s.phase = 'formation'; s.currentEventId = null; s.formationReport = null
+  s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `תוצאות הבחירות לכנסת ה-${s.currentKnesset} אושרו` })
+  s.polls.push(pollPoint(s))
+}
+
+export { clamp }

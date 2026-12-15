@@ -1,0 +1,86 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { CheckCircle2, CircleAlert, Loader2, Menu, Save, X } from 'lucide-react'
+import { useGame } from './store/gameStore'
+import { NAV } from './components/nav'
+import { useRoute } from './utils/useRoute'
+import { formatDate } from './utils/misc'
+import { Btn, Modal } from './components/ui'
+
+const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
+  overview: lazy(() => import('./pages/Overview')),
+  elections: lazy(() => import('./pages/Elections')),
+  knesset: lazy(() => import('./pages/Knesset')),
+  government: lazy(() => import('./pages/GovernmentPage')),
+  parties: lazy(() => import('./pages/Parties')),
+  politicians: lazy(() => import('./pages/Politicians')),
+  coalition: lazy(() => import('./pages/Coalition')),
+  opposition: lazy(() => import('./pages/Opposition')),
+  economy: lazy(() => import('./pages/Economy')),
+  security: lazy(() => import('./pages/Security')),
+  media: lazy(() => import('./pages/Media')),
+  history: lazy(() => import('./pages/HistoryPage')),
+  commands: lazy(() => import('./pages/Commands')),
+  settings: lazy(() => import('./pages/SettingsPage')),
+}
+const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
+
+export default function App() {
+  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt } = useGame()
+  const [route, nav] = useRoute()
+  const [more, setMore] = useState(false)
+  useEffect(() => { void init() }, [init])
+  const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
+  const Page = pages[route] ?? pages.overview
+  if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
+  const primary = NAV.filter(n => n.primary)
+  return (
+    <div className="h-full flex flex-col lg:flex-row" dir="rtl">
+      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
+        <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
+        <nav className="p-2 flex flex-col gap-0.5">
+          {NAV.map(n => (
+            <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${route === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
+              <n.icon size={17} />{n.label}</button>))}
+        </nav>
+      </aside>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="flex items-center gap-3 px-3 sm:px-5 py-2.5 bg-bg2 border-b border-line text-sm flex-wrap">
+          <div className="lg:hidden font-extrabold">ישראל</div>
+          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b>{pm?.name ?? 'טרם נבחר'}</b></div>
+          <div className="text-tx2 hidden md:block">·</div>
+          <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>
+          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b>{formatDate(game.currentDate)}</b></div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40">{PHASE_LABEL[game.phase]}</span>
+          {game.settings.paused && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">מושהה</span>}
+          <div className="ms-auto flex items-center gap-2">
+            <span className="flex items-center gap-1 text-xs text-tx2" role="status" aria-live="polite">
+              {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" />נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</>}
+              {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" />שומר…</>}
+              {saveStatus === 'unsaved' && <>שינויים ממתינים</>}
+              {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" />שמירה נכשלה</>}
+            </span>
+            <Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn>
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 pb-24 lg:pb-5" id="main">
+          <div className="max-w-[1400px] mx-auto fade-in" key={route}>
+            <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
+          </div>
+        </main>
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2 border-t border-line grid grid-cols-5" aria-label="ניווט מהיר">
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold min-h-[52px] ${route === n.id ? 'text-accent' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+          <button onClick={() => setMore(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[52px]"><Menu size={20} />עוד</button>
+        </nav>
+      </div>
+      <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
+        <div className="grid grid-cols-2 gap-2">{NAV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${route === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
+      </Modal>
+      <div className="fixed top-3 inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
+        {toasts.map(t => (
+          <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>
+            <span className="flex-1">{t.text}</span><button aria-label="סגירה" onClick={() => dismissToast(t.id)}><X size={14} /></button></div>))}
+      </div>
+    </div>
+  )
+}
