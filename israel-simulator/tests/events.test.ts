@@ -14,7 +14,7 @@ import type { GameState } from '../src/types'
 
 describe('event library', () => {
   it('has a large, well-formed library', () => {
-    expect(EVENT_TEMPLATES.length).toBeGreaterThanOrEqual(95)
+    expect(EVENT_TEMPLATES.length).toBeGreaterThanOrEqual(110)
     const ids = EVENT_TEMPLATES.map(t => t.id); expect(new Set(ids).size).toBe(ids.length)
     const parties = new Set(defaultParties().map(p => p.id))
     for (const t of EVENT_TEMPLATES) {
@@ -52,6 +52,6 @@ describe('event library', () => {
         if (g.phase === 'simulation') g = advanceTurn(g).state
       }
     }
-    expect(seen.size).toBeGreaterThanOrEqual(38)
+    expect(seen.size).toBeGreaterThanOrEqual(42)
   })
 })
