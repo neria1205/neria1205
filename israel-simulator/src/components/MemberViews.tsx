@@ -5,7 +5,7 @@ import { bySpectrum, hemicycle } from '../engine/seats'
 import { onColor } from '../utils/partyColors'
 import { Badge, Btn, Field, Modal } from './ui'
 import { useGame } from '../store/gameStore'
-import { moveMember, setPartyLeader } from '../engine/members'
+import { moveMember, setPartyLeader, setRebel } from '../engine/members'
 import { inCoalition, isExternal } from '../engine/coalition'
 import { go } from '../utils/useRoute'
 
@@ -53,7 +53,7 @@ export function MemberList({ g, members, onSelect }: { g: GameState; members: Kn
         return <li key={m.id}><button onClick={() => onSelect(m.id)} className="w-full flex items-center gap-3 py-2.5 px-1 text-start tap">
           <span className="w-9 h-9 rounded-full grid place-items-center text-xs font-bold shrink-0" style={{ background: p?.color, color: p ? onColor(p.color) : '#fff' }}>{initials(m.fullName)}</span>
           <span className="min-w-0 flex-1"><span className="block font-semibold truncate">{m.fullName}</span>
-            <span className="block text-xs text-tx2 truncate">{p?.shortName}{m.governmentRole ? ` · ${m.governmentRole}` : m.recordedRole ? ` · ${m.recordedRole}` : ''}{m.originalElectoralList !== m.currentPartyId ? ` · נבחר/ה ברשימת ${g.parties.find(x => x.id === m.originalElectoralList)?.shortName ?? m.originalElectoralList}` : ''}</span></span>
+            <span className="block text-xs text-tx2 truncate">{p?.shortName}{m.rebel ? ' · מורד/ת' : ''}{m.governmentRole ? ` · ${m.governmentRole}` : m.recordedRole ? ` · ${m.recordedRole}` : ''}{m.originalElectoralList !== m.currentPartyId ? ` · נבחר/ה ברשימת ${g.parties.find(x => x.id === m.originalElectoralList)?.shortName ?? m.originalElectoralList}` : ''}</span></span>
           {m.dataSource === 'fictional' && <Badge tone="mute">בדיוני</Badge>}
         </button></li> })}
     </ul>
@@ -91,6 +91,7 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
       <div className="flex flex-wrap gap-1.5 mb-3">
         <Badge tone={m.dataSource === 'verified' ? 'ok' : 'mute'}>{m.dataSource === 'verified' ? 'נתון מאומת' : 'מועמד/ת בדיוני/ת'}</Badge>
         {isLeader && <Badge tone="info">יו"ר המפלגה</Badge>}{m.isMinister && <Badge tone="warn">{m.governmentRole}</Badge>}
+        {m.rebel && <Badge tone="bad">מורד/ת בקואליציה</Badge>}
         {m.entry === 'replacement' && <Badge tone="mute">נכנס/ה כמחליף/ה</Badge>}
       </div>
       <h4 className="font-bold text-sm mb-1">נתונים מאומתים</h4>
@@ -107,6 +108,7 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
       <div className="flex flex-wrap gap-2 mt-3">
         <Btn variant="primary" disabled={!to} onClick={() => { if (mutate(s => { moveMember(s, m.id, to); return `${m.fullName} הועבר/ה לסיעה החדשה` })) { setTo(''); onClose() } }}>העברה</Btn>
         {!isLeader && <Btn onClick={() => { if (mutate(s => { setPartyLeader(s, m.currentPartyId, m.id); return 'היו"ר עודכן' })) onClose() }}>מינוי ליו"ר המפלגה</Btn>}
+        {inCoalition(g, m.currentPartyId) && <Btn variant={m.rebel ? 'primary' : 'danger'} onClick={() => mutate(s => { setRebel(s, m.id, !m.rebel); return m.rebel ? 'חזר/ה לתמוך בממשלה' : 'סומן/ה כמורד/ת' })}>{m.rebel ? 'ביטול מרידה' : 'סימון כמורד/ת'}</Btn>}
         <Btn onClick={() => { onClose(); go('parties') }}>לחדר המלחמה של המפלגה</Btn>
       </div>
       {g.phase === 'simulation' && <p className="text-[11px] text-tx2 mt-3">העברת חבר כנסת משנה את החשבון הקואליציוני מיידית.</p>}

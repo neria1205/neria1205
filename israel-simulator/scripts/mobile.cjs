@@ -27,6 +27,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       }
       await page.screenshot({ path: `${SHOTS}/${w}-warroom.png` })
     }
+    {
+      await page.evaluate(() => { location.hash = '#/coalition' }); await page.waitForTimeout(300)
+      const el = await page.evaluate(() => { let bad = ''; const W = document.documentElement.clientWidth; document.querySelectorAll('main *').forEach(e => { const r = e.getBoundingClientRect(); if (!bad && r.width > 0 && (r.right > W + 2 || r.left < -2) && !e.closest('.overflow-x-auto') && !e.closest('.chip-scroll') && !e.closest('[role=tablist]')) bad = e.tagName + '.' + String(e.className).slice(0, 40) }); return bad })
+      ok(!el, `${w}x${h} coalition content within viewport ${el}`)
+    }
     if (w < 600) {
       await page.evaluate(() => { location.hash = '#/knesset' }); await page.waitForTimeout(300)
       const tile = page.locator('[role=listitem]').first(); await tile.click()

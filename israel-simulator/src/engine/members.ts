@@ -119,7 +119,7 @@ export function moveMember(s: GameState, memberId: string, toPartyId: string, no
   if (m.status !== 'active') throw new GameError('אפשר להעביר רק חבר/ת כנסת מכהן/ת.', 'MEMBER_INACTIVE')
   if (from.id === to.id) throw new GameError('חבר הכנסת כבר בסיעה זו.', 'SAME_PARTY')
   const wasLeader = from.leaderId === m.id
-  m.currentPartyId = to.id; m.currentFactionId = to.id; m.internalFactionId = undefined
+  m.currentPartyId = to.id; m.currentFactionId = to.id; m.internalFactionId = undefined; m.rebel = false
   if (wasLeader) from.leaderId = pickLeader(s, from.id)
   const pol = s.politicians.find(p => p.id === m.id); if (pol) pol.partyId = to.id
   syncSeats(s)
@@ -351,4 +351,23 @@ export function holdInternalElection(s: GameState, partyId: string): { winner: K
   const txt = `בחירות פנימיות ב${p.hebrewName}: ${winner.fullName} ${changed ? 'נבחר/ה ליו"ר' : 'המשיך/ה כיו"ר'} (${tally.map(t => `${t.member.fullName} ${t.votes}`).join(' · ')})`
   p.reasonLog.push({ date: s.currentDate, text: txt }); log(s, 'coalition', txt)
   return { winner, changed, tally }
+}
+
+/** Mark / unmark a coalition MP as a rebel: stays in the faction but does not support the government.
+ *  Ministers are bound by collective responsibility and cannot be marked. Costs the party some unity. */
+export function setRebel(s: GameState, memberId: string, rebel: boolean) {
+  const m = member(s, memberId)
+  if (m.status !== 'active') throw new GameError('אפשר לסמן רק חבר/ת כנסת מכהן/ת.', 'MEMBER_INACTIVE')
+  if (!!m.rebel === rebel) return
+  const p = party(s, m.currentPartyId)
+  if (rebel) {
+    if (!s.government.coalitionPartyIds.includes(p.id)) throw new GameError('מרידה רלוונטית רק לחברי כנסת של מפלגות הקואליציה.', 'NOT_COALITION')
+    if (m.isMinister || s.government.primeMinisterId === m.id || s.government.ministries.some(x => x.active && (x.ministerId === m.id || x.deputyIds.includes(m.id))))
+      throw new GameError('שר/ה או סגן/ית שר כבולים באחריות קולקטיבית – יש לפטר מהתפקיד לפני סימון כמורד/ת.', 'IS_MINISTER')
+    m.rebel = true; p.unity = clamp(Math.round(p.unity - 3))
+    const txt = `${m.fullName} (${p.shortName}) הודיע/ה שלא תתמוך בממשלה`; p.reasonLog.push({ date: s.currentDate, text: txt }); log(s, 'coalition', txt)
+  } else {
+    m.rebel = false
+    const txt = `${m.fullName} (${p.shortName}) חזר/ה לתמוך בממשלה`; p.reasonLog.push({ date: s.currentDate, text: txt }); log(s, 'coalition', txt)
+  }
 }

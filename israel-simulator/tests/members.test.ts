@@ -121,3 +121,22 @@ describe('persistence & migration of member data', () => {
     expect(migrate({ schemaVersion: 2, economy: {}, campaign: null } as never).schemaVersion).toBe(3)
   })
 })
+
+describe('rebel MKs', () => {
+  it('marks coalition rebels, lowers reliable support, blocks ministers, resets on move', async () => {
+    const { setRebel } = await import('../src/engine/members')
+    const { majorityInfo } = await import('../src/engine/coalition')
+    const { applyPreset } = await import('../src/engine/cabinet')
+    const s = fresh(); applyPreset(s, 'right-religious')
+    const before = majorityInfo(s)
+    const mk = partyMembers(s, 'likud').find(m => m.id !== s.parties.find(p => p.id === 'likud')!.leaderId)!
+    setRebel(s, mk.id, true)
+    const after = majorityInfo(s)
+    expect(after.paper).toBe(before.paper); expect(after.rebelMembers).toBe(1); expect(after.reliable).toBeLessThan(before.reliable)
+    expect(() => setRebel(s, partyMembers(s, 'yashar')[0].id, true)).toThrow(GameError)
+    const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)!
+    expect(() => setRebel(s, pm.id, true)).toThrow(GameError)
+    moveMember(s, mk.id, 'yashar'); expect(s.members.find(m => m.id === mk.id)!.rebel).toBe(false)
+    seatsOk(s)
+  })
+})

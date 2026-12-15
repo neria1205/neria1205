@@ -41,6 +41,7 @@ export function appointMinister(s: GameState, ministryId: string, politicianId: 
     throw new GameError(`${p.name} כבר מכהן/ת כשר/ה ב${held.map(h => h.name).join(', ')}. כדי למנות לשני תיקים יש לאשר במפורש.`, 'DOUBLE_PORTFOLIO')
   m.ministerId = p.id
   m.deputyIds = m.deputyIds.filter(d => d !== p.id)
+  const mk = s.members?.find(x => x.id === p.id); if (mk) mk.rebel = false // appointment ends a rebellion
   p.history.push({ date: s.currentDate, text: `מונה לשר ${m.name}` })
 }
 

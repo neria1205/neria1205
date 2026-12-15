@@ -27,6 +27,8 @@ export interface MajorityInfo {
   /** paper seats minus likely rebels */
   reliable: number
   rebels: number
+  /** of which: members explicitly marked as rebels */
+  rebelMembers: number
   externalConditional: number
   externalSeats: number
   total: number
@@ -35,14 +37,17 @@ export interface MajorityInfo {
 }
 
 /** Rebel estimate: seats × (1 − unity) weighted by disloyalty; parties in 'rebellion' contribute heavily. */
-export function majorityInfo(s: Pick<GameState, 'government' | 'parties'>): MajorityInfo {
+export function majorityInfo(s: Pick<GameState, 'government' | 'parties'> & Partial<Pick<GameState, 'members'>>): MajorityInfo {
   const co = coalitionParties(s)
   const paper = sum(co.map(p => p.seats))
-  let rebels = 0
+  let rebels = 0; let rebelMembers = 0
   for (const p of co) {
+    const explicit = (s.members ?? []).filter(m => m.rebel && m.status === 'active' && m.currentPartyId === p.id).length
+    rebelMembers += explicit; rebels += explicit
+    const rest = Math.max(0, p.seats - explicit) / Math.max(1, p.seats)
     const disloyal = clamp((60 - p.loyalty) / 60, 0, 1)
     const base = p.status === 'rebellion' ? 0.8 : p.status === 'threatening' ? 0.35 : 0
-    rebels += p.seats * Math.max(base, (1 - p.unity / 100) * (0.25 + disloyal * 0.75))
+    rebels += p.seats * rest * Math.max(base, (1 - p.unity / 100) * (0.25 + disloyal * 0.75))
   }
   rebels = Math.round(rebels)
   const ext = s.parties.filter(p => s.government.externalSupportPartyIds.includes(p.id) && !s.government.coalitionPartyIds.includes(p.id))
@@ -51,7 +56,7 @@ export function majorityInfo(s: Pick<GameState, 'government' | 'parties'>): Majo
   const opposition = 120 - paper
   const reliable = paper - rebels
   return {
-    paper, opposition, majority: MAJORITY, hasMajority: paper >= MAJORITY, reliable, rebels,
+    paper, opposition, majority: MAJORITY, hasMajority: paper >= MAJORITY, reliable, rebels, rebelMembers,
     externalConditional, externalSeats, total: 120, margin: paper - MAJORITY,
     minority: paper < MAJORITY,
   }

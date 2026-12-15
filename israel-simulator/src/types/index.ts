@@ -75,6 +75,8 @@ export interface KnessetMember {
   recordedFaction?: string
   dataSource: 'verified' | 'fictional'
   lastVerified?: string
+  /** member of a coalition faction who openly does not support the government (votes against / abstains) */
+  rebel?: boolean
 }
 export interface InternalFaction { id: string; partyId: string; name: string }
 
