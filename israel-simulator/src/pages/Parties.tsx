@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Confirm, PageTitle, PartyChip, Scroll, StatusBadge } from '../components/ui'
 import { PartyEditor } from '../components/PartyEditor'
+import { MergeDialog, SplitWorkspace, WarRoom } from '../components/WarRoom'
 import { AXIS_LABEL } from '../data/world'
 import { inCoalition, isExternal } from '../engine/coalition'
 import { removeParty } from '../engine/commands'
@@ -15,6 +16,8 @@ export default function Parties() {
   const [sel, setSel] = useState<string>(g.parties[0]?.id ?? '')
   const [edit, setEdit] = useState(false)
   const [del, setDel] = useState(false)
+  const [dlg, setDlg] = useState<null | 'split' | 'merge' | 'dissolve'>(null)
+  const [room, setRoom] = useState(false)
   const p = g.parties.find(x => x.id === sel) ?? g.parties[0]
   if (!p) return null
   const leader = g.politicians.find(x => x.id === p.leaderId)
@@ -27,6 +30,9 @@ export default function Parties() {
         <button key={x.id} role="option" aria-selected={x.id === p.id} onClick={() => setSel(x.id)} className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-sm text-start ${x.id === p.id ? 'border-accent bg-accent/10' : 'border-line hover:border-slate-500'}`}
           style={{ borderInlineStartWidth: 5, borderInlineStartColor: x.color }}><PartyChip party={x} /><span className="num text-tx2">{x.seats}</span></button>))}</div>
       <div className="lg:col-span-3 space-y-4">
+        <Btn onClick={() => setRoom(!room)} aria-expanded={room}>{room ? 'חזרה לפרופיל' : '⚔ חדר מלחמה, פיצול ואיחוד'}</Btn>
+        {room && <WarRoom partyId={p.id} onSplit={() => setDlg('split')} onMerge={() => setDlg('merge')} onDissolve={() => setDlg('dissolve')} />}
+        {!room && <>
         <Card title={p.hebrewName} actions={<div className="flex gap-2"><Btn size="sm" onClick={() => setEdit(true)}><Pencil size={13} />עריכה</Btn><Btn size="sm" variant="danger" onClick={() => setDel(true)} aria-label="הסרת מפלגה"><Trash2 size={13} /></Btn></div>}>
           <div className="flex items-start gap-4 flex-wrap">
             <div className="w-20 h-20 rounded-2xl grid place-items-center text-2xl font-extrabold shrink-0" style={{ background: p.color, color: '#fff' }} aria-label="סמל המפלגה (מציין מיקום, לא לוגו רשמי)">{p.shortName.slice(0, 2)}</div>
@@ -47,8 +53,11 @@ export default function Parties() {
           <Card title="קרבה אידיאולוגית (מרחק ממוצע – נמוך = קרוב)"><Scroll><table className="tbl"><tbody>{rel.map(({ o, d }) => <tr key={o.id}><td><PartyChip party={o} /></td><td className="w-1/2"><Bar value={200 - d} max={200} color={o.color} showNum={false} /></td><td className="num text-tx2">{d}</td></tr>)}</tbody></table></Scroll></Card>
           <Card title="יומן סיבות ושינויים">{p.reasonLog.length ? <ul className="text-sm space-y-1">{p.reasonLog.slice(0, 8).map((r, i) => <li key={i}><span className="num text-tx2 text-xs">{r.date}</span> – {r.text}</li>)}</ul> : <p className="text-sm text-tx2">אין שינויים רשומים.</p>}</Card>
         </div>
+      </>}
       </div>
     </div>
+    {dlg === 'split' && <SplitWorkspace partyId={p.id} onClose={() => setDlg(null)} />}
+    {(dlg === 'merge' || dlg === 'dissolve') && <MergeDialog partyId={p.id} mode={dlg} onClose={() => { setDlg(null); if (!g.parties.some(x => x.id === sel)) setSel(g.parties[0]?.id ?? '') }} />}
     {edit && <PartyEditor partyId={p.id} onClose={() => setEdit(false)} />}
     <Confirm open={del} danger yes="הסרה" onNo={() => setDel(false)} text={`להסיר את ${p.hebrewName} מהמשחק? ${p.seats > 0 ? 'יש לה מנדטים – ההסרה אפשרית רק בשלב הבחירות.' : ''}`}
       onYes={() => { act(s => removeParty(s, p.id)); setDel(false); setSel(g.parties.find(x => x.id !== p.id)?.id ?? '') }} />
