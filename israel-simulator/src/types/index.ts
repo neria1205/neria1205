@@ -39,7 +39,41 @@ export interface Party {
   history: PartyHistoryEntry[]
   reasonLog: ReasonEntry[]
   source: DataSource
+  /** 'list' = electoral party (runs in elections); 'faction' = parliamentary faction only */
+  kind?: 'list' | 'faction'
+  /** for splits/merges: the party this one came from */
+  originId?: string
+  platform?: string
 }
+
+/** A sitting (or former) member of the Knesset. Verified facts and simulation attributes are kept apart. */
+export interface KnessetMember {
+  id: string // same id as the matching Politician
+  fullName: string
+  originalElectoralList: string // party id of the electoral list the member was elected on – never overwritten
+  originalListPosition: number
+  currentPartyId: string // current parliamentary faction (party id)
+  currentFactionId: string // same as currentPartyId (parliamentary faction)
+  status: 'active' | 'resigned' | 'replaced'
+  entry: 'elected' | 'replacement'
+  isMinister: boolean
+  governmentRole?: string
+  committeeAssignments: string[]
+  biography?: string
+  politicalExperience?: number // years, only when verified
+  // fictional simulation attributes (NOT facts about the real person)
+  politicalInfluence: number
+  leadershipAmbition: number
+  loyaltyToLeader: number
+  ideology: string[]
+  internalFactionId?: string
+  /** role label as recorded by the source (verified) */
+  recordedRole?: string
+  recordedFaction?: string
+  dataSource: 'verified' | 'fictional'
+  lastVerified?: string
+}
+export interface InternalFaction { id: string; partyId: string; name: string }
 
 export interface Politician {
   id: string
@@ -258,7 +292,26 @@ export interface GameState {
   campaign: Campaign | null
   formationReport: FormationReport | null
   createdAt: string
+  members: KnessetMember[]
+  factions: InternalFaction[]
+  govDraft: GovDraft | null
+  /** latest government composition analysis + reaction readouts (derived, may be stale until recomputed) */
+  govProfile: GovProfile | null
+  intl: Record<string, IntlActor>
 }
+
+export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
+export interface GovProfile {
+  date: string
+  labels: string[]
+  traits: Record<'security' | 'economy' | 'religion' | 'judiciary', number>
+  hasArabSupport: 'none' | 'external' | 'coalition'
+  includesHaredi: boolean
+  minority: boolean
+  groupReactions: { groupId: string; name: string; approval: number; concern: string; protest: number }[]
+  notes: string[]
+}
+export interface IntlActor { id: string; name: string; relations: number; stance: string; agreements: string[]; disagreements: string[] }
 
 export interface FormationReport {
   date: string

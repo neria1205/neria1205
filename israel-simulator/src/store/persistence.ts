@@ -1,5 +1,6 @@
 import type { GameState, SaveMeta } from '../types'
 import { validateState } from '../engine/validate'
+import { SCHEMA_VERSION } from '../engine/init'
 
 /** IndexedDB persistence. Falls back to a clear error (never silent). */
 const DB = 'israel-sim'; const STORE = 'saves'
@@ -31,6 +32,13 @@ export async function listSaves(): Promise<SaveMeta[]> {
 export async function loadGame(id: string): Promise<GameState> {
   const row = await tx<Row | undefined>('readonly', s => s.get(id))
   if (!row) throw new Error('השמירה לא נמצאה.')
+  const v = (row.state as { schemaVersion?: number }).schemaVersion ?? 1
+  if (v < SCHEMA_VERSION && !row.id.includes('-backup-v')) {
+    // automatic backup of the untouched old save before it is migrated
+    const bid = `${row.id}-backup-v${v}`
+    const have = await tx<Row | undefined>('readonly', s => s.get(bid))
+    if (!have) await tx('readwrite', s => s.put({ ...row, id: bid, name: `${row.name} (גיבוי לפני שדרוג)`, state: { ...row.state, id: bid } }))
+  }
   return validateState(row.state)
 }
 export async function deleteGame(id: string): Promise<void> { await tx('readwrite', s => s.delete(id)) }

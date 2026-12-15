@@ -1,6 +1,7 @@
 import type { GameState, SaveFile } from '../types'
 import { SCHEMA_VERSION } from './init'
 import { sum } from '../utils/misc'
+import { initMembers } from './members'
 
 export class SaveError extends Error {}
 
@@ -14,6 +15,14 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (eco && eco.budgetOverdueMonths === undefined) eco.budgetOverdueMonths = 0
     const c = s.campaign as Record<string, unknown> | null
     if (c) { if (c.proposal === undefined) c.proposal = null; if (c.reason === undefined) c.reason = '' }
+    return s
+  },
+  2: s => {
+    // v2 → v3: Knesset member database, internal factions, government draft, political profile, international actors
+    for (const k of ['members', 'factions']) if (!Array.isArray(s[k])) s[k] = []
+    if (s.govDraft === undefined) s.govDraft = null
+    if (s.govProfile === undefined) s.govProfile = null
+    if (!isObj(s.intl)) s.intl = {}
     return s
   },
 }
@@ -76,6 +85,7 @@ export function validateState(raw: unknown): GameState {
   if (st.campaign === undefined) st.campaign = null
   if (st.formationReport === undefined) st.formationReport = null
   if (st.lastReport === undefined) st.lastReport = null
+  if (!Array.isArray(st.members) || !st.members.length) initMembers(st, false)
   if (typeof st.rngState !== 'number') st.rngState = (typeof st.seed === 'number' ? st.seed : 1) >>> 0
   return st
 }

@@ -4,6 +4,7 @@ import { allocateSeats, validateElection } from './seats'
 import { Rng } from './rng'
 import { addDays, clamp, round1, uid, sum } from '../utils/misc'
 import { colorMap } from '../utils/partyColors'
+import { reconcileMembersToSeats } from './members'
 
 export const FOCUS_LABEL: Record<CampaignFocus, string> = { security: 'ביטחון', economy: 'כלכלה', religion: 'דת ומדינה', judiciary: 'משפט ושלטון', personal: 'אישיות המנהיג' }
 
@@ -21,6 +22,10 @@ export function pollPoint(s: GameState, rng?: Rng): PollPoint {
 
 export function startCampaign(s: GameState, reason: string) {
   s.phase = 'campaign'; s.currentEventId = null
+  // parliamentary factions do not run separately: their support folds back into the list they came from
+  for (const f of s.parties.filter(x => x.kind === 'faction' && x.originId)) {
+    const o = s.parties.find(x => x.id === f.originId); if (o && o.id !== f.id) { o.popularity = round1(o.popularity + f.popularity); f.popularity = 0 }
+  }
   s.campaign = {
     weeksLeft: 12, reason, proposal: null, log: [`נפתח קמפיין בחירות: ${reason}.`],
     strategy: Object.fromEntries(s.parties.filter(p => p.seats > 0).map(p => [p.id, { focus: 'personal' as CampaignFocus, spend: 3 }])),
@@ -91,6 +96,7 @@ export function confirmElection(s: GameState, results: Record<string, number>) {
   g.primeMinisterId = null; g.coalitionPartyIds = []; g.externalSupportPartyIds = []; g.agreements = []; g.formationDate = null; g.minorityAccepted = false
   for (const m of g.ministries) { m.ministerId = null; m.deputyIds = [] }
   for (const e of g.extraPositions) e.holderId = null
+  reconcileMembersToSeats(s)
   s.campaign = null; s.phase = 'formation'; s.currentEventId = null; s.formationReport = null
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `תוצאות הבחירות לכנסת ה-${s.currentKnesset} אושרו` })
   s.polls.push(pollPoint(s))
