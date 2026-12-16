@@ -5,6 +5,8 @@ import { applyRecordedFactions, createFaction, assignFaction, createParty, moveM
 import { createPolitician, setPrimeMinister } from './government'
 import { uid } from '../utils/misc'
 import { ensureIntl, refreshProfile } from './context'
+import { confirmGovernment } from './formation'
+import { newGame } from './init'
 
 /**
  * Reference scenario: Israel's 38th government (PM Gadi Eisenkot), sworn in 10 Dec 2026.
@@ -123,4 +125,11 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
   notes.push('אמון הכנסת: 58 בעד, 50 נגד, 11 נמנעו, 1 נעדר. משרדי הפנים, ירושלים ומסורת והנגב והגליל מוחזקים כרגע בידי ראש הממשלה.')
   notes.push('שינויי שמות/איחודי משרדים שנקבעו בנספח "צפויים" ולא הוחלו; 10 ההתפטרויות מהכנסת לפי החוק הנורווגי לא הוחלו במלואן (המאגר כולל רק את ההתפטרויות שהמקור פירט).')
   return { notes, unresolved }
+}
+
+/** Default new game: the 38th government is formed and the simulation is running (can be cleared and re-arranged). */
+export function newDefaultGame(name = 'משחק חדש', seed?: number): GameState {
+  const s = newGame(name, seed)
+  applyGovernment38(s); confirmGovernment(s)
+  return s
 }

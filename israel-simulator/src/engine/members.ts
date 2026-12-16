@@ -402,3 +402,54 @@ export function submitNoConfidence(s: GameState, votingFor: string[]): Confidenc
   }
   return t
 }
+
+/* ---- constructive no-confidence: alternative government, and clear-and-rearrange ---- */
+function resetPosts(s: GameState, keepMinistries = true) {
+  const g = s.government
+  for (const m of g.ministries) { m.ministerId = null; m.deputyIds = [] }
+  g.extraPositions = g.extraPositions.map(e => ({ ...e, holderId: null }))
+  if (!keepMinistries) g.ministries = g.ministries.filter(m => m.active)
+}
+
+/** After a successful no-confidence motion: instead of dissolving the Knesset, form an alternative government.
+ *  The marked rebels leave their factions and form one parliamentary bloc ("מורדי הקואליציה") that joins the
+ *  alternative coalition together with the parties that voted for the motion. All appointments are cleared and the
+ *  game returns to the formation phase; the player picks the PM, assigns portfolios and confirms. */
+export function formAlternativeGovernment(s: GameState, votingFor: string[]) {
+  if (s.phase !== 'simulation') throw new GameError('אפשר להרכיב ממשלה חלופית רק כשיש ממשלה מכהנת.', 'BAD_PHASE')
+  const t = tallyNoConfidence(s, votingFor)
+  if (!t.passes) throw new GameError(`להצעה ${t.for} קולות בלבד – נדרשים 61 להרכבת ממשלה חלופית.`, 'NO_MAJORITY')
+  const co = new Set(s.government.coalitionPartyIds)
+  const rebels = s.members.filter(m => m.rebel && m.status === 'active' && co.has(m.currentPartyId))
+  const alt = [...votingFor]
+  if (rebels.length) {
+    let bloc = s.parties.find(p => p.id === 'rebels')
+    if (!bloc) bloc = createParty(s, { id: 'rebels', name: 'מורדי הקואליציה', color: '#9CA3AF', ideology: 'סיעה שהתפלגה מהקואליציה בהצבעת אי-אמון', kind: 'faction', originId: rebels[0].currentPartyId })
+    for (const m of rebels) { m.rebel = false; moveMember(s, m.id, bloc.id, false) }
+    alt.push(bloc.id)
+  }
+  const old = s.government.primeMinisterId
+  const g = s.government
+  resetPosts(s)
+  g.coalitionPartyIds = alt; g.externalSupportPartyIds = []; g.agreements = []; g.formationDate = null; g.minorityAccepted = false
+  const lead = s.parties.filter(p => alt.includes(p.id)).sort((a, b) => b.seats - a.seats)[0]
+  g.primeMinisterId = lead?.leaderId ?? null
+  for (const p of s.parties) p.status = 'supportive'
+  s.phase = 'formation'; s.currentEventId = null; s.formationReport = null
+  syncSeats(s)
+  log(s, 'coalition', `הממשלה נפלה בהצבעת אי-אמון (${t.for} בעד). מורכבת ממשלה חלופית${old ? '' : ''} – ראש ממשלה מוצע: ${s.politicians.find(x => x.id === g.primeMinisterId)?.name ?? 'טרם נבחר'}`)
+  return t
+}
+
+/** Delete everything and start arranging again. In the formation phase this also empties the coalition and the PM
+ *  seat; in a running government only the appointments (ministers, deputies, extra posts) are cleared. */
+export function clearGovernment(s: GameState, scope: 'posts' | 'all') {
+  const g = s.government
+  resetPosts(s)
+  if (scope === 'all') {
+    if (s.phase === 'simulation') throw new GameError('בממשלה מכהנת אפשר לנקות רק מינויים (שרים וסגנים).', 'BAD_PHASE')
+    g.coalitionPartyIds = []; g.externalSupportPartyIds = []; g.primeMinisterId = null; g.agreements = []; g.minorityAccepted = false
+  }
+  syncSeats(s)
+  log(s, 'coalition', scope === 'all' ? 'הממשלה נוקתה לגמרי – מתחילים הרכבה מחדש' : 'כל המינויים בממשלה נוקו')
+}

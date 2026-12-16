@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { ConsequenceReport, GameState, SaveMeta } from '../types'
 import { GameError } from '../types'
 import { newGame } from '../engine/init'
+import { newDefaultGame } from '../engine/scenario38'
 import { checkConsistency } from '../engine/coalition'
 import { clone } from '../utils/misc'
 import { deleteGame, lastId, listSaves, loadGame, rememberLast, renameGame, saveGame } from './persistence'
@@ -32,7 +33,7 @@ interface Store {
   loadSave(id: string): Promise<boolean>
   removeSave(id: string): Promise<void>
   renameSave(id: string, name: string): Promise<void>
-  startNew(name?: string): Promise<void>
+  startNew(name?: string, kind?: 'gov38' | 'blank'): Promise<void>
   exportJson(): string
   importJson(text: string): Promise<boolean>
 }
@@ -56,6 +57,7 @@ export const useGame = create<Store>((set, get) => {
       try {
         const id = lastId()
         if (id) { const g = await loadGame(id); set({ game: g, saveStatus: 'saved', lastSavedAt: new Date().toISOString() }) }
+        else if (localStorage.getItem('israel-start') !== 'blank') set({ game: newDefaultGame('משחק חדש – הממשלה ה-38') })
       } catch (e) { get().toast('error', `לא ניתן לטעון את השמירה האחרונה: ${e instanceof Error ? e.message : ''} – נפתח משחק חדש.`) }
       set({ ready: true }); void get().refreshSaves()
     },
@@ -98,7 +100,7 @@ export const useGame = create<Store>((set, get) => {
     async renameSave(id, name) {
       try { await renameGame(id, name); if (get().game.id === id) set({ game: { ...get().game, name } }); await get().refreshSaves() } catch (e) { fail(e) }
     },
-    async startNew(name) { const g = newGame(name ?? 'משחק חדש'); set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק חדש') },
+    async startNew(name, kind = 'gov38') { const g = kind === 'blank' ? newGame(name ?? 'משחק חדש') : newDefaultGame(name ?? 'משחק חדש – הממשלה ה-38'); set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק חדש') },
     exportJson() { return exportSave(get().game) },
     async importJson(text) {
       try {

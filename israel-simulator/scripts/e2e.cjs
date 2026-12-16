@@ -11,6 +11,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load resource/.test(m.text())) errors.push(m.text()) })
+  await page.addInitScript(() => localStorage.setItem('israel-start', 'blank'))
   await page.goto(URL); await page.waitForSelector('text=מרכז הפיקוד')
   ok(await page.evaluate(() => document.documentElement.dir) === 'rtl', 'RTL document')
   await page.screenshot({ path: `${SHOTS}/01-overview-election.png` })
@@ -72,7 +73,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.getByRole('button', { name: 'אישור תוצאות הבחירות' }).click(); await page.waitForSelector('text=הקמת הממשלה', { timeout: 5000 })
   ok(await page.locator('text=הקמת הממשלה').count() > 0, 'back to government formation after election')
   // mobile
-  const m = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'he-IL' }); const mp = await m.newPage()
+  const m = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'he-IL' }); const mp = await m.newPage(); await mp.addInitScript(() => localStorage.setItem('israel-start', 'blank'))
   await mp.goto(URL); await mp.waitForSelector('text=מרכז הפיקוד').catch(() => {}); await mp.waitForTimeout(500)
   ok(await mp.locator('nav[aria-label="ניווט מהיר"]').isVisible(), 'mobile bottom nav visible')
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2)

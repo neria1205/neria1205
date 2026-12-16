@@ -11,6 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 600, hasTouch: w < 600, locale: 'he-IL' })
     const page = await ctx.newPage(); const errs = []
     page.on('pageerror', e => errs.push(String(e)))
+    await page.addInitScript(() => localStorage.setItem('israel-start', 'blank'))
     await page.goto(URL); await page.waitForSelector('text=מרכז הפיקוד')
     for (const p of PAGES) {
       await page.evaluate(r => { location.hash = '#/' + r }, p); await page.waitForTimeout(250)

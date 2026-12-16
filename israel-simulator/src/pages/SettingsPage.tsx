@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, Trash2, Upload } from 'lucide-react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Confirm, Empty, Field, PageTitle } from '../components/ui'
+import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle } from '../components/ui'
 import { connectedProvider } from '../engine/narrative'
 import type { GameSettings } from '../types'
 
@@ -41,6 +41,12 @@ export default function SettingsPage() {
         <li>מנוע הסימולציה דטרמיניסטי ומקומי (זרע אקראי שמור). שילוב מודל שפה לטקסט ופרשנות פקודות: <Badge tone="warn">{connectedProvider ? 'מחובר' : 'לא מחובר'}</Badge> – נדרש שרת-צד עם מפתח API (לא בקוד הלקוח).</li></ul></Card>
     </div>
     <Confirm open={!!del} danger yes="מחיקה" text="למחוק את השמירה לצמיתות?" onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
-    <Confirm open={newOk} danger yes="משחק חדש" text="להתחיל משחק חדש? המשחק הנוכחי נשמר ונשאר ברשימת השמירות." onNo={() => setNewOk(false)} onYes={async () => { await saveNow(); setNewOk(false); await startNew() }} />
+    <Modal open={newOk} onClose={() => setNewOk(false)} title="משחק חדש">
+      <p className="text-sm mb-3">המשחק הנוכחי נשמר ונשאר ברשימת השמירות. איך להתחיל?</p>
+      <div className="flex flex-col gap-2">
+        <Btn variant="primary" onClick={async () => { await saveNow(); setNewOk(false); await startNew(undefined, 'gov38') }}>עם הממשלה ה-38 (ברירת מחדל)</Btn>
+        <Btn onClick={async () => { await saveNow(); setNewOk(false); await startNew(undefined, 'blank') }}>משחק ריק – מתחילים מהבחירות</Btn>
+        <Btn onClick={() => setNewOk(false)}>ביטול</Btn></div>
+    </Modal>
   </>)
 }

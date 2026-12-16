@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Confirm, Field } from './ui'
+import { Badge, Btn, Card, Field, Modal } from './ui'
 import { inCoalition, majorityInfo } from '../engine/coalition'
-import { partyMembers, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
+import { formAlternativeGovernment, partyMembers, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
 import { startCampaign } from '../engine/campaign'
 import { go } from '../utils/useRoute'
 
@@ -39,8 +39,14 @@ export function RebelsCard() {
         <div className="grid grid-cols-3 gap-2 text-center text-sm mb-2" aria-live="polite"><div className="rounded-lg border border-line p-2">בעד<div className="num text-xl font-extrabold" data-testid="nc-for">{tally.for}</div><div className="text-[11px] text-tx2">מורדים: {tally.rebels}</div></div><div className="rounded-lg border border-line p-2">נגד<div className="num text-xl font-extrabold">{tally.against}</div></div><div className="rounded-lg border border-line p-2">נמנעים<div className="num text-xl font-extrabold">{tally.abstain}</div></div></div>
         <div className="flex items-center gap-2 flex-wrap"><Badge tone={tally.passes ? 'bad' : 'ok'}>{tally.passes ? 'ההצעה תעבור (61+)' : `חסרים ${61 - tally.for} קולות`}</Badge>
           <Btn variant="danger" onClick={() => setAsk(true)}>הגשת הצעת אי-אמון</Btn></div>
-        <Confirm open={ask} danger yes="הגשה" onNo={() => setAsk(false)} text={tally.passes ? 'ההצעה צפויה לעבור: הממשלה תיפול, הכנסת תתפזר ויפתח קמפיין בחירות. להגיש?' : 'ההצעה צפויה להיכשל, והמורדים ישלמו מחיר באחדות הסיעה. להגיש בכל זאת?'}
-          onYes={() => { setAsk(false); mutate(s => { const t = submitNoConfidence(s, vf); if (t.passes) startCampaign(s, 'מורדים מהקואליציה הפילו את הממשלה'); return t.passes ? 'הממשלה נפלה – נפתח קמפיין בחירות' : 'הצעת האי-אמון נכשלה' }); if (useGame.getState().game.phase === 'campaign') go('elections') }} />
+        <Modal open={ask} onClose={() => setAsk(false)} title="הגשת הצעת אי-אמון">
+          <p className="text-sm mb-3">{tally.passes ? `ההצעה צפויה לעבור (${tally.for} בעד). אפשר להרכיב ממשלה חלופית בלי בחירות, או לפזר את הכנסת.` : `ההצעה צפויה להיכשל (${tally.for} מתוך 61). המורדים ישלמו מחיר באחדות הסיעה.`}</p>
+          <div className="flex flex-col gap-2">
+            {tally.passes && <Btn variant="primary" onClick={() => { setAsk(false); if (mutate(s => { formAlternativeGovernment(s, vf); return 'הממשלה נפלה – מרכיבים ממשלה חלופית' })) go('coalition') }}>הרכבת ממשלה חלופית</Btn>}
+            {tally.passes && <Btn variant="danger" onClick={() => { setAsk(false); mutate(s => { submitNoConfidence(s, vf); startCampaign(s, 'מורדים מהקואליציה הפילו את הממשלה'); return 'הממשלה נפלה – נפתח קמפיין בחירות' }); go('elections') }}>פיזור הכנסת ובחירות</Btn>}
+            {!tally.passes && <Btn variant="danger" onClick={() => { setAsk(false); mutate(s => { submitNoConfidence(s, vf); return 'הצעת האי-אמון נכשלה' }) }}>הגשה בכל זאת</Btn>}
+            <Btn onClick={() => setAsk(false)}>ביטול</Btn></div>
+        </Modal>
       </div>}
     </Card>)
 }

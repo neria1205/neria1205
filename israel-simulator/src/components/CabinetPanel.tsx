@@ -6,6 +6,7 @@ import { confirmGovernment } from '../engine/formation'
 import { majorityInfo } from '../engine/coalition'
 import { analyzeGovernment } from '../engine/context'
 import { createPolitician } from '../engine/government'
+import { clearGovernment } from '../engine/members'
 import { applyGovernment38, GOV38_SOURCE } from '../engine/scenario38'
 import { go } from '../utils/useRoute'
 
@@ -37,6 +38,7 @@ export function CabinetPanel() {
           <option value="">בחרו תבנית…</option>{PRESETS.map(p => <option key={p.id} value={p.id}>{p.name} – {p.desc}</option>)}</select></Field>
         <div className="flex gap-2 flex-wrap"><Btn disabled={!preset} onClick={() => { if (mutate(s => { applyPreset(s, preset); return 'התבנית הוחלה' })) setPreset('') }}>החלת תבנית</Btn>
           {forming && <Btn onClick={() => { if (confirm('לטעון את הממשלה ה-38 (איזנקוט, 10.12.2026) לפי ויקיפדיה? הרכב הקואליציה, המשרדים והשרים הנוכחיים יוחלפו.')) mutate(s => { const r = applyGovernment38(s); return r.unresolved.length ? `הממשלה ה-38 נטענה (${r.unresolved.length} פריטים לא אותרו: ${r.unresolved.slice(0, 2).join('; ')})` : 'הממשלה ה-38 נטענה' }) }} title={GOV38_SOURCE}>טעינת הממשלה ה-38 (איזנקוט)</Btn>}
+          <Btn variant="danger" onClick={() => { if (confirm(forming ? 'למחוק את כל הממשלה (קואליציה, ראש ממשלה, שרים וסגנים) ולסדר מחדש?' : 'למחוק את כל המינויים (שרים, סגנים ותפקידים נוספים) ולמנות מחדש? הקואליציה וראש הממשלה נשארים.')) mutate(s => { clearGovernment(s, forming ? 'all' : 'posts'); return 'הממשלה נוקתה – אפשר לסדר מחדש' }) }}>{forming ? 'מחיקת הכול וסידור מחדש' : 'ניקוי כל המינויים'}</Btn>
           <Btn onClick={() => go('coalition')}>הסכמים ותפקידי מפלגות</Btn>
           {forming && <Btn variant="primary" disabled={rev.errors.length > 0} onClick={() => act(s => { confirmGovernment(s); return { state: s, message: 'הממשלה הוקמה! הסימולציה החלה.' } }) && go('overview')}>אישור הממשלה</Btn>}</div></div>
       <div className="flex gap-2 mt-4 items-end"><Field label="איש/אשת ציבור מחוץ לכנסת (למינוי כשר/ה)"><input aria-label="שם איש ציבור חיצוני" className="input" value={outsider} onChange={e => setOutsider(e.target.value)} placeholder="שם מלא (דמות שנוצרה על ידך)" /></Field>

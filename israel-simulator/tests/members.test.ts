@@ -155,3 +155,32 @@ describe('rebels topple the government', () => {
     expect(() => submitNoConfidence(s, ['yashar'])).toThrow(GameError)
   })
 })
+
+describe('alternative government & clear', () => {
+  it('rebels + opposition form an alternative government without elections', async () => {
+    const { newDefaultGame } = await import('../src/engine/scenario38')
+    const { formAlternativeGovernment, clearGovernment, tallyNoConfidence } = await import('../src/engine/members')
+    const { majorityInfo } = await import('../src/engine/coalition')
+    const s = newDefaultGame('t', 9)
+    expect(s.phase).toBe('simulation'); expect(s.government.primeMinisterId).toBe('p-eisenkot')
+    const opp = s.parties.filter(p => p.seats > 0 && !s.government.coalitionPartyIds.includes(p.id) && !s.government.externalSupportPartyIds.includes(p.id)).map(p => p.id)
+    expect(tallyNoConfidence(s, opp).passes).toBe(true)
+    formAlternativeGovernment(s, opp)
+    expect(s.phase).toBe('formation')
+    expect(s.government.coalitionPartyIds).toContain('rebels')
+    expect(s.parties.find(p => p.id === 'rebels')!.seats).toBe(5)
+    expect(s.government.ministries.every(m => !m.ministerId)).toBe(true)
+    expect(s.government.primeMinisterId).toBe('p-netanyahu')
+    expect(majorityInfo(s).paper).toBe(62); seatsOk(s)
+    clearGovernment(s, 'all'); expect(s.government.coalitionPartyIds).toEqual([]); expect(s.government.primeMinisterId).toBeNull()
+    expect(() => formAlternativeGovernment(newDefaultGame('t', 9), ['likud'])).toThrow(GameError)
+  })
+  it('clearing posts in a running government keeps coalition and PM', async () => {
+    const { newDefaultGame } = await import('../src/engine/scenario38')
+    const { clearGovernment } = await import('../src/engine/members')
+    const s = newDefaultGame('t', 3); const co = [...s.government.coalitionPartyIds]
+    clearGovernment(s, 'posts'); expect(s.government.coalitionPartyIds).toEqual(co); expect(s.government.primeMinisterId).toBe('p-eisenkot')
+    expect(s.government.ministries.every(m => !m.ministerId && m.deputyIds.length === 0)).toBe(true)
+    expect(() => clearGovernment(s, 'all')).toThrow(GameError)
+  })
+})
