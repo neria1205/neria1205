@@ -1,3 +1,4 @@
+import { nationAct } from './nation'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
@@ -14,6 +15,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ARCHITECT_ENTER') }),
   z.object({ type: z.literal('ARCHITECT_EXIT'), resume: z.boolean() }),
   z.object({ type: z.literal('ARCHITECT_OP'), operation: z.unknown() }),
+  z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
 export type Action = z.infer<typeof ActionSchema>
@@ -37,6 +39,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'ARCHITECT_EXIT': exitArchitect(w, a.resume); break
     case 'ARCHITECT_OP': architectOp(w, a.operation); break
     case 'CAREER_START': startCareer(w, a.name); break
+    case 'NATION_ACT': nationAct(w, a.act, a.target); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }

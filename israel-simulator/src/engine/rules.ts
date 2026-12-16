@@ -8,5 +8,6 @@ export const worldRules = (s: GameState) => ({
   budgetDeadlineMonths: s.settings.rules?.budgetDeadlineMonths ?? 3,
   norwegianLaw: s.settings.rules?.norwegianLaw ?? false,
   basicLaws: s.settings.rules?.basicLaws ?? [],
+  localElectionYears: s.settings.rules?.localElectionYears ?? 5,
   thresholdPct: s.settings.threshold,
 })

@@ -1,3 +1,4 @@
+import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
 import { applyAction } from './actions'
 import { botTurn, newBot } from './bot'
@@ -66,6 +67,8 @@ export function invariantViolations(s: GameState, prev?: { date: string; seq: nu
   for (const p of s.politicians) if (p.partyId && !s.parties.some(x => x.id === p.partyId)) v.push(`פוליטיקאי במפלגה לא קיימת: ${p.id}`)
   for (const [k, x] of Object.entries(s.economy)) if (typeof x === 'number' && !Number.isFinite(x)) v.push(`תקציב/כלכלה לא סופיים: ${k}`)
   for (const [k, x] of Object.entries(s.indicators)) if (!Number.isFinite(x)) v.push(`אינדיקטור לא סופי: ${k}`)
+  const nt = s.nation
+  if (nt) { for (const [k, x] of Object.entries(nt.security)) if (typeof x === 'number' && (!Number.isFinite(x) || x < -0.001 || x > 100.001)) v.push(`ביטחון לא תקין: ${k}=${x}`); if (nt.capital < -0.001) v.push('הון פוליטי שלילי') }
   if (prev && Date.parse(s.currentDate) < Date.parse(prev.date)) v.push('הזמן חזר אחורה')
   let last = 0; let lastDate = ''
   for (const e of s.log) { if (e.seq <= last) v.push('לוג לא ניתן לשחזור (seq)'); last = e.seq; if (lastDate && Date.parse(e.date) < Date.parse(lastDate)) v.push('לוג לא ניתן לשחזור (תאריך)'); lastDate = e.date }
@@ -114,4 +117,27 @@ export function runSim(o: SimOptions): SimSummary {
     if (before === 'simulation' && s.phase === 'campaign') majorEvents.push({ date: s.currentDate, text: 'נפתח קמפיין בחירות' })
   }
   return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, aiDecisions, earlyElections, violations, final: s, career: s.career ? { style: bot!.style, peak: s.career.peak, final: s.career.subStage, becamePM: s.career.peak === '3.4', firstPm, stages, weeks: s.career.weeks } : undefined }
+}
+
+/** Controlled experiment (docs: Phase 5 done-when): identical worlds, one gets an economic or security shock. */
+export interface ShockResult { label: string; avgPoll: number; coalitionPoll: number; coalitionSeats: number; stability: number; loyalty: number; publicSupport: number; econ: number; sec: number }
+export function shockExperiment(seed: number, months = 12): ShockResult[] {
+  const run = (label: string, shock?: (s: GameState) => void): ShockResult => {
+    let s = newDefaultGame(`shock-${seed}`, seed); s.settings.turnLength = 'month'
+    for (let i = 0; i < 3 && s.phase === 'simulation'; i++) s = advanceTurn(s, { force: true }).state
+    if (shock) shock(s)
+    let acc = 0, cnt = 0
+    for (let i = 0; i < months && s.phase === 'simulation'; i++) { s = advanceTurn(s, { force: true }).state; acc += s.parties.filter(p => s.government.coalitionPartyIds.includes(p.id)).reduce((a, p) => a + p.popularity, 0); cnt++ }
+    const co = s.parties.filter(p => s.government.coalitionPartyIds.includes(p.id))
+    const poll = s.polls.at(-1)
+    const seats = poll ? co.reduce((a, p) => a + (poll.seats[p.id] ?? 0), 0) : 0
+    const r1 = (x: number) => Math.round(x * 10) / 10
+    return { label, avgPoll: Math.round((acc / Math.max(1, cnt)) * 10) / 10, coalitionPoll: r1(co.reduce((a, p) => a + p.popularity, 0)), coalitionSeats: seats, stability: r1(s.indicators.coalitionStability), loyalty: r1(co.reduce((a, p) => a + p.loyalty, 0) / Math.max(1, co.length)), publicSupport: r1(s.indicators.publicSupport), econ: r1(s.indicators.economyCondition), sec: r1(s.indicators.securityCondition) }
+  }
+  const fixed = () => new Rng({ rngState: 12345 })
+  return [
+    run('בסיס (ללא זעזוע)'),
+    run('זעזוע כלכלי (מיתון)', s => { economicShock(s, 4, 'מיתון עולמי (ניסוי)'); s.economy.inflation = Math.min(25, s.economy.inflation + 3) }),
+    run('זעזוע ביטחוני (הסלמה בצפון)', s => { s.nation!.security.readiness = 35; securityShock(s, fixed(), 'north', 30) }),
+  ]
 }

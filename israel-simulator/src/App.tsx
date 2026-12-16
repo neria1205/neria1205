@@ -20,6 +20,7 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   opposition: lazy(() => import('./pages/Opposition')),
   economy: lazy(() => import('./pages/Economy')),
   security: lazy(() => import('./pages/Security')),
+  nation: lazy(() => import('./pages/Nation')),
   media: lazy(() => import('./pages/Media')),
   history: lazy(() => import('./pages/HistoryPage')),
   legislation: lazy(() => import('./pages/Legislation')),

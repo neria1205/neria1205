@@ -1,4 +1,4 @@
-import { aiTick, aiConfig } from './ai'
+import { aiTick } from './ai'
 import type { Effect, EventCategory, GameState } from '../types'
 import { GameError } from '../types'
 import { advanceDate, clamp, clone, monthsOf, round1, uid } from '../utils/misc'
@@ -9,6 +9,7 @@ import { catOf, capOngoing, snapshot, diffChanges, trimHistory } from './consequ
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
 import { worldTick } from './world'
+import { nationTick } from './nation'
 import { worldRules } from './rules'
 import { careerTick } from './career'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
@@ -92,13 +93,8 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   }
   lines.push(...checkDepartures(s, rng, prevStatus))
 
-  // popularity drift
-  const dApp = weightedApproval(s) - approvalBefore
-  for (const p of s.parties.filter(x => x.seats > 0)) {
-    const inGov = s.government.coalitionPartyIds.includes(p.id)
-    const anchor = p.seats / 120 * 100 // polls drift around actual representation instead of snowballing
-    p.popularity = Math.min(aiConfig.polls.max, Math.max(0.2, round1(p.popularity + (inGov ? 1 : -0.4) * (s.indicators.publicSupport - 50) * 0.01 + rng.range(-0.2, 0.2) + (inGov ? 1 : -1) * dApp * 0.05 + (anchor - p.popularity) * aiConfig.polls.reversionPerTurn)))
-  }
+  // national systems (Phase 5): security, foreign, media, local, advisors; polls move toward the electorate model
+  nationTick(s, months, rng)
   normalizePopularity(s)
   lines.push(...worldTick(s, rng))
   lines.push(...aiTick(s, rng, prevDate))

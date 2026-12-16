@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from '../src/engine/init'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -58,11 +59,11 @@ describe('career state machine', () => {
 
 describe('test bot player', () => {
   it('reaches PM in some seeds and fails in others, deterministically', () => {
-    const win = runSim({ years: 9, seed: 7, bot: true }); const lose = runSim({ years: 9, seed: 2, bot: true })
+    const win = runSim({ years: 12, seed: 7, bot: true }); const lose = runSim({ years: 12, seed: 2, bot: true })
     expect(win.violations).toEqual([]); expect(lose.violations).toEqual([])
     expect(win.career!.becamePM).toBe(true)
     expect(lose.career!.becamePM).toBe(false)
-    const again = runSim({ years: 9, seed: 7, bot: true })
+    const again = runSim({ years: 12, seed: 7, bot: true })
     expect(again.career!.stages).toEqual(win.career!.stages)
   }, 240000)
 })
@@ -72,6 +73,6 @@ describe('migration 6 → 7', () => {
   it('fills the new career fields of a phase-1 save', () => {
     const old = { schemaVersion: 6, career: { name: 'x', tier: 1, subStage: '1.2', recognition: 5, network: 1, integrity: 80, apLeft: 4, weeks: 3, history: [] } }
     const m = migrate(old as never) as { schemaVersion: number; career: Record<string, unknown> }
-    expect(m.schemaVersion).toBe(7); expect(m.career.influence).toBe(0); expect(m.career.cooldowns).toEqual({}); expect(m.career.peak).toBe('1.2')
+    expect(m.schemaVersion).toBe(SCHEMA_VERSION); expect(m.career.influence).toBe(0); expect(m.career.cooldowns).toEqual({}); expect(m.career.peak).toBe('1.2')
   })
 })

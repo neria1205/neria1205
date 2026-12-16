@@ -1,0 +1,11 @@
+{
+  "_header": "Economy difference-equation coefficients (Phase 5). Initial values and coefficients are GAME ASSUMPTIONS, not official statistics. See docs/BALANCE.md.",
+  "growth": { "base": 2.6, "investment": 0.025, "inflationOver": 4, "inflationPenalty": 0.18, "taxOver": 36, "taxPenalty": 0.12, "securityDrag": 0.012, "intl": 0.01, "speed": 0.25, "securityThreat": 0.012, "mobilization": 0.03 },
+  "inflation": { "base": 2.5, "deficitOver": 4, "deficitPush": 0.2, "growthOver": 3.5, "growthPush": 0.3, "spendPush": 0.05, "speed": 0.2, "noise": 0.6 },
+  "unemployment": { "base": 3.5, "okun": 0.45, "speed": 0.2, "noise": 0.3 },
+  "noise": 0.25,
+  "interest": { "rate": 0.012, "share": 0.35, "base": 0.5 },
+  "investment": { "base": 60, "security": 0.3, "intl": 0.3, "taxPenalty": 2, "deficitPenalty": 1.5, "speed": 0.2 },
+  "credit": { "base": 78, "debtOver": 65, "debtPenalty": 0.7, "deficitOver": 4, "deficitPenalty": 3, "security": 0.1, "trust": 0.05, "speed": 0.1 },
+  "lag": { "policyMonths": 3, "uncertainty": 0.25 }
+}

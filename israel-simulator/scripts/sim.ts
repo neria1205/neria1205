@@ -1,5 +1,5 @@
 // npm run sim -- --years 30 --seed 42 [--log summary|full]
-import { runSim } from '../src/engine/sim'
+import { runSim, shockExperiment } from '../src/engine/sim'
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
 const years = Number(arg('years', '30')), seed = Number(arg('seed', '42')), mode = arg('log', 'summary')
@@ -18,6 +18,15 @@ const kinds: Record<string, number> = {}; for (const d of r.aiDecisions) kinds[d
 console.log(`\nAI decisions: ${r.aiDecisions.length} (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}); early elections: ${r.earlyElections}`)
 for (const d of r.aiDecisions.filter(x => x.kind !== 'strategy').slice(0, mode === 'full' ? 999 : 10)) console.log(`  ${d.date} [${d.kind}] ${d.text}`)
 if (r.career) { console.log(`\nCareer bot (${r.career.style}): peak ${r.career.peak}, final ${r.career.final}, PM: ${r.career.becamePM ? 'yes ' + r.career.firstPm : 'no'}`); console.log('  ' + r.career.stages.map(x => `${x.date.slice(0, 7)} ${x.stage}`).join(' → ')) }
+console.log('\nShock experiment (12 months; identical worlds per seed; coalition poll = 12-month average, final seats/stability):')
+const acc: Record<string, number[]> = {}
+for (const sd of [seed, seed + 1, seed + 2]) {
+  for (const x of shockExperiment(sd)) { console.log(`  seed ${sd} ${x.label.padEnd(30)} avg poll ${x.avgPoll}%  final ${x.coalitionPoll}%  seats ${x.coalitionSeats}  stability ${x.stability}  loyalty ${x.loyalty}  support ${x.publicSupport}  econ ${x.econ}  security ${x.sec}`); (acc[x.label] ??= []).push(x.avgPoll) }
+}
+const base = acc['בסיס (ללא זעזוע)']; const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
+for (const [k, v] of Object.entries(acc)) if (v !== base) console.log(`  → ${k}: coalition poll ${(m(v) - m(base)).toFixed(1)} points vs baseline (mean of 3 seeds)`)
+const nt = r.final.nation
+if (nt) { console.log(`\nNational systems at end: capital ${nt.capital}, threat ${nt.security.threat}, readiness ${nt.security.readiness}, confidence ${nt.security.confidence}, rally ${nt.security.rally}, blame ${nt.security.blame}; shocks logged ${nt.shocks.length}`) ; for (const k of nt.shocks.slice(0, 6)) console.log(`  ${k.date} [${k.kind}] ${k.text} (coalition poll then ${k.coalitionPoll}%)`) }
 console.log(`\nInvariant violations: ${r.violations.length}`)
 for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
 process.exit(r.violations.length ? 1 : 0)

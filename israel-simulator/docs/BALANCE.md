@@ -64,3 +64,23 @@ Known leftover magic numbers (to move into config in later phases): history caps
 | `scandal.*` | 0.4 %/week | Weekly scandal chance (×5 when integrity is low) and its effects |
 | `tier3.rally/media/pressure` | 0.12 / 0.08 / 3 | Poll points per action; coalition-stability hit |
 | `actions.<id>.*` | see file | AP cost, stat effects, integrity risk, cooldown, allowed stages |
+
+## Phase 5 (config/economy.json, config/nation.json)
+All values are GAME ASSUMPTIONS, not statistics.
+| Key | Value | Meaning |
+|---|---|---|
+| `economy.growth.*` | base 2.6, investment 0.025, security 0.012 | Growth target equation; threat/mobilization drag (`securityThreat`, `mobilization`) |
+| `economy.inflation/unemployment/interest/investment/credit` | see file | The former hard-coded coefficients of `tickEconomy`, unchanged |
+| `electorate.temperature / distanceWeight` | 14 / 0.55 | Softmax sharpness / how strongly ideological distance matters |
+| `electorate.incumbentEcon / incumbentSecurity / incumbentPerformance` | 0.5 / 0.4 / 0.15 | Reward/punishment of coalition parties per z-unit (opposition gets `oppositionShare` 0.5 of the mirror) |
+| `electorate.rallyWeight / blameWeight` | 0.9 / 2.4 | Security rally (0..1) and blame (0..100) effects |
+| `electorate.pollBlend` | 0.22 | Monthly pull of published popularity toward the model |
+| `electorate.electionNoise / pollNoiseCareer` | 0.05 / 0.06 | Seeded noise on election day / on polls in Career mode |
+| `pollFirms[]` | 3 firms | House effect (right/left) and noise per firm |
+| `security.*` | shock 7 %/month, size 12–30, `blameFloor` 58 | Shocks, front decay, readiness speed, confidence, blame threshold |
+| `foreign.*` | negotiation 4 months, +8 relation on a deal | Foreign drift/pressure/negotiation |
+| `media.*` | agenda event +18 | Agenda dynamics and spin gain |
+| `local.*` | election cycle 5 years | Locality satisfaction, funding gain |
+| `advisor.*` | slots 1/3/7, quit integrity 25, leak 4 % | Advisor behaviour |
+| `organization.*` | capital base 4, max 12, per-building weights | Political capital regeneration and building costs |
+| `actions.costs.*` | 1–4 | Political-capital cost of each national action |

@@ -42,6 +42,11 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.log)) s.log = []
     return s
   },
+  7: s => {
+    // v7 → v8: national systems (Phase 5) – created lazily by ensureNation; a stale value is dropped
+    if (s.nation && typeof s.nation !== 'object') delete s.nation
+    return s
+  },
   6: s => {
     // v6 → v7: full career state (Phase 3). Phase-1 careers get defaults for the new fields.
     const c = s.career as Record<string, unknown> | undefined

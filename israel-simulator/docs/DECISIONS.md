@@ -24,3 +24,10 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Scenarios are saves with an id prefix `scn-` (kind `scenario`), hidden from the normal saves list.
 - Alternate timelines branch from the current world or from any undo point of the current session (not from arbitrary old log entries: the log is not a full replay source).
 - Known gaps: Knesset size stays 120 (many invariants), the Norwegian-law flag is recorded but has no seat effect yet, "Basic Laws" are free-text records.
+
+## D5 — National systems (Phase 5)
+- The electorate model changes *published polls and elections* only through multiplicative condition factors on each party's representation anchor, so history is not overwritten and polls cannot snowball.
+- Political capital (regenerates monthly, grows with the organization) is the single currency for national actions; it prevents button-mashing and gives organization/advisors real value.
+- Security is abstract and non-graphic: threat levels, readiness, confidence, rally and blame.
+- Foreign actors and localities are fictionalised design data (`verified:false`, mayors are placeholders); no real leaders or office holders are named.
+- Polls: true values in Architect mode; firm house effects + noise otherwise.

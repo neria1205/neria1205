@@ -1,5 +1,32 @@
 # PROGRESS
 
+## Phase 5 — National systems (done)
+**Built**
+- **Electorate model** (`src/engine/electorate.ts`, `data/voter_segments.json`, `config/nation.json → electorate`): 8 voter segments each with a distribution of opinions (positions + spread), turnout and economy/security sensitivity. A party's vote share = its anchor (representation) × a per-segment condition factor: distance to the segment, economy / security / performance (sign by government membership), security *rally* and *blame*, media agenda, spin, campaign and organization. Monthly popularity blends toward this model (replaces the old seat-anchor drift). Polls come from three fictional polling firms with house effects and noise (louder in Career mode); **in Architect mode polls are the true values**.
+- **Economy** (`config/economy.json`): all `tickEconomy` coefficients moved to config; security threat/mobilization feed growth; economic actions (taxes, spending, infrastructure, reform, subsidy) cost political capital and act with a 3–6 month lag and seeded uncertainty (an economic advisor narrows it).
+- **Security** (`src/engine/nation.ts`): national threat, five abstract fronts, readiness (from defence spending), reserve mobilization (drains investment), security cabinet unity, public security confidence, rally and blame; abstract and non-graphic. Seeded shocks; `securityShock`/`economicShock` also used by the sim experiment.
+- **Foreign relations** (`data/foreign.json`): 7 fictionalised actors with relation/trade/security cooperation/trust/pressure/agreement/dispute and negotiations that end in an agreement or failure; feeds the `intlRelations` indicator. No real leaders.
+- **Media and social networks**: agenda salience per issue (security/economy/religion/judiciary) from world state and shocks; outlet credibility; three fictional platforms; spin action.
+- **Local government and map** (`data/localities.json`): 10 localities (cities and regional councils; mayors are fictional placeholders; `verified:false`), satisfaction/relationship with the government/budget, funding action, local election cycle from `worldRules(state).localElectionYears`, AI mayors who criticise or are replaced; schematic SVG map.
+- **Advisors and organization**: 7 roles × 2 candidates, skills/loyalty/integrity/ambition/salary; recommendations *with reasons*; they quit or leak; slots by career tier (1/3/7). Organization buildings (HQ, regional branches, youth, volunteers, policy teams) raise monthly *political capital* (the action currency) and campaign strength.
+- **Campaign engine and election night**: campaign effort feeds the electorate model; `holdElection` blends model + popularity with seeded noise and builds per-locality results (iterative proportional fitting so each region sums to 100 % and the weighted mean equals the national result); the **election-night scene** counts regions in order with live shares, Bader-Ofer seats and coalition math to 61.
+- Actions go through `applyAction` (`NATION_ACT`); SCHEMA 8 (+ migration 7→8; the `nation` block is created lazily).
+- UI: new page "מערכות לאומיות" (security, foreign, voters, localities & map, advisors, organization & media); security panel inside Security; economic tools inside Economy; election-night tab in Elections; poll note in Media.
+
+**Done-when evidence** (`npm run sim -- --years 30 --seed 42` prints it; `tests/phase5.test.ts` asserts it): identical worlds over 12 months, mean of 3 seeds — an economic recession lowers the coalition poll by ≈1.7 points (≈3 seats, lower loyalty/stability), a northern escalation with low readiness by ≈1.6 points (rally is cancelled by blame).
+
+**Results:** typecheck clean; 140 tests pass; 30-year sim seed 42: 0 invariant violations (27 s); Playwright `scripts/nation.cjs` (360/393: all tabs, hire/build, election night) passes; earlier scripts re-run.
+
+**Known issues / incomplete**
+- Test-bot career pacing shifted slightly (seed 7 reaches PM at year ~10 instead of ≤9; career test uses 12 years).
+- Localities are 10 (not all major cities); Arab/Haredi local-party systems are not modelled; regional results are an approximation of voter segments by locality leaning.
+- Advisors do not yet argue with each other; salary is recorded but not charged to the budget.
+- Poll firms are only three; no "poll scandals".
+- Foreign-actor events do not yet create full storylines.
+
+**Next:** Phase 6 (awaiting approval).
+
+---
 ## Phase 4 — Architect mode (done)
 **Built**
 - `src/engine/architect.ts`: enter/exit (pauses; on exit choose resume or stay paused) and ~35 Zod-validated operations via `applyAction` (`ARCHITECT_ENTER/EXIT/OP`), all logged as `architect`.

@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { id: 'politicians', label: 'פוליטיקאים', icon: Users },
   { id: 'economy', label: 'כלכלה', icon: BarChart3 },
   { id: 'security', label: 'ביטחון', icon: Shield },
+  { id: 'nation', label: 'מערכות לאומיות', icon: Globe2 },
   { id: 'media', label: 'מדיה', icon: Newspaper },
   { id: 'history', label: 'היסטוריה', icon: History },
   { id: 'architect', label: 'ארכיטקט', icon: Wrench },

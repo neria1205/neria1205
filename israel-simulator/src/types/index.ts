@@ -293,7 +293,7 @@ export interface GameSettings {
   turnLength: TurnLength
   omnipotent: boolean
   /** Architect-editable world rules (override config/rules.json) */
-  rules?: { termYears?: number; campaignWeeks?: number; budgetDeadlineMonths?: number; norwegianLaw?: boolean; basicLaws?: string[] }
+  rules?: { termYears?: number; campaignWeeks?: number; budgetDeadlineMonths?: number; localElectionYears?: number; norwegianLaw?: boolean; basicLaws?: string[] }
   /** player-scheduled election date (ISO); when the clock reaches it a campaign opens */
   electionDate?: string
   simulateOverrides: boolean
@@ -364,6 +364,8 @@ export interface GameState {
   log: LogEntry[]
   /** the player's own character in Career mode (absent in pure Architect play) */
   career?: CareerState
+  /** national systems (Phase 5): security, foreign, electorate, media, local government, advisors, organization */
+  nation?: NationState
 }
 
 export type LogSource = 'player' | 'ai' | 'system' | 'architect' | 'narrative'
@@ -421,4 +423,34 @@ export interface SaveFile { format: 'israel-sim-save'; schemaVersion: number; ex
 
 export class GameError extends Error {
   constructor(message: string, public code: string = 'GAME_ERROR') { super(message); this.name = 'GameError' }
+}
+
+// ===== Phase 5: national systems =====
+export interface SecurityState {
+  threat: number; readiness: number; reserves: number; confidence: number; cabinetUnity: number
+  rally: number; blame: number; fronts: Record<string, number>; lastShock: string | null
+}
+export interface ForeignRel { relation: number; trade: number; coop: number; trust: number; pressure: number; agreement: boolean; dispute: boolean; negotiating: number }
+export type AdvisorRole = 'media' | 'strategist' | 'chief' | 'campaign' | 'parliament' | 'legal' | 'economic'
+export interface Advisor {
+  id: string; role: AdvisorRole; name: string; skill: number; loyalty: number; integrity: number; salary: number; ambition: number
+  hiredAt: string | null; status: 'candidate' | 'active' | 'quit' | 'leaked'; advice: { date: string; text: string; reason: string } | null
+}
+export interface LocalityState { id: string; mayor: string; satisfaction: number; budget: number; relGov: number; funded: number; nextElection: string; lastChange: string | null }
+export interface VoteModel { date: string; shares: Record<string, number>; turnout: number; bySegment: Record<string, Record<string, number>> }
+export interface NightLocal { id: string; name: string; pop: number; shares: Record<string, number> }
+export interface ElectionNight { date: string; knesset: number; turnout: number; locals: NightLocal[]; order: string[] }
+export interface ShockRecord { date: string; kind: string; text: string; coalitionPoll: number }
+export interface NationState {
+  capital: number
+  security: SecurityState
+  foreign: Record<string, ForeignRel>
+  vote: VoteModel | null
+  media: { agenda: Record<string, number>; credibility: Record<string, number>; platforms: Record<string, number>; spin: Record<string, number> }
+  local: Record<string, LocalityState>
+  advisors: Advisor[]
+  org: Record<string, number>
+  campaignBoost: Record<string, number>
+  shocks: ShockRecord[]
+  night: ElectionNight | null
 }
