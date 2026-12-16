@@ -6,6 +6,9 @@ import { SeatBar } from '../components/SeatViz'
 import { coalitionParties, majorityInfo, oppositionSeats, coalitionSeats } from '../engine/coalition'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
+import { applyGovernment38 } from '../engine/scenario38'
+import { confirmGovernment } from '../engine/formation'
+import { useGame as useG } from '../store/gameStore'
 import { ratingLetter } from '../engine/economy'
 import { CATEGORY_LABEL } from '../data/world'
 import type { TurnLength } from '../types'
@@ -22,6 +25,8 @@ export default function Overview() {
     return (<>
       <PageTitle title="מרכז הפיקוד" sub="מערכת סימולציה פוליטית – שלב הכנה" />
       <Card className="border-accent/50 mb-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{t}</h2><p className="text-sm text-tx2">{d}</p></div><Btn variant="primary" onClick={() => go(to)}>המשך</Btn></div></Card>
+      {g.phase !== 'campaign' && <Card className="mb-4 border-emerald-500/40"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">התחלה מהירה: הממשלה ה-38</h2><p className="text-sm text-tx2">ממשלת איזנקוט (10.12.2026): 55 חברי כנסת, תמיכה חיצונית של רע"מ, שרים וסגנים לפי ויקיפדיה. מתחילים ישר בסימולציה.</p></div>
+        <Btn variant="primary" onClick={() => { if (useG.getState().act(s => { applyGovernment38(s); confirmGovernment(s); return { state: s, message: 'הממשלה ה-38 הוקמה – הסימולציה החלה' } })) go('overview') }}>התחל עם הממשלה ה-38</Btn></div></Card>}
       <Card title="הכנסת הנוכחית"><SeatBar parties={g.parties} /></Card>
       <Card className="mt-4" title="על הנתונים"><p className="text-sm text-tx2 leading-relaxed">נתוני הפתיחה (מנדטים, מנהיגים, עמדות) הם <b>הנחות משחק</b> ניתנות לעריכה ואינם תוצאות בחירות מאומתות. אירועים, חדשות ומדדי הסימולציה הם בדיוניים ואינם חדשות אמיתיות.</p></Card>
     </>)
@@ -42,7 +47,7 @@ export default function Overview() {
       <Stat label="יציבות קואליציה" value={i.coalitionStability} tone={tone(i.coalitionStability)} delta={d('coalitionStability')} />
       <Stat label="תמיכה ציבורית" value={i.publicSupport} tone={tone(i.publicSupport)} delta={d('publicSupport')} />
     </div>
-    <div className="flex flex-wrap items-center gap-2 mb-3 text-sm"><Badge tone={m.hasMajority ? 'ok' : 'bad'}>{m.hasMajority ? `רוב (+${m.margin})` : 'ממשלת מיעוט'}</Badge>{g.govProfile?.labels.map(l => <Badge key={l} tone="info">{l}</Badge>)}<Btn size="sm" onClick={() => go('politics')}>ניתוח פוליטי</Btn></div>
+    <div className="flex flex-wrap items-center gap-2 mb-3 text-sm"><Badge tone={m.hasMajority ? 'ok' : 'bad'}>{m.hasMajority ? `רוב (+${m.margin})` : 'ממשלת מיעוט'}</Badge>{g.govProfile?.labels.filter(l => l !== 'ממשלת מיעוט').map(l => <Badge key={l} tone="info">{l}</Badge>)}<Btn size="sm" onClick={() => go('politics')}>ניתוח פוליטי</Btn></div>
     <details className="card mb-4 p-3"><summary className="cursor-pointer font-bold text-sm tap flex items-center">מדדים מתקדמים</summary>
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 mt-3">
       <Stat label="מצב כלכלי" value={i.economyCondition} tone={tone(i.economyCondition)} delta={d('economyCondition')} />
