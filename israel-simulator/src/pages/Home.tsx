@@ -30,11 +30,11 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
       <div className="max-w-3xl mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] grid gap-4">
         <header className="pt-4">
           <div className="text-[11px] tracking-[.25em] text-[#d6b25e] font-bold">THE POLITICAL SIMULATOR</div>
-          <h1 className="text-3xl sm:text-4xl font-black mt-1">ישראל</h1>
+          <h1 className="text-4xl sm:text-5xl font-black mt-1 flex items-center gap-2">ישראל <span aria-hidden className="text-3xl">🇮🇱</span></h1>
           <p className="text-tx2 text-sm mt-1">סימולטור פוליטי חי: אתם האדריכלים, והעולם מגיב.</p>
         </header>
 
-        <section className="card p-4 border-[#d6b25e]/40 grid gap-3" aria-label="המשך משחק">
+        <section className="card p-4 border-[#d6b25e]/40 grid gap-3 relative overflow-hidden" aria-label="המשך משחק"><div aria-hidden className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-amber-400 via-sky-400 to-blue-600" />
           <div className="flex items-start justify-between gap-2 flex-wrap"><div><div className="text-xs text-tx2">המשך משחק</div><h2 className="text-xl font-extrabold leading-tight">{g.name}</h2></div>
             <Badge tone={saveStatus === 'saved' ? 'ok' : saveStatus === 'error' ? 'bad' : 'warn'}>{{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים', error: 'שגיאת שמירה' }[saveStatus]}</Badge></div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
@@ -43,16 +43,16 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
             <div><dt className="text-[11px] text-tx2">ראש הממשלה</dt><dd className="font-semibold">{pm?.name ?? 'טרם נבחר'}</dd></div>
             <div><dt className="text-[11px] text-tx2">שמירה אחרונה</dt><dd className="font-semibold">{lastSavedAt ? fmt(lastSavedAt) : saves.find(s => s.id === g.id) ? fmt(saves.find(s => s.id === g.id)!.updatedAt) : '—'}</dd></div>
             <div className="col-span-2"><dt className="text-[11px] text-tx2">הממשלה</dt><dd className="font-semibold">{co.length ? co.join(' · ') : '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-[11px] text-tx2">מצב פוליטי</dt><dd className="font-semibold">{situation}</dd></div>
+            <div className="col-span-2"><dt className="text-[11px] text-tx2">מצב פוליטי</dt><dd className="font-semibold">{situation}</dd>{g.phase === 'simulation' && <div className="mt-1.5" dir="ltr"><div className="relative h-2.5 rounded-full bg-slate-800 overflow-hidden"><div className="h-full bg-gradient-to-r from-sky-400 to-blue-600" style={{ width: `${(mi.paper / 120) * 100}%` }} /><div className="absolute inset-y-0 w-0.5 bg-white" style={{ left: `${(61 / 120) * 100}%` }} /></div><div className="text-[10px] text-tx2 mt-0.5 text-center" dir="rtl">{mi.paper}/120 · קו הרוב 61</div></div>}</div>
           </dl>
           <button className="btn btn-primary w-full min-h-[56px] text-lg font-extrabold" onClick={onEnter}><Play size={20} />המשך משחק</button>
         </section>
 
-        <div className="grid grid-cols-2 gap-2">
-          <Btn className="min-h-[52px]" onClick={() => setNewOpen(true)}><Plus size={18} />משחק חדש</Btn>
-          <Btn className="min-h-[52px]" onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}><FolderOpen size={18} />טעינת משחק</Btn>
-          <Btn className="min-h-[52px]" onClick={() => { onEnter(); go('settings') }}><Settings size={18} />הגדרות ושמירה</Btn>
-          <Btn className="min-h-[52px]" onClick={() => setInfo(true)}><Info size={18} />מידע על המשחק</Btn>
+        <div className="grid grid-cols-2 gap-2.5">
+          {([[Plus, 'משחק חדש', 'בחר תרחיש', () => setNewOpen(true), true], [FolderOpen, 'טעינת משחק', `עולמות שמורים (${worlds.length})`, () => list.current?.scrollIntoView({ behavior: 'smooth' }), false], [Settings, 'הגדרות ושמירה', 'ייבוא, ייצוא ואוטונומיה', () => { onEnter(); go('settings') }, false], [Info, 'מידע על המשחק', 'חוקים ומדריך מהיר', () => setInfo(true), false]] as const).map(([Ic, t, sub, fn, hl]) => (
+            <button key={t} onClick={fn} className={`card min-h-[72px] p-3 flex items-center gap-3 text-start active:scale-[.98] transition ${hl ? 'border-amber-400/70 bg-amber-400/5' : ''}`}>
+              <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${hl ? 'bg-amber-400/15 border-amber-400/40 text-amber-300' : 'bg-sky-500/10 border-sky-500/30 text-sky-300'}`}><Ic size={20} /></span>
+              <span className="min-w-0"><span className="block text-sm font-bold">{t}</span><span className="block text-[11px] text-tx2 truncate">{sub}</span></span></button>))}
         </div>
 
         <div ref={list} className="grid gap-2 scroll-mt-4">

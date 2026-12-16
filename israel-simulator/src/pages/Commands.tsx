@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Confirm, Modal, PageTitle, Tabs } from '../components/ui'
+import { Badge, Btn, Card, Confirm, Modal, PageTitle } from '../components/ui'
 import { Report } from '../components/Report'
 import { changeReality, fireMinister, forceAdvance, restartSimulation, togglePause, dissolveKnesset } from '../engine/commands'
 import {
@@ -13,7 +13,7 @@ import { parseCommand, dryRun, type PlannedCommand } from '../engine/nlcommand'
 import { go } from '../utils/useRoute'
 
 type Cat = 'elections' | 'parties' | 'government' | 'knesset' | 'society' | 'world'
-const CATS: { id: Cat; label: string }[] = [{ id: 'elections', label: 'בחירות' }, { id: 'parties', label: 'מפלגות' }, { id: 'government', label: 'ממשלה' }, { id: 'knesset', label: 'כנסת' }, { id: 'society', label: 'חברה ותקשורת' }, { id: 'world', label: 'עולם והיסטוריה' }]
+const CATS: { id: Cat; label: string; sub: string; icon: string }[] = [{ id: 'elections', label: 'בחירות', sub: 'קיום בחירות, סקרים', icon: '🗳️' }, { id: 'parties', label: 'מפלגות', sub: 'איחוד, פיצול, יצירה', icon: '🤝' }, { id: 'government', label: 'ממשלה', sub: 'הרכבה, שרים, פיטורים', icon: '👔' }, { id: 'knesset', label: 'כנסת', sub: 'הרכב, ועדות, ח"כים', icon: '🏛️' }, { id: 'society', label: 'חברה ותקשורת', sub: 'דעת קהל, שערוריות', icon: '📣' }, { id: 'world', label: 'עולם והיסטוריה', sub: 'משברים, תאריך, אירועים', icon: '🌍' }]
 const EXAMPLES = [
   'תן ליש עתיד 25 מנדטים ותחשב מחדש את חלוקת המנדטים',
   'הקם ממשלת אחדות בראשות גדי איזנקוט עם הדמוקרטים וישראל ביתנו',
@@ -64,7 +64,7 @@ export default function Commands() {
   const diff = preview && !preview.error ? Object.keys({ ...preview.before, ...preview.after }).map(id => ({ id, a: preview.before[id] ?? 0, b: preview.after[id] ?? 0 })).filter(d => d.a !== d.b).sort((x, y) => y.b - x.b) : []
 
   return (<>
-    <PageTitle title="מרכז פיקוד כל-יכול" sub="אתם האדריכלים של המציאות הפוליטית: כל פקודה מתבצעת כפי שהוגדרה, גם אם היא לא סבירה. המערכת מדמה את תגובת העולם, ולא מבטלת את הוראתכם." />
+    <PageTitle title="מרכז פיקוד כל-יכול" right={<span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/40">ארגז חול / שליטה מלאה</span>} sub="אתם האדריכלים של המציאות הפוליטית: כל פקודה מתבצעת כפי שהוגדרה, גם אם היא לא סבירה. המערכת מדמה את תגובת העולם, ולא מבטלת את הוראתכם." />
     <Card title="פקודה בעברית חופשית" className="mb-4">
       <div className="grid gap-2 min-w-0">
         <textarea aria-label="פקודה בעברית" className="input" rows={3} placeholder="לדוגמה: תן ליש עתיד 25 מנדטים ותחשב מחדש את חלוקת המנדטים" value={text} onChange={e => { setText(e.target.value); setAsk(null) }} />
@@ -92,7 +92,10 @@ export default function Commands() {
       <label className="flex gap-2"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => mutate(s => { s.settings.simulateOverrides = e.target.checked }, { silent: true })} />הפעל סימולציית תגובות העולם אחרי כל פקודה</label>
       <Badge tone="info">מצב: שליטה ישירה</Badge>
     </div>
-    <div className="min-w-0 max-w-full mb-3"><Tabs tabs={CATS} value={cat} onChange={setCat} /></div>
+    <div role="tablist" aria-label="קטגוריות פיקוד" className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">{CATS.map(c => (
+      <button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`card p-3 flex items-center gap-3 text-start min-h-[64px] ${cat === c.id ? 'border-accent shadow-[0_0_12px_rgba(56,189,248,.35)]' : ''}`}>
+        <span aria-hidden className="w-9 h-9 rounded-lg grid place-items-center text-lg bg-slate-800 border border-line shrink-0">{c.icon}</span>
+        <span className="min-w-0"><span className="block text-sm font-bold">{c.label}</span><span className="block text-[10px] text-tx2 leading-tight">{c.sub}</span></span></button>))}</div>
 
     {cat === 'elections' && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
       <Box title="קביעת מנדטים" hint="המפלגה תקבל בדיוק את המספר, ושאר המנדטים יחולקו מחדש ביחס. חברי הכנסת עוברים בהתאם."><Sel label="מפלגה" ph="מפלגה…" value={v('seatP')} onChange={set('seatP')}><PartyOpts list={allParties} /></Sel>

@@ -6,6 +6,7 @@ import { MemberFilters, MemberList, MemberSeatMap, MemberSheet, MemberTiles, ord
 import { majorityInfo, inCoalition, isExternal } from '../engine/coalition'
 import { applyRecordedFactions, validateMembers } from '../engine/members'
 import { go } from '../utils/useRoute'
+import { colorNameHe } from '../utils/partyColors'
 
 type View = 'map' | 'tiles' | 'list'
 const narrow = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches
@@ -23,25 +24,27 @@ export default function Knesset() {
   const members = orderedMembers(g, x => flt.f(x) && (!sel || x.currentPartyId === sel))
   const v = validateMembers(g)
   return (<>
-    <PageTitle title={`הכנסת ה-${g.currentKnesset}`} sub="120 חברי כנסת – לחצו על חבר כנסת לפרופיל ולניהול"
+    <PageTitle title={`הכנסת ה-${g.currentKnesset} • 120 חברי כנסת`} sub="לחצו על מפלגה או מושב לפירוט"
       right={<div className="flex gap-2"><Btn size="sm" onClick={() => setReport(true)}>{v.ok ? '✓ אימות מאגר' : '⚠ אימות מאגר'}</Btn></div>} />
-    {showCo && <div className="sticky top-0 z-10 -mx-3 sm:mx-0 mb-3 px-4 py-2.5 bg-bg/95 backdrop-blur-md border-b border-line sm:rounded-xl sm:border" aria-label="רוב פרלמנטרי">
-      <div className="flex items-center justify-between text-xs mb-1.5 gap-2"><span className="font-extrabold">קואליציה: <span className={m.hasMajority ? 'text-emerald-400' : 'text-amber-400'}><span className="num">{m.paper}</span></span> <span className="text-slate-600">|</span> <span className="text-slate-300">אופוזיציה: <span className="num">{m.opposition}</span></span></span>
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 whitespace-nowrap">מורדים משוערים: <span className="num">{m.rebels}</span></span></div>
-      <div className="relative h-2.5 bg-slate-800 rounded-full overflow-hidden"><div className={`h-full ${m.hasMajority ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: `${(m.paper / 120) * 100}%` }} /><div className="absolute top-0 bottom-0 w-0.5 bg-white" style={{ right: '50.83%' }} /></div>
-      <div className="flex justify-between text-[10px] text-tx2 mt-1"><span>תמיכה אמינה: <b className="num text-tx">{m.reliable}</b></span><span className="font-semibold text-slate-300">קו הרוב: 61</span><span>סה״כ: 120</span></div>
+    {showCo && <div className="card px-4 py-3 mb-3 sticky top-[3.4rem] z-10" aria-label="רוב פרלמנטרי">
+      <div className="flex items-center justify-between gap-2 flex-wrap"><span className="text-lg font-extrabold text-blue-400">קואליציה: <span className="num">{m.paper}</span></span>
+        <Badge tone={m.hasMajority ? 'ok' : 'warn'}>{m.hasMajority ? `רוב (+${m.margin})` : '⚠ ממשלת מיעוט'}</Badge>
+        <span className="text-lg font-extrabold text-red-400">אופוזיציה: <span className="num">{m.opposition}</span></span></div>
+      <div className="relative mt-2 h-3 rounded-full overflow-hidden bg-red-500/70" dir="ltr"><div className="h-full bg-blue-500" style={{ width: `${(m.paper / 120) * 100}%` }} /><div className="absolute top-[-2px] bottom-[-2px] border-l-2 border-dashed border-white" style={{ left: `${(61 / 120) * 100}%` }} /></div>
+      <div className="text-center text-[11px] text-tx2 mt-1">רוב (<span className="num">61</span>)</div>
+      <div className="flex items-center justify-between gap-2 mt-1 text-xs"><span>תמיכה אמינה: <b className="num">{m.reliable}</b></span><Badge tone="bad">⚠ מורדים משוערים: <span className="num">{m.rebels}</span></Badge></div>
     </div>}
     <div className="grid lg:grid-cols-3 gap-4">
       <Card className="lg:col-span-2 min-w-0" title="חברי הכנסת" pad>
-        <Tabs tabs={[{ id: 'map' as View, label: 'מפה' }, { id: 'tiles' as View, label: 'אריחים' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />
+        <Tabs tabs={[{ id: 'map' as View, label: 'מליאה (מפה)' }, { id: 'tiles' as View, label: 'אריחים' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />
         <MemberFilters g={g} {...flt} />
         {view === 'map' && <MemberSeatMap g={g} members={members} selectedId={member} onSelect={setMember} />}
         {view === 'tiles' && <MemberTiles g={g} members={members} selectedId={member} onSelect={setMember} />}
         {view === 'list' && <MemberList g={g} members={members} onSelect={setMember} />}
         {members.length === 0 && <p className="text-sm text-tx2 py-4 text-center">אין תוצאות לסינון.</p>}
         <div className="chip-scroll mt-3" aria-label="סיעות">{g.parties.filter(x => x.seats > 0).map(x => (
-          <button key={x.id} onClick={() => setSel(sel === x.id ? null : x.id)} className={`flex items-center gap-1.5 text-xs px-2.5 py-2 rounded-lg border whitespace-nowrap tap ${sel === x.id ? 'border-accent bg-accent/10' : 'border-line'}`}>
-            <span className="w-3 h-3 rounded-full" style={{ background: x.color }} aria-hidden />{x.shortName}<span className="num text-tx2">{x.seats}</span></button>))}</div>
+          <button key={x.id} onClick={() => setSel(sel === x.id ? null : x.id)} className={`flex items-center gap-1.5 text-xs px-3 py-2 rounded-full border whitespace-nowrap tap ${sel === x.id ? 'border-accent bg-accent/10' : 'border-line'}`} style={{ borderColor: sel === x.id ? undefined : x.color + '88' }}>
+            <span className="w-3 h-3 rounded-full" style={{ background: x.color }} aria-hidden /><b>{x.shortName}:</b><span className="num">{x.seats}</span><span className="text-tx2">• {colorNameHe(x.color)}</span></button>))}</div>
         <div className="mt-3"><SeatBar parties={g.parties} /></div>
       </Card>
       <div className="space-y-4 min-w-0">

@@ -82,3 +82,6 @@ input[type=range]::-moz-range-thumb { height: 14px; width: 14px; border-radius: 
 @media (prefers-reduced-motion: reduce) { .pulse-amber { animation: none; } }
 .scroll-fade { mask-image: linear-gradient(to left, black 88%, transparent 100%); -webkit-mask-image: linear-gradient(to left, black 88%, transparent 100%); }
 .nav-active::before { content: ''; position: absolute; top: 0; width: 1.5rem; height: 2px; background: #38bdf8; border-radius: 999px; }
+
+/* command-centre grid backdrop */
+main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,.045) 1px, transparent 1px); background-size: 28px 28px; }

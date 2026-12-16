@@ -43,12 +43,14 @@ export function PartyChip({ party, label, extra }: { party?: Party; label?: stri
   )
 }
 
-export function Bar({ value, color = '#4b9eff', max = 100, label, showNum = true, tone }: { value: number; color?: string; max?: number; label?: string; showNum?: boolean; tone?: 'good' | 'bad' }) {
+/** semantic colour: good / ok / bad (higher = better) or reversed for risk */
+export const semanticColor = (v: number, risk = false) => { const x = risk ? 100 - v : v; return x >= 56 ? '#22c55e' : x >= 40 ? '#f59e0b' : '#ef4444' }
+export function Bar({ value, color = '#38bdf8', max = 100, label, showNum = true, tone, semantic }: { value: number; color?: string; max?: number; label?: string; showNum?: boolean; tone?: 'good' | 'bad'; semantic?: boolean | 'risk' }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100))
-  const c = tone === 'bad' ? '#f87171' : tone === 'good' ? '#34d399' : color
+  const c = semantic ? semanticColor((value / max) * 100, semantic === 'risk') : tone === 'bad' ? '#ef4444' : tone === 'good' ? '#22c55e' : color
   return (
     <div className="w-full" role="meter" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={max} aria-label={label}>
-      <div className="h-2 rounded-full bg-[#0f1824] overflow-hidden"><div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: c }} /></div>
+      <div className="h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: c }} /></div>
       {showNum && <div className="num text-[11px] text-tx2 mt-0.5">{Math.round(value * 10) / 10}</div>}
     </div>
   )
@@ -120,7 +122,7 @@ export function Confirm({ open, text, onYes, onNo, yes = 'אישור', danger }:
 
 export function Empty({ children }: { children: ReactNode }) { return <div className="text-sm text-tx2 py-6 text-center">{children}</div> }
 export function PageTitle({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
-  return <div className="flex flex-wrap items-end justify-between gap-2 mb-4"><div><h1 className="text-xl sm:text-2xl font-extrabold">{title}</h1>{sub && <p className="text-sm text-tx2 mt-0.5">{sub}</p>}</div>{right}</div>
+  return <div className="flex flex-wrap items-end justify-between gap-2 mb-4"><div><h1 className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h1>{sub && <p className="text-sm text-tx2 mt-0.5">{sub}</p>}</div>{right}</div>
 }
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
   return <div role="tablist" className="seg">{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>{t.label}</button>)}</div>
