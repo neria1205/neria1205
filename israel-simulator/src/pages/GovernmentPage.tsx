@@ -13,7 +13,7 @@ type Dlg = null | { kind: 'appoint' | 'deputy' | 'rename' | 'merge' | 'abolish' 
 export default function GovernmentPage() {
   const { game: g, act, mutate } = useGame()
   const [dlg, setDlg] = useState<Dlg>(null)
-  const [pick, setPick] = useState(''); const [text, setText] = useState('')
+  const [pick, setPick] = useState(''); const [text, setText] = useState(''); const [pf, setPf] = useState('')
   const [newMin, setNewMin] = useState(''); const [posTitle, setPosTitle] = useState(''); const [posKind, setPosKind] = useState<PositionKind>('withoutPortfolio')
   const gov = g.government
   const pm = g.politicians.find(p => p.id === gov.primeMinisterId)
@@ -21,7 +21,9 @@ export default function GovernmentPage() {
   const partyOf = (id?: string | null) => g.parties.find(p => p.id === id)
   const cands = g.politicians.filter(p => eligibleForPost(g, p))
   const active = gov.ministries.filter(m => m.active)
-  const close = () => { setDlg(null); setPick(''); setText('') }
+  const close = () => { setDlg(null); setPick(''); setText(''); setPf('') }
+  const partyIds = [...new Set(cands.map(p => p.partyId ?? ''))]
+  const shown = cands.filter(p => pf === '' || (pf === '__none' ? !p.partyId : p.partyId === pf))
   const submit = () => {
     if (!dlg) return
     const m = dlg.m
@@ -73,7 +75,10 @@ export default function GovernmentPage() {
     </Card>
     <Modal open={!!dlg && ['appoint', 'deputy', 'merge', 'rename'].includes(dlg.kind)} onClose={close} title={dlg ? { appoint: `מינוי שר – ${dlg.m.name}`, deputy: `מינוי סגן – ${dlg.m.name}`, merge: `איחוד ${dlg.m.name} אל…`, rename: 'שינוי שם', abolish: '', fire: '' }[dlg.kind] : ''}>
       {dlg?.kind === 'rename' && <Field label="שם חדש"><input className="input" value={text} onChange={e => setText(e.target.value)} /></Field>}
-      {(dlg?.kind === 'appoint' || dlg?.kind === 'deputy') && <Field label="פוליטיקאי" hint={g.settings.omnipotent ? 'מצב כל-יכול: אפשר למנות גם מחוץ לקואליציה' : 'מוצגים חברי מפלגות הקואליציה בלבד'}><select className="input" value={pick} onChange={e => setPick(e.target.value)}><option value="">בחרו…</option>{cands.map(p => <option key={p.id} value={p.id}>{p.name} {partyOf(p.partyId) ? `(${partyOf(p.partyId)!.shortName})` : ''}</option>)}</select></Field>}
+      {(dlg?.kind === 'appoint' || dlg?.kind === 'deputy') && <div className="space-y-3">
+        <Field label="מפלגה" hint={g.settings.omnipotent ? 'מצב כל-יכול: אפשר למנות גם מחוץ לקואליציה' : 'מוצגות מפלגות הקואליציה ואישי ציבור ללא מפלגה'}><select aria-label="סינון לפי מפלגה" className="input" value={pf} onChange={e => { setPf(e.target.value); setPick('') }}>
+          <option value="">כל המפלגות ({cands.length})</option>{partyIds.map(id => <option key={id || '__none'} value={id || '__none'}>{id ? `${partyOf(id)?.hebrewName ?? id} (${cands.filter(p => p.partyId === id).length})` : `ללא מפלגה / מחוץ לכנסת (${cands.filter(p => !p.partyId).length})`}</option>)}</select></Field>
+        <Field label="פוליטיקאי"><select aria-label="פוליטיקאי" className="input" value={pick} onChange={e => setPick(e.target.value)}><option value="">בחרו… ({shown.length})</option>{shown.map(p => <option key={p.id} value={p.id}>{p.name} {partyOf(p.partyId) ? `(${partyOf(p.partyId)!.shortName})` : ''}{p.position && p.position !== 'חבר/ת כנסת' && p.position !== 'חבר כנסת' ? ` · ${p.position}` : ''}</option>)}</select></Field></div>}
       {dlg?.kind === 'merge' && <><Field label="משרד יעד"><select className="input" value={pick} onChange={e => setPick(e.target.value)}><option value="">בחרו…</option>{active.filter(x => x.id !== dlg.m.id).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field><Field label="שם חדש (לא חובה)"><input className="input mt-2" value={text} onChange={e => setText(e.target.value)} /></Field></>}
       <div className="flex justify-end gap-2 mt-4"><Btn onClick={close}>ביטול</Btn><Btn variant="primary" onClick={submit}>אישור</Btn></div>
     </Modal>

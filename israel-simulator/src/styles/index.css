@@ -59,3 +59,8 @@ input, select, textarea { font: inherit; }
 @keyframes slideup { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .slide-up { animation: none; } }
 .seat-tile { min-width: 44px; min-height: 44px; }
+
+/* never let grid/flex children force the page wider than the phone */
+.grid > *, main > div, main > div > * { min-width: 0; }
+main { overflow-x: hidden; }
+.card { overflow-wrap: anywhere; }
