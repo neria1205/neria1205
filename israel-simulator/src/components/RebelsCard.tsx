@@ -1,16 +1,24 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Field } from './ui'
+import { Badge, Btn, Card, Confirm, Field } from './ui'
 import { inCoalition, majorityInfo } from '../engine/coalition'
-import { partyMembers, setRebel } from '../engine/members'
+import { partyMembers, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
+import { startCampaign } from '../engine/campaign'
+import { go } from '../utils/useRoute'
 
 /** Mark individual coalition MKs as rebels (stay in faction, do not back the government). */
 export function RebelsCard() {
   const { game: g, mutate } = useGame()
   const parties = g.parties.filter(p => p.seats > 0 && inCoalition(g, p.id))
   const [pid, setPid] = useState('')
+  const [votingFor, setVotingFor] = useState<string[] | null>(null)
+  const [ask, setAsk] = useState(false)
   const sel = parties.find(p => p.id === pid) ?? parties[0]
   const m = majorityInfo(g)
+  const others = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id))
+  const defaults = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id) && !g.government.externalSupportPartyIds.includes(p.id)).map(p => p.id)
+  const vf = votingFor ?? defaults
+  const tally = tallyNoConfidence(g, vf)
   if (!sel) return <Card title="חברי כנסת מורדים"><p className="text-sm text-tx2">אין מפלגות בקואליציה.</p></Card>
   const bound = (id: string) => g.government.primeMinisterId === id || g.government.ministries.some(x => x.active && (x.ministerId === id || x.deputyIds.includes(id)))
   const all = g.members.filter(x => x.rebel && x.status === 'active' && inCoalition(g, x.currentPartyId))
@@ -23,5 +31,16 @@ export function RebelsCard() {
         <li key={x.id} className="flex items-center gap-2 py-2"><span className="flex-1 min-w-0 truncate text-sm">{x.fullName}{bound(x.id) && <span className="text-xs text-tx2"> · שר/ה</span>}</span>
           <Btn size="sm" variant={x.rebel ? 'primary' : 'default'} disabled={!x.rebel && bound(x.id)} aria-label={`${x.rebel ? 'ביטול מרידה' : 'סימון כמורד/ת'} ${x.fullName}`}
             onClick={() => mutate(s => { setRebel(s, x.id, !x.rebel); return x.rebel ? 'חזר/ה לתמוך בממשלה' : 'סומן/ה כמורד/ת' })}>{x.rebel ? 'מורד/ת ✓' : 'סימון כמורד/ת'}</Btn></li>))}</ul>
+      {g.phase === 'simulation' && <div className="mt-4 pt-3 border-t border-line">
+        <h4 className="font-bold text-sm mb-1">הפלת הממשלה</h4>
+        <p className="text-xs text-tx2 mb-2">הצעת אי-אמון עוברת עם 61 קולות. המורדים המסומנים מצביעים בעד; בחרו אילו מפלגות מחוץ לקואליציה מצטרפות (רע"מ וכו' – תמיכה חיצונית – אינן מצטרפות כברירת מחדל).</p>
+        <div className="flex flex-wrap gap-1.5 mb-3">{others.map(p => <label key={p.id} className={`flex items-center gap-1.5 text-xs px-2.5 py-2 rounded-lg border tap ${vf.includes(p.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
+          <input type="checkbox" checked={vf.includes(p.id)} onChange={e => setVotingFor(e.target.checked ? [...vf, p.id] : vf.filter(x => x !== p.id))} />{p.shortName} <span className="num text-tx2">{p.seats}</span></label>)}</div>
+        <div className="grid grid-cols-3 gap-2 text-center text-sm mb-2" aria-live="polite"><div className="rounded-lg border border-line p-2">בעד<div className="num text-xl font-extrabold" data-testid="nc-for">{tally.for}</div><div className="text-[11px] text-tx2">מורדים: {tally.rebels}</div></div><div className="rounded-lg border border-line p-2">נגד<div className="num text-xl font-extrabold">{tally.against}</div></div><div className="rounded-lg border border-line p-2">נמנעים<div className="num text-xl font-extrabold">{tally.abstain}</div></div></div>
+        <div className="flex items-center gap-2 flex-wrap"><Badge tone={tally.passes ? 'bad' : 'ok'}>{tally.passes ? 'ההצעה תעבור (61+)' : `חסרים ${61 - tally.for} קולות`}</Badge>
+          <Btn variant="danger" onClick={() => setAsk(true)}>הגשת הצעת אי-אמון</Btn></div>
+        <Confirm open={ask} danger yes="הגשה" onNo={() => setAsk(false)} text={tally.passes ? 'ההצעה צפויה לעבור: הממשלה תיפול, הכנסת תתפזר ויפתח קמפיין בחירות. להגיש?' : 'ההצעה צפויה להיכשל, והמורדים ישלמו מחיר באחדות הסיעה. להגיש בכל זאת?'}
+          onYes={() => { setAsk(false); mutate(s => { const t = submitNoConfidence(s, vf); if (t.passes) startCampaign(s, 'מורדים מהקואליציה הפילו את הממשלה'); return t.passes ? 'הממשלה נפלה – נפתח קמפיין בחירות' : 'הצעת האי-אמון נכשלה' }); if (useGame.getState().game.phase === 'campaign') go('elections') }} />
+      </div>}
     </Card>)
 }

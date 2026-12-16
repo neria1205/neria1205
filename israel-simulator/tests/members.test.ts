@@ -140,3 +140,18 @@ describe('rebel MKs', () => {
     seatsOk(s)
   })
 })
+
+describe('rebels topple the government', () => {
+  it('38th government: opposition + 5 rebels pass a no-confidence motion; without rebels it fails; coalition bloc rejected', async () => {
+    const { applyGovernment38 } = await import('../src/engine/scenario38')
+    const { confirmGovernment } = await import('../src/engine/formation')
+    const { tallyNoConfidence, submitNoConfidence, setRebel } = await import('../src/engine/members')
+    const s = fresh(); applyGovernment38(s); confirmGovernment(s)
+    const opp = s.parties.filter(p => p.seats > 0 && !s.government.coalitionPartyIds.includes(p.id) && !s.government.externalSupportPartyIds.includes(p.id)).map(p => p.id)
+    const t = tallyNoConfidence(s, opp); expect(t.rebels).toBe(5); expect(t.for).toBe(62); expect(t.passes).toBe(true)
+    expect(t.for + t.against + t.abstain).toBe(120)
+    for (const m of s.members.filter(x => x.rebel)) setRebel(s, m.id, false)
+    const t2 = submitNoConfidence(s, opp); expect(t2.for).toBe(57); expect(t2.passes).toBe(false)
+    expect(() => submitNoConfidence(s, ['yashar'])).toThrow(GameError)
+  })
+})

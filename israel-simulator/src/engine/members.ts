@@ -371,3 +371,34 @@ export function setRebel(s: GameState, memberId: string, rebel: boolean) {
     const txt = `${m.fullName} (${p.shortName}) חזר/ה לתמוך בממשלה`; p.reasonLog.push({ date: s.currentDate, text: txt }); log(s, 'coalition', txt)
   }
 }
+
+/* ---- no-confidence vote driven by coalition rebels ---- */
+export interface ConfidenceTally { for: number; against: number; abstain: number; rebels: number; needed: number; passes: boolean }
+/** Tally a no-confidence motion. `votingFor` = non-coalition party ids that vote for the motion (opposition
+ *  and/or external supporters withdrawing support); marked rebel MKs of coalition parties vote for it too.
+ *  Remaining non-coalition parties that are external supporters vote against; other opposition parties abstain. */
+export function tallyNoConfidence(s: GameState, votingFor: string[]): ConfidenceTally {
+  const co = new Set(s.government.coalitionPartyIds); const ext = new Set(s.government.externalSupportPartyIds)
+  let f = 0, a = 0, ab = 0; let rebels = 0
+  for (const p of s.parties) {
+    if (p.seats <= 0) continue
+    if (co.has(p.id)) { const r = s.members.filter(m => m.rebel && m.status === 'active' && m.currentPartyId === p.id).length; rebels += r; f += r; a += p.seats - r }
+    else if (votingFor.includes(p.id)) f += p.seats
+    else if (ext.has(p.id)) a += p.seats
+    else ab += p.seats
+  }
+  return { for: f, against: a, abstain: ab, rebels, needed: 61, passes: f >= 61 }
+}
+/** Submit the motion. If it passes the government falls and the Knesset is dissolved (caller starts the campaign). */
+export function submitNoConfidence(s: GameState, votingFor: string[]): ConfidenceTally {
+  if (s.phase !== 'simulation') throw new GameError('אפשר להגיש אי-אמון רק כשיש ממשלה מכהנת.', 'BAD_PHASE')
+  const co = new Set(s.government.coalitionPartyIds)
+  if (votingFor.some(id => co.has(id))) throw new GameError('מפלגות הקואליציה אינן מצביעות כגוש נגד הממשלה – יש לסמן חברי כנסת מורדים.', 'COALITION_BLOC')
+  const t = tallyNoConfidence(s, votingFor)
+  const txt = `הצבעת אי-אמון: בעד ${t.for} (מתוכם ${t.rebels} מורדים מהקואליציה), נגד ${t.against}, נמנעו ${t.abstain}`
+  log(s, 'coalition', txt)
+  if (!t.passes) {
+    for (const p of s.parties.filter(x => co.has(x.id))) if (s.members.some(m => m.rebel && m.currentPartyId === p.id)) { p.unity = clamp(Math.round(p.unity - 4)); p.reasonLog.push({ date: s.currentDate, text: 'מורדים בסיעה הצביעו נגד הממשלה והצעת האי-אמון לא עברה' }) }
+  }
+  return t
+}
