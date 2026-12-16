@@ -38,7 +38,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   // Government: appoint a minister
   await page.click('aside >> text=ממשלה'); await page.waitForSelector('text=לא מאויש')
   await page.locator('.card:has-text("ביטחון") >> button:has-text("מינוי")').first().click()
-  await page.selectOption('[role=dialog] select', { index: 1 }); await page.click('[role=dialog] >> text=אישור')
+  await page.selectOption('[role=dialog] select[aria-label="פוליטיקאי"]', { index: 1 }); await page.click('[role=dialog] >> text=אישור')
   await page.waitForSelector('text=מונה/תה', { timeout: 3000 }).catch(() => {})
   await page.screenshot({ path: `${SHOTS}/04-government.png` })
   await page.click('aside >> text=קואליציה'); await page.getByRole('button', { name: 'אישור והקמת הממשלה' }).click()
