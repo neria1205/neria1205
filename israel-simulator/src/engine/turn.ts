@@ -93,8 +93,11 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy
   capOngoing(s)
 
-  // government collapse through budget failure
-  if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= 3) {
+  // player-scheduled elections
+  if (s.settings.electionDate && s.currentDate >= s.settings.electionDate) {
+    lines.push('הגיע מועד הבחירות שנקבע – נפתח קמפיין בחירות.')
+    startCampaign(s, 'מועד בחירות שנקבע על ידי השחקן'); s.settings.electionDate = undefined; s.currentEventId = null
+  } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= 3) {
     lines.push('התקציב לא אושר במועד הסטטוטורי – הכנסת מתפזרת ונפתח קמפיין בחירות.')
     startCampaign(s, 'אי-אישור התקציב במועד')
     s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0

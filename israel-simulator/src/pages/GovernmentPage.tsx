@@ -27,7 +27,7 @@ export default function GovernmentPage() {
   const submit = () => {
     if (!dlg) return
     const m = dlg.m
-    const ok = dlg.kind === 'appoint' ? (pick ? act(s => appointMinisterCmd(s, m.id, pick, false)) : false)
+    const ok = dlg.kind === 'appoint' ? (pick ? act(s => appointMinisterCmd(s, m.id, pick)) : false)
       : dlg.kind === 'deputy' ? (pick ? mutate(s => { appointDeputy(s, m.id, pick); return 'סגן מונה' }) : false)
       : dlg.kind === 'rename' ? mutate(s => { renameMinistry(s, m.id, text); return 'המשרד שונה' })
       : dlg.kind === 'merge' ? (pick ? mutate(s => { mergeMinistries(s, m.id, pick, text || undefined); return 'המשרדים אוחדו' }) : false)

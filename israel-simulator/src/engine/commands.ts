@@ -52,9 +52,9 @@ export function fireMinister(input: GameState, ministryId: string) {
   return { state: s, message: `${pol?.name} פוטר/ה ממשרד ${m.name}.` }
 }
 
-export function appointMinisterCmd(input: GameState, ministryId: string, politicianId: string, allowOutside = false) {
+export function appointMinisterCmd(input: GameState, ministryId: string, politicianId: string) {
   const s = clone(input)
-  appointMinister(s, ministryId, politicianId, { allowOutsideCoalition: allowOutside || s.settings.omnipotent })
+  appointMinister(s, ministryId, politicianId, { allowOutsideCoalition: true, allowMultiple: true })
   const pol = s.politicians.find(p => p.id === politicianId)!; const m = s.government.ministries.find(x => x.id === ministryId)!
   const party = s.parties.find(p => p.id === pol.partyId)
   if (party && s.government.coalitionPartyIds.includes(party.id) && s.phase === 'simulation' && sim(s)) party.satisfaction = clamp(party.satisfaction + 4)

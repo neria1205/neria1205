@@ -263,6 +263,8 @@ export interface GameSettings {
   threshold: number // % of vote
   turnLength: TurnLength
   omnipotent: boolean
+  /** player-scheduled election date (ISO); when the clock reaches it a campaign opens */
+  electionDate?: string
   simulateOverrides: boolean
   paused: boolean
   difficulty: 'easy' | 'normal' | 'hard'
