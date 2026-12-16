@@ -1,3 +1,4 @@
+import { aiTick, aiConfig } from './ai'
 import type { Effect, EventCategory, GameState } from '../types'
 import { GameError } from '../types'
 import { advanceDate, clamp, clone, monthsOf, round1, uid } from '../utils/misc'
@@ -95,10 +96,12 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   const dApp = weightedApproval(s) - approvalBefore
   for (const p of s.parties.filter(x => x.seats > 0)) {
     const inGov = s.government.coalitionPartyIds.includes(p.id)
-    p.popularity = Math.max(0.2, round1(p.popularity + (inGov ? 1 : -0.4) * (s.indicators.publicSupport - 50) * 0.01 + rng.range(-0.2, 0.2) + (inGov ? 1 : -1) * dApp * 0.05))
+    const anchor = p.seats / 120 * 100 // polls drift around actual representation instead of snowballing
+    p.popularity = Math.min(aiConfig.polls.max, Math.max(0.2, round1(p.popularity + (inGov ? 1 : -0.4) * (s.indicators.publicSupport - 50) * 0.01 + rng.range(-0.2, 0.2) + (inGov ? 1 : -1) * dApp * 0.05 + (anchor - p.popularity) * aiConfig.polls.reversionPerTurn)))
   }
   normalizePopularity(s)
   lines.push(...worldTick(s, rng))
+  lines.push(...aiTick(s, rng, prevDate))
   careerTick(s, Math.round((Date.parse(s.currentDate) - Date.parse(prevDate)) / (7 * 864e5)))
   recomputeDerived(s, prevInd, bag, approvalBefore)
   s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy

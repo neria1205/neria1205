@@ -31,3 +31,21 @@ Every number that shapes gameplay lives in `config/*.json`. This file documents 
 | `config/progression.json` | `actions.<id>.{ap,recognition,network,integrityRisk}` | see file | Cost/effect of each career action | — |
 
 Known leftover magic numbers (to move into config in later phases): history caps in `consequences.ts` `trimHistory` (KEEP), event-generator weights, economy coefficients.
+
+## Implemented in Phase 2 (`config/ai.json`)
+| Key | Value | Meaning | Raising it makes… |
+|---|---|---|---|
+| `intervalDays` | 28 | How often the party/MK AI runs | Slower politics |
+| `strategy.survivalSeats` | 5 | Seats at/below which a party fears the threshold | More SURVIVE/MERGE |
+| `strategy.mergeSpectrumDistance` | 22 | Max left-right distance for a merger partner | More mergers |
+| `strategy.weights.*` | see file | Utility weights per strategy state | — |
+| `defection.threshold` | 78 | Utility score needed for an MK to consider defecting | Fewer defections |
+| `defection.perMonthChance` / `maxPerMonth` | 0.2 / 1 | Pace of defections once a candidate exists | More defections |
+| `defection.cooldownYears` | 3 | After a move an MK will not move again | Fewer repeat movers |
+| `defection.factionSplitMinShare` | 0.33 | Share of a faction defecting together to form a split group | Fewer splits |
+| `defection.targetSeatsPenalty` | 0.6 | Defectors avoid joining big parties | Less concentration |
+| `defection.weights.*` | see file | Factors: ambition, grievance, low loyalty, leader hostility, … | — |
+| `merge.perMonthChance`, `merge.maxSeatsEach` | 0.25, 8 | Merger pace and partner size limit | More mergers |
+| `relationships.decayPerMonth` | 0.04 | Relationships fade toward 0 | Faster forgetting |
+| `relationships.betrayalToLeader` / `betrayalGroup` | −35 / −20 | Relationship hit after a defection / split | Longer grudges |
+| `polls.reversionPerTurn` / `polls.max` | 0.03 / 40 | Polls drift toward actual seat share; hard cap | Less snowballing |

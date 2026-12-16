@@ -2,10 +2,11 @@ import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Politici
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
+import { logEvent } from './log'
 import { alignment } from './politics'
 import { runAction } from './action'
 import { partyMembers } from './members'
-import { remember, traitsOf } from './memory'
+import { remember, traitsOf, grievance } from './memory'
 
 /**
  * PARLIAMENT ENGINE – bills, readings, committees. Votes are computed from party positions, coalition discipline,
@@ -75,9 +76,28 @@ export function setCommitteeChair(s: GameState, committeeId: string, personId: s
 export const committeeFor = (s: GameState, topic: BillTopic): Committee | undefined => s.committees.find(c => c.topic === topic) ?? s.committees.find(c => c.topic === null)
 
 /* ───────── votes ───────── */
-export interface Tally { for: number; against: number; abstain: number; passes: boolean; byParty: { partyId: string; for: number; against: number; abstain: number }[] }
+export type MemberVote = { memberId: string; vote: 'for' | 'against' | 'abstain'; breaksLine: boolean; reason: string }
+export interface Tally { for: number; against: number; abstain: number; passes: boolean; members: MemberVote[]; byParty: { partyId: string; for: number; against: number; abstain: number }[] }
+/** Individual voting model: the party's counts are fixed by its line; WHO breaks the line is decided per MK
+ *  (rebels first, then the least loyal to the leader), and each deviation carries a reason. */
+function assignVotes(s: GameState, partyId: string, lean: number, pf: number, pa: number, pab: number): MemberVote[] {
+  const mine = partyMembers(s, partyId).map(m => { const pol = s.politicians.find(x => x.id === m.id); return { m, key: (m.rebel ? -100 : 0) + m.loyaltyToLeader - (pol ? grievance(pol) * 10 : 0) } })
+    .sort((x, y) => x.key - y.key || x.m.id.localeCompare(y.m.id))
+  const line: MemberVote['vote'] = lean > 0 ? 'for' : 'against'
+  const dev = line === 'for' ? pa + pab : pf + pab   // members who break the line, taken from the front of the loyalty ordering
+  const out: MemberVote[] = []; let nAbs = pab
+  mine.forEach(({ m }, i) => {
+    if (i < dev) {
+      const vote: MemberVote['vote'] = nAbs > 0 ? (nAbs--, 'abstain') : line === 'for' ? 'against' : 'for'
+      const pol = s.politicians.find(x => x.id === m.id)
+      const why = m.rebel ? 'מורד/ת בקואליציה' : pol && grievance(pol) > 0.4 ? 'תחושת קיפוח' : `נאמנות נמוכה ליו"ר (${Math.round(m.loyaltyToLeader)})`
+      out.push({ memberId: m.id, vote, breaksLine: true, reason: why })
+    } else out.push({ memberId: m.id, vote: line, breaksLine: false, reason: 'קו המפלגה' })
+  })
+  return out
+}
 export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
-  const byParty: Tally['byParty'] = []; let f = 0, a = 0, ab = 0
+  const byParty: Tally['byParty'] = []; const members: MemberVote[] = []; let f = 0, a = 0, ab = 0
   for (const p of s.parties.filter(x => x.seats > 0)) {
     const al = alignment(bill.stance, p.positions); const co = inCo(s, p.id); const ext = s.government.externalSupportPartyIds.includes(p.id)
     let lean: number
@@ -91,8 +111,9 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     if (rng) pf = clamp(pf + (rng.chance(0.3) ? rng.int(-1, 1) : 0), 0, p.seats)
     pf = Math.min(pf, p.seats - pab); const pa = p.seats - pf - pab
     byParty.push({ partyId: p.id, for: pf, against: pa, abstain: pab }); f += pf; a += pa; ab += pab
+    members.push(...assignVotes(s, p.id, lean, pf, pa, pab))
   }
-  return { for: f, against: a, abstain: ab, passes: f > a, byParty }
+  return { for: f, against: a, abstain: ab, passes: f > a, members, byParty }
 }
 
 function logBill(b: Bill, s: GameState, text: string) { b.history.push({ date: s.currentDate, text }); if (b.history.length > 25) b.history.shift() }
@@ -119,6 +140,8 @@ export function holdVote(s: GameState, id: string, rng: Rng, forced?: boolean) {
   const stageName = STAGE_LABEL[b.stage]
   b.votes.push({ stage: stageName, date: s.currentDate, for: t.for, against: t.against, abstain: t.abstain, passed })
   logBill(b, s, `${stageName}: ${t.for} בעד, ${t.against} נגד, ${t.abstain} נמנעו – ${passed ? 'אושר' : 'נדחה'}${forced !== undefined ? ' (בהכרעת השחקן)' : ''}`)
+  const breakers = Math.abs(t.for - t.against) > 12 ? [] : t.members.filter(x => x.breaksLine && (x.reason === 'מורד/ת בקואליציה' || x.reason === 'תחושת קיפוח')).slice(0, 1)
+  for (const x of breakers) { const mm = s.members.find(y => y.id === x.memberId); if (mm) logEvent(s, 'ai', 'vote', `${mm.fullName} הצביע/ה ${x.vote === 'for' ? 'בעד' : x.vote === 'against' ? 'נגד' : 'נמנע/ה'} בניגוד לקו המפלגה בהצבעה על "${b.title}". סיבה: ${x.reason}`) }
   if (!passed) return applyFailed(s, b, `נדחה ב${stageName}`)
   if (b.stage === 'proposed') { b.stage = 'committee'; ensureCommittees(s); const c = committeeFor(s, b.topic); b.committeeId = c?.id ?? null; b.delayTurns = 0; logBill(b, s, `הועבר ל${c?.name ?? 'ועדה'}`) }
   else applyPassed(s, b)

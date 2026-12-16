@@ -1,3 +1,4 @@
+import { approveBudget } from './policy'
 /**
  * Headless simulation runner (no UI). Plays a world forward with a simple auto-pilot and checks invariants every tick.
  * Deterministic: the same seed and options always give the same summary. Used by `npm run sim` and by tests.
@@ -21,6 +22,9 @@ export interface SimSummary {
   governments: { from: string; pm: string; coalitionSeats: number; parties: string[] }[]
   elections: { date: string; knesset: number; seats: Record<string, number> }[]
   majorEvents: { date: string; text: string }[]
+  /** every AI decision (strategy change, defection, split, merger) with its stored reason */
+  aiDecisions: { date: string; kind: string; text: string }[]
+  earlyElections: number
   violations: string[]
   final: GameState
 }
@@ -67,6 +71,7 @@ export function runSim(o: SimOptions): SimSummary {
   const pilot = new Rng({ rngState: (o.seed ^ 0x5bd1e995) >>> 0 })
   const governments: SimSummary['governments'] = []; const elections: SimSummary['elections'] = []; const majorEvents: SimSummary['majorEvents'] = []
   const violations: string[] = []
+  const aiDecisions: SimSummary['aiDecisions'] = []; let seenSeq = 0; let earlyElections = 0
   const end = Date.parse(s.currentDate) + o.years * 365.25 * 864e5
   let weeks = 0, guard = 0
   const noteGov = () => { const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'; governments.push({ from: s.currentDate, pm, coalitionSeats: s.government.coalitionPartyIds.reduce((t, id) => t + (s.parties.find(p => p.id === id)?.seats ?? 0), 0), parties: s.government.coalitionPartyIds.map(id => s.parties.find(p => p.id === id)?.shortName ?? id) }) }
@@ -86,11 +91,15 @@ export function runSim(o: SimOptions): SimSummary {
         s = processDecision(s, { optionId: pilot.pick(opts).id }).state
         if (e.severity === 'critical' || e.severity === 'high') majorEvents.push({ date: s.currentDate, text: `${e.title} (${e.severity})` })
       }
+      // the bot player passes the budget most of the time; failing it is a legitimate cause of early elections
+      if (s.phase === 'simulation' && !s.economy.budgetApproved && pilot.chance(0.12)) s = approveBudget(s).state
       if (s.phase === 'simulation') { s = advanceTurn(s, { force: true }).state; weeks++ }
     }
+    for (const l of s.log) if (l.seq > seenSeq) { seenSeq = l.seq; if (l.source === 'ai') aiDecisions.push({ date: l.date, kind: l.kind, text: l.text }) }
     for (const x of invariantViolations(s, prev)) if (violations.length < 50) violations.push(`${s.currentDate}: ${x}`)
     prev = { date: s.currentDate, seq: s.log.length ? s.log[s.log.length - 1].seq : 0 }
+    if (before === 'simulation' && s.phase === 'campaign') earlyElections += s.campaign && !/סיום כהונת/.test(s.campaign.reason) ? 1 : 0
     if (before === 'simulation' && s.phase === 'campaign') majorEvents.push({ date: s.currentDate, text: 'נפתח קמפיין בחירות' })
   }
-  return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, violations, final: s }
+  return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, aiDecisions, earlyElections, violations, final: s }
 }

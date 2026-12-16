@@ -185,7 +185,7 @@ describe('fuzz', () => {
         const r = processDecision(g, { optionId: e.availableDecisions[idx].id, customText: idx === 3 ? 'להגדיל תקציב הבריאות ולפתוח במשא ומתן' : undefined })
         g = r.state
         if (t % 7 === 3 && g.phase === 'simulation') g = applyPolicy(g, POLICIES[t % POLICIES.length].id).state
-        if (t % 11 === 5 && g.phase === 'simulation') g = setCoalition(g, 'utj', false).state
+        if (t % 11 === 5 && g.phase === 'simulation' && g.parties.some(p => p.id === 'utj')) g = setCoalition(g, 'utj', false).state
         if (g.phase === 'simulation') g = advanceTurn(g).state
         expect(checkConsistency(g)).toEqual([])
         expect(() => validateState(JSON.parse(JSON.stringify(g)))).not.toThrow()

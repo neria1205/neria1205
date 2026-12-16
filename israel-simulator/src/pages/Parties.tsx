@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useGame } from '../store/gameStore'
+import { AI_STATE_LABEL } from '../engine/ai'
 import { Badge, Bar, Btn, Card, Confirm, PageTitle, PartyChip, Scroll, StatusBadge } from '../components/ui'
 import { PartyEditor } from '../components/PartyEditor'
 import { MergeDialog, SplitWorkspace, WarRoom } from '../components/WarRoom'
@@ -37,7 +38,7 @@ export default function Parties() {
             <div className="w-14 h-14 rounded-xl grid place-items-center text-xl font-black shrink-0 shadow-lg" style={{ background: p.color, color: '#fff' }} aria-label="סמל המפלגה (מציין מיקום, לא לוגו רשמי)">{p.shortName.slice(0, 2)}</div>
             <div className="text-sm space-y-1 min-w-[200px]"><div className="ltr text-tx2" dir="ltr">{p.name}</div><div>מנהיג/ה: <b>{leader?.name ?? '—'}</b></div><div>אידיאולוגיה: {p.ideology}</div>
               <div className="flex flex-wrap items-center gap-2">מנדטים: <b className="num">{p.seats}</b>
-                {inCoalition(g, p.id) ? <><Badge tone="ok">קואליציה</Badge>{g.phase === 'simulation' && <StatusBadge s={p.status} />}</> : isExternal(g, p.id) ? <Badge tone="info">תמיכה חיצונית</Badge> : <Badge tone="mute">אופוזיציה</Badge>}
+                {inCoalition(g, p.id) ? <><Badge tone="ok">קואליציה</Badge>{g.phase === 'simulation' && <StatusBadge s={p.status} />}</> : isExternal(g, p.id) ? <Badge tone="info">תמיכה חיצונית</Badge> : <Badge tone="mute">אופוזיציה</Badge>}{p.aiState && <Badge tone="info" title={p.aiState.reason}>{AI_STATE_LABEL[p.aiState.state]}</Badge>}
                 {p.source !== 'verified' && <Badge tone="warn" title="נתון ברירת מחדל של המשחק">{p.source === 'player' ? 'נוצרה ע"י שחקן' : 'הנחת משחק'}</Badge>}</div></div>
             <div className="grid grid-cols-2 gap-3 min-w-[220px] flex-1"><div><div className="text-xs text-tx2">פופולריות בסקרים (%)</div><Bar value={p.popularity} max={40} semantic /></div>
               <div><div className="text-xs text-tx2">אחדות פנימית</div><Bar value={p.unity} semantic /></div>

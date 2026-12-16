@@ -16,6 +16,7 @@ export type PartyStatus =
 export interface PartyHistoryEntry { knesset: number; seats: number; source: DataSource }
 export interface ReasonEntry { date: string; text: string }
 
+export type PartyAIState = 'GROW' | 'SURVIVE' | 'GOVERN' | 'OPPOSE' | 'MERGE'
 export interface Party {
   id: string
   name: string
@@ -46,6 +47,8 @@ export interface Party {
   platform?: string
   deputyId?: string | null
   secretaryGeneralId?: string | null
+  /** Phase 2 party AI: strategy state, re-evaluated monthly, with the reason */
+  aiState?: { state: PartyAIState; reason: string; since: string }
   strategy?: { electoral: string; coalition: string; opposition: string; messaging: string }
 }
 
@@ -106,6 +109,8 @@ export interface Politician {
   blocked?: ('bills' | 'storylines')[]
   priority?: BillTopic
   objective?: string
+  /** date of the last AI-driven party move (cooldown) */
+  aiMovedAt?: string
 }
 export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded'; otherId?: string; text: string; weight: number }
 export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base' | 'minister_dissent' | 'custom'
@@ -309,6 +314,7 @@ export interface Bill {
 export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
 
 export interface GameState {
+  aiLastRun?: string
   schemaVersion: number
   id: string
   name: string

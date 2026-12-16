@@ -13,6 +13,9 @@ for (const e of r.elections) console.log(`  ${e.date}  Knesset ${e.knesset}: ` +
 console.log(`\nMajor events: ${r.majorEvents.length}`)
 for (const m of r.majorEvents.slice(0, mode === 'full' ? 999 : 12)) console.log(`  ${m.date}  ${m.text}`)
 if (mode === 'full') { console.log('\nLog:'); for (const e of r.final.log) console.log(`  #${e.seq} ${e.date} [${e.source}] ${e.text}`) }
+const kinds: Record<string, number> = {}; for (const d of r.aiDecisions) kinds[d.kind] = (kinds[d.kind] ?? 0) + 1
+console.log(`\nAI decisions: ${r.aiDecisions.length} (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}); early elections: ${r.earlyElections}`)
+for (const d of r.aiDecisions.filter(x => x.kind !== 'strategy').slice(0, mode === 'full' ? 999 : 10)) console.log(`  ${d.date} [${d.kind}] ${d.text}`)
 console.log(`\nInvariant violations: ${r.violations.length}`)
 for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
 process.exit(r.violations.length ? 1 : 0)

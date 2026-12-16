@@ -1,5 +1,26 @@
 # PROGRESS
 
+## Phase 2 — Living world, core (done)
+**Built**
+- `src/engine/ai.ts`: deterministic utility AI. Party strategy states GROW/SURVIVE/GOVERN/OPPOSE/MERGE re-scored every 28 days, each with a Hebrew `reason`; individual MK defection scoring (ambition, grievance memory, loyalty, rivalry with leader, party in danger, unity); faction splits (≥1/3 of a faction) and party mergers; relationships (directed, −100..100) updated on betrayal and decaying monthly; cooldown after a move.
+- Individual voting model: each MK has a vote and a reason (rebels, grievance, low loyalty); close votes log the breaking MK with the reason. Readings already existed (first reading → committee → second/third).
+- All decisions go to the event log as `ai` with reasons; new History tab "החלטות AI"; strategy badge on party cards (reason in tooltip).
+- Sim summary now lists AI decisions and early elections; the bot player passes the budget most of the time.
+- Fixed a real balance bug: polls snowballed so governing parties reached ~100 seats (now they drift around actual seats, capped).
+- Event engine (lifecycle + escalation + ~100 templates) and memory existed from earlier work and are unchanged.
+
+**Results:** typecheck clean; 108 tests; 30-year sims seeds 42/7/99: 0 violations, ~30–39 s; 7–8 early elections, ~50–60 defections, 4 mergers per run; PMs vary across seeds.
+
+**Known issues**
+- Coalitions built by the bot are sometimes large (80–99 seats) because it adds partners until 61 and big parties overshoot.
+- Defections always go to the nearest-spectrum party; no "new party" founding by the AI yet.
+- The bot's governments still pick the largest party's leader as PM; party leadership changes are rare.
+- No dedicated "10–15 grounded event types" audit was done; existing templates were not changed.
+
+**Next:** Phase 3 (awaiting approval).
+
+---
+
 ## Phase 1 — Foundations (done)
 **Built**
 - Seeded PRNG in the world, no `Math.random`/`Date.now` in `src/engine` (grep = 0).
