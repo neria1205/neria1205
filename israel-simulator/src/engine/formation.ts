@@ -1,3 +1,4 @@
+import { logEvent } from './log'
 import type { FormationReport, GameState } from '../types'
 import { GameError } from '../types'
 import { alignment } from './politics'
@@ -90,4 +91,5 @@ export function confirmGovernment(s: GameState) {
   const ev = generateEvent(s, rng)
   s.events.push(ev); s.currentEventId = ev.id
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'coalition', text: `הממשלה הוקמה: ${s.formationReport.coalitionSeats} מנדטים בקואליציה` })
+  logEvent(s, 'system', 'government', `הממשלה הוקמה בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'}: ${s.formationReport.coalitionSeats} מנדטים`)
 }

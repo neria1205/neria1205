@@ -1,0 +1,7 @@
+{
+  "_header": "WorldRules for the Israeli electoral/parliamentary system. Documented in docs/BALANCE.md.",
+  "knessetSeats": 120,
+  "thresholdPct": 3.25,
+  "termYears": 4,
+  "campaignWeeks": 12
+}

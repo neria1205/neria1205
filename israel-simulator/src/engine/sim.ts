@@ -1,0 +1,96 @@
+/**
+ * Headless simulation runner (no UI). Plays a world forward with a simple auto-pilot and checks invariants every tick.
+ * Deterministic: the same seed and options always give the same summary. Used by `npm run sim` and by tests.
+ */
+import type { GameState } from '../types'
+import { newDefaultGame } from './scenario38'
+import { advanceTurn } from './turn'
+import { confirmElection, holdElection } from './campaign'
+import { confirmGovernment } from './formation'
+import { setPrimeMinister } from './government'
+import { processDecision } from './consequences'
+import { checkConsistency } from './coalition'
+import { startCampaign } from './campaign'
+import { Rng } from './rng'
+import { logEvent } from './log'
+import { CUSTOM_OPTION_SUFFIX } from './eventgen'
+
+export interface SimOptions { years: number; seed: number }
+export interface SimSummary {
+  seed: number; years: number; weeks: number
+  governments: { from: string; pm: string; coalitionSeats: number; parties: string[] }[]
+  elections: { date: string; knesset: number; seats: Record<string, number> }[]
+  majorEvents: { date: string; text: string }[]
+  violations: string[]
+  final: GameState
+}
+
+/** Automatic coalition formation: the largest party's leader, then the ideologically nearest parties until 61. */
+function autoForm(s: GameState): boolean {
+  const ranked = [...s.parties].filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id))
+  for (const lead of ranked.slice(0, 4)) {
+    if (!lead.leaderId) continue
+    try {
+      s.government.primeMinisterId = null
+      setPrimeMinister(s, lead.leaderId)
+      const near = ranked.filter(p => p.id !== lead.id).sort((a, b) => Math.abs(a.spectrum - lead.spectrum) - Math.abs(b.spectrum - lead.spectrum) || a.id.localeCompare(b.id))
+      const co = [lead]; let seats = lead.seats
+      for (const p of near) { if (seats >= 61) break; co.push(p); seats += p.seats }
+      s.government.coalitionPartyIds = co.map(p => p.id); s.government.externalSupportPartyIds = []
+      s.government.minorityAccepted = seats < 61
+      confirmGovernment(s)
+      return true
+    } catch { /* try the next candidate */ }
+  }
+  return false
+}
+
+export function invariantViolations(s: GameState, prev?: { date: string; seq: number }): string[] {
+  const v: string[] = []
+  for (const e of checkConsistency(s)) v.push(`עקביות: ${e}`)
+  const seats = s.parties.reduce((t, p) => t + p.seats, 0); if (seats !== 120) v.push(`סך המנדטים ${seats}`)
+  if (s.phase === 'simulation' && !s.government.primeMinisterId) v.push('אין ראש ממשלה בשלב הסימולציה')
+  const seen = new Set<string>()
+  for (const m of s.members.filter(x => x.status === 'active')) { if (seen.has(m.id)) v.push(`ח"כ כפול: ${m.id}`); seen.add(m.id); if (!s.parties.some(p => p.id === m.currentPartyId)) v.push(`ח"כ ללא מפלגה: ${m.id}`) }
+  for (const p of s.politicians) if (p.partyId && !s.parties.some(x => x.id === p.partyId)) v.push(`פוליטיקאי במפלגה לא קיימת: ${p.id}`)
+  for (const [k, x] of Object.entries(s.economy)) if (typeof x === 'number' && !Number.isFinite(x)) v.push(`תקציב/כלכלה לא סופיים: ${k}`)
+  for (const [k, x] of Object.entries(s.indicators)) if (!Number.isFinite(x)) v.push(`אינדיקטור לא סופי: ${k}`)
+  if (prev && Date.parse(s.currentDate) < Date.parse(prev.date)) v.push('הזמן חזר אחורה')
+  let last = 0; let lastDate = ''
+  for (const e of s.log) { if (e.seq <= last) v.push('לוג לא ניתן לשחזור (seq)'); last = e.seq; if (lastDate && Date.parse(e.date) < Date.parse(lastDate)) v.push('לוג לא ניתן לשחזור (תאריך)'); lastDate = e.date }
+  return v
+}
+
+export function runSim(o: SimOptions): SimSummary {
+  let s = newDefaultGame(`sim-${o.seed}`, o.seed)
+  s.settings.turnLength = 'week'
+  const pilot = new Rng({ rngState: (o.seed ^ 0x5bd1e995) >>> 0 })
+  const governments: SimSummary['governments'] = []; const elections: SimSummary['elections'] = []; const majorEvents: SimSummary['majorEvents'] = []
+  const violations: string[] = []
+  const end = Date.parse(s.currentDate) + o.years * 365.25 * 864e5
+  let weeks = 0, guard = 0
+  const noteGov = () => { const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'; governments.push({ from: s.currentDate, pm, coalitionSeats: s.government.coalitionPartyIds.reduce((t, id) => t + (s.parties.find(p => p.id === id)?.seats ?? 0), 0), parties: s.government.coalitionPartyIds.map(id => s.parties.find(p => p.id === id)?.shortName ?? id) }) }
+  if (s.phase === 'simulation') noteGov()
+  let prev = { date: s.currentDate, seq: 0 }
+  while (Date.parse(s.currentDate) < end && guard++ < o.years * 80) {
+    const before = s.phase
+    if (s.phase === 'campaign') {
+      holdElection(s); confirmElection(s, s.campaign!.proposal!)
+      elections.push({ date: s.currentDate, knesset: s.currentKnesset, seats: Object.fromEntries(s.parties.filter(p => p.seats > 0).map(p => [p.shortName, p.seats])) })
+    } else if (s.phase === 'formation') {
+      if (autoForm(s)) { noteGov() } else { startCampaign(s, 'כשל בהרכבת ממשלה'); logEvent(s, 'system', 'formation', 'הרכבת הממשלה נכשלה – בחירות חוזרות') }
+    } else if (s.phase === 'simulation') {
+      const e = s.events.find(x => x.id === s.currentEventId)
+      if (e && e.status === 'pending') {
+        const opts = e.availableDecisions.filter(d => !d.id.endsWith(CUSTOM_OPTION_SUFFIX))
+        s = processDecision(s, { optionId: pilot.pick(opts).id }).state
+        if (e.severity === 'critical' || e.severity === 'high') majorEvents.push({ date: s.currentDate, text: `${e.title} (${e.severity})` })
+      }
+      if (s.phase === 'simulation') { s = advanceTurn(s, { force: true }).state; weeks++ }
+    }
+    for (const x of invariantViolations(s, prev)) if (violations.length < 50) violations.push(`${s.currentDate}: ${x}`)
+    prev = { date: s.currentDate, seq: s.log.length ? s.log[s.log.length - 1].seq : 0 }
+    if (before === 'simulation' && s.phase === 'campaign') majorEvents.push({ date: s.currentDate, text: 'נפתח קמפיין בחירות' })
+  }
+  return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, violations, final: s }
+}

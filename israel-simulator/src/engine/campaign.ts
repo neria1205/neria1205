@@ -1,3 +1,4 @@
+import { logEvent } from './log'
 import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
 import { GameError } from '../types'
 import { allocateSeats, validateElection } from './seats'
@@ -21,6 +22,7 @@ export function pollPoint(s: GameState, rng?: Rng): PollPoint {
 }
 
 export function startCampaign(s: GameState, reason: string) {
+  logEvent(s, 'system', 'campaign', `נפתח קמפיין בחירות: ${reason}`)
   s.phase = 'campaign'; s.currentEventId = null
   // parliamentary factions do not run separately: their support folds back into the list they came from
   for (const f of s.parties.filter(x => x.kind === 'faction' && x.originId)) {
@@ -99,6 +101,7 @@ export function confirmElection(s: GameState, results: Record<string, number>) {
   reconcileMembersToSeats(s)
   s.campaign = null; s.phase = 'formation'; s.currentEventId = null; s.formationReport = null
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `תוצאות הבחירות לכנסת ה-${s.currentKnesset} אושרו` })
+  logEvent(s, 'system', 'election', `בחירות לכנסת ה-${s.currentKnesset}: ` + s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats).map(p => `${p.shortName} ${p.seats}`).join(', '))
   s.polls.push(pollPoint(s))
 }
 

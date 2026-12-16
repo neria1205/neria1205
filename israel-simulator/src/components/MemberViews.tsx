@@ -1,3 +1,4 @@
+import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import type { GameState, KnessetMember, Party } from '../types'
@@ -118,6 +119,7 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
         {m.rebel && <Badge tone="bad">מורד/ת בקואליציה</Badge>}
         {m.entry === 'replacement' && <Badge tone="mute">נכנס/ה כמחליף/ה</Badge>}
       </div>
+      {m.dataSource === 'verified' && <p className="text-[11px] text-tx2 mb-2 border border-line/60 rounded-lg p-2" data-testid="real-disclaimer">{DISCLAIMER}</p>}
       <h4 className="font-bold text-sm mb-1">נתונים מאומתים</h4>
       {row('סיעה נוכחית', p?.hebrewName)}
       {row('רשימה בה נבחר/ה', `${orig?.hebrewName ?? m.originalElectoralList} · מקום ${m.originalListPosition}`)}

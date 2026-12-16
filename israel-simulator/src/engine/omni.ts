@@ -1,3 +1,4 @@
+import { logEvent } from './log'
 import type { Effect, GameEvent, GameState, Party, Politician } from '../types'
 import { GameError } from '../types'
 import { addMonths, clamp, round1, uid } from '../utils/misc'
@@ -25,6 +26,7 @@ const pol = (s: GameState, id: string): Politician => { const p = s.politicians.
 
 /** After a direct change: simulate the world's response (reactions, media, trust). Never undoes the change. */
 export function react(s: GameState, label: string, effects: Effect[] = [], opts: { actors?: string[]; strength?: number } = {}) {
+  logEvent(s, 'architect', 'command', label)
   if (!sim(s)) return null
   if (s.phase === 'simulation') {
     const traits = s.govProfile?.traits

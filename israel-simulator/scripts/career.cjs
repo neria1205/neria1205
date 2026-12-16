@@ -1,0 +1,12 @@
+const { chromium } = require('playwright')
+;(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 393, height: 851 }, deviceScaleFactor: 2 })
+  await p.goto('http://localhost:4173/#/career'); await p.waitForTimeout(1500)
+  await p.fill('input', 'דנה'); await p.getByText('התחל קריירה').click(); await p.waitForTimeout(500)
+  for (let i = 0; i < 2; i++) await p.getByRole('button', { name: /פוסט ברשת/ }).click()
+  await p.getByRole('button', { name: 'התקדם שבוע' }).click(); await p.waitForTimeout(800)
+  await p.getByText('התקדם 12 שבועות').click(); await p.waitForTimeout(4000)
+  console.log('overflow', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  console.log((await p.locator('main').innerText()).slice(0, 400))
+  await p.screenshot({ path: process.argv[2] || 'career.png' }); await b.close()
+})()

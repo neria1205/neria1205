@@ -1,3 +1,4 @@
+import { baderOfer } from './baderofer'
 import type { Party, GameSettings } from '../types'
 import { sum } from '../utils/misc'
 
@@ -41,21 +42,15 @@ export function validateElection(
   return { total, remaining: TOTAL_SEATS - total, errors, warnings, valid: errors.length === 0 }
 }
 
-/** Largest-remainder allocation of shares to exactly 120 seats, honouring the threshold. */
-export function allocateSeats(shares: Record<string, number>, thresholdPct: number): Record<string, number> {
+/** Bader-Ofer allocation (with optional surplus agreements) of vote shares to exactly 120 seats. See engine/baderofer.ts. */
+export function allocateSeats(shares: Record<string, number>, thresholdPct: number, agreements: [string, string][] = []): Record<string, number> {
   const entries = Object.entries(shares).filter(([, v]) => v > 0)
-  const totalShare = sum(entries.map(([, v]) => v))
-  if (totalShare <= 0) return {}
-  let eligible = entries.filter(([, v]) => (v / totalShare) * 100 >= thresholdPct)
-  if (eligible.length === 0) eligible = entries
-  const eligTotal = sum(eligible.map(([, v]) => v))
-  const quotas = eligible.map(([id, v]) => ({ id, q: (v / eligTotal) * TOTAL_SEATS }))
-  const out: Record<string, number> = {}
-  let given = 0
-  for (const q of quotas) { out[q.id] = Math.floor(q.q); given += out[q.id] }
-  const rem = quotas.map(q => ({ id: q.id, r: q.q - Math.floor(q.q) })).sort((a, b) => b.r - a.r || a.id.localeCompare(b.id))
-  for (let i = 0; given < TOTAL_SEATS; i++, given++) out[rem[i % rem.length].id]++
-  return out
+  if (!entries.length) return {}
+  const total = sum(entries.map(([, v]) => v))
+  const passing = entries.filter(([, v]) => (v / total) * 100 >= thresholdPct)
+  const t = passing.length ? thresholdPct : 0 // nobody passes: fall back to the plain quotient so that 120 seats are always given
+  const r = baderOfer(entries.map(([id, v]) => ({ id, votes: v })), { thresholdPct: t, seats: TOTAL_SEATS, agreements })
+  return Object.fromEntries(Object.entries(r).filter(([, n]) => n > 0))
 }
 
 /** Order parties for charts / seat map: left → right by spectrum, ties by id. */

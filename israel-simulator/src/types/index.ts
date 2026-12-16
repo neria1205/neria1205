@@ -351,6 +351,19 @@ export interface GameState {
   /** legislation + committees (parliament engine) */
   bills: Bill[]
   committees: Committee[]
+  /** append-only, replayable log of significant changes, tagged by who caused them */
+  log: LogEntry[]
+  /** the player's own character in Career mode (absent in pure Architect play) */
+  career?: CareerState
+}
+
+export type LogSource = 'player' | 'ai' | 'system' | 'architect' | 'narrative'
+export interface LogEntry { seq: number; date: string; source: LogSource; kind: string; text: string }
+export interface CareerState {
+  name: string; tier: 1 | 2 | 3; subStage: '1.1' | '1.2'
+  recognition: number; network: number; integrity: number
+  apLeft: number; weeks: number
+  history: { date: string; text: string }[]
 }
 
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }

@@ -1,0 +1,13 @@
+{
+  "_header": "Career progression thresholds. Game design values, not facts. Documented in docs/BALANCE.md.",
+  "actionPointsPerWeek": 4,
+  "activist": { "recognitionToAdvance": 40, "networkToAdvance": 6 },
+  "decay": { "recognitionPerWeek": 0.4 },
+  "actions": {
+    "post":       { "ap": 1, "recognition": 1.2, "network": 0,   "integrityRisk": 0.02 },
+    "demo":       { "ap": 2, "recognition": 3.0, "network": 0.5, "integrityRisk": 0.05 },
+    "ngo":        { "ap": 2, "recognition": 1.5, "network": 1.0, "integrityRisk": 0 },
+    "oped":       { "ap": 2, "recognition": 2.4, "network": 0.4, "integrityRisk": 0.03 },
+    "joinMovement": { "ap": 1, "recognition": 0.5, "network": 1.5, "integrityRisk": 0 }
+  }
+}

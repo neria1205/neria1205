@@ -1,0 +1,44 @@
+{
+  "_header": "Historical Knesset election results used ONLY to test the Bader-Ofer implementation. Facts, not game assumptions.",
+  "source": "Hebrew Wikipedia pages 'הבחירות לכנסת העשרים וחמש' and 'הבחירות לכנסת העשרים וארבע' (which cite the Central Elections Committee notices), retrieved 2026-12-16 through the allowed host he.wikipedia.org. Cross-check against the Central Elections Committee notice before any publication.",
+  "elections": [
+    {
+      "id": "knesset-25", "date": "2022-11-01", "verified": true, "thresholdPct": 3.25, "validVotes": 4764742,
+      "lists": [
+        { "id": "likud", "name": "הליכוד", "votes": 1115336, "seats": 32 },
+        { "id": "yeshatid", "name": "יש עתיד", "votes": 847435, "seats": 24 },
+        { "id": "rzp", "name": "הציונות הדתית", "votes": 516470, "seats": 14 },
+        { "id": "statecamp", "name": "המחנה הממלכתי", "votes": 432482, "seats": 12 },
+        { "id": "shas", "name": "ש\"ס", "votes": 392964, "seats": 11 },
+        { "id": "utj", "name": "יהדות התורה", "votes": 280194, "seats": 7 },
+        { "id": "beiteinu", "name": "ישראל ביתנו", "votes": 213687, "seats": 6 },
+        { "id": "raam", "name": "רע\"ם", "votes": 194047, "seats": 5 },
+        { "id": "hadash", "name": "חד\"ש-תע\"ל", "votes": 178735, "seats": 5 },
+        { "id": "labor", "name": "העבודה", "votes": 175992, "seats": 4 },
+        { "id": "meretz", "name": "מרצ", "votes": 150793, "seats": 0 },
+        { "id": "balad", "name": "בל\"ד", "votes": 138617, "seats": 0 },
+        { "id": "jewishhome", "name": "הבית היהודי", "votes": 56775, "seats": 0 }
+      ],
+      "surplusAgreements": [["yeshatid", "statecamp"], ["shas", "utj"], ["likud", "rzp"], ["labor", "meretz"]]
+    },
+    {
+      "id": "knesset-24", "date": "2021-03-23", "verified": true, "thresholdPct": 3.25, "validVotes": 4410052,
+      "lists": [
+        { "id": "likud", "name": "הליכוד", "votes": 1066892, "seats": 30 },
+        { "id": "yeshatid", "name": "יש עתיד", "votes": 614112, "seats": 17 },
+        { "id": "shas", "name": "ש\"ס", "votes": 316008, "seats": 9 },
+        { "id": "bluewhite", "name": "כחול לבן", "votes": 292257, "seats": 8 },
+        { "id": "yamina", "name": "ימינה", "votes": 273836, "seats": 7 },
+        { "id": "labor", "name": "העבודה", "votes": 268767, "seats": 7 },
+        { "id": "utj", "name": "יהדות התורה", "votes": 248391, "seats": 7 },
+        { "id": "beiteinu", "name": "ישראל ביתנו", "votes": 248370, "seats": 7 },
+        { "id": "rzp", "name": "הציונות הדתית", "votes": 225641, "seats": 6 },
+        { "id": "joint", "name": "הרשימה המשותפת", "votes": 212583, "seats": 6 },
+        { "id": "newhope", "name": "תקווה חדשה", "votes": 209161, "seats": 6 },
+        { "id": "meretz", "name": "מרצ", "votes": 202218, "seats": 6 },
+        { "id": "raam", "name": "רע\"ם", "votes": 167064, "seats": 4 }
+      ],
+      "surplusAgreements": [["yamina", "newhope"], ["yeshatid", "beiteinu"], ["likud", "rzp"], ["labor", "meretz"], ["shas", "utj"]]
+    }
+  ]
+}

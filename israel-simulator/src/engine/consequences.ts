@@ -165,3 +165,17 @@ export function capOngoing(s: GameState) {
     f.status = 'resolved'; f.history.push({ date: s.currentDate, text: 'האירוע דעך ירדה בחשיבותו ונסגר (מגבלת 5 אירועים מתמשכים).' })
   }
 }
+
+/** Keep long games light: old resolved items are dropped (counts live in config-free constants below). */
+const KEEP = { resolvedEvents: 80, indicatorHistory: 300, historicalDecisions: 200, timeline: 400, closedBills: 60, closedStorylines: 60 }
+export function trimHistory(s: GameState) {
+  const resolved = s.events.filter(e => e.status === 'resolved' && e.id !== s.currentEventId)
+  if (resolved.length > KEEP.resolvedEvents) { const drop = new Set(resolved.slice(0, resolved.length - KEEP.resolvedEvents).map(e => e.id)); s.events = s.events.filter(e => !drop.has(e.id)) }
+  if (s.indicatorHistory.length > KEEP.indicatorHistory) s.indicatorHistory = s.indicatorHistory.slice(-KEEP.indicatorHistory)
+  if (s.historicalDecisions.length > KEEP.historicalDecisions) s.historicalDecisions = s.historicalDecisions.slice(-KEEP.historicalDecisions)
+  if (s.timeline.length > KEEP.timeline) s.timeline = s.timeline.slice(-KEEP.timeline)
+  const closedB = s.bills.filter(b => b.stage === 'passed' || b.stage === 'failed' || b.stage === 'withdrawn')
+  if (closedB.length > KEEP.closedBills) { const drop = new Set(closedB.slice(0, closedB.length - KEEP.closedBills).map(b => b.id)); s.bills = s.bills.filter(b => !drop.has(b.id)) }
+  const closedS = s.storylines.filter(x => x.status === 'resolved' || x.status === 'cancelled')
+  if (closedS.length > KEEP.closedStorylines) { const drop = new Set(closedS.slice(0, closedS.length - KEEP.closedStorylines).map(x => x.id)); s.storylines = s.storylines.filter(x => !drop.has(x.id)) }
+}

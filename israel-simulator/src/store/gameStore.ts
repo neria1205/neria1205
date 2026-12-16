@@ -1,10 +1,13 @@
+import { applyAction, type Action } from '../engine/actions'
 import { create } from 'zustand'
 import type { ConsequenceReport, GameState, SaveMeta } from '../types'
 import { GameError } from '../types'
 import { newGame } from '../engine/init'
 import { newDefaultGame } from '../engine/scenario38'
 import { checkConsistency } from '../engine/coalition'
-import { clone } from '../utils/misc'
+import { clone, randomSeed, setIdSalt } from '../utils/misc'
+
+setIdSalt(Date.now().toString(36)) // per-session id salt: ids stay unique across sessions while the engine itself uses no clock
 import { copyGame, deleteGame, getAutosave, lastId, listSaves, loadGame, rememberLast, renameGame, requestPersistence, saveExists, saveGame } from './persistence'
 import { exportSave, parseSaveFile, SaveError } from '../engine/validate'
 import { formGovernmentDirect } from '../engine/omni'
@@ -30,6 +33,7 @@ interface Store {
   act(fn: (s: GameState) => ActResult, opts?: { silent?: boolean }): boolean
   /** Commit an in-place edit applied to a cloned draft. */
   mutate(fn: (draft: GameState) => string | void, opts?: { silent?: boolean }): boolean
+  apply(action: Action, message?: string): boolean
   toast(kind: Toast['kind'], text: string): void
   dismissToast(id: number): void
   setReport(r: ConsequenceReport | null): void
@@ -72,12 +76,12 @@ export const useGame = create<Store>((set, get) => {
     get().toast('error', msg)
   }
   return {
-    game: newGame(), ready: false, saveStatus: 'unsaved', lastSavedAt: null, saves: [], toasts: [], report: null,
+    game: newGame('משחק חדש', randomSeed()), ready: false, saveStatus: 'unsaved', lastSavedAt: null, saves: [], toasts: [], report: null,
     async init() {
       try {
         const id = lastId()
         if (id) { const g = await loadGame(id); set({ game: g, saveStatus: 'saved', lastSavedAt: new Date().toISOString() }) }
-        else if (localStorage.getItem('israel-start') !== 'blank') set({ game: newDefaultGame('משחק חדש – הממשלה ה-38') })
+        else if (localStorage.getItem('israel-start') !== 'blank') set({ game: newDefaultGame('משחק חדש – הממשלה ה-38', randomSeed()) })
       } catch (e) { get().toast('error', `לא ניתן לטעון את השמירה האחרונה: ${e instanceof Error ? e.message : ''} – נפתח משחק חדש.`) }
       set({ ready: true }); void get().refreshSaves(); void requestPersistence()
     },
@@ -95,6 +99,9 @@ export const useGame = create<Store>((set, get) => {
         if (r.message && !opts?.silent) get().toast('success', r.message)
         scheduleAutosave(); return true
       } catch (e) { fail(e); return false }
+    },
+    apply(action, message) {
+      return get().act(s => ({ state: applyAction(s, action).world, message }), { silent: !message })
     },
     mutate(fn, opts) {
       return get().act(s => { const msg = fn(s); return { state: s, message: typeof msg === 'string' ? msg : undefined } }, opts)
@@ -124,10 +131,10 @@ export const useGame = create<Store>((set, get) => {
     async renameSave(id, name) {
       try { await renameGame(id, name); if (get().game.id === id) set({ game: { ...get().game, name } }); await get().refreshSaves() } catch (e) { fail(e) }
     },
-    async startNew(name, kind = 'gov38') { const g = kind === 'blank' ? newGame(name ?? 'משחק חדש') : newDefaultGame(name ?? 'משחק חדש – הממשלה ה-38'); set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק חדש') },
+    async startNew(name, kind = 'gov38') { const g = kind === 'blank' ? newGame(name ?? 'משחק חדש', randomSeed()) : newDefaultGame(name ?? 'משחק חדש – הממשלה ה-38', randomSeed()); set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק חדש') },
     async startScenario(o) {
       const name = o.name?.trim() || (o.scenario === 'blank' ? 'בחירות 2026 – משחק חדש' : o.scenario === 'unity' ? 'ממשלת אחדות לאומית' : 'משחק חדש – הממשלה ה-38')
-      const g = o.scenario === 'blank' ? newGame(name) : newDefaultGame(name)
+      const g = o.scenario === 'blank' ? newGame(name, randomSeed()) : newDefaultGame(name, randomSeed())
       if (o.scenario === 'blank') g.scenario = 'בחירות ריקות'
       if (o.scenario === 'unity') { try { applyPreset(g, 'unity'); formGovernmentDirect(g, { coalitionPartyIds: g.government.coalitionPartyIds, primeMinisterId: g.government.primeMinisterId }); g.scenario = 'ממשלת אחדות לאומית' } catch { /* keep the 38th government when the preset cannot be applied */ } }
       if (o.startDate && /^\d{4}-\d{2}-\d{2}$/.test(o.startDate)) g.currentDate = o.startDate
@@ -142,9 +149,9 @@ export const useGame = create<Store>((set, get) => {
     async duplicate(id) {
       try { const src = id === get().game.id ? get().game : await loadGame(id); await copyGame(src, `game-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, `${src.name} (עותק)`); await get().refreshSaves(); get().toast('success', 'נוצר עותק עצמאי') } catch (e) { fail(e) }
     },
-    async exportById(id) { try { return exportSave(id === get().game.id ? get().game : await loadGame(id)) } catch (e) { fail(e); return null } },
+    async exportById(id) { try { return exportSave(id === get().game.id ? get().game : await loadGame(id), new Date().toISOString()) } catch (e) { fail(e); return null } },
     async backupNow(label, state) { try { const g = state ?? get().game; await copyGame(g, `${g.id}-backup-${label}`, `${g.name} (גיבוי: ${label})`); await get().refreshSaves() } catch (e) { fail(e) } },
-    exportJson() { return exportSave(get().game) },
+    exportJson() { return exportSave(get().game, new Date().toISOString()) },
     async importJson(text) {
       try {
         let g = parseSaveFile(text)

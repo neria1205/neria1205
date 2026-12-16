@@ -132,7 +132,7 @@ export interface NewPartySpec {
   coalition?: 'same' | 'opposition' | 'coalition'
   id?: string
 }
-const slug = (name: string) => 'party-' + hash(name + Date.now() + Math.random()).toString(36)
+const slug = (s: GameState, name: string) => { let n = 0; let id = ''; do { id = 'party-' + hash(name + n++).toString(36) } while (s.parties.some(p => p.id === id)); return id }
 
 export function createParty(s: GameState, spec: NewPartySpec): Party {
   const name = spec.name.trim(); if (name.length < 2) throw new GameError('יש להזין שם למפלגה.', 'BAD_NAME')
@@ -142,7 +142,7 @@ export function createParty(s: GameState, spec: NewPartySpec): Party {
   const ids = spec.memberIds ?? []
   const base = origin ?? s.parties[0]
   const np: Party = {
-    id: spec.id ?? slug(name), name, shortName: spec.shortName?.trim() || name, hebrewName: name, leaderId: null, color: spec.color, seats: 0,
+    id: spec.id ?? slug(s, name), name, shortName: spec.shortName?.trim() || name, hebrewName: name, leaderId: null, color: spec.color, seats: 0,
     ideology: spec.ideology ?? origin?.ideology ?? 'לא הוגדר', spectrum: origin?.spectrum ?? 50, positions: { ...base.positions },
     popularity: 0, unity: 70, loyalty: origin?.loyalty ?? 60, satisfaction: origin?.satisfaction ?? 60, ambition: 60, status: 'supportive',
     history: [], reasonLog: [], source: 'player', kind: spec.kind ?? 'list', originId: spec.originId, platform: spec.platform,

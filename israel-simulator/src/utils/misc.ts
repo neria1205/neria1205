@@ -1,10 +1,15 @@
 export const clamp = (v: number, min = 0, max = 100) => Math.min(max, Math.max(min, v))
 export const round1 = (v: number) => Math.round(v * 10) / 10
 let counter = 0
+let salt = '0'
+/** Id salt is set once per browser session from outside the engine (store), so the engine itself stays free of clocks and Math.random. */
+export function setIdSalt(s: string) { salt = s; counter = 0 }
 export function uid(prefix: string): string {
-  counter = (counter + 1) % 1e6
-  return `${prefix}-${Date.now().toString(36)}${counter.toString(36)}${Math.random().toString(36).slice(2, 6)}`
+  counter = (counter + 1) % 1e9
+  return `${prefix}-${salt}${counter.toString(36)}`
 }
+/** Entropy for NEW games; call only from the UI/store, never from the engine. */
+export function randomSeed(): number { return Math.floor(Math.random() * 2 ** 31) }
 export function addDays(iso: string, days: number): string {
   const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10)
 }

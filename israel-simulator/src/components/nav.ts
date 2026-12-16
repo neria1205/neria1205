@@ -9,6 +9,7 @@ export const NAV: NavItem[] = [
   { id: 'government', label: 'ממשלה', icon: Gavel, primary: true },
   { id: 'parties', label: 'מפלגות', icon: Flag, primary: true },
   { id: 'politics', label: 'פוליטיקה', icon: Zap, primary: true },
+  { id: 'career', label: 'קריירה', icon: Users },
   { id: 'legislation', label: 'חקיקה וועדות', icon: ScrollText },
   { id: 'storylines', label: 'עלילות', icon: BookOpen },
   { id: 'elections', label: 'בחירות', icon: Vote },

@@ -4,10 +4,12 @@ import { advanceDate, clamp, clone, monthsOf, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
 import { applyEffect, applyScheduled, tickEconomy } from './economy'
 import { generateEvent, bumpSeverity, SEVERITY_ORDER } from './eventgen'
-import { catOf, capOngoing, snapshot, diffChanges } from './consequences'
+import { catOf, capOngoing, snapshot, diffChanges, trimHistory } from './consequences'
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
 import { worldTick } from './world'
+import rules from '../../config/rules.json'
+import { careerTick } from './career'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
 
 const DRAG: Partial<Record<EventCategory, { key: Effect['key']; base: number; why: string }>> = {
@@ -22,6 +24,12 @@ const DEV_TEXT: Record<string, string[]> = {
   escalate: ['המצב מחריף והלחצים גוברים.', 'התפתחות חדשה מעמיקה את המשבר.'],
   calm: ['הצדדים מצליחים להרגיע במעט את המצב.', 'הלחצים פוחתים ויש התקדמות.'],
   steady: ['המשבר נמשך ללא שינוי מהותי.', 'המגעים נמשכים ללא פריצת דרך.'],
+}
+
+/** The Knesset term ends `termYears` after the last election (config/rules.json). */
+function termEnded(s: GameState): boolean {
+  const last = s.electionHistory.length ? s.electionHistory[s.electionHistory.length - 1].date : s.createdAt.slice(0, 10)
+  return Date.parse(s.currentDate) >= Date.parse(last) + rules.termYears * 365.25 * 864e5
 }
 
 export interface TurnSummary { lines: string[] }
@@ -91,6 +99,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   }
   normalizePopularity(s)
   lines.push(...worldTick(s, rng))
+  careerTick(s, Math.round((Date.parse(s.currentDate) - Date.parse(prevDate)) / (7 * 864e5)))
   recomputeDerived(s, prevInd, bag, approvalBefore)
   s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy
   capOngoing(s)
@@ -99,6 +108,9 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   if (s.settings.electionDate && s.currentDate >= s.settings.electionDate) {
     lines.push('הגיע מועד הבחירות שנקבע – נפתח קמפיין בחירות.')
     startCampaign(s, 'מועד בחירות שנקבע על ידי השחקן'); s.settings.electionDate = undefined; s.currentEventId = null
+  } else if (termEnded(s)) {
+    lines.push('תמה כהונת הכנסת – נפתח קמפיין בחירות.')
+    startCampaign(s, 'סיום כהונת הכנסת'); s.currentEventId = null
   } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= 3) {
     lines.push('התקציב לא אושר במועד הסטטוטורי – הכנסת מתפזרת ונפתח קמפיין בחירות.')
     startCampaign(s, 'אי-אישור התקציב במועד')
@@ -117,5 +129,6 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   const changes = diffChanges(before, snapshot(s), bag)
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'system', text: `תור ${s.currentTurn}: ${changes.slice(0, 3).map(c => `${c.label} ${c.after > c.before ? '↑' : '↓'}`).join(', ') || 'ללא שינוי משמעותי'}` })
   s.lastReport = s.lastReport ? s.lastReport : null
+  trimHistory(s)
   return { state: s, summary: { lines } }
 }

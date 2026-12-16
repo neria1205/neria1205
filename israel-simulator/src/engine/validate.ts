@@ -37,6 +37,11 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.committees)) s.committees = []
     return s
   },
+  5: s => {
+    // v5 → v6: replayable event log (career state is optional)
+    if (!Array.isArray(s.log)) s.log = []
+    return s
+  },
 }
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {
@@ -111,7 +116,7 @@ export function parseSaveFile(text: string): GameState {
   return validateState(obj.state)
 }
 
-export function exportSave(state: GameState): string {
-  const file: SaveFile = { format: 'israel-sim-save', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), state }
+export function exportSave(state: GameState, exportedAt: string = state.currentDate): string {
+  const file: SaveFile = { format: 'israel-sim-save', schemaVersion: SCHEMA_VERSION, exportedAt, state }
   return JSON.stringify(file, null, 1)
 }

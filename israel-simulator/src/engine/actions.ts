@@ -1,0 +1,36 @@
+import { z } from 'zod'
+import type { GameState, LogEntry } from '../types'
+import { GameError } from '../types'
+import { advanceTurn } from './turn'
+import { careerAct, startCareer } from './career'
+import { logEvent } from './log'
+import { clone } from '../utils/misc'
+
+/** Every state change made through the new pipeline is a serializable, Zod-validated Action. */
+export const ActionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('ADVANCE_WEEK') }),
+  z.object({ type: z.literal('CAREER_START'), name: z.string().min(2).max(40) }),
+  z.object({ type: z.literal('CAREER_ACT'), act: z.enum(['post', 'demo', 'ngo', 'oped', 'joinMovement']) }),
+])
+export type Action = z.infer<typeof ActionSchema>
+
+/** applyAction(world, action) => { world, events }. Never mutates its input. Invalid input throws GameError. */
+export function applyAction(world: GameState, action: unknown): { world: GameState; events: LogEntry[] } {
+  const parsed = ActionSchema.safeParse(action)
+  if (!parsed.success) throw new GameError('פעולה לא תקינה: ' + parsed.error.issues[0]?.message, 'BAD_ACTION')
+  const a = parsed.data
+  let w = clone(world)
+  const from = (w.log?.length ?? 0) ? w.log[w.log.length - 1].seq : 0
+  switch (a.type) {
+    case 'ADVANCE_WEEK': {
+      const prev = w.settings.turnLength
+      w.settings.turnLength = 'week'
+      try { w = advanceTurn(w, { force: true }).state } finally { w.settings.turnLength = prev }
+      logEvent(w, 'system', 'tick', `שבוע ${w.currentTurn}`)
+      break
+    }
+    case 'CAREER_START': startCareer(w, a.name); break
+    case 'CAREER_ACT': careerAct(w, a.act); break
+  }
+  return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
+}

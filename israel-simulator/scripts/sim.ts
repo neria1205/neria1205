@@ -1,0 +1,18 @@
+// npm run sim -- --years 30 --seed 42 [--log summary|full]
+import { runSim } from '../src/engine/sim'
+
+const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
+const years = Number(arg('years', '30')), seed = Number(arg('seed', '42')), mode = arg('log', 'summary')
+const t0 = Date.now()
+const r = runSim({ years, seed })
+console.log(`\n=== sim: ${years} years, seed ${seed}, ${r.weeks} weekly ticks, ${((Date.now() - t0) / 1000).toFixed(1)}s ===\n`)
+console.log('Governments:')
+for (const g of r.governments) console.log(`  ${g.from}  PM ${g.pm}  (${g.coalitionSeats} seats: ${g.parties.join(', ')})`)
+console.log('\nElections:')
+for (const e of r.elections) console.log(`  ${e.date}  Knesset ${e.knesset}: ` + Object.entries(e.seats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '))
+console.log(`\nMajor events: ${r.majorEvents.length}`)
+for (const m of r.majorEvents.slice(0, mode === 'full' ? 999 : 12)) console.log(`  ${m.date}  ${m.text}`)
+if (mode === 'full') { console.log('\nLog:'); for (const e of r.final.log) console.log(`  #${e.seq} ${e.date} [${e.source}] ${e.text}`) }
+console.log(`\nInvariant violations: ${r.violations.length}`)
+for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
+process.exit(r.violations.length ? 1 : 0)

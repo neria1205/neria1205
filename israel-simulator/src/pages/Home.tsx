@@ -1,3 +1,4 @@
+import { DISCLAIMER } from '../utils/disclaimer'
 import { useRef, useState } from 'react'
 import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
@@ -90,6 +91,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <p className="text-[11px] text-tx2">העולם הנוכחי נשמר ונשאר ברשימה. כל עולם עצמאי לחלוטין.</p>
         </div>
       </Modal>
+      <p className="text-[11px] text-tx2 text-center mt-4 px-3" data-testid="disclaimer">{DISCLAIMER}</p>
       <Modal open={!!ren} onClose={() => setRen(null)} title="שינוי שם">
         {ren && <div className="grid gap-3"><input aria-label="שם חדש" className="input" value={ren.name} onChange={e => setRen({ ...ren, name: e.target.value })} /><div className="flex gap-2 justify-end"><Btn onClick={() => setRen(null)}>ביטול</Btn><Btn variant="primary" onClick={() => { if (ren.name.trim()) void renameSave(ren.id, ren.name.trim()); setRen(null) }}>שמור</Btn></div></div>}
       </Modal>

@@ -10,3 +10,8 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - The LLM stays optional (rule 7): with no key, template text is used. LLM output is validated with Zod and never creates state changes.
 - Revisit only if the game is distributed publicly: then add a small proxy with per-user rate limits.
 - Open question for the designer: is a user-supplied key acceptable for the target audience? If not, choose the proxy option before Phase 6.
+
+## D3 — Deterministic ids and seeded RNG (Phase 1)
+- Engine has no `Math.random`/`Date.now`/`new Date`. The PRNG state is stored in the world (`rngState`).
+- `uid()` = prefix + salt + counter. The salt is set once by the store (`setIdSalt`) so ids from separate sessions never collide; the engine/sim use the default salt so runs are reproducible.
+- Old history is trimmed (`trimHistory`) to keep a 30-year world fast (28 s headless).

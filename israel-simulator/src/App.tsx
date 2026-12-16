@@ -24,6 +24,7 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   history: lazy(() => import('./pages/HistoryPage')),
   legislation: lazy(() => import('./pages/Legislation')),
   storylines: lazy(() => import('./pages/Storylines')),
+  career: lazy(() => import('./pages/Career')),
   commands: lazy(() => import('./pages/Commands')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
