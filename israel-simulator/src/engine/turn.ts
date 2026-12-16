@@ -7,6 +7,7 @@ import { generateEvent, bumpSeverity, SEVERITY_ORDER } from './eventgen'
 import { catOf, capOngoing, snapshot, diffChanges } from './consequences'
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
+import { worldTick } from './world'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
 
 const DRAG: Partial<Record<EventCategory, { key: Effect['key']; base: number; why: string }>> = {
@@ -89,6 +90,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
     p.popularity = Math.max(0.2, round1(p.popularity + (inGov ? 1 : -0.4) * (s.indicators.publicSupport - 50) * 0.01 + rng.range(-0.2, 0.2) + (inGov ? 1 : -1) * dApp * 0.05))
   }
   normalizePopularity(s)
+  lines.push(...worldTick(s, rng))
   recomputeDerived(s, prevInd, bag, approvalBefore)
   s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy
   capOngoing(s)

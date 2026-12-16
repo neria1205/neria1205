@@ -26,6 +26,11 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!isObj(s.intl)) s.intl = {}
     return s
   },
+  3: s => {
+    // v3 → v4: living-world storylines (politician memory is optional and created lazily)
+    if (!Array.isArray(s.storylines)) s.storylines = []
+    return s
+  },
 }
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {

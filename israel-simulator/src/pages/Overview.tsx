@@ -70,6 +70,8 @@ export default function Overview() {
           <Btn size="sm" className="mt-3" onClick={() => go('coalition')}>ניהול קואליציה</Btn></Card>
         <Card title={`משברים מתמשכים (${ongoing.length}/5)`}>
           {ongoing.length === 0 ? <Empty>אין משברים פתוחים.</Empty> : <ul className="space-y-2">{ongoing.map(x => <li key={x.id} className="text-sm"><div className="flex items-center justify-between gap-2"><b>{x.title}</b><SevBadge s={x.severity} /></div><div className="text-xs text-tx2">{CATEGORY_LABEL[x.category]} · מאז {formatDate(x.date)}</div><div className="text-xs text-tx2">{x.history.at(-1)?.text}</div></li>)}</ul>}</Card>
+        {g.phase === 'simulation' && <Card title="עלילות פעילות" actions={<Btn size="sm" onClick={() => go('storylines')}>כל העלילות</Btn>}>
+          {g.storylines.filter(x => x.status === 'active').length === 0 ? <Empty>העולם שקט כרגע.</Empty> : <ul className="space-y-2">{g.storylines.filter(x => x.status === 'active').map(x => <li key={x.id} className="text-sm"><button className="text-start w-full" onClick={() => go('storylines')}><div>{x.title}</div><div className="text-[11px] text-tx2">שלב: {x.stages[x.stage]} · לחץ {Math.round(x.pressure)}</div></button></li>)}</ul>}</Card>}
         <Card title="חדשות אחרונות (בדיוני)">
           {g.news.length === 0 ? <Empty>אין חדשות עדיין.</Empty> : <ul className="space-y-2">{g.news.slice(0, 5).map(n => <li key={n.id} className="text-sm"><div>{n.headline}</div><div className="text-[11px] text-tx2 flex gap-2"><span>{formatDate(n.date)}</span><Badge tone="mute">{n.outlet}</Badge></div></li>)}</ul>}
           <Btn size="sm" className="mt-3" onClick={() => go('media')}>מרכז החדשות</Btn></Card>

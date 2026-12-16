@@ -5,6 +5,7 @@ import { Badge, Bar, Btn, Card, Field, Modal, PageTitle, PartyChip } from '../co
 import { createPolitician, holdsAnyPost, ministriesOf, setPrimeMinister } from '../engine/government'
 import { replacePrimeMinister } from '../engine/commands'
 import { AXIS_LABEL } from '../data/world'
+import { TRAIT_LABEL, traitsOf } from '../engine/memory'
 
 export default function Politicians() {
   const { game: g, act, mutate } = useGame()
@@ -33,6 +34,8 @@ export default function Politicians() {
             <div><span className="text-tx2">תפקיד: </span>{p.position}</div><div><span className="text-tx2">שאיפות: </span>{p.ambitions}</div>
             <div className="sm:col-span-2"><span className="text-tx2">אישיות: </span>{p.personality}</div>
             {(['popularity', 'influence', 'loyalty', 'leadership'] as const).map(k => <div key={k}><div className="text-xs text-tx2">{{ popularity: 'פופולריות ציבורית', influence: 'השפעה פוליטית', loyalty: 'נאמנות', leadership: 'כושר מנהיגות' }[k]}</div><Bar value={p[k]} color={party?.color} /></div>)}</div>
+          <h4 className="font-bold text-sm mt-4 mb-1">כישורים (תכונות משחק בדיוניות)</h4><div className="grid grid-cols-2 gap-x-4 gap-y-1">{Object.entries(traitsOf(p)).map(([k, v]) => <div key={k}><div className="text-[11px] text-tx2">{TRAIT_LABEL[k as keyof typeof TRAIT_LABEL]}</div><Bar value={v} color={party?.color} /></div>)}</div>
+          {(p.memory?.length ?? 0) > 0 && <><h4 className="font-bold text-sm mt-4 mb-1">זיכרון פוליטי</h4><ul className="text-sm text-tx2 space-y-0.5">{p.memory!.slice(0, 6).map((m, i) => <li key={i}><span className="num text-xs">{m.date}</span> – {m.text}</li>)}</ul></>}
           <h4 className="font-bold text-sm mt-4 mb-1">עמדות</h4><div className="grid grid-cols-2 gap-1 text-xs">{(Object.keys(p.positions) as (keyof typeof p.positions)[]).map(a => <div key={a} className="flex justify-between border-b border-line py-0.5"><span>{AXIS_LABEL[a]}</span><span className="num">{p.positions[a]}</span></div>)}</div>
           {p.history.length > 0 && <><h4 className="font-bold text-sm mt-4 mb-1">היסטוריה</h4><ul className="text-sm text-tx2 space-y-0.5">{p.history.slice(-6).map((h, i) => <li key={i}><span className="num text-xs">{h.date}</span> – {h.text}</li>)}</ul></>}
         </Card> : <Card><p className="text-sm text-tx2">בחרו דמות מהרשימה.</p></Card>}

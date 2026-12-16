@@ -6,7 +6,7 @@ import { uid } from '../utils/misc'
 import { initMembers } from './members'
 import { ensureIntl } from './context'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 export const START_DATE = '2026-12-15'
 
 export function newGame(name = 'משחק חדש', seed = Math.floor(Math.random() * 2 ** 31)): GameState {
@@ -34,7 +34,7 @@ export function newGame(name = 'משחק חדש', seed = Math.floor(Math.random(
     news: [], polls: [], indicatorHistory: [], historicalDecisions: [], electionHistory: [], timeline: [
       { id: uid('tl'), date: START_DATE, kind: 'system', text: 'נפתח משחק חדש. נתוני הפתיחה הם הנחות משחק ניתנות לעריכה, לא תוצאות מאומתות.' },
     ], campaign: null, formationReport: null, createdAt: new Date().toISOString(),
-    members: [], factions: [], govDraft: null, govProfile: null, intl: {},
+    members: [], factions: [], govDraft: null, govProfile: null, intl: {}, storylines: [],
   }
   // the Knesset database replaces the old fictional MPs; party leaders come from the verified roster when listed
   state.politicians = state.politicians.filter(p => p.source !== 'fictional')

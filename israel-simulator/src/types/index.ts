@@ -97,6 +97,17 @@ export interface Politician {
   redLines: string[]
   history: ReasonEntry[]
   source: DataSource
+  /** what this actor remembers (only things it could know); drives later behaviour */
+  memory?: MemoryEntry[]
+}
+export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded'; otherId?: string; text: string; weight: number }
+export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base'
+export interface Storyline {
+  id: string; kind: StorylineKind; title: string; background: string; trigger: string
+  involved: string[]; partyIds: string[]; startDate: string
+  stage: number; stages: string[]; pressure: number // 0-100; reaching 100 at the last stage resolves it badly
+  status: 'active' | 'resolved'; outcome?: string; consequences?: string[]
+  log: { date: string; text: string }[]; interventions: string[]
 }
 
 export interface Ministry { id: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
@@ -306,6 +317,8 @@ export interface GameState {
   /** latest government composition analysis + reaction readouts (derived, may be stale until recomputed) */
   govProfile: GovProfile | null
   intl: Record<string, IntlActor>
+  /** persistent political narratives (living-world engine) */
+  storylines: Storyline[]
 }
 
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
