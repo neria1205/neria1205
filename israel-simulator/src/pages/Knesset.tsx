@@ -25,6 +25,12 @@ export default function Knesset() {
   return (<>
     <PageTitle title={`הכנסת ה-${g.currentKnesset}`} sub="120 חברי כנסת – לחצו על חבר כנסת לפרופיל ולניהול"
       right={<div className="flex gap-2"><Btn size="sm" onClick={() => setReport(true)}>{v.ok ? '✓ אימות מאגר' : '⚠ אימות מאגר'}</Btn></div>} />
+    {showCo && <div className="sticky top-0 z-10 -mx-3 sm:mx-0 mb-3 px-4 py-2.5 bg-bg/95 backdrop-blur-md border-b border-line sm:rounded-xl sm:border" aria-label="רוב פרלמנטרי">
+      <div className="flex items-center justify-between text-xs mb-1.5 gap-2"><span className="font-extrabold">קואליציה: <span className={m.hasMajority ? 'text-emerald-400' : 'text-amber-400'}><span className="num">{m.paper}</span></span> <span className="text-slate-600">|</span> <span className="text-slate-300">אופוזיציה: <span className="num">{m.opposition}</span></span></span>
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 whitespace-nowrap">מורדים משוערים: <span className="num">{m.rebels}</span></span></div>
+      <div className="relative h-2.5 bg-slate-800 rounded-full overflow-hidden"><div className={`h-full ${m.hasMajority ? 'bg-emerald-500' : 'bg-amber-500'}`} style={{ width: `${(m.paper / 120) * 100}%` }} /><div className="absolute top-0 bottom-0 w-0.5 bg-white" style={{ right: '50.83%' }} /></div>
+      <div className="flex justify-between text-[10px] text-tx2 mt-1"><span>תמיכה אמינה: <b className="num text-tx">{m.reliable}</b></span><span className="font-semibold text-slate-300">קו הרוב: 61</span><span>סה״כ: 120</span></div>
+    </div>}
     <div className="grid lg:grid-cols-3 gap-4">
       <Card className="lg:col-span-2 min-w-0" title="חברי הכנסת" pad>
         <Tabs tabs={[{ id: 'map' as View, label: 'מפה' }, { id: 'tiles' as View, label: 'אריחים' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />

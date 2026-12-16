@@ -123,6 +123,6 @@ export function PageTitle({ title, sub, right }: { title: string; sub?: string; 
   return <div className="flex flex-wrap items-end justify-between gap-2 mb-4"><div><h1 className="text-xl sm:text-2xl font-extrabold">{title}</h1>{sub && <p className="text-sm text-tx2 mt-0.5">{sub}</p>}</div>{right}</div>
 }
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
-  return <div role="tablist" className="flex gap-1 overflow-x-auto pb-1 mb-3">{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)} className={`px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap border ${value === t.id ? 'bg-accent text-[#06121f] border-accent' : 'border-line text-tx2 hover:text-tx'}`}>{t.label}</button>)}</div>
+  return <div role="tablist" className="seg">{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>{t.label}</button>)}</div>
 }
 export function Scroll({ children }: { children: ReactNode }) { return <div className="overflow-x-auto -mx-1 px-1">{children}</div> }

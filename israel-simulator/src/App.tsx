@@ -53,7 +53,7 @@ export default function App() {
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 pt-[max(.5rem,env(safe-area-inset-top))]">
+        <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
           <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><House size={14} /><span className="max-[400px]:hidden">ישראל</span></button>
           <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate max-w-[5.5rem] sm:max-w-none">{pm?.name ?? 'טרם נבחר'}</b></div>
           <div className="text-tx2 hidden md:block">·</div>
@@ -80,8 +80,8 @@ export default function App() {
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
           </div>
         </main>
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2 border-t border-line grid grid-cols-6 mobile-nav" aria-label="ניווט מהיר">
-          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold min-h-[56px] ${route === n.id ? 'text-accent' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid grid-cols-6 mobile-nav" aria-label="ניווט מהיר">
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${route === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>
