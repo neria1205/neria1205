@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { KnessetMember } from '../types'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Modal, PageTitle, PartyChip, StatusBadge, Tabs } from '../components/ui'
 import { SeatBar } from '../components/SeatViz'
@@ -21,7 +22,8 @@ export default function Knesset() {
   const p = g.parties.find(x => x.id === sel)
   const m = majorityInfo(g)
   const showCo = g.phase === 'simulation' || g.government.coalitionPartyIds.length > 0
-  const members = orderedMembers(g, x => flt.f(x) && (!sel || x.currentPartyId === sel))
+  const pred = (x: KnessetMember) => flt.f(x) && (!sel || x.currentPartyId === sel)
+  const members = orderedMembers(g, pred, view === 'map' ? 'spectrum' : 'size')
   const v = validateMembers(g)
   return (<>
     <PageTitle title={`הכנסת ה-${g.currentKnesset} • 120 חברי כנסת`} sub="לחצו על מפלגה או מושב לפירוט"

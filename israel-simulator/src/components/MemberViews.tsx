@@ -11,9 +11,10 @@ import { go } from '../utils/useRoute'
 
 export const EXP_LABEL: Record<string, string> = { new: 'חדש/ה בכנסת', out: 'מהכנסת היוצאת', ret: 'חוזר/ת לכנסת', unk: '' }
 
-/** Active members ordered by party spectrum, then original list position. */
-export function orderedMembers(g: Pick<GameState, 'members' | 'parties'>, filter?: (m: KnessetMember) => boolean): KnessetMember[] {
-  const order = new Map(bySpectrum(g.parties).map((p, i) => [p.id, i]))
+/** Active members ordered by party spectrum (map) or by party size, largest first (tiles / list), then original list position. */
+export function orderedMembers(g: Pick<GameState, 'members' | 'parties'>, filter?: (m: KnessetMember) => boolean, by: 'spectrum' | 'size' = 'spectrum'): KnessetMember[] {
+  const parties = by === 'size' ? [...g.parties].sort((a, b) => b.seats - a.seats || a.spectrum - b.spectrum || a.id.localeCompare(b.id)) : bySpectrum(g.parties)
+  const order = new Map(parties.map((p, i) => [p.id, i]))
   return g.members.filter(m => m.status === 'active' && (!filter || filter(m)))
     .sort((a, b) => (order.get(a.currentPartyId) ?? 99) - (order.get(b.currentPartyId) ?? 99) || a.originalListPosition - b.originalListPosition)
 }
@@ -23,6 +24,28 @@ export function MemberSeatMap({ g, members, selectedId, onSelect }: { g: GameSta
   const total = members.length
   const pts = useMemo(() => hemicycle(total, 640, 320), [total])
   const colorOf = (id: string) => g.parties.find(p => p.id === id)?.color ?? '#64748b'
+  // party labels on the map: placed on the party's wedge, nudged between rows so labels do not overlap
+  const labels = useMemo(() => {
+    const cx = 320, cy = 300, R = 286
+    const by = new Map<string, number[]>()
+    members.forEach((m, i) => { if (pts[i]) by.set(m.currentPartyId, [...(by.get(m.currentPartyId) ?? []), i]) })
+    const placed: { x: number; y: number; w: number; h: number }[] = []
+    const out: { id: string; x: number; y: number; w: number; text: string }[] = []
+    ;[...by.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([id, idx]) => {
+      const party = g.parties.find(p => p.id === id); if (!party) return
+      const ang = idx.reduce((t, i) => t + pts[i].angle, 0) / idx.length
+      const raw = party.shortName.split(' – ')[0].replace(/^הרשימה /, ''); const text = raw.length > 14 ? raw.slice(0, 13) + '…' : raw; const w = Math.max(40, text.length * 9.5 + 16), h = 26
+      let best: { x: number; y: number } | null = null
+      for (const f of [0.72, 0.88, 0.56, 0.98, 0.45, 0.8, 0.64]) for (const da of [0, 0.06, -0.06, 0.12, -0.12]) {
+        const x = cx + R * f * Math.cos(ang + da), y = cy - R * f * Math.sin(ang + da)
+        if (x - w / 2 < 2 || x + w / 2 > 638 || y - h / 2 < 2) continue
+        if (!placed.some(b => Math.abs(b.x - x) < (b.w + w) / 2 + 3 && Math.abs(b.y - y) < (b.h + h) / 2 + 3)) { best = { x, y }; break }
+      }
+      if (!best) best = { x: cx + R * 0.72 * Math.cos(ang), y: cy - R * 0.72 * Math.sin(ang) }
+      placed.push({ ...best, w, h }); out.push({ id, ...best, w, text })
+    })
+    return out
+  }, [members, pts, g.parties])
   return (
     <svg viewBox="0 0 640 320" className="w-full h-auto" role="group" aria-label={`מפת ${total} חברי כנסת`} style={{ direction: 'ltr' }}>
       {members.map((m, i) => pts[i] && (
@@ -30,6 +53,7 @@ export function MemberSeatMap({ g, members, selectedId, onSelect }: { g: GameSta
           <circle cx={pts[i].x} cy={pts[i].y} r={17} fill="transparent" />
           <circle className="seat" cx={pts[i].x} cy={pts[i].y} r={9.5} fill={colorOf(m.currentPartyId)} opacity={selectedId && selectedId !== m.id ? 0.5 : 1} stroke={selectedId === m.id ? '#fff' : 'transparent'} strokeWidth={3}><title>{m.fullName}</title></circle>
         </g>))}
+      {labels.map(l => (<g key={l.id} style={{ pointerEvents: 'none' }}><rect x={l.x - l.w / 2} y={l.y - 13} width={l.w} height={26} rx={9} fill="#0b1120" fillOpacity={0.88} stroke={colorOf(l.id)} strokeWidth={2} /><text x={l.x} y={l.y + 6} textAnchor="middle" fill="#f5f7fa" fontSize="17" fontWeight="700" style={{ direction: 'rtl' }}>{l.text}</text></g>))}
       <text x="320" y="275" textAnchor="middle" fill="#f5f7fa" fontSize="38" fontWeight="800">{total}</text>
       <text x="320" y="298" textAnchor="middle" fill="#a8b3c2" fontSize="13">חברי כנסת</text>
     </svg>
