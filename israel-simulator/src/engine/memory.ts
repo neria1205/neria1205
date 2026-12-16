@@ -9,9 +9,10 @@ export const TRAIT_LABEL: Record<keyof Traits, string> = { ambition: 'שאפתנ
 /** FICTIONAL simulation attributes, derived deterministically from the id and the character's stats – not facts about real people. */
 export function traitsOf(p: Politician): Traits {
   const c = (v: number) => Math.max(0, Math.min(100, Math.round(v)))
+  const o = p.traitOverrides ?? {}; const f = (k: keyof Traits, v: number) => (o[k] !== undefined ? c(o[k]) : c(v))
   return {
-    ambition: c(at(p.id, 'amb') * 0.6 + p.leadership * 0.4), charisma: c((at(p.id, 'cha') + p.popularity) / 2), negotiation: c(at(p.id, 'neg') * 0.7 + p.influence * 0.3),
-    strategy: c(at(p.id, 'str') * 0.7 + p.leadership * 0.3), risk: c(at(p.id, 'rsk')), media: c((at(p.id, 'med') + p.popularity) / 2), experience: c(at(p.id, 'exp') * 0.5 + p.influence * 0.5),
+    ambition: f('ambition', at(p.id, 'amb') * 0.6 + p.leadership * 0.4), charisma: f('charisma', (at(p.id, 'cha') + p.popularity) / 2), negotiation: f('negotiation', at(p.id, 'neg') * 0.7 + p.influence * 0.3),
+    strategy: f('strategy', at(p.id, 'str') * 0.7 + p.leadership * 0.3), risk: f('risk', at(p.id, 'rsk')), media: f('media', (at(p.id, 'med') + p.popularity) / 2), experience: f('experience', at(p.id, 'exp') * 0.5 + p.influence * 0.5),
   }
 }
 

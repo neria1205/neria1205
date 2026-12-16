@@ -1,4 +1,4 @@
-import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Stance } from '../types'
+import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Politician, Stance } from '../types'
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
@@ -150,6 +150,11 @@ export function setBillMode(s: GameState, id: string, mode: 'auto' | 'player') {
 /* ───────── per-turn simulation ───────── */
 export const openBills = (s: GameState) => s.bills.filter(b => !['passed', 'failed', 'withdrawn'].includes(b.stage))
 
+/** a character's own agenda picks the bill: best alignment with their positions (+noise), limited to the player-set priority when 'directed' */
+function pickTemplate(who: { positions: Politician['positions']; autonomy?: string; priority?: BillTopic }, rng: Rng): Tpl {
+  const pool = who.autonomy === 'directed' && who.priority ? TEMPLATES.filter(t => t.topic === who.priority) : TEMPLATES
+  return pool.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.22, 0.22) })).sort((x, y) => y.a - x.a)[0].t
+}
 export function parliamentTick(s: GameState, rng: Rng): string[] {
   const out: string[] = []; ensureCommittees(s)
   // 1) existing bills progress
@@ -168,14 +173,14 @@ export function parliamentTick(s: GameState, rng: Rng): string[] {
   }
   // 2) new proposals (bounded): independent actors act on their own interests
   if (openBills(s).length >= 6) return out
-  const ministers = s.government.ministries.filter(m => m.active && m.ministerId && s.politicians.find(p => p.id === m.ministerId && canAct(p)))
+  const ministers = s.government.ministries.filter(m => m.active && m.ministerId && s.politicians.find(p => p.id === m.ministerId && canAct(p) && !(p.blocked ?? []).includes('bills')))
   if (ministers.length && rng.chance(0.35)) {
     const m = rng.pick(ministers); const who = pol(s, m.ministerId)!
-    const al = TEMPLATES.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.2, 0.2) })).sort((x, y) => y.a - x.a)[0].t
+    const al = pickTemplate(who, rng)
     const b = proposeBill(s, { topic: al.topic, sponsorId: who.id, kind: who.id === s.government.primeMinisterId ? 'government' : 'government', template: TEMPLATES.filter(x => x.topic === al.topic).indexOf(al) })
     out.push(`השר ${who.name} הגיש/ה: ${b.title}`)
   }
-  const mks = s.members.filter(m => m.status === 'active' && !m.isMinister).map(m => pol(s, m.id)).filter((p): p is NonNullable<typeof p> => !!p && canAct(p))
+  const mks = s.members.filter(m => m.status === 'active' && !m.isMinister).map(m => pol(s, m.id)).filter((p): p is NonNullable<typeof p> => !!p && canAct(p) && !(p.blocked ?? []).includes('bills'))
   if (mks.length && openBills(s).length < 6 && rng.chance(0.45)) {
     const who = rng.weighted(mks.map(p => ({ item: p, weight: traitsOf(p).ambition / 50 + (s.members.find(m => m.id === p.id)?.rebel ? 1.5 : 0) + (inCo(s, p.partyId) ? 0 : 0.8) })))
     if (who) { const al = TEMPLATES.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.25, 0.25) })).sort((x, y) => y.a - x.a)[0].t

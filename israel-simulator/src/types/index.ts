@@ -101,14 +101,25 @@ export interface Politician {
   memory?: MemoryEntry[]
   /** autonomy of independent actions: 'auto' acts on its own (default), 'directed' follows player priorities, 'player' never acts alone, 'off' alias of frozen */
   autonomy?: 'auto' | 'directed' | 'player' | 'off'
+  /** player-set attribute overrides (0-100) and standing restrictions / priorities */
+  traitOverrides?: Record<string, number>
+  blocked?: ('bills' | 'storylines')[]
+  priority?: BillTopic
+  objective?: string
 }
 export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded'; otherId?: string; text: string; weight: number }
-export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base'
+export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base' | 'minister_dissent' | 'custom'
 export interface Storyline {
   id: string; kind: StorylineKind; title: string; background: string; trigger: string
   involved: string[]; partyIds: string[]; startDate: string
   stage: number; stages: string[]; pressure: number // 0-100; reaching 100 at the last stage resolves it badly
-  status: 'active' | 'resolved'; outcome?: string; consequences?: string[]
+  status: 'active' | 'resolved' | 'scheduled' | 'cancelled'; outcome?: string; consequences?: string[]
+  /** importance: minor / moderate / major / critical */
+  severity?: 'minor' | 'moderate' | 'major' | 'critical'
+  /** 'player' = never advances or resolves on its own */
+  mode?: 'auto' | 'player'
+  startAt?: string; linkedTo?: string
+  customEffects?: { good: Effect[]; bad: Effect[] }
   log: { date: string; text: string }[]; interventions: string[]
 }
 

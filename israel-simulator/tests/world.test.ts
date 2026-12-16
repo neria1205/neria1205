@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { advanceTurn } from '../src/engine/turn'
 import { checkConsistency } from '../src/engine/coalition'
-import { intervene, forceResolve, startStoryline } from '../src/engine/world'
+import { intervene, forceResolve, startStoryline, createCustomEvent, editStoryline, delayStoryline, cancelStoryline, deleteStoryline, activateNow, setCharacter, forceCharacterAction, cancelCharacterActions } from '../src/engine/world'
 import { traitsOf, remember, grievance } from '../src/engine/memory'
 import { dismissMinister, appointMinister } from '../src/engine/government'
 import { clone } from '../src/utils/misc'
@@ -52,3 +52,40 @@ describe('living world', () => {
     expect(validateState(s).storylines).toEqual([])
   })
 })
+
+describe('event control center + character autonomy', () => {
+  it('creates, edits, delays, links and resolves custom events', () => {
+    const s = clone(BASE)
+    const next = createCustomEvent(s, { title: 'המשך', delayMonths: 6, mode: 'player' }); expect(next.status).toBe('scheduled')
+    const a = createCustomEvent(s, { title: 'פתיחה', stages: ['א', 'ב', 'ג'], linkedTo: next.id, good: [{ key: 'publicSupport', delta: 5, reason: 'x' }], bad: [{ key: 'publicSupport', delta: -5, reason: 'x' }], severity: 'critical' })
+    expect(a.status).toBe('active'); expect(a.stages).toEqual(['א', 'ב', 'ג']); expect(a.severity).toBe('critical')
+    editStoryline(s, a.id, { title: 'פתיחה ב', pressure: 80, stage: 2 }); expect(a.title).toBe('פתיחה ב'); expect(a.stage).toBe(2)
+    const sup = s.indicators.publicSupport; forceResolve(s, a.id, false); expect(s.indicators.publicSupport).toBeGreaterThanOrEqual(sup)
+    expect(next.status).toBe('active')   // linked follow-up starts when the first one ends
+  })
+  it('scheduled events activate when their date comes; player-mode events never move alone', () => {
+    let s = clone(BASE); const e = createCustomEvent(s, { title: 'מתוזמן', delayMonths: 2 }); const p = createCustomEvent(s, { title: 'ידני', mode: 'player' }); const pr = p.pressure
+    for (let i = 0; i < 4 && s.phase === 'simulation'; i++) s = advanceTurn(s, { force: true }).state
+    expect(s.storylines.find(x => x.id === e.id)!.status).not.toBe('scheduled'); expect(s.storylines.find(x => x.id === p.id)!.pressure).toBe(pr)
+  })
+  it('delay / cancel / delete', () => {
+    const s = clone(BASE); const a = createCustomEvent(s, { title: 'א' }); delayStoryline(s, a.id, 3); expect(a.status).toBe('scheduled'); activateNow(s, a.id); cancelStoryline(s, a.id); expect(a.status).toBe('cancelled')
+    deleteStoryline(s, a.id); expect(s.storylines.find(x => x.id === a.id)).toBeUndefined(); expect(() => createCustomEvent(s, { title: ' ' })).toThrow()
+  })
+  it('player-controlled or restricted characters do not start storylines on their own', () => {
+    let s = clone(BASE); for (const p of s.politicians) setCharacter(s, p.id, { autonomy: 'player' })
+    for (let i = 0; i < 40 && s.phase === 'simulation'; i++) s = advanceTurn(s, { force: true }).state
+    expect(s.storylines.filter(x => x.kind === 'leadership_challenge' || x.kind === 'power_base' || x.kind === 'minister_dissent' || x.kind === 'coalition_ultimatum').length).toBe(0)
+  })
+  it('forced action works in any mode, and cancelling a character\'s actions stops them', () => {
+    const s = clone(BASE); const m = s.government.ministries.find(x => x.active && x.ministerId && x.ministerId !== s.government.primeMinisterId)!.ministerId!
+    setCharacter(s, m, { autonomy: 'player' }); const st = forceCharacterAction(s, m, 'dissent'); expect(st.kind).toBe('minister_dissent'); expect(st.status).toBe('active')
+    expect(cancelCharacterActions(s, m)).toBe(1); expect(st.status).toBe('cancelled')
+  })
+  it('minister dissent can end in resignation', () => {
+    const s = clone(BASE); const mi = s.government.ministries.find(x => x.active && x.ministerId && x.ministerId !== s.government.primeMinisterId)!
+    const st = forceCharacterAction(s, mi.ministerId!, 'dissent'); forceResolve(s, st.id, true); expect(mi.ministerId).toBeNull()
+  })
+  it('attribute overrides are honoured by traits', () => { const s = clone(BASE); const p = s.politicians[5]; setCharacter(s, p.id, { traits: { ambition: 99 } }); expect(traitsOf(p).ambition).toBe(99) })
+})
+
