@@ -292,6 +292,8 @@ export interface GameSettings {
   threshold: number // % of vote
   turnLength: TurnLength
   omnipotent: boolean
+  /** Architect-editable world rules (override config/rules.json) */
+  rules?: { termYears?: number; campaignWeeks?: number; budgetDeadlineMonths?: number; norwegianLaw?: boolean; basicLaws?: string[] }
   /** player-scheduled election date (ISO); when the clock reaches it a campaign opens */
   electionDate?: string
   simulateOverrides: boolean
@@ -314,6 +316,7 @@ export interface Bill {
 export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
 
 export interface GameState {
+  architect?: ArchitectState
   aiLastRun?: string
   schemaVersion: number
   id: string
@@ -365,6 +368,8 @@ export interface GameState {
 
 export type LogSource = 'player' | 'ai' | 'system' | 'architect' | 'narrative'
 export interface LogEntry { seq: number; date: string; source: LogSource; kind: string; text: string }
+/** Architect mode session state (Phase 4) */
+export interface ArchitectState { active: boolean; enteredAt: string; wasPaused: boolean; ops: number; overrides: number }
 export type SubStage = '1.1' | '1.2' | '1.3' | '1.4' | '1.5' | '2.1' | '2.2' | '2.3' | '2.4' | '3.1' | '3.2' | '3.3' | '3.4'
 export interface CareerState {
   name: string; tier: 1 | 2 | 3; subStage: SubStage
@@ -410,7 +415,7 @@ export interface FormationReport {
 
 export interface SaveMeta {
   id: string; name: string; updatedAt: string; date: string; turn: number; phase: Phase
-  scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup'
+  scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup' | 'scenario'
 }
 export interface SaveFile { format: 'israel-sim-save'; schemaVersion: number; exportedAt: string; state: GameState }
 

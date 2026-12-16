@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
 import { NAV } from './components/nav'
@@ -25,13 +25,14 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   legislation: lazy(() => import('./pages/Legislation')),
   storylines: lazy(() => import('./pages/Storylines')),
   career: lazy(() => import('./pages/Career')),
+  architect: lazy(() => import('./pages/Architect')),
   commands: lazy(() => import('./pages/Commands')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 export default function App() {
-  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act } = useGame()
+  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
   // the home screen opens on launch (unless the URL deep-links to a page)
@@ -43,7 +44,7 @@ export default function App() {
   const primary = NAV.filter(n => n.primary)
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav('overview') }} />
   return (
-    <div className="h-full flex flex-col lg:flex-row" dir="rtl">
+    <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
         <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
         <nav className="p-2 flex flex-col gap-0.5">
@@ -67,13 +68,15 @@ export default function App() {
               {saveStatus === 'unsaved' && <><span className="w-2 h-2 rounded-full bg-orange-400 !inline-block" aria-hidden /><span>שינויים ממתינים</span></>}
               {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
-            {game.phase === 'simulation' && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
+            <Btn size="sm" aria-label="מצב ארכיטקט" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'ארכיטקט פעיל' : 'ארכיטקט'}</span></Btn>
+            {game.phase === 'simulation' && !game.architect?.active && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
               if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
               act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
             }}><span>התקדם תור</span><FastForward size={14} className="rotate-180" /></Btn>}
             <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
+        {game.architect?.active && <div className="architect-banner" role="status">🛠 מצב ארכיטקט · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>

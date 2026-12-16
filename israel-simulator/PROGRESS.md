@@ -1,5 +1,25 @@
 # PROGRESS
 
+## Phase 4 — Architect mode (done)
+**Built**
+- `src/engine/architect.ts`: enter/exit (pauses; on exit choose resume or stay paused) and ~35 Zod-validated operations via `applyAction` (`ARCHITECT_ENTER/EXIT/OP`), all logged as `architect`.
+- **A. Direct control:** seats, threshold/term length/campaign weeks/budget deadline/Norwegian-law flag/basic laws, election date, polls, national indicators, economy, create/delete/merge/split parties, leader, ideology, PM, government formation, ministers, create/rename/merge/abolish ministries, create/edit/move/remove characters, relationships, autonomy (only in Architect; hidden elsewhere).
+- **B. Injection without control:** bill at a chosen reading, event (type/intensity/duration/entities), character (enters the Knesset and acts on its traits), storyline chain. No outcome parameter exists; the Knesset/storyline engine/AI decide.
+- **C. Consequence setting:** FREE vs CONSEQUENTIAL (world reacts to unexplained changes).
+- **D. Undo/redo** for everything done in the session (including the legacy free-text Command Center, now a tab), **scenario editor** (save current world; start a game from it), **alternate timelines** (branch from now or any undo point).
+- UI: persistent header button, distinct amber/violet theme and banner, Architect page with tabs; world rules are now read from `worldRules(state)`.
+
+**Results:** typecheck clean; 126 tests; 30-year sim seed 42 clean; Playwright `scripts/architect.cjs` at 360/393/1360 passes (theme, undo/redo, injection, exit); all earlier scripts pass.
+
+**Known issues**
+- Knesset size cannot be changed; Norwegian law has no seat effect yet.
+- Undo history is lost on reload; timeline branches only from this session's points.
+- The op forms are generic (functional on a phone, not polished).
+
+**Next:** Phase 5 (awaiting approval).
+
+---
+
 ## Phase 3 — Full career (done)
 **Built**
 - Career state machine in `src/engine/career.ts` (all 13 sub-stages 1.1–3.4, `config/progression.json`). Tier 1 stages are earned through stats and gate events (join party, council run, primaries, list slot); **tier 2/3 stages are derived from the world** (MK seat, committee, deputy/minister post, party leadership, coalition/PM status), so losing a seat, a portfolio or the leadership drops the player naturally and keeps history/relationships.

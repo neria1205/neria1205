@@ -3,6 +3,7 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
 import { clone } from '../utils/misc'
 
@@ -10,6 +11,9 @@ import { clone } from '../utils/misc'
 export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ADVANCE_WEEK') }),
   z.object({ type: z.literal('CAREER_START'), name: z.string().min(2).max(40) }),
+  z.object({ type: z.literal('ARCHITECT_ENTER') }),
+  z.object({ type: z.literal('ARCHITECT_EXIT'), resume: z.boolean() }),
+  z.object({ type: z.literal('ARCHITECT_OP'), operation: z.unknown() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
 export type Action = z.infer<typeof ActionSchema>
@@ -29,6 +33,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       logEvent(w, 'system', 'tick', `שבוע ${w.currentTurn}`)
       break
     }
+    case 'ARCHITECT_ENTER': enterArchitect(w); break
+    case 'ARCHITECT_EXIT': exitArchitect(w, a.resume); break
+    case 'ARCHITECT_OP': architectOp(w, a.operation); break
     case 'CAREER_START': startCareer(w, a.name); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }

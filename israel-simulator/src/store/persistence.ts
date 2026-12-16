@@ -18,7 +18,7 @@ const tx = <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
     t.oncomplete = () => { db.close(); res(req.result) }; t.onerror = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים נכשלה.')) }; t.onabort = () => { db.close(); rej(t.error ?? new Error('הפעולה בוטלה.')) }
   }))
 
-interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup' }
+interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; kind?: 'scenario' | 'save' | 'backup' }
 
 /** Home-screen summary of a world (kept on the row so the list never has to load full states). */
 export function summarize(state: GameState): Pick<Row, 'scenario' | 'pm' | 'government'> {
@@ -27,6 +27,8 @@ export function summarize(state: GameState): Pick<Row, 'scenario' | 'pm' | 'gove
   const seats = co.reduce((t, p) => t + p.seats, 0)
   return { scenario: state.scenario ?? (state.phase === 'simulation' ? 'משחק מותאם' : 'בחירות'), pm, government: state.phase === 'simulation' && co.length ? `${co.map(p => p.shortName).join(' · ')} (${seats})` : undefined }
 }
+export const isScenarioId = (id: string) => id.startsWith('scn-')
+const kindOf = (id: string) => (isBackupId(id) ? 'backup' as const : isScenarioId(id) ? 'scenario' as const : 'save' as const)
 const isBackupId = (id: string) => id.includes('-backup-') || id.includes('-auto-')
 
 export interface AutosaveConfig { enabled: boolean; delayMs: number; backups: number; beforeElection: boolean; beforeMajorEvent: boolean; beforeIntervention: boolean }
@@ -41,7 +43,7 @@ export async function saveGame(state: GameState, name?: string): Promise<void> {
 }
 export async function listSaves(): Promise<SaveMeta[]> {
   const rows = await tx<Row[]>('readonly', s => s.getAll())
-  return rows.map(({ id, name, updatedAt, date, turn, phase, scenario, pm, government, state }) => ({ id, name, updatedAt, date, turn, phase, ...(pm || scenario ? { scenario, pm, government } : summarize(state)), kind: isBackupId(id) ? 'backup' as const : 'save' as const })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return rows.map(({ id, name, updatedAt, date, turn, phase, scenario, pm, government, state }) => ({ id, name, updatedAt, date, turn, phase, ...(pm || scenario ? { scenario, pm, government } : summarize(state)), kind: kindOf(id) })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 export async function loadGame(id: string): Promise<GameState> {
   const row = await tx<Row | undefined>('readonly', s => s.get(id))
@@ -67,7 +69,7 @@ export const lastId = (): string | null => { try { return localStorage.getItem(L
 /** Copy a world into a NEW independent slot (fresh id): used by duplicate, save-as, import-collision and backups. */
 export async function copyGame(state: GameState, id: string, name: string): Promise<GameState> {
   const copy: GameState = JSON.parse(JSON.stringify({ ...state, id, name }))
-  const row: Row = { id, name, updatedAt: new Date().toISOString(), date: copy.currentDate, turn: copy.currentTurn, phase: copy.phase, state: copy, ...summarize(copy), kind: isBackupId(id) ? 'backup' : 'save' }
+  const row: Row = { id, name, updatedAt: new Date().toISOString(), date: copy.currentDate, turn: copy.currentTurn, phase: copy.phase, state: copy, ...summarize(copy), kind: kindOf(id) }
   await tx('readwrite', s => s.put(row)); return copy
 }
 export async function rawState(id: string): Promise<GameState> { return loadGame(id) }

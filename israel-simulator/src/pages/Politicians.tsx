@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Crown, Plus } from 'lucide-react'
+import { go } from '../utils/useRoute'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Field, Modal, PageTitle, PartyChip } from '../components/ui'
 import { createPolitician, holdsAnyPost, ministriesOf, setPrimeMinister } from '../engine/government'
@@ -42,7 +43,8 @@ export default function Politicians() {
           <h4 className="font-bold text-sm mt-4 mb-1">עמדות</h4><div className="grid grid-cols-2 gap-1 text-xs">{(Object.keys(p.positions) as (keyof typeof p.positions)[]).map(a => <div key={a} className="flex justify-between border-b border-line py-0.5"><span>{AXIS_LABEL[a]}</span><span className="num">{p.positions[a]}</span></div>)}</div>
           {p.history.length > 0 && <><h4 className="font-bold text-sm mt-4 mb-1">היסטוריה</h4><ul className="text-sm text-tx2 space-y-0.5">{p.history.slice(-6).map((h, i) => <li key={i}><span className="num text-xs">{h.date}</span> – {h.text}</li>)}</ul></>}
         </Card> : <Card><p className="text-sm text-tx2">בחרו דמות מהרשימה.</p></Card>}
-        {p && <Card title="אוטונומיה ושליטה בדמות">
+        {p && !g.architect?.active && <Card title="אוטונומיה ושליטה בדמות"><p className="text-sm text-tx2">בקרת האוטונומיה זמינה רק במצב ארכיטקט. במצב קריירה השחקן שולט רק בדמות של עצמו.</p><Btn className="mt-2" onClick={() => go('architect')}>למצב ארכיטקט</Btn></Card>}
+        {p && g.architect?.active && <Card title="אוטונומיה ושליטה בדמות">
           <div className="grid gap-3 text-sm">
             <div role="radiogroup" aria-label="מצב אוטונומיה" className="grid sm:grid-cols-3 gap-2">{([['auto', 'אוטונומי', 'מחליט לבד לפי אופי ונסיבות'], ['directed', 'מכוון', 'עצמאי, אך בכפוף לעדיפות ולהגבלות שלכם'], ['player', 'בשליטתי', 'לא יוזם דבר בלי הוראה']] as const).map(([m, l, d]) => {
               const cur = (p.autonomy === 'off' ? 'player' : p.autonomy) ?? 'auto'

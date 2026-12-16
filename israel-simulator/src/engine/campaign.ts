@@ -1,3 +1,4 @@
+import { worldRules } from './rules'
 import { careerOnElection } from './career'
 import { logEvent } from './log'
 import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
@@ -30,7 +31,7 @@ export function startCampaign(s: GameState, reason: string) {
     const o = s.parties.find(x => x.id === f.originId); if (o && o.id !== f.id) { o.popularity = round1(o.popularity + f.popularity); f.popularity = 0 }
   }
   s.campaign = {
-    weeksLeft: 12, reason, proposal: null, log: [`נפתח קמפיין בחירות: ${reason}.`],
+    weeksLeft: worldRules(s).campaignWeeks, reason, proposal: null, log: [`נפתח קמפיין בחירות: ${reason}.`],
     strategy: Object.fromEntries(s.parties.filter(p => p.seats > 0).map(p => [p.id, { focus: 'personal' as CampaignFocus, spend: 3 }])),
   }
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `פתיחת קמפיין בחירות – ${reason}` })

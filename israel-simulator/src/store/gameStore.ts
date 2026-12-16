@@ -34,6 +34,16 @@ interface Store {
   /** Commit an in-place edit applied to a cloned draft. */
   mutate(fn: (draft: GameState) => string | void, opts?: { silent?: boolean }): boolean
   apply(action: Action, message?: string): boolean
+  /** Architect mode session (Phase 4): undo/redo over this session, scenarios and timeline branches */
+  architect: { undo: number; redo: number; points: { label: string; date: string }[] }
+  enterArchitect(): void
+  exitArchitect(resume: boolean): void
+  architectOp(operation: unknown, label?: string): boolean
+  undo(): void
+  redo(): void
+  saveScenario(name: string): Promise<void>
+  startFromScenario(id: string): Promise<void>
+  branchFrom(index: number | 'now', name: string): Promise<void>
   toast(kind: Toast['kind'], text: string): void
   dismissToast(id: number): void
   setReport(r: ConsequenceReport | null): void
@@ -53,10 +63,12 @@ interface Store {
   importJson(text: string): Promise<boolean>
 }
 
+let past: GameState[] = []; let future: GameState[] = []; let labels: string[] = []
 let toastId = 0
 let timer: ReturnType<typeof setTimeout> | null = null
 
 export const useGame = create<Store>((set, get) => {
+  const syncArch = () => set({ architect: { undo: past.length, redo: future.length, points: past.map((p, i) => ({ label: labels[i] ?? '', date: p.currentDate })) } })
   const scheduleAutosave = () => {
     set({ saveStatus: 'unsaved' })
     if (timer) clearTimeout(timer)
@@ -96,9 +108,31 @@ export const useGame = create<Store>((set, get) => {
         if (cfg.beforeMajorEvent && r.state.currentEventId && r.state.currentEventId !== prev.currentEventId) { const ev = r.state.events.find(e => e.id === r.state.currentEventId); if (ev && (ev.severity === 'high' || ev.severity === 'critical')) safetyBackup(prev, 'אירוע מרכזי') }
         if (cfg.beforeIntervention && r.report?.overridden) safetyBackup(prev, 'התערבות כל-יכול')
         set({ game: r.state, report: r.report !== undefined ? r.report : get().report })
+        if (prev.architect?.active) { past.push(prev); if (past.length > 30) past.shift(); labels.push(r.message ?? 'פעולה'); if (labels.length > 30) labels.shift(); future = []; syncArch() }
         if (r.message && !opts?.silent) get().toast('success', r.message)
         scheduleAutosave(); return true
       } catch (e) { fail(e); return false }
+    },
+    architect: { undo: 0, redo: 0, points: [] },
+    enterArchitect() { if (get().game.architect?.active) return; past = []; future = []; labels = []; get().apply({ type: 'ARCHITECT_ENTER' }); syncArch() },
+    exitArchitect(resume) { get().apply({ type: 'ARCHITECT_EXIT', resume }); past = []; future = []; labels = []; syncArch() },
+    architectOp(operation, label) { return get().apply({ type: 'ARCHITECT_OP', operation }, label ?? 'בוצע') },
+    undo() { const prev = past.pop(); if (!prev || prev.id !== get().game.id) { past = []; future = []; syncArch(); return }; future.push(get().game); labels.pop(); set({ game: prev }); get().toast('info', 'בוטל'); scheduleAutosave(); syncArch() },
+    redo() { const nxt = future.pop(); if (!nxt || nxt.id !== get().game.id) { future = []; syncArch(); return }; past.push(get().game); labels.push('חזרה'); set({ game: nxt }); get().toast('info', 'שוחזר'); scheduleAutosave(); syncArch() },
+    async saveScenario(name) {
+      try { const g = get().game; await copyGame({ ...g, architect: undefined }, `scn-${Date.now().toString(36)}`, name.trim() || `${g.name} – תרחיש`); await get().refreshSaves(); get().toast('success', 'התרחיש נשמר') } catch (e) { fail(e) }
+    },
+    async startFromScenario(id) {
+      try {
+        const src = await loadGame(id); const g: GameState = JSON.parse(JSON.stringify(src)); g.id = `game-${Date.now().toString(36)}`; g.name = `${src.name} (משחק)`; g.architect = undefined; g.settings.paused = false
+        set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק מתרחיש')
+      } catch (e) { fail(e) }
+    },
+    async branchFrom(index, name) {
+      try {
+        const g = index === 'now' ? get().game : past[index]; if (!g) throw new GameError('נקודה לא קיימת.')
+        const copy = await copyGame({ ...g, architect: undefined }, `game-${Date.now().toString(36)}`, name.trim() || `${g.name} (ענף חלופי)`); await get().refreshSaves(); get().toast('success', `נוצר ציר זמן חלופי: ${copy.name}`)
+      } catch (e) { fail(e) }
     },
     apply(action, message) {
       return get().act(s => ({ state: applyAction(s, action).world, message }), { silent: !message })

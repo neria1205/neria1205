@@ -9,7 +9,7 @@ import { catOf, capOngoing, snapshot, diffChanges, trimHistory } from './consequ
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
 import { worldTick } from './world'
-import rules from '../../config/rules.json'
+import { worldRules } from './rules'
 import { careerTick } from './career'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
 
@@ -30,7 +30,7 @@ const DEV_TEXT: Record<string, string[]> = {
 /** The Knesset term ends `termYears` after the last election (config/rules.json). */
 function termEnded(s: GameState): boolean {
   const last = s.electionHistory.length ? s.electionHistory[s.electionHistory.length - 1].date : s.createdAt.slice(0, 10)
-  return Date.parse(s.currentDate) >= Date.parse(last) + rules.termYears * 365.25 * 864e5
+  return Date.parse(s.currentDate) >= Date.parse(last) + worldRules(s).termYears * 365.25 * 864e5
 }
 
 export interface TurnSummary { lines: string[] }
@@ -114,7 +114,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   } else if (termEnded(s)) {
     lines.push('תמה כהונת הכנסת – נפתח קמפיין בחירות.')
     startCampaign(s, 'סיום כהונת הכנסת'); s.currentEventId = null
-  } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= 3) {
+  } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= worldRules(s).budgetDeadlineMonths) {
     lines.push('התקציב לא אושר במועד הסטטוטורי – הכנסת מתפזרת ונפתח קמפיין בחירות.')
     startCampaign(s, 'אי-אישור התקציב במועד')
     s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0

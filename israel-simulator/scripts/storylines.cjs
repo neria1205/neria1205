@@ -17,6 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await p.getByRole('button', { name: 'מחיקה' }).first().click(); await p.getByRole('button', { name: 'מחק', exact: true }).last().click(); await p.waitForTimeout(300); ok(await p.locator('text=משבר בדיקה').count() === 0, t + 'deleted')
     let over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); ok(over <= 1, t + 'storylines no overflow ' + over)
     // autonomy panel
+    await p.getByRole('button', { name: 'מצב ארכיטקט' }).click(); await p.waitForTimeout(1200)
     await p.goto(URL + '#/politicians'); await p.waitForSelector('text=אוטונומיה ושליטה בדמות')
     await p.getByRole('radio', { name: /בשליטתי/ }).click(); await p.waitForTimeout(200); ok(await p.getByRole('radio', { name: /בשליטתי/ }).getAttribute('aria-checked') === 'true', t + 'autonomy mode switched')
     await p.getByRole('button', { name: 'סכסוך עם ראש הממשלה' }).click(); await p.goto(URL + '#/storylines'); await p.waitForSelector('text=בסכסוך עם ראש הממשלה'); ok(true, t + 'forced action created storyline')

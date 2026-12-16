@@ -23,7 +23,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const pm = g.politicians.find(p => p.id === g.government.primeMinisterId)
   const mi = majorityInfo(g); const co = g.government.coalitionPartyIds.map(id => g.parties.find(p => p.id === id)?.shortName).filter(Boolean)
   const situation = g.phase === 'simulation' ? `${mi.minority ? 'ממשלת מיעוט' : 'ממשלה עם רוב'} · ${mi.paper} מנדטים${g.storylines.some(s => s.status === 'active') ? ` · ${g.storylines.filter(s => s.status === 'active').length} עלילות פעילות` : ''}` : { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הרכבת ממשלה', simulation: '' }[g.phase]
-  const worlds = saves.filter(s => s.kind !== 'backup'); const backups = saves.filter(s => s.kind === 'backup')
+  const worlds = saves.filter(s => s.kind === 'save' || !s.kind); const backups = saves.filter(s => s.kind === 'backup')
   const download = async (id: string, name: string) => { const t = await exportById(id); if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `israel-sim-${name.replace(/\s+/g, '-')}.json`; a.click(); URL.revokeObjectURL(a.href) }
   const enter = (fn?: () => void | Promise<unknown>) => async () => { await fn?.(); onEnter() }
   return (
