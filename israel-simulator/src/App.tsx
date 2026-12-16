@@ -9,30 +9,23 @@ import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
 import Home from './pages/Home'
+import { Hub, HUB_OF } from './pages/Hubs'
 
-const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
+const hubPage = (h: string) => () => <Hub hub={h} />
+const pages: Record<string, React.ComponentType> = {
+  ...Object.fromEntries(Object.entries(HUB_OF).map(([r, h]) => [r, hubPage(h)])),
   overview: lazy(() => import('./pages/Overview')),
   elections: lazy(() => import('./pages/Elections')),
-  knesset: lazy(() => import('./pages/Knesset')),
   government: lazy(() => import('./pages/GovernmentPage')),
-  politics: lazy(() => import('./pages/Politics')),
   parties: lazy(() => import('./pages/Parties')),
   politicians: lazy(() => import('./pages/Politicians')),
-  coalition: lazy(() => import('./pages/Coalition')),
-  opposition: lazy(() => import('./pages/Opposition')),
-  economy: lazy(() => import('./pages/Economy')),
-  security: lazy(() => import('./pages/Security')),
-  nation: lazy(() => import('./pages/Nation')),
   media: lazy(() => import('./pages/Media')),
   history: lazy(() => import('./pages/HistoryPage')),
   legislation: lazy(() => import('./pages/Legislation')),
-  storylines: lazy(() => import('./pages/Storylines')),
   career: lazy(() => import('./pages/Career')),
   month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
   people: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="people" /> }))),
   news: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="news" /> }))),
-  architect: lazy(() => import('./pages/Architect')),
-  commands: lazy(() => import('./pages/Commands')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
@@ -46,12 +39,12 @@ export default function App() {
   useEffect(() => { void init() }, [init])
   const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
   const Page = pages[route] ?? pages.overview
+  const cur = HUB_OF[route] ?? route // a hub's tabs highlight the hub's menu entry
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
-  const careerOnly = !!game.career && !game.architect?.active
   const c61 = !!game.career61 && !!game.career && !game.architect?.active
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
   const partyTab = c61 && (game.career!.tier >= 3 || game.parties.some(p => p.leaderId === game.career!.personId) || game.career!.subStage === '2.4' || game.career!.subStage === '2.3')
-  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career', 'commands'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => !(careerOnly && n.id === 'commands'))) // the all-powerful Command Center is hidden during a career (D7)
+  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
   const primary = c61 ? NAV61.filter(n => n.id !== 'parties' || partyTab) : NAVV.filter(n => n.primary)
   void mk
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : 'overview') }} />
@@ -61,8 +54,8 @@ export default function App() {
         <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
         <nav className="p-2 flex flex-col gap-0.5">
           {NAVV.map(n => (
-            <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${route === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
+            <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${cur === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
               <n.icon size={17} />{n.label}</button>))}
         </nav>
       </aside>
@@ -96,12 +89,12 @@ export default function App() {
           </div>
         </main>
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
-          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${route === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${cur === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
-        <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${route === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
+        <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
       <div className="fixed top-3 inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
         {toasts.map(t => (

@@ -41,7 +41,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.selectOption('[role=dialog] select[aria-label="פוליטיקאי"]', { index: 1 }); await page.click('[role=dialog] >> text=אישור')
   await page.waitForSelector('text=מונה/תה', { timeout: 3000 }).catch(() => {})
   await page.screenshot({ path: `${SHOTS}/04-government.png` })
-  await page.click('aside >> text=קואליציה'); await page.getByRole('button', { name: 'אישור והקמת הממשלה' }).click()
+  await page.getByRole('tab', { name: 'קואליציה' }).or(page.locator('aside >> text=כנסת')).first().click(); await page.getByRole('tab', { name: 'קואליציה' }).click(); await page.getByRole('button', { name: 'אישור והקמת הממשלה' }).click()
   await page.waitForSelector('text=אירוע מרכזי – נדרשת החלטה', { timeout: 5000 })
   ok(await page.locator('[role=radio]').count() === 4, 'exactly four decision options')
   await page.screenshot({ path: `${SHOTS}/05-event.png`, fullPage: true })
