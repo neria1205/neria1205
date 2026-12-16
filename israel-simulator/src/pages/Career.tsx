@@ -18,7 +18,7 @@ export default function Career() {
       <PageTitle title="קריירה" sub="מפעיל/ה אנונימי/ת עד ראשות הממשלה" />
       <Card title="התחלת קריירה">
         <p className="text-sm text-tx2 mb-3">מתחילים כפעיל/ה לא מוכר/ת ומטפסים: מפלגה, מועצה, רשימה, כנסת, תפקיד, הנהגה. אין מספר תורות קבוע — הקידום תלוי בהישגים ובנסיבות.</p>
-        <input className="input w-full mb-3" placeholder="שם הדמות שלך" value={name} onChange={e => setName(e.target.value)} />
+        <input aria-label="שם הדמות שלך" className="input w-full mb-3" placeholder="שם הדמות שלך" value={name} onChange={e => setName(e.target.value)} />
         <Btn variant="primary" disabled={!name.trim()} onClick={() => apply({ type: 'CAREER_START', name: name.trim() }, 'הקריירה התחילה')}>התחל קריירה</Btn>
       </Card>
     </div>

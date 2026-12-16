@@ -1,3 +1,4 @@
+import { loadNarrativeSettings, saveNarrativeSettings } from '../narrative/store'
 import { applyRosterMode, type RosterMode } from '../engine/roster'
 import { applyAction, type Action } from '../engine/actions'
 import { create } from 'zustand'
@@ -15,7 +16,7 @@ import { formGovernmentDirect } from '../engine/omni'
 import { applyPreset } from '../engine/cabinet'
 import type { TurnLength } from '../types'
 
-export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player'; rosterMode?: RosterMode }
+export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player'; rosterMode?: RosterMode; mode?: 'free' | 'career' | 'architect'; characterName?: string; consequential?: boolean; llm?: boolean }
 
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error'
 export interface Toast { id: number; kind: 'success' | 'error' | 'info'; text: string }
@@ -173,6 +174,12 @@ export const useGame = create<Store>((set, get) => {
       if (o.scenario === 'blank') g.scenario = 'בחירות ריקות'
       if (o.scenario === 'unity') { try { applyPreset(g, 'unity'); formGovernmentDirect(g, { coalitionPartyIds: g.government.coalitionPartyIds, primeMinisterId: g.government.primeMinisterId }); g.scenario = 'ממשלת אחדות לאומית' } catch { /* keep the 38th government when the preset cannot be applied */ } }
       if (o.rosterMode && o.rosterMode !== 'real') applyRosterMode(g, o.rosterMode)
+      if (o.consequential !== undefined) g.settings.simulateOverrides = o.consequential
+      let g2 = g
+      if (o.mode === 'career') g2 = applyAction(g, { type: 'CAREER_START', name: o.characterName?.trim() || 'השחקן' }).world
+      if (o.mode === 'architect') g2 = applyAction(g, { type: 'ARCHITECT_ENTER' }).world
+      Object.assign(g, g2)
+      if (o.llm !== undefined) { const c = await loadNarrativeSettings(); await saveNarrativeSettings({ ...c, enabled: o.llm && !!c.apiKey }); if (o.llm && !c.apiKey) get().toast('info', 'שכבת הסיפור תופעל לאחר הזנת מפתח בהגדרות') }
       if (o.startDate && /^\d{4}-\d{2}-\d{2}$/.test(o.startDate)) g.currentDate = o.startDate
       if (o.difficulty) g.settings.difficulty = o.difficulty
       if (o.turnLength) g.settings.turnLength = o.turnLength

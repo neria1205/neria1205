@@ -37,3 +37,8 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Safety filter = blocklist applied only when a real name appears in the text (names are stripped before matching). Everything else (fictional) may be dramatic.
 - The narrative key and cache live in their own IndexedDB; the provider call is made from the browser (D2). If invalid, unsafe or failing, the template text is shown – the game never depends on the LLM.
 - Open question for the designer: the real roster file location (`data/roster_real.json` per spec vs `src/data/knesset26.ts` now).
+
+## D7 — Polish decisions (Phase 7)
+- The Command Center (free-text omnipotence) is hidden while a career is active and Architect is off, so career progress cannot be bypassed; Architect remains the sanctioned way to edit the world.
+- Auto-pause settings are device-local (localStorage), not part of a save.
+- Newly formed governments get a no-confidence grace period (BALANCE.md) to avoid election loops.

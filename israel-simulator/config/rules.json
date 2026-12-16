@@ -3,5 +3,7 @@
   "knessetSeats": 120,
   "thresholdPct": 3.25,
   "termYears": 4,
-  "campaignWeeks": 12
+  "campaignWeeks": 12,
+  "noConfidenceGraceMonths": 9,
+  "noConfidenceGraceFactor": 0.15
 }

@@ -19,7 +19,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow, saveStatus, lastSavedAt } = useGame()
   const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
-  const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real' })
+  const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
   const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
   const pm = g.politicians.find(p => p.id === g.government.primeMinisterId)
   const mi = majorityInfo(g); const co = g.government.coalitionPartyIds.map(id => g.parties.find(p => p.id === id)?.shortName).filter(Boolean)
@@ -65,7 +65,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           {worlds.map(s => (
             <article key={s.id} className={`card p-3 grid gap-2 ${s.id === g.id ? 'border-accent/60' : ''}`}>
               <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-bold truncate">{s.name}</h3><div className="text-[11px] text-tx2">{s.scenario ?? '—'} · {s.date} · תור {s.turn}</div></div>{s.id === g.id ? <Badge tone="ok">פעיל</Badge> : <Badge tone="mute">שמור</Badge>}</div>
-              <div className="text-xs text-tx2">ראש הממשלה: <b className="text-tx">{s.pm ?? '—'}</b>{s.government ? <> · {s.government}</> : null}</div>
+              <div className="text-xs text-tx2">ראש הממשלה: <b className="text-tx">{s.pm ?? '—'}</b>{s.career ? <> · קריירה: {s.career}</> : null}{s.government ? <> · {s.government}</> : null}</div>
               <div className="text-[11px] text-tx2">נשמר: {fmt(s.updatedAt)}</div>
               <div className="flex flex-wrap gap-1.5">
                 <Btn size="sm" variant="primary" onClick={enter(() => s.id === g.id ? undefined : loadSave(s.id))}>{s.id === g.id ? 'המשך' : 'טעינה'}</Btn>
@@ -83,6 +83,10 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
         <div className="grid gap-3 text-sm">
           <Field label="שם העולם"><input className="input" placeholder="לדוגמה: ישראל נשיאותית" value={nf.name} onChange={e => setNf({ ...nf, name: e.target.value })} /></Field>
           <div className="grid gap-2" role="radiogroup" aria-label="תרחיש">{SCENARIOS.map(s => <button key={s.id} role="radio" aria-checked={nf.scenario === s.id} onClick={() => setNf({ ...nf, scenario: s.id })} className={`text-start card p-3 ${nf.scenario === s.id ? 'border-accent' : ''}`}><b>{s.title}</b><div className="text-xs text-tx2 mt-0.5">{s.desc}</div></button>)}</div>
+          <Field label="אופן משחק" hint="קריירה: מתחילים כפעיל/ה אנונימי/ת. ארכיטקט: שליטה מלאה בעולם. חופשי: צופים ומתערבים כמו עד היום."><select aria-label="אופן משחק" className="input" value={nf.mode} onChange={e => setNf({ ...nf, mode: e.target.value as NonNullable<NewGameOptions['mode']> })}><option value="free">חופשי (פיקוד על הממשלה)</option><option value="career">קריירה (מפעיל/ה עד ראש ממשלה)</option><option value="architect">ארכיטקט בלבד</option></select></Field>
+          {nf.mode === 'career' && <Field label="שם הדמות שלך"><input aria-label="שם הדמות" className="input" value={nf.characterName} onChange={e => setNf({ ...nf, characterName: e.target.value })} /></Field>}
+          <Field label="תוצאות התערבויות" hint="תוצאתי: העולם מגיב לשינויים לא מוסברים. חופשי: השינוי נקלט בלי תגובה."><select aria-label="תוצאות התערבויות" className="input" value={nf.consequential ? 'c' : 'f'} onChange={e => setNf({ ...nf, consequential: e.target.value === 'c' })}><option value="c">תוצאתי</option><option value="f">חופשי</option></select></Field>
+          <label className="flex gap-2 text-sm"><input type="checkbox" checked={!!nf.llm} onChange={e => setNf({ ...nf, llm: e.target.checked })} />נוסח סיפורי באמצעות מודל שפה (דורש מפתח אישי בהגדרות)</label>
           <Field label="מצב דמויות" hint="אמיתי: חברי הכנסת הנוכחית (נתונים מאומתים). בדיוני: כל הדמויות והמפלגות נוצרות. מעורב: מתחיל אמיתי ומתחלף בהדרגה."><select aria-label="מצב דמויות" className="input" value={nf.rosterMode} onChange={e => setNf({ ...nf, rosterMode: e.target.value as RosterMode })}>{(Object.keys(ROSTER_LABEL) as RosterMode[]).map(k => <option key={k} value={k}>{ROSTER_LABEL[k]}</option>)}</select></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="תאריך התחלה (אופציונלי)"><input type="date" className="input" value={nf.startDate} onChange={e => setNf({ ...nf, startDate: e.target.value })} /></Field>

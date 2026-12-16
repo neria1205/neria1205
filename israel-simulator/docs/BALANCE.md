@@ -93,3 +93,9 @@ All values are GAME ASSUMPTIONS, not statistics.
 | `traits.base / spread / backgroundBonus` | 50 / 22 / 14 | Generated trait distribution and the bonus for traits typical of a background |
 | `backgrounds.*` | weights | Pipeline mix: military, academia, local government, media, business, activism, religious, law |
 | `birth.minAge/maxAge` | 32 / 66 | Age range of generated people |
+
+## Phase 7 (config/rules.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `noConfidenceGraceMonths` | 9 | Months after formation during which a no-confidence vote is unlikely to pass |
+| `noConfidenceGraceFactor` | 0.15 | Multiplier on the failure probability inside that window |

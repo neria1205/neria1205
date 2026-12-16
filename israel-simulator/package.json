@@ -10,7 +10,9 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "node scripts/e2e.cjs",
-    "sim": "tsx scripts/sim.ts"
+    "sim": "tsx scripts/sim.ts",
+    "balance": "tsx scripts/balance.ts",
+    "check": "tsc -b --noEmit && vitest run && tsx scripts/sim.ts --years 30 --seed 42"
   },
   "dependencies": {
     "lucide-react": "^1.92.0",

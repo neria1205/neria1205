@@ -1,5 +1,28 @@
 # PROGRESS
 
+## Phase 7 — Polish (done)
+**Built**
+- **Time controls** (`TimeControls.tsx`): play/pause (continuous), single turn, "עד האירוע הבא"; **auto-pause** triggers chosen by the player in Settings (decision-needed event, severe/critical or security event, coalition collapse, election opens, offer/threat to the career player); stop reasons are shown in a toast.
+- **New Game options complete per spec 13:** scenario + start date, play mode (free / career with character name / Architect-only), consequence setting (free/consequential), roster mode, difficulty, turn length, autonomy, LLM on/off. Save cards show the career stage; Command Center is hidden during a career (D7).
+- **Accessibility/mobile:** `scripts/screens.cjs` saves a screenshot of all 20 sections at 360 and 412 px into `test-results/` and checks overflow, console errors, `lang/dir`, buttons without a name, unlabeled fields, tiny touch targets (fixed: ≥32 px controls, two unlabeled/tiny controls). Existing: focus ring, reduced-motion, aria-live toasts, RTL.
+- **Balance pass** (`npm run balance`, many seeded sims with sanity bands): found governments toppled by no-confidence weeks after forming (≈5 early elections in 10 years); added a grace period (`config/rules.json`: 9 months, ×0.15) → 3.8 early elections per 10 years, no party above 40 % in polls, economy within range, 0 violations. `npm run check` = typecheck + tests + 30-year sim.
+- Earlier polish kept: saves (save/save-as/rename/duplicate/delete/export/import, autosave with rolling backups, migrations 1→8), Web Worker fast-forward, lazy-loaded pages.
+
+**Performance:** 30-year headless sim ≈ 23–28 s (1566 weekly ticks) on this container; fast-forward runs in a Worker; every page is a lazy chunk.
+
+**Results:** typecheck clean; tests all pass; Playwright: screens, phase7, nation, phase6, mobile, e2e, omni, home, legislation, storylines, typing, career, architect.
+
+**Known issues / incomplete**
+- Long-run public trust and coalition stability saturate near the top of their range (trust ≈ 80–100) – balance still too generous; needs human play-testing.
+- Tier-gated sections are limited to hiding the Command Center in a career; the spec's per-tier visibility of other sections (e.g. party management at tier 3) is not implemented.
+- UI strings are inline Hebrew, not a separate strings file; GLOSSARY terms followed by hand.
+- Auto-pause "offer/threat" only covers list offers and failed career actions.
+- Not verified on a real Galaxy S24 FE; only Playwright phone viewports.
+- Narrative LLM path not tested against the live API (see Phase 6).
+
+**Next:** none planned in `docs/PHASES.md` (awaiting direction).
+
+---
 ## Phase 6 — Roster and narrative (done)
 **Built**
 - **Roster modes** chosen at New Game (`src/engine/roster.ts`, `config/roster.json`): *real* (verified Knesset-26 roster), *fictional* (every MK, leader and party renamed by the generator; ids, seats and mechanics unchanged), *mixed* (starts real; real MKs retire at a configured rate and are replaced by generated fictional MKs; long-serving real leaders hand over to fictional ones, all logged).

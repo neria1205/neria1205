@@ -18,14 +18,15 @@ const tx = <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
     t.oncomplete = () => { db.close(); res(req.result) }; t.onerror = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים נכשלה.')) }; t.onabort = () => { db.close(); rej(t.error ?? new Error('הפעולה בוטלה.')) }
   }))
 
-interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; kind?: 'scenario' | 'save' | 'backup' }
+interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; career?: string; kind?: 'scenario' | 'save' | 'backup' }
 
 /** Home-screen summary of a world (kept on the row so the list never has to load full states). */
-export function summarize(state: GameState): Pick<Row, 'scenario' | 'pm' | 'government'> {
+export function summarize(state: GameState): Pick<Row, 'scenario' | 'pm' | 'government' | 'career'> {
   const pm = state.politicians.find(p => p.id === state.government.primeMinisterId)?.name
   const co = state.government.coalitionPartyIds.map(id => state.parties.find(p => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p)
   const seats = co.reduce((t, p) => t + p.seats, 0)
-  return { scenario: state.scenario ?? (state.phase === 'simulation' ? 'משחק מותאם' : 'בחירות'), pm, government: state.phase === 'simulation' && co.length ? `${co.map(p => p.shortName).join(' · ')} (${seats})` : undefined }
+  const career = state.career ? `שלב ${state.career.subStage} (דרג ${state.career.tier}) · ${state.career.name}` : undefined
+  return { career, scenario: state.scenario ?? (state.phase === 'simulation' ? 'משחק מותאם' : 'בחירות'), pm, government: state.phase === 'simulation' && co.length ? `${co.map(p => p.shortName).join(' · ')} (${seats})` : undefined }
 }
 export const isScenarioId = (id: string) => id.startsWith('scn-')
 const kindOf = (id: string) => (isBackupId(id) ? 'backup' as const : isScenarioId(id) ? 'scenario' as const : 'save' as const)
@@ -43,7 +44,7 @@ export async function saveGame(state: GameState, name?: string): Promise<void> {
 }
 export async function listSaves(): Promise<SaveMeta[]> {
   const rows = await tx<Row[]>('readonly', s => s.getAll())
-  return rows.map(({ id, name, updatedAt, date, turn, phase, scenario, pm, government, state }) => ({ id, name, updatedAt, date, turn, phase, ...(pm || scenario ? { scenario, pm, government } : summarize(state)), kind: kindOf(id) })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return rows.map(({ id, name, updatedAt, date, turn, phase, scenario, pm, government, state }) => ({ id, name, updatedAt, date, turn, phase, ...(pm || scenario ? { scenario, pm, government, career: summarize(state).career } : summarize(state)), kind: kindOf(id) })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 export async function loadGame(id: string): Promise<GameState> {
   const row = await tx<Row | undefined>('readonly', s => s.get(id))

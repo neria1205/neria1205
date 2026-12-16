@@ -1,3 +1,4 @@
+import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
 import { advanceTurn } from './engine/turn'
@@ -42,14 +43,16 @@ export default function App() {
   const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
   const Page = pages[route] ?? pages.overview
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
-  const primary = NAV.filter(n => n.primary)
+  const careerOnly = !!game.career && !game.architect?.active
+  const NAVV = NAV.filter(n => !(careerOnly && n.id === 'commands')) // the all-powerful Command Center is hidden during a career (D7)
+  const primary = NAVV.filter(n => n.primary)
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav('overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
         <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
         <nav className="p-2 flex flex-col gap-0.5">
-          {NAV.map(n => (
+          {NAVV.map(n => (
             <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${route === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
               <n.icon size={17} />{n.label}</button>))}
@@ -77,6 +80,7 @@ export default function App() {
             <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
+        <TimeControls />
         {game.architect?.active && <div className="architect-banner" role="status">🛠 מצב ארכיטקט · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
@@ -89,7 +93,7 @@ export default function App() {
         </nav>
       </div>
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
-        <div className="grid grid-cols-2 gap-2">{NAV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${route === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
+        <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${route === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
       <div className="fixed top-3 inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
         {toasts.map(t => (

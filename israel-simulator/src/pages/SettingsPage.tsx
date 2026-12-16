@@ -3,6 +3,7 @@ import { Download, Trash2, Upload } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle } from '../components/ui'
 import { useEffect } from 'react'
+import { AUTOPAUSE_LABEL, getAutoPause, setAutoPause, type AutoPause } from '../components/TimeControls'
 import { loadNarrativeSettings, saveNarrativeSettings, clearNarrativeKey } from '../narrative/store'
 import { narrate, clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from '../narrative'
 import type { GameSettings } from '../types'
@@ -26,6 +27,16 @@ function NarrativeCard() {
         {out && <p className="text-xs" role="status">{out}</p>}
       </div>
       <p className="text-[11px] text-tx2 mt-2">פלט מודל השפה עובר אימות סכמה (פעם שנייה אם נכשל), סינון בטיחות לאנשים אמיתיים, ומטמון מקומי. בכל כשל – חוזרים לתבנית.</p>
+    </Card>
+  )
+}
+
+function AutoPauseCard() {
+  const [a, setA] = useState<AutoPause>(getAutoPause())
+  return (
+    <Card title="עצירה אוטומטית בזמן ריצה">
+      <p className="text-xs text-tx2 mb-2">כשמריצים זמן ("הפעל" או "עד האירוע הבא") המשחק נעצר באחד מהמצבים הבאים:</p>
+      <div className="grid gap-1.5">{(Object.keys(AUTOPAUSE_LABEL) as (keyof AutoPause)[]).map(k => <label key={k} className="flex gap-2 text-sm"><input type="checkbox" checked={a[k]} onChange={e => { const n = { ...a, [k]: e.target.checked }; setA(n); setAutoPause(n) }} />{AUTOPAUSE_LABEL[k]}</label>)}</div>
     </Card>
   )
 }
@@ -56,6 +67,7 @@ export default function SettingsPage() {
         <label className="flex gap-2 text-sm mt-3"><input type="checkbox" checked={g.settings.omnipotent} onChange={e => set({ omnipotent: e.target.checked })} />מצב כל-יכול (עקיפת כללים רגילים)</label>
         <label className="flex gap-2 text-sm mt-1"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => set({ simulateOverrides: e.target.checked })} />דמה השלכות של פקודות כל-יכול</label>
       </Card>
+      <AutoPauseCard />
       <NarrativeCard />
       <Card title="שמירה אוטומטית וגיבויים">
         <div className="grid gap-2 text-sm">

@@ -422,6 +422,8 @@ export interface FormationReport {
 export interface SaveMeta {
   id: string; name: string; updatedAt: string; date: string; turn: number; phase: Phase
   scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup' | 'scenario'
+  /** career tier / stage of the player's character, when a career exists */
+  career?: string
 }
 export interface SaveFile { format: 'israel-sim-save'; schemaVersion: number; exportedAt: string; state: GameState }
 

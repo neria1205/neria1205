@@ -1,3 +1,4 @@
+import rulesCfg from '../../config/rules.json'
 import type { ConsequenceReport, Decision, DecisionOption, Effect, EffectKey, GameEvent, GameState, Headline, IndicatorChange } from '../types'
 import { GameError } from '../types'
 import { OUTLETS } from '../data/world'
@@ -112,7 +113,10 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   if (event.templateId === 'budget-negotiation' && resolved) { s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; longTerm.push('התקציב אושר.') }
   if (event.templateId === 'no-confidence') {
     const m = majorityInfo(s)
-    const pFail = clamp(0.5 - m.margin * 0.06 - (m.reliable - 61) * 0.03 + (option.kind === 'firm' ? -0.05 : option.kind === 'negotiate' ? -0.1 : 0), 0.03, 0.95)
+    // a newly formed government is rarely toppled at once (config/rules.json: noConfidenceGrace*)
+    const age = s.government.formationDate ? (Date.parse(s.currentDate) - Date.parse(s.government.formationDate)) / (30.44 * 864e5) : 99
+    const grace = age < rulesCfg.noConfidenceGraceMonths ? rulesCfg.noConfidenceGraceFactor : 1
+    const pFail = grace * clamp(0.5 - m.margin * 0.06 - (m.reliable - 61) * 0.03 + (option.kind === 'firm' ? -0.05 : option.kind === 'negotiate' ? -0.1 : 0), 0.03, 0.95)
     if (rng.chance(pFail)) {
       longTerm.push('הצעת האי-אמון עברה – הממשלה נפלה והכנסת פוזרה. נפתח קמפיין בחירות.')
       startCampaign(s, 'הצעת אי-אמון עברה בכנסת')
