@@ -1,5 +1,31 @@
 # PROGRESS
 
+## Phase 3 — Full career (done)
+**Built**
+- Career state machine in `src/engine/career.ts` (all 13 sub-stages 1.1–3.4, `config/progression.json`). Tier 1 stages are earned through stats and gate events (join party, council run, primaries, list slot); **tier 2/3 stages are derived from the world** (MK seat, committee, deputy/minister post, party leadership, coalition/PM status), so losing a seat, a portfolio or the leadership drops the player naturally and keeps history/relationships.
+- Election hook (`careerOnElection`): a candidate (1.5) is placed on the list; elected → MK (2.1), otherwise back to 1.4.
+- Tier 2: parliamentary actions (speech, question, private bill that enters the real legislation flow, hearings, exposés); deputy/minister appointments through the existing government engine when the party is in the coalition.
+- Tier 3 entry: challenge the leader (primary), found a new party (list starts from recognition), or succeed. Tier 3 actions: rally, party media, pressure on the government; War Room is the existing party page.
+- Risks: scandals, integrity collapse (drops a stage / suspension), failed council/primaries/challenge (cooldowns), seat loss, party dissolved. Retire → legacy evaluation.
+- Test bot (`src/engine/bot.ts`): uses only `applyAction`; three styles by seed. `npm run sim -- --years 25 --seed 4 --bot`.
+- Mobile Career page driven by the engine (`availableActions`, `stageGoal`, party picker, 12-week fast-forward in the worker).
+- AI never merges away or poaches the player's party.
+- Existing government/ministry/budget/coalition-stability mechanics (`05-government.md`) were already implemented earlier and are reused unchanged.
+
+**Results:** typecheck clean; 115 tests (incl. state-machine and bot tests). Bot, 25 years, seeds 1,2,4,5,6,7,8,9: **PM in seeds 4 and 7** (≈2033, 2031), reached MK/leader without PM in 5/6, stuck as a candidate in 1,2,8,9. 0 invariant violations. Playwright `scripts/career.cjs` at 360 and 393 px: a human-style climb 1.1→1.3 with no overflow or errors.
+
+**Known issues**
+- Pacing is tuned only by the bot (1.5 candidate ≈ 1–2 simulated years); needs a human play-test.
+- Candidates in small parties often never make the list (loop 1.4↔1.5). The bot does not switch parties.
+- Once a leader the player can be ousted by the existing leadership-challenge storylines (intended risk, but frequent).
+- No dedicated formation UI for the player-as-leader: the bot/sim gives the mandate to the player's party when it has ≥60% of the largest party's seats; a human uses the existing coalition/formation pages.
+- 3.2 is limited to the largest opposition party with ≥6 seats; 3.3 to coalition parties; "alternative paths" (journalism, local-government career) are not separate tracks.
+- The Command Center (omnipotent mode) is still available during a career.
+
+**Next:** Phase 4 (awaiting approval).
+
+---
+
 ## Phase 2 — Living world, core (done)
 **Built**
 - `src/engine/ai.ts`: deterministic utility AI. Party strategy states GROW/SURVIVE/GOVERN/OPPOSE/MERGE re-scored every 28 days, each with a Hebrew `reason`; individual MK defection scoring (ambition, grievance memory, loyalty, rivalry with leader, party in danger, unity); faction splits (≥1/3 of a faction) and party mergers; relationships (directed, −100..100) updated on betrayal and decaying monthly; cooldown after a move.
@@ -31,7 +57,7 @@
 - Career sub-stage 1.1: 5 actions, action points, recognition/network/integrity, advance to 1.2.
 - Headless `npm run sim`, with invariants (120 seats, PM exists, unique MKs, finite numbers, time monotonic, log replayable).
 - Web Worker for fast-forward ("התקדם 12 שבועות"), with main-thread fallback.
-- Mobile Career page; save/load via IndexedDB (schema v6, migration 5→6).
+- Mobile Career page; save/load via IndexedDB (schema v7).
 - Real-person disclaimer on Home and on every verified (real) MK sheet.
 - `trimHistory` keeps long games fast.
 

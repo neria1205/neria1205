@@ -22,7 +22,7 @@ const member = (s: GameState, id: string): KnessetMember => {
 }
 const log = (s: GameState, kind: 'coalition' | 'system', text: string) => s.timeline.push({ id: uid('tl'), date: s.currentDate, kind, text })
 
-function baseMember(id: string, fullName: string, list: string, pos: number, entry: 'elected' | 'replacement', verified: boolean): KnessetMember {
+export function baseMember(id: string, fullName: string, list: string, pos: number, entry: 'elected' | 'replacement', verified: boolean): KnessetMember {
   return {
     id, fullName, originalElectoralList: list, originalListPosition: pos, currentPartyId: list, currentFactionId: list,
     status: 'active', entry, isMinister: false, committeeAssignments: [],

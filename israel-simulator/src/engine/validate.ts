@@ -42,6 +42,17 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.log)) s.log = []
     return s
   },
+  6: s => {
+    // v6 → v7: full career state (Phase 3). Phase-1 careers get defaults for the new fields.
+    const c = s.career as Record<string, unknown> | undefined
+    if (c) {
+      for (const k of ['influence', 'localStanding', 'closeness', 'activity', 'reputation', 'fails']) if (typeof c[k] !== 'number') c[k] = 0
+      for (const k of ['councilSeat', 'listOffer', 'committeeMember']) if (typeof c[k] !== 'boolean') c[k] = false
+      if (!c.cooldowns || typeof c.cooldowns !== 'object') c.cooldowns = {}
+      if (!c.peak) c.peak = c.subStage ?? '1.1'
+    }
+    return s
+  },
 }
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {

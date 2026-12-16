@@ -6,7 +6,7 @@ Every number that shapes gameplay lives in `config/*.json`. This file documents 
 
 | File | Key | Default | Meaning | Effect if increased |
 |---|---|---|---|---|
-| `config/progression.json` | `activist.recognitionToAdvance` | 40 | Recognition needed to leave 1.1 | Slower early game |
+| `config/progression.json` | `gates.1.1.recognition` | 70 | Recognition needed to leave 1.1 | Slower early game |
 | `config/voting.json` | `weights.coalitionDiscipline` | TBD | How strongly MKs follow the party line | Fewer rebels |
 | `config/elections.json` | `electionDayNoise` | TBD | Random swing on election day | Less predictable results |
 | `config/events.json` | `<eventType>.baseProbability` | TBD | Weekly base chance once conditions are met | More frequent events |
@@ -26,7 +26,7 @@ Every number that shapes gameplay lives in `config/*.json`. This file documents 
 | `config/rules.json` | `termYears` | 4 | Knesset term before scheduled elections | Longer terms |
 | `config/rules.json` | `campaignWeeks` | 12 | Weeks of campaign | Longer campaigns |
 | `config/progression.json` | `actionPointsPerWeek` | 4 | Career action points refilled weekly | Faster career |
-| `config/progression.json` | `activist.networkToAdvance` | 6 | Network needed to leave 1.1 | Slower early game |
+| `config/progression.json` | `gates.1.1.network` | 14 | Network needed to leave 1.1 | Slower early game |
 | `config/progression.json` | `decay.recognitionPerWeek` | 0.4 | Recognition lost per idle week | Harder to keep fame |
 | `config/progression.json` | `actions.<id>.{ap,recognition,network,integrityRisk}` | see file | Cost/effect of each career action | — |
 
@@ -49,3 +49,18 @@ Known leftover magic numbers (to move into config in later phases): history caps
 | `relationships.decayPerMonth` | 0.04 | Relationships fade toward 0 | Faster forgetting |
 | `relationships.betrayalToLeader` / `betrayalGroup` | −35 / −20 | Relationship hit after a defection / split | Longer grudges |
 | `polls.reversionPerTurn` / `polls.max` | 0.03 / 40 | Polls drift toward actual seat share; hard cap | Less snowballing |
+
+## Implemented in Phase 3 (`config/progression.json`)
+| Key | Value | Meaning |
+|---|---|---|
+| `gates.1.2.influence` | 60 | Influence inside the party needed for 1.3 |
+| `gates.council.*` | min 40 / base 0.2 | Council run: minimum local standing and win chance terms; cooldown 26 weeks |
+| `gates.1.4.primariesRecognition/primariesCloseness` | 60 / 30 | Needed to enter primaries; `gates.primaries.*` = win chance |
+| `gates.list.size / qualityWeight` | 40 / 0.9 | Realistic list length; how much personal quality moves you up the list |
+| `gates.2.1.*`, `gates.2.2.*` | 30/25/50, 35/30 | Activity, closeness, reputation needed for committee, deputy |
+| `gates.minister.*`, `gates.deputy.weeklyChance` | 50/40, 0.05/0.08 | Reputation/closeness and weekly chance of an appointment (party must be in the coalition) |
+| `gates.challenge.*` | min influence 40 | Chance = base + (my score − leader score)/divisor |
+| `gates.foundParty.*` | min recognition 50 | New party starts at recognition × 0.1 % in the polls (max 8) |
+| `scandal.*` | 0.4 %/week | Weekly scandal chance (×5 when integrity is low) and its effects |
+| `tier3.rally/media/pressure` | 0.12 / 0.08 / 3 | Poll points per action; coalition-stability hit |
+| `actions.<id>.*` | see file | AP cost, stat effects, integrity risk, cooldown, allowed stages |

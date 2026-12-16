@@ -365,13 +365,22 @@ export interface GameState {
 
 export type LogSource = 'player' | 'ai' | 'system' | 'architect' | 'narrative'
 export interface LogEntry { seq: number; date: string; source: LogSource; kind: string; text: string }
+export type SubStage = '1.1' | '1.2' | '1.3' | '1.4' | '1.5' | '2.1' | '2.2' | '2.3' | '2.4' | '3.1' | '3.2' | '3.3' | '3.4'
 export interface CareerState {
-  name: string; tier: 1 | 2 | 3; subStage: '1.1' | '1.2'
+  name: string; tier: 1 | 2 | 3; subStage: SubStage
+  /** the player's Politician id (exists from 1.2 on); equals the KnessetMember id from 2.1 on */
+  personId?: string; partyId?: string | null
   recognition: number; network: number; integrity: number
+  influence: number // inside the party
+  localStanding: number; closeness: number // closeness to the party leader
+  activity: number; reputation: number // parliamentary activity / standing
+  councilSeat: boolean; listOffer: boolean; committeeMember: boolean
+  cooldowns: Record<string, number> // action id → week index when usable again
+  peak: SubStage; fails: number
   apLeft: number; weeks: number
   history: { date: string; text: string }[]
+  legacy?: { date: string; text: string }
 }
-
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {
   date: string

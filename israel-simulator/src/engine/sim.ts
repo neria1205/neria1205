@@ -1,4 +1,6 @@
 import { approveBudget } from './policy'
+import { applyAction } from './actions'
+import { botTurn, newBot } from './bot'
 /**
  * Headless simulation runner (no UI). Plays a world forward with a simple auto-pilot and checks invariants every tick.
  * Deterministic: the same seed and options always give the same summary. Used by `npm run sim` and by tests.
@@ -16,13 +18,15 @@ import { Rng } from './rng'
 import { logEvent } from './log'
 import { CUSTOM_OPTION_SUFFIX } from './eventgen'
 
-export interface SimOptions { years: number; seed: number }
+export interface SimOptions { years: number; seed: number; /** run the test bot player (career) */ bot?: boolean }
 export interface SimSummary {
   seed: number; years: number; weeks: number
   governments: { from: string; pm: string; coalitionSeats: number; parties: string[] }[]
   elections: { date: string; knesset: number; seats: Record<string, number> }[]
   majorEvents: { date: string; text: string }[]
   /** every AI decision (strategy change, defection, split, merger) with its stored reason */
+  /** career bot result (when SimOptions.bot) */
+  career?: { style: string; peak: string; final: string; becamePM: boolean; firstPm?: string; stages: { date: string; stage: string }[]; weeks: number }
   aiDecisions: { date: string; kind: string; text: string }[]
   earlyElections: number
   violations: string[]
@@ -32,6 +36,9 @@ export interface SimSummary {
 /** Automatic coalition formation: the largest party's leader, then the ideologically nearest parties until 61. */
 function autoForm(s: GameState): boolean {
   const ranked = [...s.parties].filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id))
+  // the president gives the mandate first to a career player who leads a party with a realistic chance
+  const mine = s.career?.personId ? ranked.find(p => p.leaderId === s.career!.personId) : undefined
+  if (mine && mine.seats >= ranked[0].seats * 0.6 && ranked[0].id !== mine.id) ranked.splice(ranked.indexOf(mine), 1), ranked.unshift(mine)
   for (const lead of ranked.slice(0, 4)) {
     if (!lead.leaderId) continue
     try {
@@ -68,6 +75,9 @@ export function invariantViolations(s: GameState, prev?: { date: string; seq: nu
 export function runSim(o: SimOptions): SimSummary {
   let s = newDefaultGame(`sim-${o.seed}`, o.seed)
   s.settings.turnLength = 'week'
+  const bot = o.bot ? newBot(o.seed) : null
+  const stages: { date: string; stage: string }[] = []; let firstPm: string | undefined
+  if (bot) { s = applyAction(s, { type: 'CAREER_START', name: 'שחקן הבוט' }).world; stages.push({ date: s.currentDate, stage: '1.1' }) }
   const pilot = new Rng({ rngState: (o.seed ^ 0x5bd1e995) >>> 0 })
   const governments: SimSummary['governments'] = []; const elections: SimSummary['elections'] = []; const majorEvents: SimSummary['majorEvents'] = []
   const violations: string[] = []
@@ -93,13 +103,15 @@ export function runSim(o: SimOptions): SimSummary {
       }
       // the bot player passes the budget most of the time; failing it is a legitimate cause of early elections
       if (s.phase === 'simulation' && !s.economy.budgetApproved && pilot.chance(0.12)) s = approveBudget(s).state
+      if (bot && s.phase === 'simulation') s = botTurn(s, bot)
       if (s.phase === 'simulation') { s = advanceTurn(s, { force: true }).state; weeks++ }
     }
+    if (s.career && s.career.subStage !== (stages[stages.length - 1]?.stage ?? '')) { stages.push({ date: s.currentDate, stage: s.career.subStage }); if (s.career.subStage === '3.4' && !firstPm) firstPm = s.currentDate }
     for (const l of s.log) if (l.seq > seenSeq) { seenSeq = l.seq; if (l.source === 'ai') aiDecisions.push({ date: l.date, kind: l.kind, text: l.text }) }
     for (const x of invariantViolations(s, prev)) if (violations.length < 50) violations.push(`${s.currentDate}: ${x}`)
     prev = { date: s.currentDate, seq: s.log.length ? s.log[s.log.length - 1].seq : 0 }
     if (before === 'simulation' && s.phase === 'campaign') earlyElections += s.campaign && !/סיום כהונת/.test(s.campaign.reason) ? 1 : 0
     if (before === 'simulation' && s.phase === 'campaign') majorEvents.push({ date: s.currentDate, text: 'נפתח קמפיין בחירות' })
   }
-  return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, aiDecisions, earlyElections, violations, final: s }
+  return { seed: o.seed, years: o.years, weeks, governments, elections, majorEvents, aiDecisions, earlyElections, violations, final: s, career: s.career ? { style: bot!.style, peak: s.career.peak, final: s.career.subStage, becamePM: s.career.peak === '3.4', firstPm, stages, weeks: s.career.weeks } : undefined }
 }

@@ -127,9 +127,9 @@ export function aiTick(s: GameState, rng: Rng, prevDate: string): string[] {
 
   // 3) mergers of parties whose strategy is MERGE
   if (rng.chance(cfg.merge.perMonthChance)) {
-    const seekers = s.parties.filter(p => p.seats > 0 && p.aiState?.state === 'MERGE' && p.kind !== 'faction').sort((a, b) => a.seats - b.seats || a.id.localeCompare(b.id))
+    const seekers = s.parties.filter(p => p.seats > 0 && p.aiState?.state === 'MERGE' && p.kind !== 'faction' && p.leaderId !== s.career?.personId).sort((a, b) => a.seats - b.seats || a.id.localeCompare(b.id))
     for (const p of seekers) {
-      const partner = findMergePartner(s, p); if (!partner || partner.seats < p.seats) continue
+      const partner = findMergePartner(s, p); if (!partner || partner.seats < p.seats || partner.leaderId === s.career?.personId) continue
       const reason = `${p.aiState?.reason}; מרחק אידאולוגי ${Math.round(Math.abs(partner.spectrum - p.spectrum))}`
       const name = p.hebrewName
       mergeParties(s, partner.id, p.id)

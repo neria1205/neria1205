@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
-import { careerAct, startCareer } from './career'
+import { careerAct, startCareer, type CareerActionId } from './career'
 import { logEvent } from './log'
 import { clone } from '../utils/misc'
 
@@ -10,7 +10,7 @@ import { clone } from '../utils/misc'
 export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ADVANCE_WEEK') }),
   z.object({ type: z.literal('CAREER_START'), name: z.string().min(2).max(40) }),
-  z.object({ type: z.literal('CAREER_ACT'), act: z.enum(['post', 'demo', 'ngo', 'oped', 'joinMovement']) }),
+  z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
 export type Action = z.infer<typeof ActionSchema>
 
@@ -30,7 +30,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       break
     }
     case 'CAREER_START': startCareer(w, a.name); break
-    case 'CAREER_ACT': careerAct(w, a.act); break
+    case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
 }

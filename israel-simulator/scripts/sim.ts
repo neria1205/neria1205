@@ -4,7 +4,8 @@ import { runSim } from '../src/engine/sim'
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
 const years = Number(arg('years', '30')), seed = Number(arg('seed', '42')), mode = arg('log', 'summary')
 const t0 = Date.now()
-const r = runSim({ years, seed })
+const bot = process.argv.includes('--bot')
+const r = runSim({ years, seed, bot })
 console.log(`\n=== sim: ${years} years, seed ${seed}, ${r.weeks} weekly ticks, ${((Date.now() - t0) / 1000).toFixed(1)}s ===\n`)
 console.log('Governments:')
 for (const g of r.governments) console.log(`  ${g.from}  PM ${g.pm}  (${g.coalitionSeats} seats: ${g.parties.join(', ')})`)
@@ -16,6 +17,7 @@ if (mode === 'full') { console.log('\nLog:'); for (const e of r.final.log) conso
 const kinds: Record<string, number> = {}; for (const d of r.aiDecisions) kinds[d.kind] = (kinds[d.kind] ?? 0) + 1
 console.log(`\nAI decisions: ${r.aiDecisions.length} (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}); early elections: ${r.earlyElections}`)
 for (const d of r.aiDecisions.filter(x => x.kind !== 'strategy').slice(0, mode === 'full' ? 999 : 10)) console.log(`  ${d.date} [${d.kind}] ${d.text}`)
+if (r.career) { console.log(`\nCareer bot (${r.career.style}): peak ${r.career.peak}, final ${r.career.final}, PM: ${r.career.becamePM ? 'yes ' + r.career.firstPm : 'no'}`); console.log('  ' + r.career.stages.map(x => `${x.date.slice(0, 7)} ${x.stage}`).join(' → ')) }
 console.log(`\nInvariant violations: ${r.violations.length}`)
 for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
 process.exit(r.violations.length ? 1 : 0)

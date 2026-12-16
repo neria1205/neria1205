@@ -1,3 +1,4 @@
+import { careerOnElection } from './career'
 import { logEvent } from './log'
 import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
 import { GameError } from '../types'
@@ -98,7 +99,7 @@ export function confirmElection(s: GameState, results: Record<string, number>) {
   g.primeMinisterId = null; g.coalitionPartyIds = []; g.externalSupportPartyIds = []; g.agreements = []; g.formationDate = null; g.minorityAccepted = false
   for (const m of g.ministries) { m.ministerId = null; m.deputyIds = [] }
   for (const e of g.extraPositions) e.holderId = null
-  reconcileMembersToSeats(s)
+  reconcileMembersToSeats(s); careerOnElection(s)
   s.campaign = null; s.phase = 'formation'; s.currentEventId = null; s.formationReport = null
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'election', text: `תוצאות הבחירות לכנסת ה-${s.currentKnesset} אושרו` })
   logEvent(s, 'system', 'election', `בחירות לכנסת ה-${s.currentKnesset}: ` + s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats).map(p => `${p.shortName} ${p.seats}`).join(', '))
