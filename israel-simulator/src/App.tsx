@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { CheckCircle2, CircleAlert, Loader2, Menu, Save, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FastForward, House, Loader2, Menu, Save, X } from 'lucide-react'
+import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
 import { NAV } from './components/nav'
 import { useRoute } from './utils/useRoute'
@@ -29,7 +30,7 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 export default function App() {
-  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt } = useGame()
+  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
   // the home screen opens on launch (unless the URL deep-links to a page)
@@ -52,13 +53,13 @@ export default function App() {
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="flex items-center gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 pt-[max(.5rem,env(safe-area-inset-top))]">
-          <button className="lg:hidden font-extrabold text-accent" onClick={() => nav('home')} aria-label="מסך הבית">ישראל</button>
-          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate max-w-[7rem] sm:max-w-none">{pm?.name ?? 'טרם נבחר'}</b></div>
+        <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 pt-[max(.5rem,env(safe-area-inset-top))]">
+          <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><House size={14} /><span className="max-[400px]:hidden">ישראל</span></button>
+          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate max-w-[5.5rem] sm:max-w-none">{pm?.name ?? 'טרם נבחר'}</b></div>
           <div className="text-tx2 hidden md:block">·</div>
           <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>
           <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b className="whitespace-nowrap text-xs sm:text-sm">{formatDate(game.currentDate)}</b></div>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-[430px]:hidden">{PHASE_LABEL[game.phase]}</span>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-sm:hidden">{PHASE_LABEL[game.phase]}</span>
           {game.settings.paused && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">מושהה</span>}
           <div className="ms-auto flex items-center gap-2">
             <span className="flex items-center gap-1 text-xs text-tx2 [&>span]:hidden sm:[&>span]:inline" role="status" aria-live="polite">
@@ -67,7 +68,11 @@ export default function App() {
               {saveStatus === 'unsaved' && <><span className="w-2 h-2 rounded-full bg-orange-400 !inline-block" aria-hidden /><span>שינויים ממתינים</span></>}
               {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
-            <Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn>
+            {game.phase === 'simulation' && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
+              if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
+              act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
+            }}><span>התקדם תור</span><FastForward size={14} className="rotate-180" /></Btn>}
+            <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
