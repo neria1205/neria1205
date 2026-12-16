@@ -33,6 +33,7 @@ Target device: Samsung Galaxy S24 FE, plus modern desktop browsers.
 | UI, saves, home screen | `docs/spec/13-ui-saves.md` |
 | Time and history | `docs/spec/14-time-history.md` |
 | Narrative layer (LLM) | `docs/spec/15-narrative.md` |
+| **61-style career (overrides Career parts above)** | `docs/spec/16-61-style-career.md` |
 | Build order | `docs/PHASES.md` |
 | Hebrew UI terms | `docs/GLOSSARY.md` |
 | Tunable numbers | `docs/BALANCE.md` and `config/` |

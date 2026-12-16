@@ -1,5 +1,7 @@
 # PHASES — Build Order
 
+> **Existing project?** The game already has most systems built. Do **Phase 0**, then follow the phases **61-A → 61-E** in `docs/spec/16-61-style-career.md`. The phases below are the full plan for filling any gaps that the audit finds.
+
 Build **vertical slices**. After every phase, the game must be playable end-to-end, even if it's shallow. At the end of each phase: typecheck, run the tests, run the 30-year sim, commit, update `PROGRESS.md`, **stop for approval**.
 
 ## Phase 0 — Audit (no major code changes)
