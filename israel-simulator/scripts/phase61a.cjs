@@ -1,0 +1,44 @@
+const { chromium } = require('playwright'); const U = 'http://127.0.0.1:4173/'; const OUT = process.env.OUT || 'test-results'
+let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++ }
+;(async () => {
+  const b = await chromium.launch()
+  for (const w of [360, 393]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
+    await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=hemi61]'); await p.waitForTimeout(400)
+    ok(/61 \/ 120/.test(await p.locator('[data-testid=hemi61]').innerHTML()), `${w} home shows 61 / 120`)
+    ok(await p.getByTestId('disclaimer-top').count() === 1, `${w} disclaimer on home`)
+    ok(await p.getByTestId('start-career').isDisabled(), `${w} start disabled until terms accepted`)
+    await p.getByLabel('אישור תנאים').check(); await p.screenshot({ path: `${OUT}/61a-home-${w}.png` })
+    await p.getByTestId('start-career').click()
+    await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('media')
+    await p.screenshot({ path: `${OUT}/61a-wizard-${w}.png` })
+    await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(600)
+    ok(/\/ 61/.test(await p.getByTestId('with-you').innerText()), `${w} HUD shows X / 61`)
+    ok(/3\/3/.test(await p.getByTestId('actions-left').innerText()), `${w} 3 actions on normal`)
+    await p.screenshot({ path: `${OUT}/61a-month-${w}.png` })
+    // bottom nav has the career tabs
+    for (const t of ['החודש שלי', 'אנשים', 'כנסת', 'חדשות']) ok(await p.locator('nav[aria-label="ניווט מהיר"]').getByText(t, { exact: true }).count() === 1, `${w} tab ${t}`)
+    const before = Number((await p.getByTestId('with-you').innerText()).split('/')[0])
+    // play 12 months: use actions, talk to people, end month, close report
+    for (let m = 1; m <= 12; m++) {
+      await p.locator('nav[aria-label="ניווט מהיר"]').getByText('אנשים', { exact: true }).click()
+      const talk = p.getByRole('button', { name: /^שיחה עם/ }); await talk.nth(m % 5).click().catch(() => {})
+      await p.locator('nav[aria-label="ניווט מהיר"]').getByText('החודש שלי', { exact: true }).click()
+      await p.getByRole('button', { name: 'סיום החודש' }).click()
+      const conf = p.getByRole('button', { name: 'סיים חודש' }); if (await conf.count()) await conf.click()
+      await p.waitForSelector('[data-testid=monthly-report]'); if (m === 1) await p.screenshot({ path: `${OUT}/61a-report-${w}.png` })
+      await p.getByRole('button', { name: 'המשך לחודש הבא' }).click()
+    }
+    ok(/חודש 13/.test(await p.locator('[data-testid=hud61]').innerText()), `${w} 12 months played`)
+    await p.locator('nav[aria-label="ניווט מהיר"]').getByText('אנשים', { exact: true }).click(); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/61a-people-${w}.png` })
+    ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${w} no horizontal overflow`)
+    const small = await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 28) }).length); ok(small === 0, `${w} no tiny buttons (${small})`)
+    // Architect still works from the same world
+    await p.getByRole('button', { name: 'מצב ארכיטקט' }).click(); await p.waitForTimeout(500)
+    ok(/ארכיטקט/.test(await p.locator('main').innerText()), `${w} architect opens`)
+    ok(await p.locator('[data-testid=hud61]').count() === 0, `${w} career HUD hidden in architect`)
+    ok(errs.length === 0, `${w} no page errors ${errs.slice(0, 2)}`)
+    await ctx.close()
+  }
+  await b.close(); process.exit(bad ? 1 : 0)
+})()

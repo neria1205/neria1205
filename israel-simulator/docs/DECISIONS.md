@@ -42,3 +42,11 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - The Command Center (free-text omnipotence) is hidden while a career is active and Architect is off, so career progress cannot be bypassed; Architect remains the sanctioned way to edit the world.
 - Auto-pause settings are device-local (localStorage), not part of a save.
 - Newly formed governments get a no-confidence grace period (BALANCE.md) to avoid election loops.
+
+## D8 — Monthly career loop (Phase 61-A)
+- The staged career (`career`) is kept as is; `career61` wraps it: one "סיום החודש" = 4 weekly engine ticks, and the weekly action points are replaced by a monthly action budget (`actionsLeft`). Opening 3 (activist) is the original staged career.
+- "ח"כים איתך" = the player + every active MK whose trust ≥ `withYouThreshold`. Own-party MKs start above it, others below; "שיחה" raises trust. Trust is stored per MK id in `career61.trust` (explicit values only).
+- Backbench opening replaces the last name on an existing party's list (like a Knesset replacement). Founder opening creates a 0-seat party (the next election machinery decides whether it enters; full career-election flow is 61-D).
+- Career UI vs Architect UI: Career shows a HUD + short bottom tabs (החודש שלי / אנשים / כנסת / מפלגה (unlocks as leader or minister) / חדשות) and "עוד"; Architect keeps the full navigation and hides the HUD. Time controls are hidden in Career (the month is the unit).
+- Originality: only the gameplay structure of the reference game is used; no names, wording or art.
+- SCHEMA 9 (optional `career61`).

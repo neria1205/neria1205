@@ -99,3 +99,17 @@ All values are GAME ASSUMPTIONS, not statistics.
 |---|---|---|
 | `noConfidenceGraceMonths` | 9 | Months after formation during which a no-confidence vote is unlikely to pass |
 | `noConfidenceGraceFactor` | 0.15 | Multiplier on the failure probability inside that window |
+
+## Phase 61-A (config/career61.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `ticksPerMonth` | 4 | Weekly engine ticks run for each "סיום החודש" |
+| `withYouThreshold` | 60 | Trust (0-100) at which an MK counts toward "ח"כים איתך X/61" |
+| `ownPartyBaseTrust / otherBaseTrust` | 66 / 25 | Default trust of own-party MKs / everyone else before any talk |
+| `trustDecayPerMonth` | 1 | Monthly decay of explicit (earned) trust |
+| `talk.trust / network / ownPartyBonus` | 9 / 1.5 / 3 | Effect of one "שיחה עם ח"כ" action |
+| `difficulty.*.actionsPerMonth` | 4 / 3 / 3 | Actions per month (easy / normal / hard) |
+| `difficulty.*.startFunds / monthlyIncome` | 60·6 / 40·4 / 25·3 | Starting funds and monthly income |
+| `difficulty.*.harshness / forgiveness / aiAggression` | 0.7–1.4 | Reserved multipliers for event harshness / forgiveness / AI aggression (wired in later phases) |
+| `backgrounds.*.start / funds / action` | per background | Starting stats, funds delta and the unique monthly action of each of the 7 backgrounds |
+| `reportsKept` | 24 | Monthly reports kept in the save |

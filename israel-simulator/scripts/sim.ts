@@ -1,5 +1,5 @@
 // npm run sim -- --years 30 --seed 42 [--log summary|full]
-import { runSim, shockExperiment } from '../src/engine/sim'
+import { runCareer61Sim, runSim, shockExperiment } from '../src/engine/sim'
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
 const years = Number(arg('years', '30')), seed = Number(arg('seed', '42')), mode = arg('log', 'summary')
@@ -30,6 +30,9 @@ const base = acc['בסיס (ללא זעזוע)']; const m = (a: number[]) => a.r
 for (const [k, v] of Object.entries(acc)) if (v !== base) console.log(`  → ${k}: coalition poll ${(m(v) - m(base)).toFixed(1)} points vs baseline (mean of 3 seeds)`)
 const nt = r.final.nation
 if (nt) { console.log(`\nNational systems at end: capital ${nt.capital}, threat ${nt.security.threat}, readiness ${nt.security.readiness}, confidence ${nt.security.confidence}, rally ${nt.security.rally}, blame ${nt.security.blame}; shocks logged ${nt.shocks.length}`) ; for (const k of nt.shocks.slice(0, 6)) console.log(`  ${k.date} [${k.kind}] ${k.text} (coalition poll then ${k.coalitionPoll}%)`) }
+const c61 = runCareer61Sim(seed, 36)
+console.log(`\nCareer 61 bot (36 months): stage ${c61.stage}, "with you" ${c61.series[0]} → ${c61.series[c61.series.length - 1]}, violations ${c61.violations.length}`)
+r.violations.push(...c61.violations)
 console.log(`\nInvariant violations: ${r.violations.length}`)
 for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
 process.exit(r.violations.length ? 1 : 0)

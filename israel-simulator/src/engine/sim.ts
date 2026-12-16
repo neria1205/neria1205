@@ -1,6 +1,7 @@
 import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
+import { availableActions61, trustOf, withYou } from './career61'
 import { applyAction } from './actions'
 import { botTurn, newBot } from './bot'
 /**
@@ -142,4 +143,36 @@ export function shockExperiment(seed: number, months = 12): ShockResult[] {
     run('זעזוע כלכלי (מיתון)', s => { economicShock(s, 4, 'מיתון עולמי (ניסוי)'); s.economy.inflation = Math.min(25, s.economy.inflation + 3) }),
     run('זעזוע ביטחוני (הסלמה בצפון)', s => { s.nation!.security.readiness = 35; securityShock(s, fixed(), 'north', 30) }),
   ]
+}
+
+/** Phase 61-A: a test bot plays the monthly career loop (backbench MK) and the world must stay consistent. */
+export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' | 'normal' | 'hard' = 'normal') {
+  let s = newDefaultGame(`c61-${seed}`, seed)
+  const party = [...s.parties].filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => a.seats - b.seats)[Math.abs(seed) % 3] ?? s.parties[0]
+  s = applyAction(s, { type: 'CAREER61_START', name: 'שחקן הבוט', opening: 'backbench', background: (['military', 'local', 'media', 'academia', 'business', 'activism', 'law'] as const)[Math.abs(seed) % 7], difficulty, partyId: party.id }).world
+  const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x9e3779b1) >>> 0 }); const series: number[] = []
+  for (let m = 0; m < months; m++) {
+    for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) {
+      if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) }
+      else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') }
+    }
+    const e = s.events.find(x => x.id === s.currentEventId)
+    if (s.phase === 'simulation' && e && e.status === 'pending') s = processDecision(s, { optionId: pilot.pick(e.availableDecisions.filter(d => !d.id.endsWith(CUSTOM_OPTION_SUFFIX))).id }).state
+    if (s.career61 && !s.career?.legacy) {
+      const max = s.career61.actionsMax
+      for (let i = 0; i < max; i++) {
+        const open = availableActions61(s).filter(a => !a.blocked)
+        const target = s.members.filter(x => x.status === 'active' && x.id !== s.career!.personId && trustOf(s, x.id) < 60).sort((a, b) => trustOf(s, b.id) - trustOf(s, a.id))[0]
+        try {
+          if (i === 0 && open.some(a => a.kind === 'background')) s = applyAction(s, { type: 'CAREER61_ACT', act: open.find(a => a.kind === 'background')!.id }).world
+          else if (i === 1 && target) s = applyAction(s, { type: 'CAREER61_ACT', act: 'talk', targetId: target.id }).world
+          else { const c = open.filter(a => a.kind === 'career'); if (c.length) s = applyAction(s, { type: 'CAREER61_ACT', act: pilot.pick(c).id, partyId: s.parties.find(p => p.seats > 0 && p.kind !== 'faction')?.id }).world }
+        } catch { /* a blocked action simply costs nothing */ }
+      }
+    }
+    s = applyAction(s, { type: 'CAREER61_END_MONTH' }).world
+    series.push(withYou(s).count)
+    for (const x of invariantViolations(s, { date: '', seq: 0 })) if (violations.length < 20) violations.push(`${s.currentDate}: ${x}`)
+  }
+  return { final: s, violations, series, stage: s.career?.subStage }
 }

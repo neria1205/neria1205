@@ -65,3 +65,10 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Roster: Real / Fictional / Mixed | רוסטר: אמיתי / דמיוני / מעורב |
 | Advance week | שבוע הבא |
 | Save / Load | שמירה / טעינה |
+| End of month | סיום החודש |
+| Monthly report | דוח חודשי |
+| MKs with you | ח"כים איתך |
+| Public trust | אמון הציבור |
+| Funds | כסף / קופה |
+| Opening (backbench / founder / activist) | פתיחה (ח"כ בתחתית הרשימה / מקימים מפלגה / פעיל/ה) |
+| Background | רקע |

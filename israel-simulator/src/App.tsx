@@ -3,7 +3,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
-import { NAV } from './components/nav'
+import { NAV, NAV61 } from './components/nav'
+import { Hud61 } from './components/Hud61'
 import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
@@ -27,6 +28,9 @@ const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   legislation: lazy(() => import('./pages/Legislation')),
   storylines: lazy(() => import('./pages/Storylines')),
   career: lazy(() => import('./pages/Career')),
+  month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
+  people: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="people" /> }))),
+  news: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="news" /> }))),
   architect: lazy(() => import('./pages/Architect')),
   commands: lazy(() => import('./pages/Commands')),
   settings: lazy(() => import('./pages/SettingsPage')),
@@ -44,9 +48,13 @@ export default function App() {
   const Page = pages[route] ?? pages.overview
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
   const careerOnly = !!game.career && !game.architect?.active
-  const NAVV = NAV.filter(n => !(careerOnly && n.id === 'commands')) // the all-powerful Command Center is hidden during a career (D7)
-  const primary = NAVV.filter(n => n.primary)
-  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav('overview') }} />
+  const c61 = !!game.career61 && !!game.career && !game.architect?.active
+  const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
+  const partyTab = c61 && (game.career!.tier >= 3 || game.parties.some(p => p.leaderId === game.career!.personId) || game.career!.subStage === '2.4' || game.career!.subStage === '2.3')
+  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career', 'commands'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => !(careerOnly && n.id === 'commands'))) // the all-powerful Command Center is hidden during a career (D7)
+  const primary = c61 ? NAV61.filter(n => n.id !== 'parties' || partyTab) : NAVV.filter(n => n.primary)
+  void mk
+  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
@@ -73,21 +81,21 @@ export default function App() {
               {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
             <Btn size="sm" aria-label="מצב ארכיטקט" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'ארכיטקט פעיל' : 'ארכיטקט'}</span></Btn>
-            {game.phase === 'simulation' && !game.architect?.active && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
+            {game.phase === 'simulation' && !game.architect?.active && !c61 && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
               if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
               act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
             }}><span>התקדם תור</span><FastForward size={14} className="rotate-180" /></Btn>}
             <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
-        <TimeControls />
+        {c61 ? <Hud61 /> : <TimeControls />}
         {game.architect?.active && <div className="architect-banner" role="status">🛠 מצב ארכיטקט · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
           </div>
         </main>
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid grid-cols-6 mobile-nav" aria-label="ניווט מהיר">
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
           {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${route === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>

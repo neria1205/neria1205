@@ -4,6 +4,7 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { career61Act, endMonth, startCareer61 } from './career61'
 import { architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
 import { clone } from '../utils/misc'
@@ -16,6 +17,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ARCHITECT_EXIT'), resume: z.boolean() }),
   z.object({ type: z.literal('ARCHITECT_OP'), operation: z.unknown() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_END_MONTH') }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
 export type Action = z.infer<typeof ActionSchema>
@@ -39,6 +43,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'ARCHITECT_EXIT': exitArchitect(w, a.resume); break
     case 'ARCHITECT_OP': architectOp(w, a.operation); break
     case 'CAREER_START': startCareer(w, a.name); break
+    case 'CAREER61_START': startCareer61(w, a); break
+    case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
+    case 'CAREER61_END_MONTH': w = endMonth(w); break
     case 'NATION_ACT': nationAct(w, a.act, a.target); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }

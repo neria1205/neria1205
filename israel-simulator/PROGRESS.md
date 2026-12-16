@@ -1,5 +1,24 @@
 # PROGRESS
 
+## Phase 61-A — Core loop (done)
+**Built**
+- **Monthly career loop** (`src/engine/career61.ts`, `config/career61.json`, actions `CAREER61_START | CAREER61_ACT | CAREER61_END_MONTH`): one "סיום החודש" runs 4 weekly ticks, refills a monthly action budget (3 on normal), adds income, decays earned trust and builds the **Monthly Report** (headlines, polls, votes, reactions, opportunities/threats, stat changes).
+- **Openings:** backbench MK at the bottom of a chosen party's list (default), founder of a new party, long career from activist (the existing staged career). 7 **backgrounds** (different starting stats/funds and a unique monthly action) and 3 **difficulties**.
+- **61 counter:** "ח"כים איתך X / 61" (+ "חסרים N") from per-MK trust; the action "שיחה עם ח"כ" builds trust.
+- **UI:** Home hero with the 120-seat graphic "61 / 120", disclaimer + terms checkbox, "להתחיל קריירה" wizard, secondary entries (המשך, קריירות שמורות, ארכיטקט; weekly challenge / with friends are disabled placeholders for 61-E); always-visible HUD (אמון הציבור, השפעה, כסף, ח"כים איתך, פעולות + "סיום החודש" with unspent-actions warning); bottom tabs החודש שלי / אנשים / כנסת / מפלגה (appears for leaders/ministers) / חדשות + "עוד"; Architect keeps the full navigation.
+- SCHEMA 9 with migration; sim bot for the monthly loop (`runCareer61Sim`, run by `npm run sim`).
+**Files:** `config/career61.json`, `src/engine/{career61,actions,sim,init,validate}.ts`, `src/types/index.ts`, `src/components/{Hud61,nav}.tsx|ts`, `src/pages/{Career61,Home}.tsx`, `src/{App.tsx,store/gameStore.ts}`, `tests/career61.test.ts`, `scripts/phase61a.cjs`, docs (BALANCE, GLOSSARY, DECISIONS D8).
+**Run:** `npm run dev` → Home → "להתחיל קריירה". Tests: `npx vitest run`; `node scripts/phase61a.cjs` (needs `vite preview --port 4173`).
+**Results:** typecheck clean; 163 tests pass; sim 30y seed 42: 0 violations (+36-month career bot); Playwright at 360/393 plays 12 months, Architect still opens.
+**Known issues / incomplete**
+- Elections inside a career are not yet handled (61-D): a bottom-of-list MK may lose the seat at the first election (the counter then shows 0).
+- Only the basic "שיחה" builds trust; meetings with intents/promises are 61-B; bill wizard/vote gathering 61-C.
+- `harshness/forgiveness/aiAggression` difficulty multipliers are stored but not yet applied to events/AI.
+- "מפלגה" tab reuses the existing Parties page; the founder opening has no seats until an election.
+**Next:** 61-B Meetings (awaiting approval).
+
+---
+
 ## Phase 7 — Polish (done)
 **Built**
 - **Time controls** (`TimeControls.tsx`): play/pause (continuous), single turn, "עד האירוע הבא"; **auto-pause** triggers chosen by the player in Settings (decision-needed event, severe/critical or security event, coalition collapse, election opens, offer/threat to the career player); stop reasons are shown in a toast.

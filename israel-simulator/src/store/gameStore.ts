@@ -1,3 +1,4 @@
+import type { Start61 } from '../engine/career61'
 import { loadNarrativeSettings, saveNarrativeSettings } from '../narrative/store'
 import { applyRosterMode, type RosterMode } from '../engine/roster'
 import { applyAction, type Action } from '../engine/actions'
@@ -56,6 +57,7 @@ interface Store {
   renameSave(id: string, name: string): Promise<void>
   startNew(name?: string, kind?: 'gov38' | 'blank'): Promise<void>
   startScenario(o: NewGameOptions): Promise<void>
+  startCareer61(o: Start61): Promise<boolean>
   saveAs(name: string): Promise<void>
   duplicate(id: string): Promise<void>
   exportById(id: string): Promise<string | null>
@@ -185,6 +187,14 @@ export const useGame = create<Store>((set, get) => {
       if (o.turnLength) g.settings.turnLength = o.turnLength
       if (o.autonomy && o.autonomy !== 'auto') for (const p of g.politicians) p.autonomy = o.autonomy
       set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', `נפתח עולם חדש: ${name}`)
+    },
+    async startCareer61(o) {
+      try {
+        const g = newDefaultGame(`קריירה – ${o.name.trim()}`, randomSeed())
+        const w = applyAction(g, { type: 'CAREER61_START', ...o, name: o.name.trim() }).world
+        past = []; future = []; labels = []
+        set({ game: w, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'הקריירה התחילה. בהצלחה!'); return true
+      } catch (e) { fail(e); return false }
     },
     async saveAs(name) {
       try { const g = get().game; const id = `game-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; const copy = await copyGame(g, id, name.trim() || `${g.name} (עותק)`); rememberLast(id); set({ game: copy, saveStatus: 'saved' }); await get().refreshSaves(); get().toast('success', 'נשמר כעולם חדש ונפרד') } catch (e) { fail(e) }

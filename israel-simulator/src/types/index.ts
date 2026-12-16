@@ -368,6 +368,8 @@ export interface GameState {
   log: LogEntry[]
   /** the player's own character in Career mode (absent in pure Architect play) */
   career?: CareerState
+  /** Phase 61-A: monthly career loop wrapped around `career` (absent in Architect / free play) */
+  career61?: Career61State
   /** national systems (Phase 5): security, foreign, electorate, media, local government, advisors, organization */
   nation?: NationState
 }
@@ -391,6 +393,20 @@ export interface CareerState {
   apLeft: number; weeks: number
   history: { date: string; text: string }[]
   legacy?: { date: string; text: string }
+}
+export type Opening61 = 'backbench' | 'founder' | 'activist'
+export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law'
+export type Difficulty61 = 'easy' | 'normal' | 'hard'
+export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats'; title: string; lines: string[] }
+export interface MonthlyReport { month: number; date: string; cards: ReportCard[] }
+export interface Career61State {
+  opening: Opening61; background: Background61; difficulty: Difficulty61
+  /** completed months (0 = the first month is in progress) */
+  month: number; actionsLeft: number; actionsMax: number; funds: number
+  /** explicit trust of other MKs toward the player (0-100); unset = config default */
+  trust: Record<string, number>
+  startDate: string
+  report: MonthlyReport | null; reports: MonthlyReport[]
 }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {

@@ -42,6 +42,11 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.log)) s.log = []
     return s
   },
+  8: s => {
+    // v8 → v9: monthly career loop (Phase 61-A) – optional, absent in older saves
+    if (s.career61 && typeof s.career61 !== 'object') delete s.career61
+    return s
+  },
   7: s => {
     // v7 → v8: national systems (Phase 5) – created lazily by ensureNation; a stale value is dropped
     if (s.nation && typeof s.nation !== 'object') delete s.nation
