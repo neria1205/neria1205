@@ -31,6 +31,12 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.storylines)) s.storylines = []
     return s
   },
+  4: s => {
+    // v4 → v5: bills + committees (committees are created lazily by the parliament engine)
+    if (!Array.isArray(s.bills)) s.bills = []
+    if (!Array.isArray(s.committees)) s.committees = []
+    return s
+  },
 }
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {

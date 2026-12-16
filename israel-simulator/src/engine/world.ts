@@ -5,6 +5,7 @@ import { Rng } from './rng'
 import { grievance, remember, traitsOf } from './memory'
 import { leaveCoalition } from './politics'
 import { partyMembers, setPartyLeader } from './members'
+import { parliamentTick } from './parliament'
 
 /**
  * LIVING WORLD ENGINE. Every turn `worldTick` lets independent actors act on conditions that really exist in the
@@ -122,7 +123,8 @@ function drift(s: GameState, st: Storyline): number {
 export function worldTick(s: GameState, rng: Rng): string[] {
   const out: string[] = []
   if (s.phase !== 'simulation') return out
-  s.storylines ??= []
+  s.storylines ??= []; s.bills ??= []; s.committees ??= []
+  out.push(...parliamentTick(s, rng))
   // 1) grievances: ambitious MKs of coalition parties without posts remember being excluded
   const posts = new Set([s.government.primeMinisterId, ...s.government.ministries.map(m => m.ministerId), ...s.government.extraPositions.map(e => e.holderId)])
   for (const id of s.government.coalitionPartyIds) {

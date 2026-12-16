@@ -99,6 +99,8 @@ export interface Politician {
   source: DataSource
   /** what this actor remembers (only things it could know); drives later behaviour */
   memory?: MemoryEntry[]
+  /** autonomy of independent actions: 'auto' acts on its own (default), 'directed' follows player priorities, 'player' never acts alone, 'off' alias of frozen */
+  autonomy?: 'auto' | 'directed' | 'player' | 'off'
 }
 export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded'; otherId?: string; text: string; weight: number }
 export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base'
@@ -281,6 +283,20 @@ export interface GameSettings {
   difficulty: 'easy' | 'normal' | 'hard'
 }
 
+export type BillTopic = 'economy' | 'security' | 'religion' | 'judiciary' | 'society'
+export type BillStage = 'proposed' | 'committee' | 'final' | 'passed' | 'failed' | 'withdrawn'
+export interface Bill {
+  id: string; title: string; topic: BillTopic; kind: 'government' | 'private'
+  sponsorId: string | null; sponsorPartyId: string | null; committeeId: string | null
+  stage: BillStage; stance: Stance; effects: Effect[]; cost: number // budget impact, % GDP-ish (+ = costs money)
+  filibuster: boolean; delayTurns: number
+  /** 'auto' = the simulation decides votes; 'player' = the player decides the next vote */
+  mode: 'auto' | 'player'
+  votes: { stage: string; date: string; for: number; against: number; abstain: number; passed: boolean }[]
+  history: { date: string; text: string }[]; createdDate: string
+}
+export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
+
 export interface GameState {
   schemaVersion: number
   id: string
@@ -319,6 +335,9 @@ export interface GameState {
   intl: Record<string, IntlActor>
   /** persistent political narratives (living-world engine) */
   storylines: Storyline[]
+  /** legislation + committees (parliament engine) */
+  bills: Bill[]
+  committees: Committee[]
 }
 
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }

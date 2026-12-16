@@ -48,7 +48,7 @@ describe('living world', () => {
     expect(() => intervene(s, st.id, 'mediate')).toThrow()
   })
   it('old (v3) saves migrate with empty storylines', () => {
-    const s = clone(newDefaultGame('o')) as unknown as Record<string, unknown>; s.schemaVersion = 3; delete s.storylines
+    const s = clone(newDefaultGame('o')) as unknown as Record<string, unknown>; s.schemaVersion = 3; delete s.storylines; delete s.bills; delete s.committees
     expect(validateState(s).storylines).toEqual([])
   })
 })

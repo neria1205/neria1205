@@ -4,7 +4,7 @@ const URL = process.env.URL || 'http://127.0.0.1:4173/'
 const SHOTS = process.env.SHOTS || '/tmp/mobile-shots'; require('fs').mkdirSync(SHOTS, { recursive: true })
 const MODES = ['blank', 'gov38']
 const SIZES = [[360, 800], [384, 854], [393, 873], [412, 915], [440, 956], [1360, 900]]
-const PAGES = ['overview', 'knesset', 'parties', 'government', 'politics', 'coalition', 'elections', 'settings', 'opposition', 'media', 'economy', 'security', 'history', 'commands', 'politicians', 'storylines']
+const PAGES = ['overview', 'knesset', 'parties', 'government', 'politics', 'coalition', 'elections', 'settings', 'opposition', 'media', 'economy', 'security', 'history', 'commands', 'politicians', 'storylines', 'legislation']
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++ }
 ;(async () => {
   const browser = await chromium.launch()

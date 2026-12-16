@@ -1,4 +1,4 @@
-import { BookOpen, BarChart3, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Scale, Settings, Shield, Swords, Users, Vote, Zap } from 'lucide-react'
+import { BookOpen, ScrollText, BarChart3, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Scale, Settings, Shield, Swords, Users, Vote, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 export interface NavItem { id: string; label: string; icon: ComponentType<{ size?: number }>; primary?: boolean }
@@ -8,6 +8,7 @@ export const NAV: NavItem[] = [
   { id: 'parties', label: 'מפלגות', icon: Flag, primary: true },
   { id: 'government', label: 'ממשלה', icon: Gavel, primary: true },
   { id: 'politics', label: 'פוליטיקה', icon: Zap, primary: true },
+  { id: 'legislation', label: 'חקיקה וועדות', icon: ScrollText },
   { id: 'storylines', label: 'עלילות', icon: BookOpen },
   { id: 'elections', label: 'בחירות', icon: Vote },
   { id: 'coalition', label: 'קואליציה', icon: Scale },
