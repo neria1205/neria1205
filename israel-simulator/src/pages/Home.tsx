@@ -1,0 +1,102 @@
+import { useRef, useState } from 'react'
+import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil } from 'lucide-react'
+import { useGame, type NewGameOptions } from '../store/gameStore'
+import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
+import { formatDate } from '../utils/misc'
+import { majorityInfo } from '../engine/coalition'
+import { go } from '../utils/useRoute'
+
+const SCENARIOS: { id: NewGameOptions['scenario']; title: string; desc: string }[] = [
+  { id: 'gov38', title: 'הממשלה ה-38', desc: 'התחלה מהירה: ממשלה פעילה לפי המצב ב-2026, כולל כל התיקים והסיעות.' },
+  { id: 'blank', title: 'בחירות ריקות', desc: 'כנסת ה-26 לפני הרכבת ממשלה: מגדירים תוצאות, מרכיבים קואליציה ומתחילים.' },
+  { id: 'unity', title: 'ממשלת אחדות לאומית', desc: 'ממשלה רחבה סביב המרכז, כנקודת פתיחה לתסריטי אחדות.' },
+]
+const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' })
+
+export default function Home({ onEnter }: { onEnter: () => void }) {
+  const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow, saveStatus, lastSavedAt } = useGame()
+  const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
+  const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
+  const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto' })
+  const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
+  const pm = g.politicians.find(p => p.id === g.government.primeMinisterId)
+  const mi = majorityInfo(g); const co = g.government.coalitionPartyIds.map(id => g.parties.find(p => p.id === id)?.shortName).filter(Boolean)
+  const situation = g.phase === 'simulation' ? `${mi.minority ? 'ממשלת מיעוט' : 'ממשלה עם רוב'} · ${mi.paper} מנדטים${g.storylines.some(s => s.status === 'active') ? ` · ${g.storylines.filter(s => s.status === 'active').length} עלילות פעילות` : ''}` : { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הרכבת ממשלה', simulation: '' }[g.phase]
+  const worlds = saves.filter(s => s.kind !== 'backup'); const backups = saves.filter(s => s.kind === 'backup')
+  const download = async (id: string, name: string) => { const t = await exportById(id); if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `israel-sim-${name.replace(/\s+/g, '-')}.json`; a.click(); URL.revokeObjectURL(a.href) }
+  const enter = (fn?: () => void | Promise<unknown>) => async () => { await fn?.(); onEnter() }
+  return (
+    <div className="h-full overflow-y-auto" style={{ background: 'radial-gradient(1200px 600px at 80% -10%, #1b2c4a 0%, #0b1220 55%, #070b14 100%)' }}>
+      <div className="max-w-3xl mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] grid gap-4">
+        <header className="pt-4">
+          <div className="text-[11px] tracking-[.25em] text-[#d6b25e] font-bold">THE POLITICAL SIMULATOR</div>
+          <h1 className="text-3xl sm:text-4xl font-black mt-1">ישראל</h1>
+          <p className="text-tx2 text-sm mt-1">סימולטור פוליטי חי: אתם האדריכלים, והעולם מגיב.</p>
+        </header>
+
+        <section className="card p-4 border-[#d6b25e]/40 grid gap-3" aria-label="המשך משחק">
+          <div className="flex items-start justify-between gap-2 flex-wrap"><div><div className="text-xs text-tx2">המשך משחק</div><h2 className="text-xl font-extrabold leading-tight">{g.name}</h2></div>
+            <Badge tone={saveStatus === 'saved' ? 'ok' : saveStatus === 'error' ? 'bad' : 'warn'}>{{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים', error: 'שגיאת שמירה' }[saveStatus]}</Badge></div>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+            <div><dt className="text-[11px] text-tx2">תרחיש</dt><dd className="font-semibold">{g.scenario ?? '—'}</dd></div>
+            <div><dt className="text-[11px] text-tx2">תאריך במשחק</dt><dd className="font-semibold">{formatDate(g.currentDate)}</dd></div>
+            <div><dt className="text-[11px] text-tx2">ראש הממשלה</dt><dd className="font-semibold">{pm?.name ?? 'טרם נבחר'}</dd></div>
+            <div><dt className="text-[11px] text-tx2">שמירה אחרונה</dt><dd className="font-semibold">{lastSavedAt ? fmt(lastSavedAt) : saves.find(s => s.id === g.id) ? fmt(saves.find(s => s.id === g.id)!.updatedAt) : '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-[11px] text-tx2">הממשלה</dt><dd className="font-semibold">{co.length ? co.join(' · ') : '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-[11px] text-tx2">מצב פוליטי</dt><dd className="font-semibold">{situation}</dd></div>
+          </dl>
+          <button className="btn btn-primary w-full min-h-[56px] text-lg font-extrabold" onClick={onEnter}><Play size={20} />המשך משחק</button>
+        </section>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Btn className="min-h-[52px]" onClick={() => setNewOpen(true)}><Plus size={18} />משחק חדש</Btn>
+          <Btn className="min-h-[52px]" onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}><FolderOpen size={18} />טעינת משחק</Btn>
+          <Btn className="min-h-[52px]" onClick={() => { onEnter(); go('settings') }}><Settings size={18} />הגדרות ושמירה</Btn>
+          <Btn className="min-h-[52px]" onClick={() => setInfo(true)}><Info size={18} />מידע על המשחק</Btn>
+        </div>
+
+        <div ref={list} className="grid gap-2 scroll-mt-4">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-bold">עולמות שמורים ({worlds.length})</h2>
+            <div className="flex gap-2"><Btn size="sm" onClick={() => file.current?.click()}><Upload size={14} />ייבוא</Btn><Btn size="sm" onClick={() => void saveNow()}>שמור עכשיו</Btn></div>
+            <input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="בחירת קובץ שמירה" onChange={async e => { const f = e.target.files?.[0]; if (f) { if (await importJson(await f.text())) onEnter() } if (file.current) file.current.value = '' }} /></div>
+          {worlds.length === 0 && <Card><Empty>אין עדיין שמירות. המשחק הנוכחי יישמר אוטומטית.</Empty></Card>}
+          {worlds.map(s => (
+            <article key={s.id} className={`card p-3 grid gap-2 ${s.id === g.id ? 'border-accent/60' : ''}`}>
+              <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-bold truncate">{s.name}</h3><div className="text-[11px] text-tx2">{s.scenario ?? '—'} · {s.date} · תור {s.turn}</div></div>{s.id === g.id ? <Badge tone="ok">פעיל</Badge> : <Badge tone="mute">שמור</Badge>}</div>
+              <div className="text-xs text-tx2">ראש הממשלה: <b className="text-tx">{s.pm ?? '—'}</b>{s.government ? <> · {s.government}</> : null}</div>
+              <div className="text-[11px] text-tx2">נשמר: {fmt(s.updatedAt)}</div>
+              <div className="flex flex-wrap gap-1.5">
+                <Btn size="sm" variant="primary" onClick={enter(() => s.id === g.id ? undefined : loadSave(s.id))}>{s.id === g.id ? 'המשך' : 'טעינה'}</Btn>
+                <Btn size="sm" aria-label="שכפול" onClick={() => void duplicate(s.id)}><Copy size={13} />שכפול</Btn>
+                <Btn size="sm" aria-label="שינוי שם" onClick={() => setRen({ id: s.id, name: s.name })}><Pencil size={13} />שם</Btn>
+                <Btn size="sm" aria-label="ייצוא" onClick={() => void download(s.id, s.name)}><Download size={13} /></Btn>
+                <Btn size="sm" variant="danger" aria-label="מחיקה" onClick={() => setDel(s.id)}><Trash2 size={13} /></Btn></div>
+            </article>))}
+          {backups.length > 0 && <div><Btn size="sm" onClick={() => setShowBackups(v => !v)}>{showBackups ? 'הסתר' : 'הצג'} גיבויים ({backups.length})</Btn>
+            {showBackups && <ul className="mt-2 grid gap-1.5">{backups.map(s => <li key={s.id} className="card p-2 flex items-center gap-2 text-xs"><span className="flex-1 min-w-0 truncate">{s.name}<br /><span className="text-tx2">{s.date} · {fmt(s.updatedAt)}</span></span><Btn size="sm" onClick={enter(() => loadSave(s.id))}>שחזור</Btn><Btn size="sm" variant="danger" aria-label="מחיקת גיבוי" onClick={() => void removeSave(s.id)}><Trash2 size={13} /></Btn></li>)}</ul>}</div>}
+        </div>
+      </div>
+
+      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="עולם חדש" full>
+        <div className="grid gap-3 text-sm">
+          <Field label="שם העולם"><input className="input" placeholder="לדוגמה: ישראל נשיאותית" value={nf.name} onChange={e => setNf({ ...nf, name: e.target.value })} /></Field>
+          <div className="grid gap-2" role="radiogroup" aria-label="תרחיש">{SCENARIOS.map(s => <button key={s.id} role="radio" aria-checked={nf.scenario === s.id} onClick={() => setNf({ ...nf, scenario: s.id })} className={`text-start card p-3 ${nf.scenario === s.id ? 'border-accent' : ''}`}><b>{s.title}</b><div className="text-xs text-tx2 mt-0.5">{s.desc}</div></button>)}</div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="תאריך התחלה (אופציונלי)"><input type="date" className="input" value={nf.startDate} onChange={e => setNf({ ...nf, startDate: e.target.value })} /></Field>
+            <Field label="רמת קושי"><select className="input" value={nf.difficulty} onChange={e => setNf({ ...nf, difficulty: e.target.value as NewGameOptions['difficulty'] })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>
+            <Field label="אורך תור"><select className="input" value={nf.turnLength} onChange={e => setNf({ ...nf, turnLength: e.target.value as NewGameOptions['turnLength'] })}><option value="week">שבוע</option><option value="month">חודש</option><option value="quarter">רבעון</option><option value="halfyear">חצי שנה</option></select></Field>
+            <Field label="אוטונומיית דמויות" hint="אוטונומי: הדמויות פועלות לבד. מכוון: לפי הנחיותיכם. בשליטתכם: לא פועלות לבד."><select className="input" value={nf.autonomy} onChange={e => setNf({ ...nf, autonomy: e.target.value as NewGameOptions['autonomy'] })}><option value="auto">אוטונומי</option><option value="directed">מכוון</option><option value="player">בשליטת השחקן</option></select></Field></div>
+          <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2"><Btn onClick={() => setNewOpen(false)}>ביטול</Btn><Btn variant="primary" onClick={async () => { await saveNow(); setNewOpen(false); await startScenario({ ...nf, startDate: nf.startDate || undefined }); onEnter() }}>התחל עולם חדש</Btn></div>
+          <p className="text-[11px] text-tx2">העולם הנוכחי נשמר ונשאר ברשימה. כל עולם עצמאי לחלוטין.</p>
+        </div>
+      </Modal>
+      <Modal open={!!ren} onClose={() => setRen(null)} title="שינוי שם">
+        {ren && <div className="grid gap-3"><input aria-label="שם חדש" className="input" value={ren.name} onChange={e => setRen({ ...ren, name: e.target.value })} /><div className="flex gap-2 justify-end"><Btn onClick={() => setRen(null)}>ביטול</Btn><Btn variant="primary" onClick={() => { if (ren.name.trim()) void renameSave(ren.id, ren.name.trim()); setRen(null) }}>שמור</Btn></div></div>}
+      </Modal>
+      <Modal open={info} onClose={() => setInfo(false)} title="מידע על המשחק">
+        <div className="text-sm space-y-2 text-tx2"><p>סימולטור פוליטי ישראלי מבוסס עברית (RTL) עם מנוע דטרמיניסטי מקומי: כנסת של 120 חברים, מפלגות, קואליציה, חקיקה ועדות, עלילות ועולם חי.</p><p>נתוני הפתיחה הם הנחות משחק והאירועים בדיוניים; אין להתייחס אליהם כעובדות.</p><p>השמירה נעשית במכשיר שלכם (IndexedDB) ללא שרת. אפשר לייצא ולייבא קבצי JSON.</p></div>
+      </Modal>
+      <Confirm open={!!del} danger yes="מחיקה" text="למחוק את העולם השמור לצמיתות? לא ניתן לשחזר." onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
+    </div>
+  )
+}

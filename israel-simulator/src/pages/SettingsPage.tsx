@@ -4,10 +4,13 @@ import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle } from '../components/ui'
 import { connectedProvider } from '../engine/narrative'
 import type { GameSettings } from '../types'
+import { getAutosave, setAutosave, type AutosaveConfig } from '../store/persistence'
 
 export default function SettingsPage() {
   const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
   const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [newOk, setNewOk] = useState(false)
+  const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
+  const { saveAs } = useGame(); const [sa, setSa] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<GameSettings>) => mutate(s => { Object.assign(s.settings, patch) }, { silent: true })
   const download = () => { const blob = new Blob([exportJson()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `israel-sim-${g.name.replace(/\s+/g, '-')}-${g.currentDate}.json`; a.click(); URL.revokeObjectURL(a.href); toast('success', 'הקובץ יוצא') }
@@ -29,6 +32,16 @@ export default function SettingsPage() {
         <label className="flex gap-2 text-sm mt-3"><input type="checkbox" checked={g.settings.omnipotent} onChange={e => set({ omnipotent: e.target.checked })} />מצב כל-יכול (עקיפת כללים רגילים)</label>
         <label className="flex gap-2 text-sm mt-1"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => set({ simulateOverrides: e.target.checked })} />דמה השלכות של פקודות כל-יכול</label>
       </Card>
+      <Card title="שמירה אוטומטית וגיבויים">
+        <div className="grid gap-2 text-sm">
+          <label className="flex gap-2"><input type="checkbox" checked={as.enabled} onChange={e => upd({ enabled: e.target.checked })} />שמירה אוטומטית פעילה</label>
+          <Field label="תדירות (השהיה אחרי שינוי)"><select className="input" value={as.delayMs} onChange={e => upd({ delayMs: +e.target.value })}><option value={500}>מיידית (חצי שנייה)</option><option value={5000}>5 שניות</option><option value={30000}>30 שניות</option><option value={120000}>2 דקות</option></select></Field>
+          <Field label="מספר גיבויים אוטומטיים מתגלגלים"><select className="input" value={as.backups} onChange={e => upd({ backups: +e.target.value })}><option value={0}>ללא</option><option value={1}>1</option><option value={3}>3</option><option value={5}>5</option><option value={10}>10</option></select></Field>
+          <label className="flex gap-2"><input type="checkbox" checked={as.beforeElection} onChange={e => upd({ beforeElection: e.target.checked })} />גיבוי לפני בחירות</label>
+          <label className="flex gap-2"><input type="checkbox" checked={as.beforeMajorEvent} onChange={e => upd({ beforeMajorEvent: e.target.checked })} />גיבוי לפני אירוע מרכזי</label>
+          <label className="flex gap-2"><input type="checkbox" checked={as.beforeIntervention} onChange={e => upd({ beforeIntervention: e.target.checked })} />גיבוי לפני התערבות כל-יכול גדולה</label>
+          <div className="flex gap-2 items-end"><Field label="שמירה בשם חדש (עולם נפרד)"><input className="input" value={sa} onChange={e => setSa(e.target.value)} placeholder="שם לעולם החדש" /></Field><Btn onClick={() => { void saveAs(sa); setSa('') }}>שמור בשם</Btn></div>
+        </div></Card>
       <Card title="שמירות שמורות" className="lg:col-span-2">
         {saves.length === 0 ? <Empty>אין שמירות.</Empty> : <ul className="divide-y divide-line">{saves.map(s => (
           <li key={s.id} className="py-2 flex flex-wrap items-center gap-2 text-sm"><b className="flex-1 min-w-32">{s.name}</b>{s.id === g.id && <Badge tone="ok">פעיל</Badge>}<span className="text-tx2 text-xs">{s.date} · תור {s.turn} · {new Date(s.updatedAt).toLocaleString('he-IL')}</span>

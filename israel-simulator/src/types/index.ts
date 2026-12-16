@@ -333,6 +333,8 @@ export interface GameState {
   /** latest government composition analysis + reaction readouts (derived, may be stale until recomputed) */
   govProfile: GovProfile | null
   intl: Record<string, IntlActor>
+  /** scenario label shown on the home screen */
+  scenario?: string
   /** persistent political narratives (living-world engine) */
   storylines: Storyline[]
   /** legislation + committees (parliament engine) */
@@ -367,7 +369,10 @@ export interface FormationReport {
   assessment: string
 }
 
-export interface SaveMeta { id: string; name: string; updatedAt: string; date: string; turn: number; phase: Phase }
+export interface SaveMeta {
+  id: string; name: string; updatedAt: string; date: string; turn: number; phase: Phase
+  scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup'
+}
 export interface SaveFile { format: 'israel-sim-save'; schemaVersion: number; exportedAt: string; state: GameState }
 
 export class GameError extends Error {

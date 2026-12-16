@@ -5,6 +5,7 @@ import { NAV } from './components/nav'
 import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
+import Home from './pages/Home'
 
 const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   overview: lazy(() => import('./pages/Overview')),
@@ -31,11 +32,14 @@ export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
+  // the home screen opens on launch (unless the URL deep-links to a page)
+  const [launched, setLaunched] = useState(() => location.hash.replace(/^#\/?/, '') !== '')
   useEffect(() => { void init() }, [init])
   const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
   const Page = pages[route] ?? pages.overview
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
   const primary = NAV.filter(n => n.primary)
+  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav('overview') }} />
   return (
     <div className="h-full flex flex-col lg:flex-row" dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
@@ -49,7 +53,7 @@ export default function App() {
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="flex items-center gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 pt-[max(.5rem,env(safe-area-inset-top))]">
-          <div className="lg:hidden font-extrabold text-accent">ישראל</div>
+          <button className="lg:hidden font-extrabold text-accent" onClick={() => nav('home')} aria-label="מסך הבית">ישראל</button>
           <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate max-w-[7rem] sm:max-w-none">{pm?.name ?? 'טרם נבחר'}</b></div>
           <div className="text-tx2 hidden md:block">·</div>
           <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>

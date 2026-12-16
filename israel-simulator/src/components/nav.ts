@@ -1,8 +1,9 @@
-import { BookOpen, ScrollText, BarChart3, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Scale, Settings, Shield, Swords, Users, Vote, Zap } from 'lucide-react'
+import { House, BookOpen, ScrollText, BarChart3, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Scale, Settings, Shield, Swords, Users, Vote, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 export interface NavItem { id: string; label: string; icon: ComponentType<{ size?: number }>; primary?: boolean }
 export const NAV: NavItem[] = [
+  { id: 'home', label: 'מסך הבית', icon: House },
   { id: 'overview', label: 'סקירה', icon: Landmark, primary: true },
   { id: 'knesset', label: 'כנסת', icon: Building2, primary: true },
   { id: 'parties', label: 'מפלגות', icon: Flag, primary: true },

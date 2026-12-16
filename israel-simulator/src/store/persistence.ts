@@ -18,16 +18,30 @@ const tx = <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
     t.oncomplete = () => { db.close(); res(req.result) }; t.onerror = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים נכשלה.')) }; t.onabort = () => { db.close(); rej(t.error ?? new Error('הפעולה בוטלה.')) }
   }))
 
-interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState }
+interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; kind?: 'save' | 'backup' }
+
+/** Home-screen summary of a world (kept on the row so the list never has to load full states). */
+export function summarize(state: GameState): Pick<Row, 'scenario' | 'pm' | 'government'> {
+  const pm = state.politicians.find(p => p.id === state.government.primeMinisterId)?.name
+  const co = state.government.coalitionPartyIds.map(id => state.parties.find(p => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p)
+  const seats = co.reduce((t, p) => t + p.seats, 0)
+  return { scenario: state.scenario ?? (state.phase === 'simulation' ? 'משחק מותאם' : 'בחירות'), pm, government: state.phase === 'simulation' && co.length ? `${co.map(p => p.shortName).join(' · ')} (${seats})` : undefined }
+}
+const isBackupId = (id: string) => id.includes('-backup-') || id.includes('-auto-')
+
+export interface AutosaveConfig { enabled: boolean; delayMs: number; backups: number; beforeElection: boolean; beforeMajorEvent: boolean; beforeIntervention: boolean }
+export const DEFAULT_AUTOSAVE: AutosaveConfig = { enabled: true, delayMs: 500, backups: 3, beforeElection: true, beforeMajorEvent: true, beforeIntervention: true }
+export const getAutosave = (): AutosaveConfig => { try { return { ...DEFAULT_AUTOSAVE, ...JSON.parse(localStorage.getItem('israel-sim:autosave') ?? '{}') } } catch { return DEFAULT_AUTOSAVE } }
+export const setAutosave = (c: AutosaveConfig) => { try { localStorage.setItem('israel-sim:autosave', JSON.stringify(c)) } catch { /* ignore */ } }
 
 export async function saveGame(state: GameState, name?: string): Promise<void> {
   validateState(JSON.parse(JSON.stringify(state)))  // never persist corrupt state
-  const row: Row = { id: state.id, name: name ?? state.name, updatedAt: new Date().toISOString(), date: state.currentDate, turn: state.currentTurn, phase: state.phase, state: { ...state, name: name ?? state.name } }
+  const row: Row = { id: state.id, name: name ?? state.name, updatedAt: new Date().toISOString(), date: state.currentDate, turn: state.currentTurn, phase: state.phase, state: { ...state, name: name ?? state.name }, ...summarize(state), kind: 'save' }
   await tx('readwrite', s => s.put(row))
 }
 export async function listSaves(): Promise<SaveMeta[]> {
   const rows = await tx<Row[]>('readonly', s => s.getAll())
-  return rows.map(({ id, name, updatedAt, date, turn, phase }) => ({ id, name, updatedAt, date, turn, phase })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return rows.map(({ id, name, updatedAt, date, turn, phase, scenario, pm, government, state }) => ({ id, name, updatedAt, date, turn, phase, ...(pm || scenario ? { scenario, pm, government } : summarize(state)), kind: isBackupId(id) ? 'backup' as const : 'save' as const })).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 export async function loadGame(id: string): Promise<GameState> {
   const row = await tx<Row | undefined>('readonly', s => s.get(id))
@@ -49,3 +63,14 @@ export async function renameGame(id: string, name: string): Promise<void> {
 const LAST = 'israel-sim:last'
 export const rememberLast = (id: string) => { try { localStorage.setItem(LAST, id) } catch { /* ignore */ } }
 export const lastId = (): string | null => { try { return localStorage.getItem(LAST) } catch { return null } }
+
+/** Copy a world into a NEW independent slot (fresh id): used by duplicate, save-as, import-collision and backups. */
+export async function copyGame(state: GameState, id: string, name: string): Promise<GameState> {
+  const copy: GameState = JSON.parse(JSON.stringify({ ...state, id, name }))
+  const row: Row = { id, name, updatedAt: new Date().toISOString(), date: copy.currentDate, turn: copy.currentTurn, phase: copy.phase, state: copy, ...summarize(copy), kind: isBackupId(id) ? 'backup' : 'save' }
+  await tx('readwrite', s => s.put(row)); return copy
+}
+export async function rawState(id: string): Promise<GameState> { return loadGame(id) }
+export async function saveExists(id: string): Promise<boolean> { return !!(await tx<Row | undefined>('readonly', s => s.get(id))) }
+/** Ask the browser not to evict our data under storage pressure. */
+export async function requestPersistence(): Promise<boolean> { try { return (await navigator.storage?.persist?.()) ?? false } catch { return false } }

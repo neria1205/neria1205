@@ -130,6 +130,6 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
 /** Default new game: the 38th government is formed and the simulation is running (can be cleared and re-arranged). */
 export function newDefaultGame(name = 'משחק חדש', seed?: number): GameState {
   const s = newGame(name, seed)
-  applyGovernment38(s); confirmGovernment(s)
+  applyGovernment38(s); confirmGovernment(s); s.scenario = 'הממשלה ה-38'
   return s
 }

@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const page = await ctx.newPage(); const errs = []
     page.on('pageerror', e => errs.push(String(e)))
     await page.addInitScript(m => { if (m === 'blank') localStorage.setItem('israel-start', 'blank') }, mode)
-    await page.goto(URL); await page.waitForSelector('text=מרכז הפיקוד')
+    await page.goto(URL + '#/overview'); await page.waitForSelector('text=מרכז הפיקוד')
     for (const p of PAGES) {
       await page.evaluate(r => { location.hash = '#/' + r }, p); await page.waitForTimeout(250)
       const over = await page.evaluate(() => { let bad = ''; const W = document.documentElement.clientWidth
