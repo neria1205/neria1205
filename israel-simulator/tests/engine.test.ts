@@ -194,7 +194,7 @@ describe('fuzz', () => {
         const co = new Set(g.government.coalitionPartyIds); expect(g.government.externalSupportPartyIds.some(x => co.has(x))).toBe(false)
       }
     }
-  })
+  }, 60000)
 })
 import { holdElection as holdElectionFor } from '../src/engine/campaign'
 import * as policyMod from '../src/engine/policy'

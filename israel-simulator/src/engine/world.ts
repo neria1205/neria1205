@@ -168,6 +168,8 @@ export function worldTick(s: GameState, rng: Rng): string[] {
     if (angry && rng.chance(0.35)) {
       const lead = p.leaderId ?? undefined
       if (lead && !allows(s, lead, 'storylines')) continue
+      const reps = s.politicians.filter(x => x.partyId === p.id)
+      if (reps.length && !reps.some(x => allows(s, x.id, 'storylines'))) continue // nobody in the party may act on their own
       startStoryline(s, 'coalition_ultimatum', { title: `אולטימטום של ${p.hebrewName}`, background: `שביעות הרצון של ${p.hebrewName} נמוכה (${Math.round(p.satisfaction)}).`, trigger: `${p.hebrewName} דורשת התחשבות בהסכמים ובתיקים`, involved: lead ? [lead] : [], partyIds: [p.id], pressure: 30 + (50 - p.satisfaction) * 0.5 })
       out.push(`${p.hebrewName} פתחה באולטימטום.`); if (active(s).length >= 3) return out
     }
