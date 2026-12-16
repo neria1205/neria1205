@@ -84,11 +84,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export function Modal({ open, onClose, title, children, wide, full }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean; full?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  // keep the latest onClose without re-running the focus effect (an inline onClose would otherwise steal focus on every keystroke)
+  const closeRef = useRef(onClose); closeRef.current = onClose
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') closeRef.current()
       if (e.key === 'Tab' && ref.current) {
         const f = ref.current.querySelectorAll<HTMLElement>('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')
         if (!f.length) return
@@ -97,9 +99,9 @@ export function Modal({ open, onClose, title, children, wide, full }: { open: bo
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
       }
     }
-    document.addEventListener('keydown', key); ref.current?.querySelector<HTMLElement>('button,input,select,textarea')?.focus()
+    document.addEventListener('keydown', key); ref.current?.querySelector<HTMLElement>('input,select,textarea,button')?.focus()
     return () => { document.removeEventListener('keydown', key); prev?.focus() }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
