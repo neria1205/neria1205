@@ -1,3 +1,4 @@
+import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
 import { applyAction } from './actions'
@@ -19,7 +20,7 @@ import { Rng } from './rng'
 import { logEvent } from './log'
 import { CUSTOM_OPTION_SUFFIX } from './eventgen'
 
-export interface SimOptions { years: number; seed: number; /** run the test bot player (career) */ bot?: boolean }
+export interface SimOptions { years: number; seed: number; /** run the test bot player (career) */ bot?: boolean; roster?: RosterMode }
 export interface SimSummary {
   seed: number; years: number; weeks: number
   governments: { from: string; pm: string; coalitionSeats: number; parties: string[] }[]
@@ -77,6 +78,7 @@ export function invariantViolations(s: GameState, prev?: { date: string; seq: nu
 
 export function runSim(o: SimOptions): SimSummary {
   let s = newDefaultGame(`sim-${o.seed}`, o.seed)
+  if (o.roster) applyRosterMode(s, o.roster)
   s.settings.turnLength = 'week'
   const bot = o.bot ? newBot(o.seed) : null
   const stages: { date: string; stage: string }[] = []; let firstPm: string | undefined

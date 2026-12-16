@@ -1,3 +1,4 @@
+import { ROSTER_LABEL, type RosterMode } from '../engine/roster'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useRef, useState } from 'react'
 import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil } from 'lucide-react'
@@ -18,7 +19,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow, saveStatus, lastSavedAt } = useGame()
   const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
-  const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto' })
+  const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real' })
   const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
   const pm = g.politicians.find(p => p.id === g.government.primeMinisterId)
   const mi = majorityInfo(g); const co = g.government.coalitionPartyIds.map(id => g.parties.find(p => p.id === id)?.shortName).filter(Boolean)
@@ -82,6 +83,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
         <div className="grid gap-3 text-sm">
           <Field label="שם העולם"><input className="input" placeholder="לדוגמה: ישראל נשיאותית" value={nf.name} onChange={e => setNf({ ...nf, name: e.target.value })} /></Field>
           <div className="grid gap-2" role="radiogroup" aria-label="תרחיש">{SCENARIOS.map(s => <button key={s.id} role="radio" aria-checked={nf.scenario === s.id} onClick={() => setNf({ ...nf, scenario: s.id })} className={`text-start card p-3 ${nf.scenario === s.id ? 'border-accent' : ''}`}><b>{s.title}</b><div className="text-xs text-tx2 mt-0.5">{s.desc}</div></button>)}</div>
+          <Field label="מצב דמויות" hint="אמיתי: חברי הכנסת הנוכחית (נתונים מאומתים). בדיוני: כל הדמויות והמפלגות נוצרות. מעורב: מתחיל אמיתי ומתחלף בהדרגה."><select aria-label="מצב דמויות" className="input" value={nf.rosterMode} onChange={e => setNf({ ...nf, rosterMode: e.target.value as RosterMode })}>{(Object.keys(ROSTER_LABEL) as RosterMode[]).map(k => <option key={k} value={k}>{ROSTER_LABEL[k]}</option>)}</select></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="תאריך התחלה (אופציונלי)"><input type="date" className="input" value={nf.startDate} onChange={e => setNf({ ...nf, startDate: e.target.value })} /></Field>
             <Field label="רמת קושי"><select className="input" value={nf.difficulty} onChange={e => setNf({ ...nf, difficulty: e.target.value as NewGameOptions['difficulty'] })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>

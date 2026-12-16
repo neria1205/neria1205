@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, PenLine, Scale, Shield, Sparkles } from 'lucide-react'
 import { useGame } from '../store/gameStore'
+import { NarrativeText } from './NarrativeText'
+import { eventContext } from '../narrative'
 import { Badge, Btn, Card, PartyChip, SevBadge } from './ui'
 import { CATEGORY_LABEL } from '../data/world'
 import { formatDate } from '../utils/misc'
@@ -21,6 +23,7 @@ export function EventHeader({ ev }: { ev: GameEvent }) {
       <h2 className="text-xl font-extrabold">{ev.title}</h2>
       <p className="text-sm leading-relaxed"><b>רקע: </b>{ev.background}</p>
       <p className="text-sm leading-relaxed"><b>התפתחות: </b>{ev.development}</p>
+      <NarrativeText kind="eventDescription" label="סיפור" ctx={eventContext(game, ev)} />
       <div className="grid sm:grid-cols-2 gap-2 text-sm">
         <p><b>אינטרסים פוליטיים: </b><span className="text-tx2">{ev.interests}</span></p>
         <p><b>השלכות ציבוריות: </b><span className="text-tx2">{ev.publicImplications}</span></p></div>

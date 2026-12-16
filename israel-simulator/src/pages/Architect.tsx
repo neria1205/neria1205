@@ -45,6 +45,8 @@ const DIRECT: { group: string; ops: OpDef[] }[] = [
     { op: 'createCharacter', label: 'צור דמות', fields: [{ k: 'name', label: 'שם', t: 'text' }, { k: 'partyId', label: 'מפלגה', t: 'party', opt: true }, { k: 'ambitions', label: 'שאיפה', t: 'text', opt: true }] },
     { op: 'editCharacter', label: 'ערוך דמות', fields: [{ k: 'personId', label: 'דמות', t: 'person' }, { k: 'loyalty', label: 'נאמנות', t: 'num', opt: true }, { k: 'popularity', label: 'פופולריות', t: 'num', opt: true }, { k: 'influence', label: 'השפעה', t: 'num', opt: true }, { k: 'leadership', label: 'מנהיגות', t: 'num', opt: true }, { k: 'ambitions', label: 'שאיפה', t: 'text', opt: true }, { k: 'name', label: 'שם חדש', t: 'text', opt: true }] },
     { op: 'moveCharacter', label: 'העבר דמות בין מפלגות', fields: [{ k: 'personId', label: 'דמות', t: 'person' }, { k: 'partyId', label: 'מפלגה', t: 'party' }] },
+    { op: 'fictionalize', label: 'הפוך דמות אמיתית לבדיונית', fields: [{ k: 'personId', label: 'דמות', t: 'person' }, { k: 'name', label: 'שם חדש (ריק = מחולל)', t: 'text', opt: true }] },
+    { op: 'generateCharacter', label: 'מחולל דמויות: ח״כ חדש במפלגה', fields: [{ k: 'partyId', label: 'מפלגה', t: 'party' }] },
     { op: 'removeCharacter', label: 'הסר דמות', fields: [{ k: 'personId', label: 'דמות', t: 'person' }] },
     { op: 'setRelationship', label: 'קבע יחסים', fields: [{ k: 'a', label: 'דמות א', t: 'person' }, { k: 'b', label: 'דמות ב', t: 'person' }, { k: 'value', label: 'יחסים −100..100', t: 'num' }] },
   ] },

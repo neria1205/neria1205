@@ -5,6 +5,7 @@ import { clamp, round1 } from '../utils/misc'
 import { logEvent } from './log'
 import * as omni from './omni'
 import { createPolitician, dismissMinister, createMinistry, renameMinistry, mergeMinistries, abolishMinistry } from './government'
+import { fictionalizeCharacter, generateMk } from './roster'
 import { mergeParties, splitParty, moveMember, partyMembers, syncSeats, baseMember } from './members'
 import { createCustomEvent, setCharacter } from './world'
 import { proposeBill, ensureCommittees } from './parliament'
@@ -55,6 +56,8 @@ export const OpSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('injectBill'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(100).optional(), sponsorId: id.nullable().optional(), stage: z.enum(['proposed', 'committee', 'final']) }),
   z.object({ op: z.literal('injectEvent'), kind: z.enum(['war', 'economic_crisis', 'scandal', 'disaster', 'protest', 'diplomatic']), intensity: z.number().int().min(1).max(3), durationMonths: z.number().int().min(1).max(36), involved: z.array(id).max(6).optional(), partyIds: z.array(id).max(8).optional(), title: z.string().max(100).optional() }),
   z.object({ op: z.literal('injectCharacter'), name, partyId: id, drive: z.enum(['leader', 'minister', 'rebel', 'none']) }),
+  z.object({ op: z.literal('fictionalize'), personId: id, name: name.optional() }),
+  z.object({ op: z.literal('generateCharacter'), partyId: id }),
   z.object({ op: z.literal('injectStoryline'), chain: z.array(z.enum(['war', 'economic_crisis', 'scandal', 'disaster', 'protest', 'diplomatic'])).min(2).max(4), intensity: z.number().int().min(1).max(3), spacingMonths: z.number().int().min(1).max(12) }),
 ])
 export type ArchitectOp = z.infer<typeof OpSchema>
@@ -157,6 +160,8 @@ export function architectOp(s: GameState, input: unknown) {
       p.ambitions = { leader: 'להוביל את המפלגה', minister: 'להיות שר', rebel: 'להתנגד להנהגה', none: 'לא הוגדר' }[o.drive]; p.loyalty = o.drive === 'rebel' ? 25 : 60; p.traitOverrides = { ambition: o.drive === 'none' ? 40 : 90 }
       syncSeats(s); note = `${o.name} נכנס/ת לעולם ופועל/ת לפי התכונות`; break
     }
+    case 'fictionalize': { const old = s.politicians.find(x => x.id === o.personId)?.name ?? s.members.find(x => x.id === o.personId)?.fullName ?? ''; const nn = fictionalizeCharacter(s, o.personId, rng, o.name); note = `${old} הוחלף/ה בדמות בדיונית: ${nn}`; break }
+    case 'generateCharacter': { const p = generateMk(s, rng, o.partyId); if (!p) throw new GameError('אין חבר כנסת להחלפה במפלגה זו.'); note = `המחולל יצר את ${p.name} (${p.background})`; break }
     case 'injectStoryline': {
       let prev: string | undefined
       o.chain.forEach((k, i) => { const pr = EVENT_PRESETS[k]; const st = createCustomEvent(s, { title: `${pr.title} (שלב ${i + 1} בשרשרת)`, background: 'חלק משרשרת עלילה שהוזרעה במצב ארכיטקט.', severity: SEV[o.intensity - 1], stages: pr.stages.slice(0, 3), mode: 'auto', good: pr.good, bad: pr.bad, linkedTo: prev, delayMonths: i === 0 ? 0 : i * o.spacingMonths }); prev = st.id })

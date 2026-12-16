@@ -1,3 +1,4 @@
+import { applyRosterMode, type RosterMode } from '../engine/roster'
 import { applyAction, type Action } from '../engine/actions'
 import { create } from 'zustand'
 import type { ConsequenceReport, GameState, SaveMeta } from '../types'
@@ -14,7 +15,7 @@ import { formGovernmentDirect } from '../engine/omni'
 import { applyPreset } from '../engine/cabinet'
 import type { TurnLength } from '../types'
 
-export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player' }
+export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player'; rosterMode?: RosterMode }
 
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error'
 export interface Toast { id: number; kind: 'success' | 'error' | 'info'; text: string }
@@ -171,6 +172,7 @@ export const useGame = create<Store>((set, get) => {
       const g = o.scenario === 'blank' ? newGame(name, randomSeed()) : newDefaultGame(name, randomSeed())
       if (o.scenario === 'blank') g.scenario = 'בחירות ריקות'
       if (o.scenario === 'unity') { try { applyPreset(g, 'unity'); formGovernmentDirect(g, { coalitionPartyIds: g.government.coalitionPartyIds, primeMinisterId: g.government.primeMinisterId }); g.scenario = 'ממשלת אחדות לאומית' } catch { /* keep the 38th government when the preset cannot be applied */ } }
+      if (o.rosterMode && o.rosterMode !== 'real') applyRosterMode(g, o.rosterMode)
       if (o.startDate && /^\d{4}-\d{2}-\d{2}$/.test(o.startDate)) g.currentDate = o.startDate
       if (o.difficulty) g.settings.difficulty = o.difficulty
       if (o.turnLength) g.settings.turnLength = o.turnLength

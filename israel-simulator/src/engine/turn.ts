@@ -10,6 +10,7 @@ import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, ad
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
 import { worldTick } from './world'
 import { nationTick } from './nation'
+import { rosterTick } from './roster'
 import { worldRules } from './rules'
 import { careerTick } from './career'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
@@ -95,6 +96,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
 
   // national systems (Phase 5): security, foreign, media, local, advisors; polls move toward the electorate model
   nationTick(s, months, rng)
+  rosterTick(s, months, rng)
   normalizePopularity(s)
   lines.push(...worldTick(s, rng))
   lines.push(...aiTick(s, rng, prevDate))

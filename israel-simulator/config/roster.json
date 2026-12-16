@@ -1,0 +1,8 @@
+{
+  "_header": "Roster and character generator (Phase 6). GAME ASSUMPTIONS; see docs/BALANCE.md.",
+  "mixed": { "mkRetirePerYear": 0.08, "leaderHandoverYears": 8, "leaderRetirePerYear": 0.12 },
+  "pipeline": { "entryPerYear": 0.5 },
+  "traits": { "base": 50, "spread": 22, "backgroundBonus": 14 },
+  "backgrounds": { "military": 14, "academia": 10, "local_gov": 18, "media": 12, "business": 12, "activism": 10, "religious": 8, "law": 10, "other": 6 },
+  "birth": { "minAge": 32, "maxAge": 66 }
+}

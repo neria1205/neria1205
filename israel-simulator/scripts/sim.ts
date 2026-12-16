@@ -5,7 +5,8 @@ const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k)
 const years = Number(arg('years', '30')), seed = Number(arg('seed', '42')), mode = arg('log', 'summary')
 const t0 = Date.now()
 const bot = process.argv.includes('--bot')
-const r = runSim({ years, seed, bot })
+const roster = arg('roster', 'real') as 'real' | 'fictional' | 'mixed'
+const r = runSim({ years, seed, bot, roster })
 console.log(`\n=== sim: ${years} years, seed ${seed}, ${r.weeks} weekly ticks, ${((Date.now() - t0) / 1000).toFixed(1)}s ===\n`)
 console.log('Governments:')
 for (const g of r.governments) console.log(`  ${g.from}  PM ${g.pm}  (${g.coalitionSeats} seats: ${g.parties.join(', ')})`)
@@ -18,6 +19,8 @@ const kinds: Record<string, number> = {}; for (const d of r.aiDecisions) kinds[d
 console.log(`\nAI decisions: ${r.aiDecisions.length} (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}); early elections: ${r.earlyElections}`)
 for (const d of r.aiDecisions.filter(x => x.kind !== 'strategy').slice(0, mode === 'full' ? 999 : 10)) console.log(`  ${d.date} [${d.kind}] ${d.text}`)
 if (r.career) { console.log(`\nCareer bot (${r.career.style}): peak ${r.career.peak}, final ${r.career.final}, PM: ${r.career.becamePM ? 'yes ' + r.career.firstPm : 'no'}`); console.log('  ' + r.career.stages.map(x => `${x.date.slice(0, 7)} ${x.stage}`).join(' → ')) }
+const realLeft = r.final.members.filter(m => m.dataSource === 'verified' && m.status === 'active').length
+console.log(`\nRoster mode ${roster}: ${realLeft} real (verified) sitting MKs remain, ${r.final.members.filter(m => m.status === 'active').length - realLeft} fictional`)
 console.log('\nShock experiment (12 months; identical worlds per seed; coalition poll = 12-month average, final seats/stability):')
 const acc: Record<string, number[]> = {}
 for (const sd of [seed, seed + 1, seed + 2]) {

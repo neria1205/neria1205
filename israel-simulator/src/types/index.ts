@@ -104,6 +104,8 @@ export interface Politician {
   memory?: MemoryEntry[]
   /** autonomy of independent actions: 'auto' acts on its own (default), 'directed' follows player priorities, 'player' never acts alone, 'off' alias of frozen */
   autonomy?: 'auto' | 'directed' | 'player' | 'off'
+  /** generated-character fields (Phase 6) */
+  background?: string; birthYear?: number; traits?: Record<string, number>
   /** player-set attribute overrides (0-100) and standing restrictions / priorities */
   traitOverrides?: Record<string, number>
   blocked?: ('bills' | 'storylines')[]
@@ -289,6 +291,8 @@ export type CampaignFocus = 'security' | 'economy' | 'religion' | 'judiciary' | 
 export interface CampaignStrategy { focus: CampaignFocus; spend: number }
 
 export interface GameSettings {
+  /** roster mode chosen at New Game (Phase 6) */
+  rosterMode?: 'real' | 'fictional' | 'mixed'
   threshold: number // % of vote
   turnLength: TurnLength
   omnipotent: boolean

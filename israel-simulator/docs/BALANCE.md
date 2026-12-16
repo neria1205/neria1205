@@ -84,3 +84,12 @@ All values are GAME ASSUMPTIONS, not statistics.
 | `advisor.*` | slots 1/3/7, quit integrity 25, leak 4 % | Advisor behaviour |
 | `organization.*` | capital base 4, max 12, per-building weights | Political capital regeneration and building costs |
 | `actions.costs.*` | 1–4 | Political-capital cost of each national action |
+
+## Phase 6 (config/roster.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `mixed.mkRetirePerYear` | 0.08 | Yearly chance that a real, plain MK is replaced by a fictional one (mixed mode) |
+| `mixed.leaderRetirePerYear / leaderHandoverYears` | 0.12 / 8 | Real leader hand-over chance; ×2 after 8 years, ×0.25 before |
+| `traits.base / spread / backgroundBonus` | 50 / 22 / 14 | Generated trait distribution and the bonus for traits typical of a background |
+| `backgrounds.*` | weights | Pipeline mix: military, academia, local government, media, business, activism, religious, law |
+| `birth.minAge/maxAge` | 32 / 66 | Age range of generated people |

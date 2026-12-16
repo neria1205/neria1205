@@ -3,7 +3,7 @@ import { careerOnElection } from './career'
 import { logEvent } from './log'
 import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
 import { GameError } from '../types'
-import { allocateSeats, validateElection } from './seats'
+import { allocateSeats, validateElection, thresholdSeats } from './seats'
 import { Rng } from './rng'
 import { addDays, clamp, round1, uid, sum } from '../utils/misc'
 import { colorMap } from '../utils/partyColors'
@@ -78,7 +78,15 @@ export function holdElection(s: GameState) {
   const model = voteModel(s)
   const shares: Record<string, number> = {}
   for (const p of s.parties) if (p.popularity > 0) shares[p.id] = (model.shares[p.id] ?? p.popularity) * 0.5 * (1 + rng.range(-ecfg.electionNoise, ecfg.electionNoise)) + p.popularity * 0.5 * (1 + rng.range(-ecfg.electionNoise, ecfg.electionNoise))
-  c.proposal = allocateSeats(shares, s.settings.threshold)
+  let alloc = allocateSeats(shares, s.settings.threshold)
+  // a list that passes the vote threshold but is allotted fewer seats than the threshold implies is treated as eliminated
+  for (let k = 0; k < 5; k++) {
+    const tiny = Object.entries(alloc).filter(([, n]) => n > 0 && n < thresholdSeats(s.settings.threshold)).map(([id]) => id)
+    if (!tiny.length) break
+    for (const id of tiny) delete shares[id]
+    alloc = allocateSeats(shares, s.settings.threshold)
+  }
+  c.proposal = alloc
   const n = ensureNation(s)
   const total = Object.values(shares).reduce((a, b) => a + b, 0) || 1
   const norm = Object.fromEntries(Object.entries(shares).map(([k, v]) => [k, (v / total) * 100]))

@@ -1,5 +1,28 @@
 # PROGRESS
 
+## Phase 6 — Roster and narrative (done)
+**Built**
+- **Roster modes** chosen at New Game (`src/engine/roster.ts`, `config/roster.json`): *real* (verified Knesset-26 roster), *fictional* (every MK, leader and party renamed by the generator; ids, seats and mechanics unchanged), *mixed* (starts real; real MKs retire at a configured rate and are replaced by generated fictional MKs; long-serving real leaders hand over to fictional ones, all logged).
+- **Character generator**: seeded names that are never real (checked against every verified name in the world), background-weighted traits (12 traits per spec), ideology near the party, birth year; `generateMk` replaces a list member the same way Architect injection does. Architect ops: *"הפוך דמות אמיתית לבדיונית"* (rename in place) and *"מחולל דמויות"*.
+- **Real-person rules** (`src/engine/safety.ts`): disclaimer on Home and real MK sheets (unchanged); a Hebrew blocklist (criminal, sexual, racist, violence, health, death) applies to every narrative output that mentions a real name (names are removed first so that e.g. "בנימין" is not a hit; word-start matching). Test confirms no event/news source file hard-codes a real name.
+- **Narrative layer** (`src/narrative/`, `/prompts/*.md` – one Hebrew prompt per kind + shared rules): `NarrativeProvider.generate(kind, context, zodSchema)`; `TemplateProvider` (deterministic, offline, default) and `AnthropicProvider` (browser → api.anthropic.com with the user's own key, per D2). Output is Zod-validated, retried once, then falls back to a template; safety-checked; cached by hash(kind, context) in a separate IndexedDB (`israel-sim-narrative`) that also holds the key – never in saves or exports. Context builders send only the relevant slice.
+- UI: "מצב דמויות" in the New World wizard; Settings card "שכבת סיפור" (enable, key, model, test connection, delete key); a story paragraph with a "תבנית"/"מודל שפה" badge on every event card.
+- Fix found on the way: an election proposal could give a list that passed the vote threshold fewer seats than the threshold implies (3 < 4) and crash `confirmElection`; `holdElection` now treats such a list as eliminated and re-allocates.
+
+**Done-when evidence:** the whole game runs with no network and no key (template text shown, no request issued – Playwright asserts zero calls); with the layer enabled the event text is the model's (Playwright with a mocked endpoint + unit tests with a mocked fetch: cache hit, retry once, fallback on invalid/401/unsafe output).
+
+**Results:** typecheck clean; 152 tests; 30-year sim seed 42 clean; `scripts/phase6.cjs` (360/393) passes; all earlier Playwright scripts re-run.
+
+**Known issues / incomplete**
+- Not verified against the live Anthropic API from this sandbox (host not reachable here): request shape follows the public Messages API; the connection test button in Settings is the way to confirm with a real key. Default model id is `claude-haiku-5-5` (editable).
+- Only event descriptions are narrated in the UI; the other kinds (headline, speech, dialogue, reaction, newsReport) are implemented and tested but not yet surfaced everywhere.
+- Real roster data lives in `src/data/knesset26.ts` (not `data/roster_real.json` as in the spec) – kept to avoid a risky data migration.
+- Fictional mode renames people and parties but the *historical* election names are replaced only for the current parties; scenario text such as "הממשלה ה-38" remains.
+- Mixed mode never replaces ministers, rebels or the player's own character.
+
+**Next:** Phase 7 (awaiting approval).
+
+---
 ## Phase 5 — National systems (done)
 **Built**
 - **Electorate model** (`src/engine/electorate.ts`, `data/voter_segments.json`, `config/nation.json → electorate`): 8 voter segments each with a distribution of opinions (positions + spread), turnout and economy/security sensitivity. A party's vote share = its anchor (representation) × a per-segment condition factor: distance to the segment, economy / security / performance (sign by government membership), security *rally* and *blame*, media agenda, spin, campaign and organization. Monthly popularity blends toward this model (replaces the old seat-anchor drift). Polls come from three fictional polling firms with house effects and noise (louder in Career mode); **in Architect mode polls are the true values**.

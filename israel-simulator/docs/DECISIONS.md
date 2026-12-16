@@ -31,3 +31,9 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Security is abstract and non-graphic: threat levels, readiness, confidence, rally and blame.
 - Foreign actors and localities are fictionalised design data (`verified:false`, mayors are placeholders); no real leaders or office holders are named.
 - Polls: true values in Architect mode; firm house effects + noise otherwise.
+
+## D6 — Roster and narrative (Phase 6)
+- Fictional mode keeps ids and mechanics and replaces only identities, so every system keeps working; mixed mode replaces MKs one by one (never ministers/rebels/the player) so coalition structures are not broken.
+- Safety filter = blocklist applied only when a real name appears in the text (names are stripped before matching). Everything else (fictional) may be dramatic.
+- The narrative key and cache live in their own IndexedDB; the provider call is made from the browser (D2). If invalid, unsafe or failing, the template text is shown – the game never depends on the LLM.
+- Open question for the designer: the real roster file location (`data/roster_real.json` per spec vs `src/data/knesset26.ts` now).
