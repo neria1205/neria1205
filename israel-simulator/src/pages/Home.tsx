@@ -4,8 +4,6 @@ import { useRef, useState } from 'react'
 import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
-import { formatDate } from '../utils/misc'
-import { majorityInfo } from '../engine/coalition'
 import { go } from '../utils/useRoute'
 import { hemicycle } from '../engine/seats'
 import { BACKGROUNDS, C61, OPENINGS } from '../engine/career61'
@@ -28,7 +26,7 @@ const SCENARIOS: { id: NewGameOptions['scenario']; title: string; desc: string }
 const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' })
 
 export default function Home({ onEnter }: { onEnter: () => void }) {
-  const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow, saveStatus, lastSavedAt } = useGame()
+  const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow } = useGame()
   const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
@@ -37,9 +35,6 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const startCareer61 = useGame(s => s.startCareer61); const enterArchitect = useGame(s => s.enterArchitect)
   const actives = g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)
   const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
-  const pm = g.politicians.find(p => p.id === g.government.primeMinisterId)
-  const mi = majorityInfo(g); const co = g.government.coalitionPartyIds.map(id => g.parties.find(p => p.id === id)?.shortName).filter(Boolean)
-  const situation = g.phase === 'simulation' ? `${mi.minority ? 'ממשלת מיעוט' : 'ממשלה עם רוב'} · ${mi.paper} מנדטים${g.storylines.some(s => s.status === 'active') ? ` · ${g.storylines.filter(s => s.status === 'active').length} עלילות פעילות` : ''}` : { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הרכבת ממשלה', simulation: '' }[g.phase]
   const worlds = saves.filter(s => s.kind === 'save' || !s.kind); const backups = saves.filter(s => s.kind === 'backup')
   const download = async (id: string, name: string) => { const t = await exportById(id); if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `israel-sim-${name.replace(/\s+/g, '-')}.json`; a.click(); URL.revokeObjectURL(a.href) }
   const enter = (fn?: () => void | Promise<unknown>) => async () => { await fn?.(); onEnter() }
@@ -59,26 +54,12 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <label className="flex gap-2 text-xs text-tx2 items-start"><input type="checkbox" aria-label="אישור תנאים" checked={terms} onChange={e => setTerms(e.target.checked)} className="mt-0.5" />אני מבין/ה שהמשחק סאטירי ובדיוני, ושכל מה שהדמויות עושות ואומרות בו אינו מייצג את האנשים האמיתיים.</label>
           <p className="text-[11px] text-tx2 text-center" data-testid="disclaimer-top">{DISCLAIMER}</p>
           <div className="grid grid-cols-2 gap-2">
-            <Btn onClick={onEnter}>המשך</Btn>
+            <Btn variant="primary" onClick={onEnter}>{g.career61 && g.career ? `המשך קריירה · ${g.career.name}` : 'המשך משחק'}</Btn>
             <Btn onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}>קריירות שמורות</Btn>
             <Btn disabled title="יגיע בשלב 61-E">אתגר שבועי · בקרוב</Btn>
             <Btn disabled title="יגיע בשלב 61-E">עם חברים · בקרוב</Btn>
             <Btn className="col-span-2" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>ארכיטקט / ארגז חול</Btn>
           </div>
-        </section>
-
-        <section className="card p-4 border-[#d6b25e]/40 grid gap-3 relative overflow-hidden" aria-label="המשך משחק"><div aria-hidden className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-amber-400 via-sky-400 to-blue-600" />
-          <div className="flex items-start justify-between gap-2 flex-wrap"><div><div className="text-xs text-tx2">המשך משחק</div><h2 className="text-xl font-extrabold leading-tight">{g.name}</h2></div>
-            <Badge tone={saveStatus === 'saved' ? 'ok' : saveStatus === 'error' ? 'bad' : 'warn'}>{{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים', error: 'שגיאת שמירה' }[saveStatus]}</Badge></div>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-            <div><dt className="text-[11px] text-tx2">תרחיש</dt><dd className="font-semibold">{g.scenario ?? '—'}</dd></div>
-            <div><dt className="text-[11px] text-tx2">תאריך במשחק</dt><dd className="font-semibold">{formatDate(g.currentDate)}</dd></div>
-            <div><dt className="text-[11px] text-tx2">ראש הממשלה</dt><dd className="font-semibold">{pm?.name ?? 'טרם נבחר'}</dd></div>
-            <div><dt className="text-[11px] text-tx2">שמירה אחרונה</dt><dd className="font-semibold">{lastSavedAt ? fmt(lastSavedAt) : saves.find(s => s.id === g.id) ? fmt(saves.find(s => s.id === g.id)!.updatedAt) : '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-[11px] text-tx2">הממשלה</dt><dd className="font-semibold">{co.length ? co.join(' · ') : '—'}</dd></div>
-            <div className="col-span-2"><dt className="text-[11px] text-tx2">מצב פוליטי</dt><dd className="font-semibold">{situation}</dd>{g.phase === 'simulation' && <div className="mt-1.5" dir="ltr"><div className="relative h-2.5 rounded-full bg-slate-800 overflow-hidden"><div className="h-full bg-gradient-to-r from-sky-400 to-blue-600" style={{ width: `${(mi.paper / 120) * 100}%` }} /><div className="absolute inset-y-0 w-0.5 bg-white" style={{ left: `${(61 / 120) * 100}%` }} /></div><div className="text-[10px] text-tx2 mt-0.5 text-center" dir="rtl">{mi.paper}/120 · קו הרוב 61</div></div>}</div>
-          </dl>
-          <button className="btn btn-primary w-full min-h-[56px] text-lg font-extrabold" onClick={onEnter}><Play size={20} />המשך משחק</button>
         </section>
 
         <div className="grid grid-cols-2 gap-2.5">

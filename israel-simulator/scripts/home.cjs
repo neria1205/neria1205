@@ -8,7 +8,6 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const ctx = await b.newContext({ viewport: vp, locale: 'he-IL' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
     const t = `[${vp.width}] `
     await p.goto(URL); await p.getByRole('button', { name: 'המשך משחק' }).waitFor()
-    ok(await p.locator('text=ראש הממשלה').first().isVisible() && await p.locator('text=גדי איזנקוט').count() > 0, t + 'home shows continue card with PM')
     let over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); ok(over <= 1, t + 'home no overflow ' + over)
     await p.getByRole('button', { name: 'המשך משחק' }).click(); await p.waitForSelector('text=מרכז הפיקוד')
     // change the world, then reload and continue: data must persist
