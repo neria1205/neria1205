@@ -122,7 +122,7 @@ describe('simulation', () => {
         expect(checkConsistency(g)).toEqual([])
         expect(g.events.filter(x => x.status === 'ongoing' && x.id !== g.currentEventId).length).toBeLessThanOrEqual(5)
         for (const k of Object.values(g.indicators)) { expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThanOrEqual(100) }
-        if (g.phase === 'simulation') expect(g.events.find(x => x.id === g.currentEventId)!.availableDecisions).toHaveLength(4)
+        if (g.phase === 'simulation') { const ad = g.events.find(x => x.id === g.currentEventId)!.availableDecisions; expect(ad.length).toBeGreaterThanOrEqual(4); expect(ad[ad.length - 1].kind).toBe('custom') }
       }
       return JSON.stringify(g.indicators) + g.currentDate
     }

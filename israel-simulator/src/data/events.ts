@@ -14,13 +14,16 @@ export interface EventTemplate {
   persistent: boolean
   outcomes: string[]
   weight?: (s: GameState) => number
-  options: [Omit<DecisionOption, 'id'>, Omit<DecisionOption, 'id'>, Omit<DecisionOption, 'id'>]
+  /** Phase D-C: reasons shown to the player; and the parties the event is about, from live state */
+  why?: (s: GameState) => string[]
+  dynActors?: (s: GameState) => string[]
+  options: Omit<DecisionOption, 'id'>[]
 }
 
 const fx = (key: EffectKey, delta: number, reason: string) => ({ key, delta, reason })
 function opt(kind: OptionKind, title: string, description: string, stance: Stance, effects: ReturnType<typeof fx>[],
-  o: { resolve?: number; vol?: number; fulfills?: string } = {}): Omit<DecisionOption, 'id'> {
-  return { kind, title, description, stance, effects, resolveChance: o.resolve ?? 0.6, volatility: o.vol ?? 0.3, fulfills: o.fulfills }
+  o: { resolve?: number; vol?: number; fulfills?: string; partyFx?: DecisionOption['partyFx'] } = {}): Omit<DecisionOption, 'id'> {
+  return { kind, title, description, stance, effects, resolveChance: o.resolve ?? 0.6, volatility: o.vol ?? 0.3, fulfills: o.fulfills, partyFx: o.partyFx }
 }
 const low = (s: GameState, k: keyof GameState['indicators']) => Math.max(0, 60 - s.indicators[k]) / 20
 
@@ -343,7 +346,8 @@ import { EVENT_BATCH_6 } from './events6'
 import { EVENT_BATCH_7 } from './events7'
 import { EVENT_BATCH_8 } from './events8'
 import { CONTEXT_TEMPLATES } from './events9'
-EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7, ...EVENT_BATCH_8, ...CONTEXT_TEMPLATES)
+import { DIRECTOR_TEMPLATES } from './eventsDirector'
+EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7, ...EVENT_BATCH_8, ...CONTEXT_TEMPLATES, ...DIRECTOR_TEMPLATES)
 
 export const TEMPLATE_BY_ID: Record<string, EventTemplate> = Object.fromEntries(EVENT_TEMPLATES.map(t => [t.id, t]))
 export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה תקיפה', negotiate: 'משא ומתן ופשרה', alternative: 'אסטרטגיה חלופית', custom: 'החלטה מותאמת אישית' }

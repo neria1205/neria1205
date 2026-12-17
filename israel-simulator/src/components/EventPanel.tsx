@@ -21,6 +21,8 @@ export function EventHeader({ ev }: { ev: GameEvent }) {
       <div className="flex flex-wrap items-center gap-2"><Badge tone="info">{CATEGORY_LABEL[ev.category]}</Badge><SevBadge s={ev.severity} /><span className="text-xs text-tx2">{formatDate(ev.date)}</span>
         {ev.status === 'ongoing' && <Badge tone="warn">משבר מתמשך</Badge>}</div>
       <h2 className="text-xl font-extrabold">{ev.title}</h2>
+      {ev.chain && <div className="text-xs rounded-lg border border-orange-400/40 bg-orange-400/10 p-2" data-testid="event-chain"><b>תוצאה של החלטה קודמת: </b>"{ev.chain.parentTitle}". {ev.chain.because}</div>}
+      {ev.why && ev.why.length > 0 && !ev.chain && <div className="text-xs rounded-lg border border-line bg-white/5 p-2" data-testid="event-why"><b>למה זה קרה עכשיו: </b>{ev.why.join(' · ')}</div>}
       <p className="text-sm leading-relaxed"><b>רקע: </b>{ev.background}</p>
       <p className="text-sm leading-relaxed"><b>התפתחות: </b>{ev.development}</p>
       <NarrativeText kind="eventDescription" label="סיפור" ctx={eventContext(game, ev)} />

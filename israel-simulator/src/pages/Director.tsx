@@ -18,6 +18,8 @@ function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) 
   const sign = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}`
   return (
     <Card title={<span>סיכום חודש {r.month} · {formatDate(r.from)} → {formatDate(r.to)}</span>} className="border-accent/50 mb-4" actions={<Btn size="sm" variant="primary" onClick={onClose}>הבנתי, לחודש הבא <ArrowLeft size={14} /></Btn>}>
+      {r.quiet && <div className="text-sm rounded-lg border border-emerald-400/40 bg-emerald-400/10 p-2 mb-2" data-testid="quiet-month"><b>חודש שקט.</b> לא נוצר משבר חדש וההון הפוליטי עלה. זה הזמן לחזק יחסים, לטפל בשותפים לפני שיתעוררו בעיות ולהכין מהלכים.</div>}
+      {r.event && <div className="text-xs rounded-lg border border-line bg-white/5 p-2 mb-2"><b>{r.event.chained ? 'תוצאה מאוחרת: ' : 'אירוע חדש: '}</b>{r.event.title} · {r.event.why.join(' · ')}</div>}
       <p className="text-sm font-bold mb-2">{r.headline}{r.stopped && <span className="text-orange-300"> · {r.stopped}</span>}</p>
       {r.actions.length > 0 && <Sec t="הפעולות שלכם">{r.actions.map((a, i) => <ActionLine key={i} a={a} />)}</Sec>}
       {r.indicators.length > 0 && <Sec t="מה זז במדינה">

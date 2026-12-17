@@ -75,3 +75,8 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 ## D12 — Actors (Phase D-B)
 - Agendas live in `director.agendas` (re-derived every month from live state + the leader's memory, never stored as a script). A move applies real effects to party fields/indicators, writes the leader's history and, for competitive moves, the rival's memory + relationship. Texts have 1–3 variants; recent movers are down-weighted so the same four don't act every month.
 - Actors are party leaders, including real-person roster entries. Only political stances/tactics are modelled (no criminal/sexual/racist/violence/health content). The actors card shows the standard satirical disclaimer.
+
+## D13 — Events from state (Phase D-C)
+- The month's event is raised **after** the four weekly ticks (`advanceTurn(noEvent)`), in this order: a due consequence (chain) → possibly a quiet month → a template drawn with weights boosted by the live tensions. Every such event stores `why` (reasons) and follow-ups store `chain` (parent decision + because).
+- **Option count rule changed:** events now have 3–5 authored options plus the custom one (was exactly 3+1) so the brief's five-response coalition crisis fits. `validate.ts` and two tests were updated accordingly (last option must be `custom`).
+- Real-person rule: no new template involves criminal/sexual/racist/violent/health content; actors are named only through existing roster fields.

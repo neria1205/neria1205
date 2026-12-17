@@ -129,7 +129,7 @@ export function validateState(raw: unknown): GameState {
   if (st.currentEventId && !eids.has(st.currentEventId)) throw new SaveError('האירוע הנוכחי אינו קיים.')
   if (st.phase === 'simulation' && st.currentEventId) {
     const ev = st.events.find(e => e.id === st.currentEventId)!
-    if (ev.availableDecisions.length !== 4) throw new SaveError('באירוע הנוכחי חייבות להיות בדיוק ארבע אפשרויות החלטה.')
+    if (ev.availableDecisions.length < 4 || ev.availableDecisions.length > 6 || ev.availableDecisions[ev.availableDecisions.length - 1].kind !== 'custom') throw new SaveError('באירוע הנוכחי חייבות להיות 3–5 אפשרויות החלטה ואחריהן החלטה מותאמת אישית.')
   }
   for (const k of ['polls', 'news', 'indicatorHistory', 'scheduled'] as const) if (!Array.isArray((st as unknown as Record<string, unknown>)[k])) (st as unknown as Record<string, unknown>)[k] = []
   if (st.campaign === undefined) st.campaign = null

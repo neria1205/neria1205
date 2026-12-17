@@ -1,12 +1,15 @@
-import type { DirCat, DirDone, DirSnap, DirectorReport, DirectorState, GameState, Party, Severity } from '../types'
+import type { DirCat, DirDone, DirSnap, DirectorReport, DirectorState, GameEvent, GameState, Party, Severity } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/director.json'
 import { advanceTurn } from './turn'
 import { actorTick, refreshAgendas } from './actors'
 import { STATUS_LABEL, coalitionParties, coalitionSeats, majorityInfo, oppositionSeats } from './coalition'
 import { buildEvent, templateWeights } from './eventgen'
+import { takeDueChain } from './chains'
+import { TEMPLATE_BY_ID } from '../data/events'
+import { catOf } from './consequences'
 import { grievance, remember } from './memory'
-import { LOCALITIES, NATION_ACTIONS, ensureNation, nationAct } from './nation'
+import { LOCALITIES, NATION_ACTIONS, ensureNation, nationAct, ncfg } from './nation'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, formatDate, round1, uid } from '../utils/misc'
@@ -25,6 +28,8 @@ export const DC = cfgRaw as unknown as {
   opportunity: { lowSatisfaction: number; highTension: number; lowSupport: number; lowUnity: number; lowCapital: number }
   briefing: { developments: number; opportunities: number }
   categories: Record<DirCat, string>; actions: DirActionDef[]
+  events: { quiet: { base: number; perPoint: number; max: number; capital: number; minMonth: number }; tensionWeights: { coalitionTension: number; instability: number; lowSupport: number; ongoing: number; hostileActor: number }
+    boost: { coalitionPerPoint: number; economyBelow: number; economyBoost: number; securityBelow: number; securityBoost: number; supportBelow: number; societyBoost: number } }
 }
 export const DIR_ACTIONS = DC.actions
 export const CAT_LABEL = DC.categories
@@ -55,6 +60,8 @@ export function startDirector(s: GameState) {
     if (t) { const ev = buildEvent(s, t, rng); s.events.push(ev); s.currentEventId = ev.id; s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: 'politics', severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' }) }
   }
   refreshAgendas(s)
+  const first = s.events.find(e => e.id === s.currentEventId)
+  if (first && !first.why) first.why = whyOf(s, TEMPLATE_BY_ID[first.templateId] ?? { id: first.templateId, category: first.category })
   s.director.snap = snapshotDirector(s)
   logEvent(s, 'system', 'director', 'נפתחה הלולאה החודשית')
 }
@@ -225,13 +232,13 @@ export function endDirectorMonth(input: GameState): GameState {
   const prev = s.settings.turnLength
   for (let t = 0; t < DC.ticksPerMonth; t++) {
     s.settings.turnLength = 'week'
-    const last = t === DC.ticksPerMonth - 1
-    try { const r = advanceTurn(s, { force: true, noEvent: !last }); s = r.state; lines.push(...r.summary.lines) } finally { s.settings.turnLength = prev }
+    try { const r = advanceTurn(s, { force: true, noEvent: true }); s = r.state; lines.push(...r.summary.lines) } finally { s.settings.turnLength = prev }
     if (s.phase !== 'simulation') { stopped = 'נפתחו בחירות או שהמערכת עברה שלב – החודש נקטע'; break }
   }
   const d = s.director!
   const moves = s.phase === 'simulation' ? actorTick(s) : []
-  const report = buildReport(input, s, d, lines, stopped); report.moves = moves
+  const raised = s.phase === 'simulation' ? raiseMonthlyEvent(s, lines) : null
+  const report = buildReport(input, s, d, lines, stopped); report.moves = moves; report.quiet = raised?.quiet; report.event = raised?.event
   d.reports.unshift(report); d.reports.length = Math.min(d.reports.length, DC.reportsKept)
   d.report = report; d.month += 1; d.actionsLeft = d.actionsMax; d.done = []
   refreshAgendas(s)
@@ -239,3 +246,51 @@ export function endDirectorMonth(input: GameState): GameState {
   logEvent(s, 'system', 'director', `חודש ${report.month} הסתיים: ${report.headline}`)
   return s
 }
+
+/* ───────── Phase D-C: the month's event comes from the state ───────── */
+export function tensionScore(s: GameState): number {
+  const w = DC.events.tensionWeights; const i = s.indicators
+  const hostile = Object.values(s.director?.agendas ?? {}).filter(a => a.goal === 'retaliate' || a.goal === 'topple').length
+  return clamp(i.coalitionTension * w.coalitionTension + (100 - i.coalitionStability) * w.instability + (100 - i.publicSupport) * w.lowSupport + s.events.filter(e => e.status === 'ongoing').length * w.ongoing + hostile * w.hostileActor, 0, 100)
+}
+export function eventBoost(s: GameState, category: string): { m: number; why: string | null } {
+  const b = DC.events.boost; const i = s.indicators
+  if (category === 'coalition' && i.coalitionTension > 50) return { m: 1 + (i.coalitionTension - 50) * b.coalitionPerPoint * 10, why: `המתח הקואליציוני גבוה (${Math.round(i.coalitionTension)})` }
+  if (category === 'economy' && i.economyCondition < b.economyBelow) return { m: b.economyBoost, why: `המצב הכלכלי חלש (${Math.round(i.economyCondition)})` }
+  if (category === 'security' && i.securityCondition < b.securityBelow) return { m: b.securityBoost, why: `המצב הביטחוני רעוע (${Math.round(i.securityCondition)})` }
+  if ((category === 'society' || category === 'religion') && i.publicSupport < b.supportBelow) return { m: b.societyBoost, why: `התמיכה הציבורית נמוכה (${Math.round(i.publicSupport)})` }
+  return { m: 1, why: null }
+}
+function postEvent(s: GameState, ev: GameEvent) {
+  s.events.push(ev); s.currentEventId = ev.id
+  s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: catOf(ev.category), severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' })
+  s.news.length = Math.min(s.news.length, 150)
+}
+/** A due consequence first; otherwise sometimes a quiet month (capital to build); otherwise an event weighted by the live tensions, with its reasons. */
+export function raiseMonthlyEvent(s: GameState, lines: string[]): { quiet?: boolean; event?: NonNullable<DirectorReport['event']> } | null {
+  const d = s.director!; const cur = s.events.find(e => e.id === s.currentEventId)
+  if (cur?.status === 'pending') return null
+  const rng = new Rng(s); const chain = takeDueChain(s)
+  if (chain && TEMPLATE_BY_ID[chain.templateId]) {
+    const t = TEMPLATE_BY_ID[chain.templateId]; const ev = buildEvent(s, t, rng)
+    ev.chain = { parentId: chain.parentId, parentTitle: chain.parentTitle, because: chain.because }; ev.why = [chain.because, ...(t.why?.(s) ?? [])]
+    postEvent(s, ev); lines.push(`תוצאה מאוחרת של "${chain.parentTitle}": ${ev.title}`)
+    return { event: { title: ev.title, why: ev.why, chained: true } }
+  }
+  const q = DC.events.quiet; const score = tensionScore(s)
+  if (d.month >= q.minMonth && rng.chance(clamp(q.base - score * q.perPoint, 0, q.max))) {
+    const n = ensureNation(s); n.capital = Math.min(ncfg.organization.capitalMax, round1(n.capital + q.capital))
+    lines.push(`חודש שקט: אין משבר חדש, וההון הפוליטי עלה ב-${q.capital}. זמן טוב לבנות יחסים ולהכין מהלכים.`)
+    return { quiet: true }
+  }
+  const pool = templateWeights(s).map(w => ({ item: w.item, weight: w.weight * eventBoost(s, w.item.category).m }))
+  const t = rng.weighted(pool) ?? TEMPLATE_BY_ID['agreement-dispute']; const ev = buildEvent(s, t, rng)
+  ev.why = whyOf(s, t)
+  postEvent(s, ev)
+  return { event: { title: ev.title, why: ev.why, chained: false } }
+}
+export function whyOf(s: GameState, t: { id: string; category: string; why?: (s: GameState) => string[] }): string[] {
+  const b = eventBoost(s, t.category).why; const w = [...(t.why?.(s) ?? []), ...(b ? [b] : [])]
+  return w.length ? w : [`אירוע ${CATEGORY_HE[t.category] ?? ''} שנבחר לפי מצב העולם החודש`]
+}
+const CATEGORY_HE: Record<string, string> = { coalition: 'קואליציוני', security: 'ביטחוני', economy: 'כלכלי', society: 'חברתי', religion: 'דתי', law: 'משפטי', foreign: 'מדיני' }

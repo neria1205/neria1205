@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Phase D-C — events from state, consequence chains, quiet months (done)
+**Built:** the month's event is now chosen after the weekly ticks from the live state: a due *consequence* of an earlier decision first (12 chain rules, e.g. letting the coalition crisis escalate → a no-confidence motion next month, with the reason shown), otherwise sometimes a **quiet month** (calmer worlds; +1 capital; never month 1), otherwise a template whose weight is boosted by tensions (coalition mood, economy, security, support) and by actors' agendas. Every event shows "למה זה קרה עכשיו" (or "תוצאה של החלטה קודמת"). Four new templates incl. the five-response "הקואליציה מתפוררת"; options can change the involved parties directly (`partyFx`) so choices differ without a dominant answer. Month report shows the next event + reasons or the quiet-month note. Headless: `runDirectorSim` (4 seeds × 36 months) added to `npm run sim`.
+**Files:** engine/{chains,director,eventgen,consequences,sim,validate}.ts, data/{events,eventsDirector}.ts, components/EventPanel.tsx, pages/Director.tsx, types, config/director.json, tests/directorC.test.ts (9), tests/{engine,events}.test.ts (option-count rule), scripts/{sim.ts,directorA.cjs}, docs.
+**Tests:** tsc clean; vitest 210 pass; sim 30y seed 42: 0 violations incl. director bot (403 actions, 457 actor moves, 51 quiet months of 144, 4 chained events); Playwright directorA/e2e/omni/nation/legislation pass.
+**Known / not yet:** chains are authored rules (12), not learned; chained events are rare with a random bot (frequent with deliberate firm choices); quiet months may be too frequent for a calm world (balance); events from the other event batches keep their old weights apart from category boosts; no election-cycle events yet (D-E).
+**Next:** D-D (objectives + achievements) after approval.
+
+
 ## Phase D-B — independent political actors (done)
 **Built:** `src/engine/actors.ts`: each active party leader (≤12) gets an agenda (7 goals) derived monthly from party state, government weakness, polls and *their memory of how the government/player treated them* (e.g. a denied leader → "retaliate"). Each month ≤4 weighted-random actors act (success from their traits), with real effects on parties/indicators, history entries, and rival/ally relationship+memory changes. The report lists "מהלכים של שחקנים"; the briefing shows them under "מה קרה בעולם" and suggests a personal meeting when a leader retaliates. New "שחקנים מרכזיים" card (goal, why, long-term ambition, rival/ally, attitude to you, last move, meet button) with the satirical disclaimer.
 **Files:** engine/actors.ts, engine/director.ts, types, config/director.json, pages/Director.tsx, tests/directorB.test.ts (8), scripts/directorA.cjs, docs.

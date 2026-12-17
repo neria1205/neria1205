@@ -692,5 +692,116 @@
       }
     },
     "recentFactor": 0.35
+  },
+  "chains": [
+    {
+      "when": "coalition-crumbling",
+      "option": 2,
+      "then": "agreement-dispute",
+      "months": 2,
+      "because": "הוויתורים שניתנו לשותפים המאוכזבים עוררו דרישות דומות אצל שותפים אחרים."
+    },
+    {
+      "when": "coalition-crumbling",
+      "option": 3,
+      "then": "leadership-challenge",
+      "months": 2,
+      "because": "האתגור הפומבי של הסרבנים יצר יריבים בתוך הסיעות."
+    },
+    {
+      "when": "coalition-crumbling",
+      "option": 5,
+      "then": "no-confidence",
+      "months": 1,
+      "because": "המשבר הקואליציוני לא טופל, והאופוזיציה ניצלה את הרגע להצעת אי-אמון."
+    },
+    {
+      "when": "agreement-dispute",
+      "option": 1,
+      "then": "mk-defection",
+      "months": 2,
+      "because": "דחיית הדרישות הפכה את חברי הכנסת של המפלגה המאוכזבת לפגיעים לפרישה."
+    },
+    {
+      "when": "leader-revenge",
+      "option": 2,
+      "then": "coalition-crumbling",
+      "months": 2,
+      "because": "התעלמות ממנהיג פגוע הובילה אותו לגייס שותפים נוספים."
+    },
+    {
+      "when": "kingmaker-party",
+      "option": 1,
+      "then": "coalition-crumbling",
+      "months": 3,
+      "because": "ההיענות למפלגה הקטנה עוררה תסכול אצל שאר השותפים."
+    },
+    {
+      "when": "local-goes-national",
+      "option": 2,
+      "then": "social-protest",
+      "months": 2,
+      "because": "דחיית ראשי הרשויות הוציאה את הסכסוך לרחובות."
+    },
+    {
+      "when": "minister-resignation",
+      "option": 1,
+      "then": "leadership-challenge",
+      "months": 2,
+      "because": "קבלת ההתפטרות בלי פשרה יצרה יריב חזק בתוך המפלגה."
+    },
+    {
+      "when": "budget-negotiation",
+      "option": 1,
+      "then": "coalition-crumbling",
+      "months": 2,
+      "because": "התקציב נקבע בנחרצות ושותפים הרגישו שלא שמעו אותם."
+    },
+    {
+      "when": "cost-of-living",
+      "option": 1,
+      "then": "social-protest",
+      "months": 2,
+      "because": "תגובה תקיפה למחאת יוקר המחיה הרחיבה את הזעם ברחוב."
+    },
+    {
+      "when": "conscription-law",
+      "option": 1,
+      "then": "coalition-crumbling",
+      "months": 2,
+      "because": "קידום תקיף של חוק הגיוס הרחיק שותפים מהקואליציה."
+    },
+    {
+      "when": "judicial-reform",
+      "option": 1,
+      "then": "court-ruling",
+      "months": 2,
+      "because": "הקידום התקיף של הרפורמה המשפטית הוביל לעתירות ולפסיקה מתעמתת."
+    }
+  ],
+  "events": {
+    "quiet": {
+      "base": 0.7,
+      "perPoint": 0.012,
+      "max": 0.6,
+      "capital": 1,
+      "minMonth": 2
+    },
+    "tensionWeights": {
+      "coalitionTension": 0.4,
+      "instability": 0.3,
+      "lowSupport": 0.2,
+      "ongoing": 5,
+      "hostileActor": 6
+    },
+    "boost": {
+      "coalitionPerPoint": 0.02,
+      "economyBelow": 40,
+      "economyBoost": 1.8,
+      "securityBelow": 40,
+      "securityBoost": 1.8,
+      "supportBelow": 42,
+      "societyBoost": 1.5
+    }
   }
 }

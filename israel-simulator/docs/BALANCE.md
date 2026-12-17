@@ -171,3 +171,13 @@ Catalog: 15 actions in 6 categories; each effect list is in the JSON. Costs: 1 a
 | success | 0.5 + (trait−50)×0.004, clamp 0.15–0.85 | trait per goal in `actors.trait` |
 | relationStep | 4 | relationship change toward rival/ally after a successful move |
 Goals: bargain, topple, consolidate, expand, survive, support, retaliate (each has ok/fail effects and 1–3 text variants in the JSON). External supporters bargain, they do not topple.
+
+## Phase D-C — events from state, chains, quiet months (`config/director.json` → `events`, `chains`; assumptions)
+| Key | Value | Meaning |
+|---|---|---|
+| events.quiet.base / perPoint / max | 0.7 / 0.012 / 0.6 | chance of a quiet month = base − tensionScore × perPoint (clamped); never before month 2 and never when a follow-up is due |
+| events.quiet.capital | 1 | political capital gained in a quiet month ("quiet has strategic value") |
+| events.tensionWeights | 0.4 / 0.3 / 0.2 / 5 / 6 | tension score = 0.4·coalition tension + 0.3·(100−stability) + 0.2·(100−support) + 5·ongoing events + 6·hostile actor agendas |
+| events.boost | coalition +0.2×/pt above 50; economy ×1.8 <40; security ×1.8 <40; society ×1.5 when support <42 | category weight multipliers on the template weights |
+| chains | 12 rules | decision (template + option number) → follow-up template after N months, with a stored reason; same follow-up never queued twice |
+New templates (data/eventsDirector.ts): coalition-crumbling (5 responses), leader-revenge, kingmaker-party, local-goes-national. Options may carry `partyFx` (satisfaction/loyalty/unity on the involved parties or the coalition).

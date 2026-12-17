@@ -184,6 +184,8 @@ export interface DecisionOption {
   effects: Effect[]
   /** tag of a coalition agreement this option fulfils */
   fulfills?: string
+  /** Phase D-C: direct, explainable effects on the involved parties (`actors`) or the whole coalition */
+  partyFx?: { who: 'actors' | 'coalition'; k: 'satisfaction' | 'loyalty' | 'unity'; d: number }[]
   /** probability the event ends with this decision (else it persists) */
   resolveChance: number
   volatility: number // 0..1
@@ -211,6 +213,9 @@ export interface GameEvent {
   persistent: boolean
   /** 'player'|'sim' source flags: sim events are fictional in-game */
   fictional: true
+  /** Phase D-C: why this event happened now (derived from live state) and, for follow-ups, which earlier decision caused it */
+  why?: string[]
+  chain?: { parentId: string; parentTitle: string; because: string }
 }
 
 export interface IndicatorChange { key: EffectKey; label: string; before: number; after: number; reasons: string[] }
@@ -511,13 +516,17 @@ export interface DirectorReport {
   benefited: { id: string; name: string; text: string }[]; harmed: { id: string; name: string; text: string }[]
   events: { title: string; severity: Severity; kind: 'new' | 'closed' | 'open' }[]
   relations: string[]; carry: string[]; world: string[]; stopped?: string; moves?: ActorMove[]
+  quiet?: boolean; event?: { title: string; why: string[]; chained: boolean }
 }
 export interface DirectorState {
   month: number; actionsLeft: number; actionsMax: number; done: DirDone[]; snap: DirSnap
   report: DirectorReport | null; reports: DirectorReport[]; advanced: boolean; startDate: string
   /** Phase D-B: per-actor agendas, re-derived monthly from live state */
   agendas?: Record<string, Agenda>
+  /** Phase D-C: scheduled consequences of earlier decisions */
+  chains?: ChainItem[]
 }
+export interface ChainItem { id: string; templateId: string; dueMonth: number; because: string; parentId: string; parentTitle: string }
 export type Goal = 'bargain' | 'topple' | 'consolidate' | 'expand' | 'survive' | 'support' | 'retaliate'
 export interface Agenda { personId: string; partyId: string; goal: Goal; reason: string; since: string; rivalId?: string; allyId?: string; lastMove?: { date: string; text: string; ok: boolean } ; moves: number }
 export interface ActorMove { personId: string; partyId: string; goal: Goal; ok: boolean; text: string }

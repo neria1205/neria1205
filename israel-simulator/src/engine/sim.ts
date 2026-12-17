@@ -2,6 +2,7 @@ import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
 import { openBills } from './meetings'
+import { buildBriefing, DIR_ACTIONS } from './director'
 import { projectVote } from './parliament'
 import { availableActions61, trustOf, withYou } from './career61'
 import { applyAction } from './actions'
@@ -186,4 +187,32 @@ export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' 
     for (const x of invariantViolations(s, { date: '', seq: 0 })) if (violations.length < 20) violations.push(`${s.currentDate}: ${x}`)
   }
   return { final: s, violations, series, stage: s.career?.subStage }
+}
+
+/** Phase D-A..C: a bot plays the monthly director loop (acts on suggestions, decides events, ends months); the world must stay consistent. */
+export function runDirectorSim(seed: number, months: number) {
+  let s = applyAction(newDefaultGame(`dir-${seed}`, seed), { type: 'DIRECTOR_START' }).world
+  const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x51ed270b) >>> 0 })
+  const stats = { months: 0, quiet: 0, chained: 0, moves: 0, actions: 0, failed: 0, cats: new Set<string>() }
+  for (let m = 0; m < months; m++) {
+    for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) {
+      if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) }
+      else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') }
+    }
+    if (s.phase !== 'simulation') break
+    if (!s.director) s = applyAction(s, { type: 'DIRECTOR_START' }).world
+    const e = s.events.find(x => x.id === s.currentEventId)
+    if (e && e.status === 'pending') { stats.cats.add(e.category); s = processDecision(s, { optionId: pilot.pick(e.availableDecisions.filter(d => !d.id.endsWith(CUSTOM_OPTION_SUFFIX))).id }).state }
+    if (s.phase !== 'simulation') continue // the decision toppled the government: the next loop iteration runs the election
+    const b = buildBriefing(s)
+    for (let i = 0; i < s.director!.actionsMax; i++) {
+      const o = b.opportunities[i]; const def = o ? DIR_ACTIONS.find(x => x.id === o.act) : pilot.pick(DIR_ACTIONS.filter(x => x.target === 'none'))
+      try { s = applyAction(s, { type: 'DIRECTOR_ACT', act: def!.id, target: o?.target }).world; stats.actions++ } catch { stats.failed++ }
+    }
+    s = applyAction(s, { type: 'DIRECTOR_END_MONTH' }).world; stats.months++
+    const r = s.director!.report!; if (r.quiet) stats.quiet++; if (r.event?.chained) stats.chained++; stats.moves += r.moves?.length ?? 0
+    for (const x of invariantViolations(s, { date: '', seq: 0 })) if (violations.length < 20) violations.push(`${s.currentDate}: ${x}`)
+    if (s.events.filter(x => x.status === 'pending').length > 1) violations.push(`${s.currentDate}: more than one pending decision`)
+  }
+  return { final: s, violations, stats }
 }

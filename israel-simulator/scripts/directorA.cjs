@@ -12,6 +12,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(/פעולות:\s*5\/5/.test(await p.locator('body').innerText()), `${w} 5 actions`)
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no horizontal overflow`)
     await p.screenshot({ path: `${OUT}/dirA-month1-${w}.png`, fullPage: true })
+    ok(await p.getByTestId('event-why').count() === 1, `${w} crisis explains why it happened`)
     // pick a category and an action
         await p.getByRole('button', { name: 'השפעה על הציבור' }).click({ timeout: 4000 }); await p.getByRole('button', { name: /קמפיין לאומי/ }).click({ timeout: 4000 })
     ok(/סיכוי הצלחה/.test(await p.locator('body').innerText()), `${w} chance shown in modal`)
@@ -29,6 +30,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     await p.getByRole('button', { name: /סיום חודש/ }).click(); await p.getByRole('button', { name: 'סיים חודש' }).click(); await p.waitForTimeout(1500)
     ok(/סיכום חודש 1/.test(await p.locator('body').innerText()), `${w} month report`)
     ok(/חודש 2/.test(await p.locator('body').innerText()), `${w} month 2`)
+    ok(/אירוע חדש:|חודש שקט|תוצאה מאוחרת:/.test(await p.locator('body').innerText()), `${w} report says what comes next`)
     ok(/מהלכים של שחקנים/.test(await p.locator('body').innerText()), `${w} actor moves in report`)
     await p.screenshot({ path: `${OUT}/dirA-report-${w}.png`, fullPage: true })
     await p.getByRole('button', { name: /הבנתי/ }).click(); await p.waitForTimeout(300)

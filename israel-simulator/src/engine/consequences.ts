@@ -10,6 +10,7 @@ import { majorityInfo } from './coalition'
 import { Rng } from './rng'
 import { clamp, clone, round1, uid } from '../utils/misc'
 import { startCampaign } from './campaign'
+import { scheduleChain } from './chains'
 import { intlReact, refreshProfile } from './context'
 
 export interface DecisionInput { optionId: string; customText?: string; extraInstructions?: string }
@@ -81,6 +82,14 @@ export function buildOption(event: GameEvent, input: DecisionInput): { option: D
 }
 
 /** Stage B: pure processing. Returns new state – callers commit only after success. */
+/** Phase D-C: explicit party consequences of an option (visible in the report as reasons). */
+function applyPartyFx(s: GameState, event: GameEvent, option: DecisionOption, bag: ReasonBag) {
+  for (const f of option.partyFx ?? []) {
+    const targets = f.who === 'actors' ? s.parties.filter(p => event.actors.includes(p.id)) : s.parties.filter(p => s.government.coalitionPartyIds.includes(p.id))
+    for (const p of targets) { p[f.k] = clamp(round1(p[f.k] + f.d)); addReason(bag, 'coalitionStability', `${p.shortName}: ${f.k === 'satisfaction' ? 'שביעות רצון' : f.k === 'loyalty' ? 'נאמנות' : 'אחדות'} ${f.d > 0 ? '+' : ''}${f.d} (${option.title.slice(0, 30)})`) }
+  }
+}
+
 export function processDecision(input: GameState, d: DecisionInput): { state: GameState; report: ConsequenceReport } {
   if (input.phase !== 'simulation') throw new GameError('אפשר לקבל החלטות רק בשלב סימולציית הממשלה.', 'WRONG_PHASE')
   const s = clone(input)
@@ -95,6 +104,8 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   const prevStatus = Object.fromEntries(s.parties.map(p => [p.id, p.status]))
 
   const applied = applyEffects(s, option.effects, option.volatility, rng, bag)
+  applyPartyFx(s, event, option, bag)
+  scheduleChain(s, event, d.optionId)
   const ctx = { actors: event.actors, fulfills: option.fulfills, strength: 1, label: option.title.slice(0, 40) }
   const pr = reactParties(s, option.stance, ctx, bag)
   const groups = reactGroups(s, option.stance, applied, ctx, bag)
