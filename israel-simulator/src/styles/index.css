@@ -51,7 +51,7 @@ input, select, textarea { font: inherit; }
 .mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
 .main-pad { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .main-pad { padding-bottom: 1.25rem; } }
-@media (pointer: coarse) { .btn { min-height: 44px; } .btn-sm { min-height: 44px; padding-inline: .8rem; } .input { min-height: 46px; } select.input { padding-inline-end: 1.6rem; } }
+@media (pointer: coarse) { .chip { min-height: 40px; } input[type=checkbox] { width: 20px; height: 20px; } .btn { min-height: 44px; } .btn-sm { min-height: 44px; padding-inline: .8rem; } .input { min-height: 46px; } select.input { padding-inline-end: 1.6rem; } }
 .tap { min-height: 48px; }
 .sheet-full { height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; }
 @media (min-width: 640px) { .sheet-full { height: auto; max-height: 92vh !important; border-radius: 14px !important; } }
@@ -93,5 +93,6 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 .chip { display: inline-flex; align-items: center; padding: .25rem .65rem; border-radius: 999px; border: 1px solid var(--color-line); font-size: 12px; font-weight: 600; background: transparent; color: var(--color-tx); min-height: 32px; }
 
 /* Phase 7 accessibility: comfortable touch targets for every control inside pages */
-main button { min-height: 32px; }
+:where(main button) { min-height: 32px; }
+@media (pointer: coarse) { :where(main button) { min-height: 40px; } }
 main button[aria-label] { min-width: 32px; }

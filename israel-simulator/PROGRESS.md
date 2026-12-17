@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase D-G — dashboard and mobile polish (done) · overhaul wrapped up
+**Built:** month page 5.3 → ~3 screens at 360px: objectives (top 3 + "show all"), actors, schedule/settings and the editor note are collapsible with one-line summaries; urgent info, the pending decision and the actions stay open; jump chips (דחוף / פעולות / יעדים / שחקנים / כלי במאי); the bottom bar shows the remaining actions. Touch audit: undersized targets 22 → 1 (root cause: a global `main button {min-height:32px}` rule overriding utilities, fixed with `:where()` and 40px for coarse pointers; larger checkboxes). Final overhaul report: `docs/GAMEPLAY_OVERHAUL_REPORT.md`.
+**Files:** pages/{Director,Commands}.tsx, components/ui.tsx, App.tsx, styles/index.css, scripts/{directorA,directorF}.cjs, docs.
+**Tests:** tsc clean; vitest 238 pass; sim 30y seed 42: 0 violations; Playwright directorA (new checks: jump chips, page length, no tiny buttons), directorE, directorF, e2e, omni, mobile, phase61a, phase7, architect pass. Not tested on a real phone.
+**Known / not yet:** see section 6 of the overhaul report (balance playtest, primaries/negotiation depth, notifications, 61-D/61-E paused).
+**Next:** user decision: resume 61-D (career elections/endings), a balance playtest pass, or regenerate the single-file export.
+
 ## Phase D-F — editor (director) tools clearly separated from play (done)
 **Built:** the Architect and the Command Center are now consistently called "כלי במאי" and every operation is labelled as an *editor operation*: explainer card (game action vs editor action) on the Architect page, a note on the Commands page, a banner when the tools are active, a separate card on the month page with the month's operations and a header badge. Engine rule: operations are derived from the tagged log since the month snapshot (`directorOpsOf`); a direct override/command **holds** objective completion and achievements for that month (progress kept, goals reached then get one more month, streak untouched), injections do not. The month report lists the operations and the hold. Also fixed a layout flaw: the sticky end-month bar overlapped the last card on phones (added bottom spacing on the month and election pages).
 **Files:** engine/{dirstats,objectives,director}.ts, types, pages/{Director,DirElection,Architect,Commands,Hubs,SettingsPage}.tsx, components/{nav.ts,EventPanel}.tsx, App.tsx, tests/directorF.test.ts (6), scripts/directorF.cjs (+ label updates in omni.cjs/phase7.cjs), docs.

@@ -8,10 +8,11 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     await p.goto(U + '#/overview'); await p.waitForTimeout(800)
     const quick = p.getByRole('button', { name: 'התחל עם הממשלה ה-38' }); if (await quick.count()) { await quick.click(); await p.waitForTimeout(600) }
     await p.goto(U + '#/director'); await p.waitForTimeout(900)
+    await p.getByTestId('fold-sec-ed').locator('button').first().click(); await p.waitForTimeout(200)
     ok(await p.getByTestId('editor-note').count() === 1 && /לא חלק מהמשחק הרגיל/.test(await T()), `${w} month page separates editor tools from play`)
     ok(await p.getByTestId('editor-badge').count() === 0, `${w} no editor badge in a clean month`)
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no overflow (month)`)
-    await p.getByRole('button', { name: 'לכלי הבמאי' }).click(); await p.waitForTimeout(600)
+    await p.getByRole('button', { name: 'לכלי הבמאי', exact: true }).click(); await p.waitForTimeout(600)
     ok(await p.getByTestId('director-explainer').count() === 1 && /פעולת במאי \(כאן\)/.test(await T()), `${w} explainer: game action vs editor action`)
     await p.screenshot({ path: `${OUT}/dirF-architect-${w}.png`, fullPage: true })
     await p.getByRole('button', { name: 'כניסה למצב ארכיטקט' }).click(); await p.waitForTimeout(400)

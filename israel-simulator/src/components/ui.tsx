@@ -5,9 +5,9 @@ import { onColor } from '../utils/partyColors'
 import { SEVERITY_LABEL } from '../engine/eventgen'
 import { STATUS_LABEL } from '../engine/coalition'
 
-export function Card({ title, actions, children, className = '', pad = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
+export function Card({ title, actions, children, className = '', pad = true, id }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean; id?: string }) {
   return (
-    <section className={`card min-w-0 ${className}`}>
+    <section id={id} className={`card min-w-0 ${className}`}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-1">
           <h3 className="font-bold text-[15px] text-tx">{title}</h3>{actions}

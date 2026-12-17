@@ -56,35 +56,46 @@ function ActionLine({ a }: { a: DirDone }) {
   )
 }
 
-function ObjectivesCard({ onHelp }: { onHelp: (act: string) => void }) {
+function Fold({ id, title, summary, open, onToggle, children, className = '', tone = '' }: { id: string; title: React.ReactNode; summary?: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode; className?: string; tone?: string }) {
+  return (
+    <section id={id} data-testid={`fold-${id}`} className={`card mb-4 scroll-mt-16 ${tone} ${className}`}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center justify-between gap-2 p-3 min-h-[52px] text-start">
+        <span className="min-w-0"><span className="block font-bold text-sm">{title}</span>{!open && summary && <span className="block text-xs text-tx2 truncate">{summary}</span>}</span>
+        <span className="text-accent text-sm shrink-0" aria-hidden>{open ? '▲' : '▼'}</span></button>
+      {open && <div className="px-3 pb-3">{children}</div>}
+    </section>)
+}
+function ObjectivesCard({ onHelp, fold, onFold }: { onHelp: (act: string) => void; fold: boolean; onFold: () => void }) {
   const { game: g } = useGame(); const d = g.director!; const objs = d.objectives ?? []
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false); const [allObjs, setAllObjs] = useState(false)
   const unlocked = Object.keys(d.achievements ?? {}).length
   return (
-    <div data-testid="objectives"><Card title="יעדים והישגים" className="mb-4">
+    <div data-testid="objectives"><Fold id="sec-objectives" title={`יעדים והישגים (${objs.length} פעילים · ${unlocked}/${ACHIEVEMENTS.length} הישגים)`} summary={objs[0] ? `הקרוב: ${objs[0].title}` : 'אין יעד פעיל כרגע'} open={fold} onToggle={onFold}>
       {objs.length === 0 && <p className="text-sm text-tx2">אין יעד פעיל כרגע: המצב יציב. יעדים חדשים נולדים כשמשהו משתנה.</p>}
-      <div className="space-y-2">{(['short', 'medium', 'long'] as const).flatMap(tier => objs.filter(o => o.tier === tier)).map(o => { const pr = progressOf(g, o); const left = o.deadlineMonth - d.month
+      <div className="space-y-2">{(['short', 'medium', 'long'] as const).flatMap(tier => objs.filter(o => o.tier === tier)).slice(0, allObjs ? 99 : 3).map(o => { const pr = progressOf(g, o); const left = o.deadlineMonth - d.month
         return (
           <div key={o.id} className="rounded-xl border border-line p-2.5" data-testid="objective">
             <div className="flex flex-wrap items-center gap-1.5"><Badge tone={o.tier === 'short' ? 'warn' : o.tier === 'medium' ? 'info' : 'ok'}>{TIER_LABEL[o.tier]}</Badge><b className="text-sm">{o.title}</b></div>
             <div className="text-xs text-tx2 mt-0.5">{o.why}</div>
             <div className="h-1.5 rounded bg-white/10 mt-1.5" role="progressbar" aria-valuenow={Math.round(pr.frac * 100)} aria-valuemin={0} aria-valuemax={100}><div className="h-1.5 rounded bg-accent" style={{ width: `${Math.round(pr.frac * 100)}%` }} /></div>
             <div className="text-[11px] text-tx2 mt-1 flex flex-wrap gap-x-3"><span>כעת {Math.round(pr.value * 10) / 10}{o.op === '+=' ? ` (מבוסס על ${Math.round(o.baseline * 10) / 10}, נדרש +${o.target})` : ` · יעד ${o.target}`}</span><span>{left > 0 ? `נותרו ${left} חודשים` : 'חודש אחרון'}</span></div>
-            {o.helpers.length > 0 && <div className="flex flex-wrap gap-1.5 mt-1.5">{o.helpers.map(h => { const def = DIR_ACTIONS.find(x => x.id === h); return def ? <button key={h} onClick={() => onHelp(h)} className="px-2 py-1 rounded-full border border-line text-[11px] min-h-[32px] hover:border-accent">{def.label}</button> : null })}</div>}
+            {o.helpers.length > 0 && <div className="flex flex-wrap gap-1.5 mt-1.5">{o.helpers.map(h => { const def = DIR_ACTIONS.find(x => x.id === h); return def ? <button key={h} onClick={() => onHelp(h)} className="px-2 py-1 rounded-full border border-line text-[11px] min-h-[40px] hover:border-accent">{def.label}</button> : null })}</div>}
           </div>) })}</div>
-      <button className="mt-3 text-sm font-bold text-accent min-h-[40px]" onClick={() => setOpen(!open)} aria-expanded={open}>הישגים ({unlocked}/{ACHIEVEMENTS.length}) {open ? '▲' : '▼'}</button>
+      {objs.length > 3 && <button className="mt-2 text-sm font-bold text-accent min-h-[44px]" onClick={() => setAllObjs(!allObjs)}>{allObjs ? 'הצג פחות יעדים' : `הצג את כל היעדים (${objs.length})`}</button>}
+      <button className="mt-1 text-sm font-bold text-accent min-h-[44px]" onClick={() => setOpen(!open)} aria-expanded={open}>הישגים ({unlocked}/{ACHIEVEMENTS.length}) {open ? '▲' : '▼'}</button>
       {open && <ul className="mt-1 space-y-1.5" data-testid="achievements">{ACHIEVEMENTS.map(a => { const got = d.achievements?.[a.id]; const v = Math.min(a.target, metricValue(g, a.metric))
         return <li key={a.id} className={`text-xs rounded-lg p-2 ${got ? 'bg-emerald-400/10 border border-emerald-400/40' : 'bg-white/5'}`}><b>{got ? '🏆 ' : '🔒 '}{a.title}</b> · {a.desc}{!got && <span className="text-tx2"> ({Math.round(v)}/{a.target})</span>}{got && <span className="text-emerald-200"> · חודש {got.month}</span>}</li> })}</ul>}
-    </Card></div>)
+    </Fold></div>)
 }
 
-function ActorsCard() {
+function ActorsCard({ fold, onFold }: { fold: boolean; onFold: () => void }) {
   const { game: g, apply } = useGame(); const [all, setAll] = useState(false)
   const ags = Object.values(g.director?.agendas ?? {}); if (!ags.length) return null
   const nm = (id?: string) => g.politicians.find(p => p.id === id)?.name
   const shown = all ? ags : ags.slice(0, 5)
+  const hot = ags.filter(a => a.goal === 'retaliate' || a.goal === 'topple').length
   return (
-    <Card title={`שחקנים מרכזיים (${ags.length})`} className="mb-4">
+    <Fold id="sec-actors" title={`שחקנים מרכזיים (${ags.length})`} summary={hot ? `${hot} פועלים נגדכם` : 'אף אחד לא פועל נגדכם כרגע'} open={fold} onToggle={onFold}>
       <p className="text-xs text-tx2 mb-2">כל מנהיג/ה פועל/ת לפי יעד שנגזר מהמצב ומהזיכרון שלו/ה. אתם יכולים להשפיע עליהם, אבל הם לא ממתינים לכם.</p>
       <div className="space-y-2">{shown.map(a => { const lead = g.politicians.find(p => p.id === a.personId); const party = g.parties.find(p => p.id === a.partyId); if (!lead || !party) return null
         const gr = grievance(lead); const mem = [...(lead.memory ?? [])].sort((x, y) => y.weight - x.weight)[0]
@@ -102,7 +113,7 @@ function ActorsCard() {
           </details>) })}</div>
       {ags.length > 5 && <Btn size="sm" variant="ghost" className="mt-2" onClick={() => setAll(!all)}>{all ? 'הצג פחות' : `הצג את כולם (${ags.length})`}</Btn>}
       <p className="text-[11px] text-tx2 mt-3 leading-relaxed">המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
-    </Card>)
+    </Fold>)
 }
 
 export default function Director() {
@@ -112,6 +123,9 @@ export default function Director() {
   const [cat, setCat] = useState<string | null>(null)
   const [hideRep, setHideRep] = useState<number>(0)
   const [confirmEnd, setConfirmEnd] = useState(false)
+  const [fold, setFold] = useState({ obj: false, actors: false, sched: false, ed: false })
+  const tog = (k: keyof typeof fold) => setFold(f => ({ ...f, [k]: !f[k] }))
+  const jump = (id: string, k?: keyof typeof fold) => { if (k) setFold(f => ({ ...f, [k]: true })); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }
   const started = useRef(false)
   const canRun = g.phase === 'simulation' && !g.career61
   useEffect(() => { if (canRun && !d && !started.current) { started.current = true; apply({ type: 'DIRECTOR_START' }) } }, [canRun, d, apply])
@@ -133,37 +147,41 @@ export default function Director() {
       right={<div className="flex items-center gap-2 text-sm"><Badge tone={rem > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{rem}/{d.actionsMax}</span></Badge><Badge tone={n.capital < DC.opportunity.lowCapital ? 'warn' : 'info'}>הון פוליטי: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge>{edOps.length > 0 && <Badge tone="mute"><span data-testid="editor-badge">פעולות במאי: <span className="num">{edOps.length}</span></span></Badge>}</div>} />
     <LastElectionCard />
     {showRep && <ReportCard r={d.report!} onClose={() => setHideRep(d.month)} />}
+    <nav aria-label="קפיצה בין אזורים" data-testid="jump" className="chip-scroll mb-3 -mx-1 px-1">
+      {pending || b.urgent.length > 0 ? <button className="chip !min-h-[40px] shrink-0" onClick={() => jump('sec-urgent')}>דחוף</button> : null}
+      <button className="chip !min-h-[40px] shrink-0" onClick={() => jump('sec-actions')}>פעולות ({rem})</button>
+      <button className="chip !min-h-[40px] shrink-0" onClick={() => jump('sec-objectives', 'obj')}>יעדים</button>
+      <button className="chip !min-h-[40px] shrink-0" onClick={() => jump('sec-actors', 'actors')}>שחקנים</button>
+      <button className="chip !min-h-[40px] shrink-0" onClick={() => jump('sec-ed', 'ed')}>כלי במאי</button></nav>
     <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
       {b.national.map(x => <div key={x.id}><Stat label={x.label} value={x.value} suffix={x.suffix} tone={x.tone} delta={x.delta} />{x.note && <div className="text-[10px] text-tx2 px-1 mt-0.5">{x.note}</div>}</div>)}
     </div>
-    {b.urgent.length > 0 && <Card title={<span className="flex items-center gap-1.5"><Zap size={16} className="text-orange-300" />דחוף</span>} className="mb-4 border-orange-400/40">
+    {b.urgent.length > 0 && <Card id="sec-urgent" title={<span className="flex items-center gap-1.5"><Zap size={16} className="text-orange-300" />דחוף</span>} className="mb-4 border-orange-400/40">
       <ul className="space-y-1.5 text-sm">{b.urgent.map((u, i) => <li key={i} className="flex items-center justify-between gap-2"><span>{u.text}</span>{u.route && u.kind !== 'event' && <Btn size="sm" onClick={() => go(u.route!)}>לטיפול</Btn>}</li>)}</ul></Card>}
     {pending && <div className="mb-4"><EventPanel /></div>}
     {report && !pending && <Card title="תוצאות ההחלטה האחרונה" className="mb-4"><Report r={report} game={g} /></Card>}
     {b.developments.length > 0 && <Card title="מה קרה בעולם" className="mb-4"><ul className="text-sm space-y-1 list-disc ps-5">{b.developments.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>}
-    <ObjectivesCard onHelp={h => { const def = DIR_ACTIONS.find(x => x.id === h); if (def && rem > 0) doPick(def) }} />
+    <ObjectivesCard fold={fold.obj} onFold={() => tog('obj')} onHelp={h => { const def = DIR_ACTIONS.find(x => x.id === h); if (def && rem > 0) doPick(def) }} />
     {b.opportunities.length > 0 && <Card title={<span className="flex items-center gap-1.5"><Lightbulb size={16} className="text-yellow-300" />כדאי לשקול החודש</span>} className="mb-4">
       <div className="space-y-2">{b.opportunities.map((o, i) => { const def = DIR_ACTIONS.find(x => x.id === o.act)!; return (
         <div key={i} className="flex items-center justify-between gap-2 bg-white/5 rounded-lg p-2"><div className="text-sm min-w-0">{o.text}<div className="text-[11px] text-tx2">{def.label}</div></div><Btn size="sm" variant="primary" className="shrink-0 whitespace-nowrap" disabled={rem <= 0} onClick={() => doPick(def, o.target)}>בצע</Btn></div>) })}</div></Card>}
-    <Card title={`פעולות (${rem} נותרו)`} className="mb-4">
-      <div className="flex flex-wrap gap-1.5 mb-3">{CATS.map(c => <button key={c} onClick={() => setCat(cat === c ? null : c)} className={`px-3 py-1.5 rounded-full text-xs font-bold border min-h-[36px] ${cat === c ? 'border-accent bg-accent/15 text-accent' : 'border-line text-tx2'}`}>{CAT_LABEL[c]}</button>)}</div>
+    <Card id="sec-actions" title={`פעולות (${rem} נותרו)`} className="mb-4 scroll-mt-16">
+      <div className="flex flex-wrap gap-1.5 mb-3">{CATS.map(c => <button key={c} onClick={() => setCat(cat === c ? null : c)} className={`px-3 py-1.5 rounded-full text-xs font-bold border min-h-[44px] ${cat === c ? 'border-accent bg-accent/15 text-accent' : 'border-line text-tx2'}`}>{CAT_LABEL[c]}</button>)}</div>
       {cat ? <div className="grid gap-2 sm:grid-cols-2">{DIR_ACTIONS.filter(a => a.cat === cat).map(a => { const cst = costOf(a); const can = rem > 0 && n.capital >= cst; return (
         <button key={a.id} disabled={!can} onClick={() => doPick(a)} className={`text-start p-3 rounded-xl border border-line min-h-[64px] ${can ? 'hover:border-accent' : 'opacity-50'}`}>
           <div className="font-bold text-sm">{a.label}</div><div className="text-xs text-tx2 mt-0.5">{a.hint}</div>
           <div className="text-[11px] mt-1 text-tx2">עלות: פעולה אחת{cst ? ` + ${cst} הון` : ''}{a.base !== undefined ? ` · סיכוי בסיס ${pct(a.base)}` : ' · ללא סיכון'}</div></button>) })}</div>
         : <p className="text-sm text-tx2">בחרו קטגוריה כדי לראות את הפעולות הזמינות. כל פעולה עולה פעולה אחת מהתקציב החודשי, ולעיתים גם הון פוליטי.</p>}
     </Card>
-    <ActorsCard />
+    <ActorsCard fold={fold.actors} onFold={() => tog('actors')} />
     {d.done.length > 0 && <Card title="בוצע החודש" className="mb-4"><div className="space-y-1.5">{d.done.map((a, i) => <ActionLine key={i} a={a} />)}</div></Card>}
-    <Card className="mb-4" title={<span className="flex items-center gap-1.5"><CalendarDays size={16} />לוח זמנים</span>}>
-      <div className="text-sm text-tx2 flex flex-wrap gap-x-4 gap-y-1"><span>החודש הנוכחי: {formatDate(g.currentDate)}</span>{upcoming.map((u, i) => <span key={i}>{u}</span>)}<span>סיום החודש מקדם {DC.ticksPerMonth} שבועות</span></div>
+    <Fold id="sec-sched" title={<span className="flex items-center gap-1.5"><CalendarDays size={16} />לוח זמנים והגדרות</span>} summary={`${formatDate(g.currentDate)} · סיום החודש מקדם ${DC.ticksPerMonth} שבועות`} open={fold.sched} onToggle={() => tog('sched')}>      <div className="text-sm text-tx2 flex flex-wrap gap-x-4 gap-y-1"><span>החודש הנוכחי: {formatDate(g.currentDate)}</span>{upcoming.map((u, i) => <span key={i}>{u}</span>)}<span>סיום החודש מקדם {DC.ticksPerMonth} שבועות</span></div>
       <label className="flex items-center gap-2 text-xs text-tx2 mt-2"><input type="checkbox" checked={d.advanced} onChange={e => apply({ type: 'DIRECTOR_ADVANCED', on: e.target.checked })} />מצב מתקדם: הצגת בקרת זמן שבועית (עוקף את מגבלת החודש)</label>
-    </Card>
-    <Card className="mb-4 border-fuchsia-400/30" title="כלי במאי (לא חלק מהמשחק הרגיל)">
-      <p className="text-xs text-tx2 leading-relaxed" data-testid="editor-note">הפעולות למעלה הן המשחק: הן עולות פעולות והון, תלויות בסיכוי ונספרות ליעדים ולהישגים. כלי הבמאי (ארכיטקט ופקודות) משנים את העולם ישירות או מזריקים אירועים, בלי עלות ובלי סיכון. הם מסומנים ביומן ובדוח החודשי, ועקיפה ישירה מקפיאה את סגירת היעדים והישגים באותו חודש.</p>
+    </Fold>
+    <Fold id="sec-ed" tone="border-fuchsia-400/30" title="כלי במאי (לא חלק מהמשחק הרגיל)" summary={edOps.length ? `${edOps.length} פעולות במאי החודש` : 'פעולות במאי אינן עולות פעולות ולא נספרות להישגים'} open={fold.ed} onToggle={() => tog('ed')}>      <p className="text-xs text-tx2 leading-relaxed" data-testid="editor-note">הפעולות למעלה הן המשחק: הן עולות פעולות והון, תלויות בסיכוי ונספרות ליעדים ולהישגים. כלי הבמאי (ארכיטקט ופקודות) משנים את העולם ישירות או מזריקים אירועים, בלי עלות ובלי סיכון. הם מסומנים ביומן ובדוח החודשי, ועקיפה ישירה מקפיאה את סגירת היעדים והישגים באותו חודש.</p>
       {edOps.length > 0 && <ul className="text-xs mt-2 space-y-0.5 list-disc ps-5">{edOps.slice(-4).map((o, i) => <li key={i}>{o.text}</li>)}</ul>}
-      <Btn size="sm" className="mt-2" onClick={() => go('architect')}>לכלי הבמאי</Btn></Card>
-    <div className="sticky bottom-[72px] lg:bottom-2 z-10 flex justify-center pb-1"><Btn variant="primary" className="shadow-lg min-h-[48px] px-6" onClick={() => (rem > 0 || pending ? setConfirmEnd(true) : apply({ type: 'DIRECTOR_END_MONTH' }, undefined))}>סיום חודש {d.month} והתקדמות <ArrowLeft size={16} /></Btn></div>
+      <Btn size="sm" className="mt-2" onClick={() => go('architect')}>לכלי הבמאי</Btn></Fold>
+    <div className="sticky bottom-[72px] lg:bottom-2 z-10 flex justify-center pb-1"><Btn variant="primary" className="shadow-lg min-h-[48px] px-6" onClick={() => (rem > 0 || pending ? setConfirmEnd(true) : apply({ type: 'DIRECTOR_END_MONTH' }, undefined))}>סיום חודש {d.month} · {rem} פעולות נותרו <ArrowLeft size={16} /></Btn></div>
     <div className="h-20 lg:hidden" aria-hidden />
 
     <Modal open={!!pick} onClose={() => setPick(null)} title={pick?.def.label ?? ''}>

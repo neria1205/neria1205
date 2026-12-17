@@ -12,9 +12,14 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(/פעולות:\s*5\/5/.test(await p.locator('body').innerText()), `${w} 5 actions`)
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no horizontal overflow`)
     await p.screenshot({ path: `${OUT}/dirA-month1-${w}.png`, fullPage: true })
+    ok(await p.getByTestId('jump').locator('button').count() >= 4, `${w} jump chips between sections`)
+    ok(await p.evaluate(() => document.scrollingElement.scrollHeight / innerHeight) < 4.2, `${w} month page is compact (collapsed secondary cards)`)
+    ok(await p.evaluate(() => [...document.querySelectorAll('main button')].filter(b => b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().height < 30).length) === 0, `${w} no tiny buttons`)
+    ok(await p.evaluate(() => document.querySelector('#sec-actions') !== null), `${w} actions section anchor`)
     ok(await p.getByTestId('event-why').count() === 1, `${w} crisis explains why it happened`)
+    await p.getByTestId('fold-sec-objectives').locator('button').first().click(); await p.waitForTimeout(200)
     ok(await p.getByTestId('objectives').count() === 1 && await p.getByTestId('objective').count() >= 1, `${w} objectives with progress`)
-    await p.getByRole('button', { name: /הישגים \(/ }).click(); ok(await p.getByTestId('achievements').locator('li').count() >= 10, `${w} achievements list with conditions`)
+    await p.getByRole('button', { name: /^הישגים \(/ }).click(); ok(await p.getByTestId('achievements').locator('li').count() >= 10, `${w} achievements list with conditions`)
     // pick a category and an action
         await p.getByRole('button', { name: 'השפעה על הציבור' }).click({ timeout: 4000 }); await p.locator('button.text-start', { hasText: 'קמפיין לאומי' }).first().click({ timeout: 4000 })
     ok(/סיכוי הצלחה/.test(await p.locator('body').innerText()), `${w} chance shown in modal`)
@@ -23,6 +28,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(/פעולות:\s*4\/5/.test(await p.locator('body').innerText()), `${w} budget decreased`)
     ok(await p.getByText('בוצע החודש').count() === 1, `${w} done list`)
     // D-B: actors card
+    await p.getByTestId('fold-sec-actors').locator('button').first().click(); await p.waitForTimeout(200)
     ok(await p.getByText('שחקנים מרכזיים').count() === 1, `${w} actors card`)
     const acts = p.getByTestId('actor'); ok(await acts.count() >= 4, `${w} several actors`)
     await acts.first().locator('summary').click(); ok(/למה:/.test(await acts.first().innerText()) && /יריב/.test(await acts.first().innerText()), `${w} actor agenda explained`)

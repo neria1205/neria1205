@@ -63,7 +63,7 @@ export default function App() {
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
-          <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><span aria-hidden>🇮🇱</span><span className="max-[400px]:hidden">ישראל</span></button>
+          <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><span aria-hidden>🇮🇱</span><span className="max-[400px]:hidden">ישראל</span></button>
           <div className="min-w-0 leading-tight flex-1 sm:flex-none">
             <div className="flex items-center gap-1.5 min-w-0"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate">{pm?.name ?? 'טרם נבחר'}</b><span className="text-tx2 hidden sm:inline">· כנסת <span className="num">{game.currentKnesset}</span></span></div>
             <div className="text-[11px] text-tx2 whitespace-nowrap">{formatDate(game.currentDate)}{game.settings.paused && <span className="text-orange-300"> · מושהה</span>}</div></div>
