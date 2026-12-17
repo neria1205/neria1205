@@ -1,4 +1,5 @@
 // npm run sim -- --years 30 --seed 42 [--log summary|full]
+import { weeklySetup } from '../src/engine/weekly'
 import { runCareer61Sim, runDirectorSim, runSim, shockExperiment } from '../src/engine/sim'
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
@@ -40,6 +41,9 @@ r.violations.push(...c61.violations)
     for (const t of Object.keys(x.tracks)) reached[t] = (reached[t] ?? 0) + 1
     if (x.ending) { endings++; grades.push(`${op}:${x.ending.grade}`) }
   }
+  const wk: string[] = []
+  for (const w of ['2026-W51', '2026-W52', '2027-W01']) { const su = weeklySetup(w); const x = runCareer61Sim(su.seed, 40, 'normal', su.opening, w); r.violations.push(...x.violations); wk.push(`${w}: ${x.ending?.score ?? 'לא הסתיים'} (${x.ending?.grade ?? '—'})`) }
+  console.log(`Weekly challenge bot (12 months): ${wk.join(' · ')}`)
   console.log(`Career 61-D bots (4 seeds × 3 openings × 60 months): ${el61} elections, ${la} campaign actions, tracks reached ${JSON.stringify(reached)}, endings ${endings}${grades.length ? ' (' + grades.join(', ') + ')' : ''}`)
 }
 let el = 0, ea = 0, ef = 0, ek = 0

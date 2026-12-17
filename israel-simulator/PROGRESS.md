@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase 61-E — weekly challenge, voiced meetings (done; multiplayer deliberately not built)
+**Built:** "אתגר השבוע" on the home screen: seed, opening and background derived from the ISO week (same start for everyone), 12 months, then an ending card with a score (role + MKs with you + trust + laws), a share text and a personal on-device history. Meetings: an optional "מה אתם אומרים?" box when the LLM is enabled; the engine decides the outcome and the model only voices it (new narrative kind `meeting`, safety-checked, template fallback, never changes the world). Multiplayer needs a server and your approval: recorded in DECISIONS D19, button stays "בקרוב".
+**Files:** engine/{weekly,career61,actions,sim}.ts, narrative/{types,prompts,template}.ts, prompts/meeting.md, store/gameStore.ts, pages/{Home,Career61,Career61End}.tsx, utils/weeklyHistory.ts, config/career61.json, tests/career61e.test.ts, scripts/{sim.ts,career61e.cjs}, docs.
+**Tests:** tsc clean; vitest all pass (+8); sim 0 violations (prints a weekly bot line); Playwright career61e at 360/393 PASS.
+**Known / not yet:** no global leaderboard (needs a server); the real LLM call was only tested with a fake fetch; balance not playtested; not tried on a real phone.
+**Next:** your decision: multiplayer (needs a server choice), a balance playtest, or a new single-file export.
+
 ## Phase 61-D — career elections, tracks, endings (done)
 **Built:** the D-E election cycle now runs in career mode (campaign in months, 4 list-slot actions for MKs/candidates, full campaign for a party leader, negotiation only with the mandate, otherwise an automatic government + coalition/opposition report); the player's slot becomes a real list position (can lose the seat; founders enter when the party passes the threshold); ministry offer to a qualified MK of a coalition party; career tracks (PM, minister, coalition leader, opposition leader, party leader, founder, MK) derived from the world and shown on a card; endings (retire, or 2 elections out of the Knesset) with grade, stats, key moments and a share text; HUD end-month is disabled during elections; party-less careers skip elections ("auto").
 **Files:** engine/{dirElection,career61,career,sim,actions}.ts, types, config/career61.json, pages/{DirElection,Career61,Career61End}.tsx, components/Hud61.tsx, scripts/{sim.ts,career61d.cjs}, tests/career61d.test.ts, docs.

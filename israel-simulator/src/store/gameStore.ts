@@ -6,6 +6,7 @@ import { create } from 'zustand'
 import type { ConsequenceReport, GameState, SaveMeta } from '../types'
 import { GameError } from '../types'
 import { newGame } from '../engine/init'
+import { weeklySetup } from '../engine/weekly'
 import { newDefaultGame } from '../engine/scenario38'
 import { checkConsistency } from '../engine/coalition'
 import { clone, randomSeed, setIdSalt } from '../utils/misc'
@@ -58,6 +59,7 @@ interface Store {
   startNew(name?: string, kind?: 'gov38' | 'blank'): Promise<void>
   startScenario(o: NewGameOptions): Promise<void>
   startCareer61(o: Start61): Promise<boolean>
+  startWeekly(week: string): Promise<boolean>
   saveAs(name: string): Promise<void>
   duplicate(id: string): Promise<void>
   exportById(id: string): Promise<string | null>
@@ -194,6 +196,16 @@ export const useGame = create<Store>((set, get) => {
         const w = applyAction(g, { type: 'CAREER61_START', ...o, name: o.name.trim() }).world
         past = []; future = []; labels = []
         set({ game: w, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'הקריירה התחילה. בהצלחה!'); return true
+      } catch (e) { fail(e); return false }
+    },
+    async startWeekly(week) {
+      try {
+        const su = weeklySetup(week); const g = newDefaultGame(`אתגר ${week}`, su.seed)
+        const parties = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => a.id.localeCompare(b.id))
+        const partyId = su.opening === 'backbench' ? parties[su.partyPick % parties.length]?.id : undefined
+        const w = applyAction(g, { type: 'CAREER61_START', name: 'המתמודד/ת', opening: su.opening, background: su.background, difficulty: su.difficulty, partyId, weekly: week }).world
+        past = []; future = []; labels = []
+        set({ game: w, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', `אתגר ${week} התחיל`); return true
       } catch (e) { fail(e); return false }
     },
     async saveAs(name) {

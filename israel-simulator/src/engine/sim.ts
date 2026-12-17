@@ -151,11 +151,11 @@ export function shockExperiment(seed: number, months = 12): ShockResult[] {
 }
 
 /** Phase 61-A: a test bot plays the monthly career loop (backbench MK) and the world must stay consistent. */
-export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' | 'normal' | 'hard' = 'normal', opening: 'backbench' | 'founder' | 'activist' = 'backbench') {
+export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' | 'normal' | 'hard' = 'normal', opening: 'backbench' | 'founder' | 'activist' = 'backbench', weekly?: string) {
   const plan = (['climb', 'challenge', 'found'] as const)[Math.abs(seed) % 3]
   let s = newDefaultGame(`c61-${seed}`, seed)
   const party = [...s.parties].filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => a.seats - b.seats)[Math.abs(seed) % 3] ?? s.parties[0]
-  s = applyAction(s, { type: 'CAREER61_START', name: 'שחקן הבוט', opening, background: (['military', 'local', 'media', 'academia', 'business', 'activism', 'law'] as const)[Math.abs(seed) % 7], difficulty, partyId: opening === 'backbench' ? party.id : undefined }).world
+  s = applyAction(s, { type: 'CAREER61_START', name: 'שחקן הבוט', opening, background: (['military', 'local', 'media', 'academia', 'business', 'activism', 'law'] as const)[Math.abs(seed) % 7], difficulty, partyId: opening === 'backbench' ? party.id : undefined, weekly }).world
   const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x9e3779b1) >>> 0 }); const series: number[] = []; const estats = { elections: 0, listActs: 0, formActs: 0, mandate: 0 }
   for (let m = 0; m < months; m++) {
     if (s.phase !== 'simulation') { s = playCareerElection(s, pilot, estats); if ((s.phase as string) !== 'simulation') { for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) { if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) } else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') } } } }

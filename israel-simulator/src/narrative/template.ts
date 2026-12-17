@@ -13,6 +13,7 @@ export class TemplateProvider implements NarrativeProvider {
       case 'speech': return { text: `${S(c.speaker, 'דובר/ת')} ממפלגת ${S(c.party, '—')} אמר/ה: "${S(c.topic, 'עלינו לפעול בנושא')} – זה הזמן להכרעה."` }
       case 'reaction': return { text: `${S(c.speaker, 'דובר/ת')} (${S(c.party, '—')}) הגיב/ה ל${S(c.topic, 'התפתחות')}: "אנחנו עוקבים ונפעל לפי האחריות הציבורית."` }
       case 'dialogue': return { lines: [{ speaker: S(c.a, 'דובר/ת א׳'), text: `מה דעתך על ${S(c.topic, 'המצב')}?` }, { speaker: S(c.b, 'דובר/ת ב׳'), text: 'צריך לראות לאן הרוח נושבת בכנסת.' }] }
+      case 'meeting': return { text: S(c.engineLine, `${S(c.npc, 'הדמות')} מקשיב/ה ומשיב/ה בקצרה.`) }
       case 'newsReport': return { text: `${S(c.outlet, 'חדשות הערב (בדיוני)')} מדווח: ${S(c.topic, 'התפתחות פוליטית')}. ${S(c.detail, '')} המשחק סאטירי ובדיוני.`.trim() }
     }
   }

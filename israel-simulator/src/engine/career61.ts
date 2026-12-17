@@ -20,6 +20,7 @@ export const C61 = cfgRaw as unknown as {
   difficulty: Record<Difficulty61, { actionsPerMonth: number; startFunds: number; monthlyIncome: number; harshness: number; forgiveness: number; aiAggression: number }>
   election: { fundsPerCapital: number; mandateRatio: number; slotSpread: number; texts: Record<string, string> }
   tracks: { labels: Record<string, string> }
+  weekly: { months: number; openingWeights: Record<Opening61, number>; score: { stageWeight: number; withYouWeight: number; trustWeight: number; billWeight: number }; historyKept: number }
   ending: { maxOutElections: number; stagePoints: Record<string, number>; billPoints: number; billCap: number; integrityMin: number; integrityBonus: number; trackPoints: number; grades: { min: number; label: string }[]; highlights: number }
   backgrounds: Record<Background61, { label: string; blurb: string; start: Record<string, number>; funds: number; action: { id: string; label: string; stats: Record<string, number>; funds: number } }>
 }
@@ -32,7 +33,7 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
 const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string }
+export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string }
 
 export function startCareer61(s: GameState, o: Start61) {
   const bg = C61.backgrounds[o.background]; const df = C61.difficulty[o.difficulty]
@@ -65,6 +66,7 @@ export function startCareer61(s: GameState, o: Start61) {
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
     funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
+    ...(o.weekly ? { weekly: { week: o.weekly, months: C61.weekly.months } } : {}),
   }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
@@ -158,7 +160,7 @@ export function endMonth(input: GameState): GameState {
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
-  refresh(s); trackTick(s)
+  refresh(s); trackTick(s); weeklyCheck(s)
   const after = snapshot(s)
   const cards: ReportCard[] = []
   // headlines about you / big events
@@ -234,7 +236,7 @@ export function passCareerMonth(s: GameState, weeks: number) {
     expirePledges(s); k.meets = {}; k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
     for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   }
-  refresh(s); trackTick(s)
+  refresh(s); trackTick(s); weeklyCheck(s)
 }
 
 const mkNow = (s: GameState) => s.members.find(m => m.id === s.career?.personId && m.status === 'active')
@@ -289,6 +291,19 @@ export function careerAfterGovernment(s: GameState, partyId: string): string[] {
   return lines
 }
 
+/** Phase 61-E: score of a weekly challenge – final role, the 61 count, public trust and laws passed (weights: config). */
+export function weeklyScore(s: GameState): { score: number; parts: { label: string; value: number }[] } {
+  const c = s.career!; const W = C61.weekly.score
+  const stage = Math.round((C61.ending.stagePoints[c.peak] ?? 0) * W.stageWeight); const wy = Math.round(withYou(s).count * W.withYouWeight)
+  const trust = Math.round(publicTrust(s) * W.trustWeight); const bills = s.bills.filter(b => b.author === 'player' && b.stage === 'passed').length * W.billWeight
+  const parts = [{ label: `תפקיד (${STAGE_LABEL[c.peak]})`, value: stage }, { label: 'ח"כים איתך', value: wy }, { label: 'אמון הציבור', value: trust }, { label: 'חוקים שעברו', value: bills }]
+  return { score: parts.reduce((a, x) => a + x.value, 0), parts }
+}
+export function weeklyCheck(s: GameState) {
+  const k = s.career61; if (!k?.weekly || k.ending || !s.career || s.career.legacy) return
+  if (k.month >= k.weekly.months) makeEnding(s, 'weekly')
+}
+
 export function makeEnding(s: GameState, reason: Ending61['reason']) {
   const c = s.career; const k = s.career61; if (!c || !k || k.ending) return
   const E = C61.ending
@@ -303,8 +318,10 @@ export function makeEnding(s: GameState, reason: Ending61['reason']) {
   const kept = k.pledges.filter(p => p.status === 'kept').length
   const stats = [{ label: 'שיא הקריירה', value: `${peakLabel} (${c.peak})` }, { label: 'שנים בפוליטיקה', value: String(years) }, { label: 'חוקים שעברו', value: String(bills) }, { label: 'הבטחות שקויימו', value: String(kept) }, { label: 'מסלולים שנחצו', value: String(tracks) }, { label: 'יושרה', value: String(Math.round(c.integrity)) }]
   const seed = (s as unknown as { seed?: number }).seed ?? s.rngState
-  const share = `ישראל: הסימולטור הפוליטי · ${c.name} · ${grade} · שיא: ${peakLabel} · ${years} שנים · seed ${seed}`
-  k.ending = { date: s.currentDate, reason, grade, points, peak: c.peak, peakLabel, months: k.month, years, highlights, stats, seed, share }
-  if (!c.legacy) { c.legacy = { date: s.currentDate, text: reason === 'lostSeat' ? `${c.name} לא חזר/ה לכנסת אחרי ${E.maxOutElections} מערכות בחירות. שיא: ${peakLabel}.` : `${c.name}: שיא הקריירה – ${peakLabel}.` }; c.apLeft = 0 }
+  const wk = reason === 'weekly' && k.weekly ? weeklyScore(s) : undefined
+  if (wk) for (const p of wk.parts) stats.push({ label: p.label, value: String(p.value) })
+  const share = wk ? `ישראל: הסימולטור הפוליטי · אתגר ${k.weekly!.week} · ${wk.score} נק' · ${grade} · שיא: ${peakLabel} · seed ${seed}` : `ישראל: הסימולטור הפוליטי · ${c.name} · ${grade} · שיא: ${peakLabel} · ${years} שנים · seed ${seed}`
+  k.ending = { date: s.currentDate, reason, grade, points, peak: c.peak, peakLabel, months: k.month, years, highlights, stats, seed, share, ...(wk ? { week: k.weekly!.week, score: wk.score } : {}) }
+  if (!c.legacy) { c.legacy = { date: s.currentDate, text: reason === 'weekly' ? `${c.name}: אתגר ${k.weekly!.week} הסתיים. שיא: ${peakLabel}.` : reason === 'lostSeat' ? `${c.name} לא חזר/ה לכנסת אחרי ${E.maxOutElections} מערכות בחירות. שיא: ${peakLabel}.` : `${c.name}: שיא הקריירה – ${peakLabel}.` }; c.apLeft = 0 }
   logEvent(s, 'player', 'career', `סוף הקריירה (${grade}): ${share}`)
 }

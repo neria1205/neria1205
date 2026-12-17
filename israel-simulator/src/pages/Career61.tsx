@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { narrate, type Narrated } from '../narrative'
+import { loadNarrativeSettings } from '../narrative/store'
+import { isSafe } from '../engine/safety'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -20,6 +23,8 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
+  useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const acts = useMemo(() => availableActions61(g), [g])
   const goal = stageGoal(g)
   const run = (act: string, extra: { partyId?: string; targetId?: string } = {}) => apply({ type: 'CAREER61_ACT', act, ...extra })
@@ -72,12 +77,20 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
             <div className="grid gap-1.5" role="radiogroup" aria-label="כוונת הפגישה">{(['support', 'alliance', 'commitment', 'pressure'] as Intent61[]).map(i => <button key={i} role="radio" aria-checked={intent === i} onClick={() => { setIntent(i); setShowRes(false) }} className={`card p-2.5 text-start min-h-[52px] ${intent === i ? 'border-accent bg-accent/10' : ''}`}><b>{INTENT_LABEL[i]}</b><span className="block text-[11px] text-tx2">{INTENT_HINT[i]}</span></button>)}</div>
             {needBill && (bills.length === 0 ? <p className="text-xs text-warn">אין הצעות חוק פתוחות. הגישו הצעה בעמוד חקיקה.</p> :
               <label className="grid gap-1 text-xs text-tx2">הצעת החוק<select aria-label="הצעת החוק" className="input" value={billId} onChange={e => setBillId(e.target.value)}><option value="">בחרו…</option>{bills.map(b => { const f = projectVote(g, b); return <option key={b.id} value={b.id}>{b.title} · תחזית {f.for}–{f.against}</option> })}</select></label>)}
-            {!r && <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || (needBill && !billId)} onClick={() => { if (apply({ type: 'CAREER61_MEET', targetId: meetWith.id, intent, billId: needBill ? billId : undefined })) { setShowRes(true); setWhy(false) } }}>קיים פגישה (פעולה אחת)</Btn>}
+            {!r && llmOn && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים? (אופציונלי, מודל שפה) <textarea aria-label="מה אתם אומרים" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="המנוע מחליט על התוצאה. המודל רק משמיע את התגובה." />{sayErr && <span className="text-warn">{sayErr}</span>}</label>}
+            {!r && <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || (needBill && !billId)} onClick={() => {
+              if (llmOn && say.trim() && !isSafe(say, g)) { setSayErr('הניסוח לא מתאים לכללי המשחק (דמויות אמיתיות). נסחו מחדש או השאירו ריק.'); return }
+              if (apply({ type: 'CAREER61_MEET', targetId: meetWith.id, intent, billId: needBill ? billId : undefined })) {
+                setShowRes(true); setWhy(false); setVoice(null)
+                const m = useGame.getState().game.career61?.lastMeeting
+                if (llmOn && m) void narrate('meeting', { npc: m.name, intent: INTENT_LABEL[intent], outcome: { yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[m.outcome], engineLine: m.line, playerLine: say.trim() || undefined, realPerson: meetWith.dataSource === 'verified' }, useGame.getState().game).then(setVoice)
+              } }}>קיים פגישה (פעולה אחת)</Btn>}
             {r && <div className="card p-3 grid gap-2" data-testid="meeting-result"><div className="flex items-center gap-2"><Badge tone={r.outcome === 'yes' ? 'ok' : r.outcome === 'maybe' ? 'warn' : 'bad'}>{{ yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[r.outcome]}</Badge><span className="text-xs text-tx2">אמון {r.trustBefore} ← {r.trustAfter}</span></div>
               <p className="font-semibold">{r.line}</p>
+              {voice && <p className="text-sm italic text-tx2 border-s-2 border-bd ps-2" data-testid="meeting-voice">{voice.text} <Badge tone={voice.source === 'llm' ? 'ok' : 'mute'}>{voice.source === 'llm' ? 'מודל שפה (טקסט בלבד)' : 'תבנית'}</Badge></p>}
               <Btn size="sm" onClick={() => setWhy(v => !v)} aria-expanded={why}>למה זה קרה?</Btn>
               {why && <ul className="grid gap-0.5 text-xs" data-testid="meeting-why">{r.factors.filter(f => f.value !== 0).map(f => <li key={f.label} className="flex justify-between gap-2"><span>{f.label}</span><b className={f.value > 0 ? 'text-ok' : 'text-bad'} dir="ltr">{f.value > 0 ? '+' : ''}{f.value}</b></li>)}<li className="flex justify-between border-t border-line pt-1"><span>סה"כ (נדרש {r.needed})</span><b dir="ltr">{r.total}</b></li></ul>}
-              <Btn onClick={() => setShowRes(false)}>עוד פגישה</Btn></div>}
+              <Btn onClick={() => { setShowRes(false); setSay(''); setVoice(null) }}>עוד פגישה</Btn></div>}
           </div>)
         })()}
       </Modal>
@@ -114,7 +127,7 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   return (
     <div className="grid gap-3">
-      <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">חודש {k.month + 1}</Badge>} />
+      <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />
       {k.ending && <EndingCard />}
       {!k.ending && <LastElectionCard />}
       <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}

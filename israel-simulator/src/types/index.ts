@@ -438,8 +438,10 @@ export interface Career61State {
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
   election?: DirElection; lastElection?: ElectionSummary; tracks?: Record<string, number>; founded?: boolean; wasMk?: boolean; outStreak?: number; ending?: Ending61
+  /** Phase 61-E: the weekly challenge this career belongs to */
+  weekly?: { week: string; months: number }
 }
-export interface Ending61 { date: string; reason: 'retire' | 'lostSeat'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string }
+export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {
   date: string

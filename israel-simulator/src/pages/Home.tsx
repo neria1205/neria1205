@@ -8,6 +8,8 @@ import { go } from '../utils/useRoute'
 import { hemicycle } from '../engine/seats'
 import { BACKGROUNDS, C61, OPENINGS } from '../engine/career61'
 import type { Background61, Difficulty61, Opening61 } from '../types'
+import { isoWeek, weeklySetup } from '../engine/weekly'
+import { bestOf, loadWeekly } from '../utils/weeklyHistory'
 
 function Hemi61() {
   const pts = hemicycle(120, 300, 150).sort((a, b) => a.angle - b.angle)
@@ -32,6 +34,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
   const [cOpen, setCOpen] = useState(false); const [terms, setTerms] = useState(false)
   const [cf, setCf] = useState<{ name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId: string }>({ name: '', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: '' })
+  const [wOpen, setWOpen] = useState(false); const startWeekly = useGame(s => s.startWeekly)
+  const week = isoWeek(new Date()); const wsu = weeklySetup(week); const wHist = wOpen ? loadWeekly() : []
   const startCareer61 = useGame(s => s.startCareer61); const enterArchitect = useGame(s => s.enterArchitect)
   const actives = g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)
   const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
@@ -56,8 +60,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <div className="grid grid-cols-2 gap-2">
             <Btn variant="primary" onClick={onEnter}>{g.career61 && g.career ? `המשך קריירה · ${g.career.name}` : 'המשך משחק'}</Btn>
             <Btn onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}>קריירות שמורות</Btn>
-            <Btn disabled title="יגיע בשלב 61-E">אתגר שבועי · בקרוב</Btn>
-            <Btn disabled title="יגיע בשלב 61-E">עם חברים · בקרוב</Btn>
+            <Btn disabled={!terms} onClick={() => setWOpen(true)} data-testid="weekly-open">אתגר השבוע</Btn>
+            <Btn disabled title="דורש שרת. ממתין להחלטה נפרדת">עם חברים · בקרוב</Btn>
             <Btn className="col-span-2" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>ארכיטקט / ארגז חול</Btn>
           </div>
         </section>
@@ -101,6 +105,18 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <p className="text-[11px] text-tx2">התקופה: הכנסת ה-{g.currentKnesset} הנוכחית. העולם הנוכחי נשמר ברשימה.</p>
           <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2"><Btn onClick={() => setCOpen(false)}>ביטול</Btn>
             <Btn variant="primary" className="min-h-[48px]" data-testid="confirm-career" disabled={cf.name.trim().length < 2 || (cf.opening === 'backbench' && !cf.partyId)} onClick={async () => { await saveNow(); if (await startCareer61({ ...cf, name: cf.name.trim(), partyId: cf.opening === 'backbench' ? cf.partyId : undefined })) { setCOpen(false); onEnter(); go('month') } }}>התחל</Btn></div>
+        </div>
+      </Modal>
+      <Modal open={wOpen} onClose={() => setWOpen(false)} title={`אתגר השבוע · \u2066${week}\u2069`}>
+        <div className="grid gap-3 text-sm" data-testid="weekly-modal">
+          <p className="text-tx2">כולם מקבלים את אותה התחלה השבוע: אותו עולם, אותה פתיחה ואותו רקע. יש {wsu.months} חודשים, ובסוף מקבלים ציון לפי התפקיד, ח"כים איתכם, אמון הציבור וחוקים שעברו.</p>
+          <dl className="grid grid-cols-2 gap-2"><div className="card p-2"><dt className="text-[11px] text-tx2">פתיחה</dt><dd className="font-bold">{OPENINGS.find(o => o.id === wsu.opening)!.label}</dd></div>
+            <div className="card p-2"><dt className="text-[11px] text-tx2">רקע</dt><dd className="font-bold">{C61.backgrounds[wsu.background].label}</dd></div>
+            <div className="card p-2"><dt className="text-[11px] text-tx2">אורך</dt><dd className="font-bold">{wsu.months} חודשים</dd></div>
+            <div className="card p-2"><dt className="text-[11px] text-tx2">השיא האישי השבוע</dt><dd className="font-bold">{bestOf(wHist, week) || '—'}</dd></div></dl>
+          {wHist.length > 0 && <div><div className="text-[11px] font-bold text-tx2 mb-1">ההיסטוריה שלכם (במכשיר הזה)</div><ul className="grid gap-1 text-xs">{wHist.slice(0, 6).map((r, i) => <li key={i} className="flex justify-between gap-2 bg-white/5 rounded-lg px-2 py-1"><span>{r.week} · {r.grade}</span><b className="num">{r.score}</b></li>)}</ul></div>}
+          <p className="text-[11px] text-tx2">אין לוח תוצאות עולמי: זה דורש שרת. ההיסטוריה נשמרת רק אצלכם, והציון ניתן לשיתוף.</p>
+          <div className="flex gap-2 justify-end"><Btn onClick={() => setWOpen(false)}>ביטול</Btn><Btn variant="primary" className="min-h-[48px]" data-testid="weekly-start" onClick={async () => { await saveNow(); if (await startWeekly(week)) { setWOpen(false); onEnter(); go('month') } }}>התחל את האתגר</Btn></div>
         </div>
       </Modal>
       <Modal open={newOpen} onClose={() => setNewOpen(false)} title="עולם חדש" full>

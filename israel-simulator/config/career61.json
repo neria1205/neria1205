@@ -483,5 +483,21 @@
       }
     ],
     "highlights": 6
+  },
+  "weekly": {
+    "_doc": "Phase 61-E: the weekly challenge (fixed seed + opening from the ISO week). Documented in docs/BALANCE.md.",
+    "months": 12,
+    "openingWeights": {
+      "backbench": 6,
+      "founder": 2,
+      "activist": 2
+    },
+    "score": {
+      "stageWeight": 1,
+      "withYouWeight": 1,
+      "trustWeight": 0.5,
+      "billWeight": 5
+    },
+    "historyKept": 20
   }
 }

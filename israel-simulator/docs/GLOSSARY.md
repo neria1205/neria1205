@@ -89,3 +89,6 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Mandate (to form a government) | מנדט להרכבת ממשלה |
 | Career tracks | מסלולי קריירה |
 | Ending screen / Share result | סוף הקריירה / שיתוף התוצאה |
+| Weekly challenge | אתגר השבוע |
+| What do you say? | מה אתם אומרים? |
+| With friends | עם חברים |

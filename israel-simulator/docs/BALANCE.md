@@ -222,3 +222,11 @@ Achievements added: electionWinner (largest list), kingmaker (PM from a party th
 | ending.stagePoints | 2 (1.1) … 80 (3.4) | ending points by peak stage; + 2/bill passed (cap 5), +5 integrity ≥70, +3/track |
 | ending.grades | ≥85 / 65 / 45 / 25 / 0 | grade labels |
 All values are fictional game tuning, not real-world data.
+
+## Phase 61-E — weekly challenge (`config/career61.json` → `weekly`)
+| Key | Value | Meaning |
+|---|---|---|
+| weekly.months | 12 | length of the challenge in career months (then the ending screen with a score) |
+| weekly.openingWeights | backbench 6 / founder 2 / activist 2 | the ISO week's seeded RNG picks the opening by these weights; background uniformly; party by seed |
+| weekly.score | stage ×1, with-you ×1, trust ×0.5, bill ×5 | score = peak-stage points (ending.stagePoints) + MKs with you (0-61) + public trust/2 + 5 per passed bill |
+| weekly.historyKept | 20 | personal runs kept on this device (localStorage); there is no global leaderboard |
