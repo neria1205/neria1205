@@ -12,6 +12,7 @@ import { grievance } from '../engine/memory'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
 import type { DirDone, DirectorReport } from '../types'
+import { ElectionMilestone, LastElectionCard } from './DirElection'
 
 const pct = (p: number | null) => (p === null ? '—' : `${Math.round(p * 100)}%`)
 
@@ -113,6 +114,7 @@ export default function Director() {
   useEffect(() => { if (canRun && !d && !started.current) { started.current = true; apply({ type: 'DIRECTOR_START' }) } }, [canRun, d, apply])
   const b = useMemo(() => (d ? buildBriefing(g) : null), [g, d])
   if (g.career61) return <Card title="החודש"><p className="text-sm text-tx2">במצב קריירה משחקים בלולאה החודשית של השחקן (לשונית "החודש שלי").</p></Card>
+  if (d && (g.phase === 'campaign' || g.phase === 'formation')) return <ElectionMilestone />
   if (g.phase !== 'simulation') return (<><PageTitle title="החודש" sub="הלולאה החודשית פועלת בשלב סימולציית הממשלה" /><Card><p className="text-sm text-tx2 mb-3">כרגע המשחק בשלב "{g.phase === 'campaign' ? 'קמפיין בחירות' : g.phase === 'election' ? 'הגדרת בחירות' : 'הקמת ממשלה'}".</p><Btn variant="primary" onClick={() => go(g.phase === 'formation' ? 'coalition' : 'elections')}>להמשך השלב</Btn></Card></>)
   if (!d || !b) return <div className="text-tx2 py-10 text-center">פותח את החודש…</div>
   const n = ensureNation(g); const pending = g.events.find(e => e.id === g.currentEventId)?.status === 'pending'
@@ -125,6 +127,7 @@ export default function Director() {
   return (<>
     <PageTitle title={`חודש ${d.month}`} sub={`${formatDate(g.currentDate)} · כנסת ${g.currentKnesset}`}
       right={<div className="flex items-center gap-2 text-sm"><Badge tone={rem > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{rem}/{d.actionsMax}</span></Badge><Badge tone={n.capital < DC.opportunity.lowCapital ? 'warn' : 'info'}>הון פוליטי: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge></div>} />
+    <LastElectionCard />
     {showRep && <ReportCard r={d.report!} onClose={() => setHideRep(d.month)} />}
     <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
       {b.national.map(x => <div key={x.id}><Stat label={x.label} value={x.value} suffix={x.suffix} tone={x.tone} delta={x.delta} />{x.note && <div className="text-[10px] text-tx2 px-1 mt-0.5">{x.note}</div>}</div>)}

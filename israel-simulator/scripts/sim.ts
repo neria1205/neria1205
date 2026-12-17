@@ -33,9 +33,11 @@ if (nt) { console.log(`\nNational systems at end: capital ${nt.capital}, threat 
 const c61 = runCareer61Sim(seed, 36)
 console.log(`\nCareer 61 bot (36 months): stage ${c61.stage}, "with you" ${c61.series[0]} → ${c61.series[c61.series.length - 1]}, violations ${c61.violations.length}`)
 r.violations.push(...c61.violations)
+let el = 0, ea = 0, ef = 0, ek = 0
 let dq = 0, dc = 0, dm = 0, da = 0, od = 0, oe = 0, ac = 0; const dcats = new Set<string>()
-for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const d = runDirectorSim(sd, 36); r.violations.push(...d.violations); dq += d.stats.quiet; dc += d.stats.chained; dm += d.stats.moves; da += d.stats.actions; od += d.stats.objDone; oe += d.stats.objExpired; ac += d.stats.achievements; d.stats.cats.forEach(c => dcats.add(c)) }
-console.log(`Director bot (4 seeds × 36 months): ${da} actions, ${dm} actor moves, ${dq} quiet months, ${dc} chained events, objectives done ${od} / expired ${oe}, achievements ${ac}, event categories seen: ${[...dcats].join(',')}`)
+for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const d = runDirectorSim(sd, 60); el += d.stats.elections; ea += d.stats.elActions; ef += d.stats.elFormed; ek += d.stats.kingmaker; r.violations.push(...d.violations); dq += d.stats.quiet; dc += d.stats.chained; dm += d.stats.moves; da += d.stats.actions; od += d.stats.objDone; oe += d.stats.objExpired; ac += d.stats.achievements; d.stats.cats.forEach(c => dcats.add(c)) }
+console.log(`Director bot (4 seeds × 60 months): ${da} actions, ${dm} actor moves, ${dq} quiet months, ${dc} chained events, objectives done ${od} / expired ${oe}, achievements ${ac}, event categories seen: ${[...dcats].join(',')}`)
+console.log(`Election cycles (director bot): ${el} elections held, ${ef} governments formed, ${ea} campaign actions, ${ek} without being the largest party`)
 console.log(`\nInvariant violations: ${r.violations.length}`)
 for (const v of r.violations.slice(0, 20)) console.log('  ✗ ' + v)
 process.exit(r.violations.length ? 1 : 0)

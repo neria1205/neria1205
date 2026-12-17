@@ -1,3 +1,5 @@
+import { majorityInfo } from './coalition'
+import { EL_ACTIONS, elTargets, electionStage, formTargets, subStage } from './dirElection'
 import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
@@ -193,12 +195,9 @@ export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' 
 export function runDirectorSim(seed: number, months: number) {
   let s = applyAction(newDefaultGame(`dir-${seed}`, seed), { type: 'DIRECTOR_START' }).world
   const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x51ed270b) >>> 0 })
-  const stats = { months: 0, quiet: 0, chained: 0, moves: 0, actions: 0, failed: 0, objDone: 0, objExpired: 0, achievements: 0, cats: new Set<string>() }
+  const stats = { elections: 0, elActions: 0, elFormed: 0, kingmaker: 0, months: 0, quiet: 0, chained: 0, moves: 0, actions: 0, failed: 0, objDone: 0, objExpired: 0, achievements: 0, cats: new Set<string>() }
   for (let m = 0; m < months; m++) {
-    for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) {
-      if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) }
-      else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') }
-    }
+    if (s.phase !== 'simulation') { s = playElectionCycle(s, pilot, stats); for (const x of invariantViolations(s, { date: '', seq: 0 })) if (violations.length < 20) violations.push(`${s.currentDate}: ${x}`) }
     if (s.phase !== 'simulation') break
     if (!s.director) s = applyAction(s, { type: 'DIRECTOR_START' }).world
     const e = s.events.find(x => x.id === s.currentEventId)
@@ -216,4 +215,31 @@ export function runDirectorSim(seed: number, months: number) {
   }
   stats.objDone = s.director?.objDone?.filter(x => x.status === 'done').length ?? 0; stats.objExpired = s.director?.objDone?.filter(x => x.status === 'expired').length ?? 0; stats.achievements = Object.keys(s.director?.achievements ?? {}).length
   return { final: s, violations, stats }
+}
+
+/** Phase D-E: the bot plays one whole election cycle through the director actions (campaign months, election night, negotiation, government). */
+function playElectionCycle(input: GameState, pilot: Rng, stats: { elections: number; elActions: number; elFormed: number; kingmaker: number }): GameState {
+  let s = applyAction(input, { type: 'DIRECTOR_ELECTION', op: 'sync' }).world
+  for (let guard = 0; guard < 40 && s.phase !== 'simulation'; guard++) {
+    const st = electionStage(s); const e = s.director!.election!
+    if (st === 'campaign') {
+      const sub = subStage(e); const open = EL_ACTIONS.filter(a => a.stages.includes(sub))
+      for (let i = 0; i < e.actionsMax; i++) {
+        const def = pilot.pick(open); const t = def.target === 'none' ? undefined : pilot.pick(elTargets(s, def))?.id
+        try { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'act', act: def.id, target: t }).world; stats.elActions++ } catch { /* capital or target missing */ }
+      }
+      s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'month' }).world
+    } else if (st === 'night') { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'confirm' }).world; stats.elections++ }
+    else if (st === 'formation') {
+      for (let i = 0; i < e.actionsMax; i++) {
+        const act = pilot.pick(['invite', 'invite', 'external', 'concede'] as const); const tg = formTargets(s, act)[0]
+        if (!tg) continue
+        try { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'form', act, target: tg.id }).world } catch { /* no capital */ }
+      }
+      const m = majorityInfo(s)
+      s = m.paper >= 61 ? applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'finalize' }).world : applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'formEnd' }).world
+      if (s.phase === 'simulation') { stats.elFormed++; if (s.director?.lastElection?.lines.some(l => /בלי להיות המפלגה הגדולה/.test(l))) stats.kingmaker++ }
+    } else break
+  }
+  return s
 }

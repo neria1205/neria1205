@@ -84,3 +84,9 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 ## D14 — Objectives and achievements (Phase D-D)
 - Progress is computed live from state/counters (`progressOf`); completion and expiry are resolved once at month end (`objectivesTick`), the reward is paid once, and every result is listed in the month report. Failing an objective has no penalty besides losing the reward (no artificial difficulty).
 - "Kingmaker" is deliberately not among the ten achievements yet: it needs real government-formation outcomes, so it comes with D-E (elections). Achievement and objective text avoid any content about real people.
+
+## D15 — The election cycle in the director loop (Phase D-E)
+- The existing engine stays the single source of truth: `startCampaign` / `runCampaign` / `holdElection` / `confirmElection` / `confirmGovernment` do the real work. The milestone (`director.election`) only holds the player's choices (vetoes, signals, debate prep, goals, negotiation state) and is created/cleared from the game phase by `syncElection`, so the stage is *derived* (campaign → night → formation) and cannot desync when the manual Elections/Coalition pages are used.
+- The player's list is the party of the PM at campaign start. The election is decided by the same voter model; the player's actions only move popularity and relationships, never the result directly. The bot and tests drive it through one Zod action `DIRECTOR_ELECTION {op,...}`. No schema bump (optional field).
+- Formation is a short negotiation (2 rounds × 5 actions). Vetoes and signals from the campaign change the odds; demands can be accepted for capital. No dead end: when rounds run out a government is completed automatically and the fallback is reported.
+- Real-person rule: party leaders appear only through political stances/tactics; the disclaimer is shown on the election milestone pages; scandal text is generic.

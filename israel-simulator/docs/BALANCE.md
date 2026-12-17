@@ -191,3 +191,21 @@ New templates (data/eventsDirector.ts): coalition-crumbling (5 responses), leade
 | stableStabilityThreshold | 55 | stability that counts toward the "consecutive stable months" streak |
 | localHappyThreshold | 60 | municipal satisfaction counted as "happy" |
 Objectives (17 templates) are offered only when the live state shows the problem (`when`), carry the reason, a deadline, and recommended actions; relative ones (`+=`) measure change from the baseline at creation. Achievements (10) are computed from counters (`director.stats`: dealsMade, negotiationsWon, partyWork, mediaWins, legislateOk, localFunds, crisesResolved, noConfSurvived, monthsStable, longDone) and live state — never from opening screens or clicking.
+
+## Phase D-E — election cycle as a milestone (`config/election.json`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| actionsPerMonth / weeksPerMonth | 5 / 4 | campaign budget per month; a month runs 4 real campaign weeks (`runCampaign`); months = ceil(campaignWeeks / 4) = 3 by default: prep & primaries → campaign → debates & decision |
+| chance.min / max | 0.10 / 0.92 | clamp of any action chance |
+| chance.supportWeight | 0.002 | ± per point of public support away from 50 |
+| chance.repeatPenalty | 0.12 | per repeat of the same action in the same month |
+| chance.distanceWeight | 0.3 | ideological-proximity term for partner actions: (0.5 − distance/400)·0.3·2 |
+| chance.courtedBonus / vetoPenalty / refusedBonus | 0.2 / 0.5 / 0.08 | formation: signal sent in the campaign / party vetoed in the campaign / persistence after a refusal |
+| debate.base / perPrep / noise / swing | 0.5 / 0.12 / 0.25 / 1.2 | debate score = base + prep×perPrep ± noise; popularity swing = (score − base − perPrep)·swing·2 |
+| rivalMoves | 2 per month: surge +0.3–0.9, scandal −0.3–0.8, attack on you −0.2–0.6 (weights 3/2/3) | AI parties act every month regardless of the player |
+| actions (11) | see JSON | primaries, funding, message (sets the real campaign focus), rally, adBlitz, attack, surplus agreement, court partner, veto, debatePrep, turnout; each is gated to campaign stages |
+| formation.rounds / actionsPerRound / weeksPerRound | 2 / 5 / 3 | negotiation rounds; when they run out the coalition is completed by ideological proximity (vetoed last) and the fallback is reported |
+| formation.joinRatio | 0.6 | of a successful invitation, 60% join cheaply and 40% join only with demands (accept for 1 capital + a recorded agreement) |
+| formation.externalBonus / concedeCapital | +0.15 / 1 | external support is easier; conceding costs capital |
+| goals | largest +1 / beatPoll +1 / majority +2 capital | election goals paid once at government formation |
+Achievements added: electionWinner (largest list), kingmaker (PM from a party that is not the largest). Poll values are fictional model output, not predictions of real results.

@@ -528,7 +528,20 @@ export interface DirectorState {
   /** Phase D-D */
   objectives?: Objective[]; objDone?: { id: string; title: string; tier: ObjTier; month: number; status: 'done' | 'expired' }[]
   stats?: Record<string, number>; achievements?: Record<string, { month: number; date: string }>
+  /** Phase D-E: the election cycle as a milestone (stage is derived from the game phase) */
+  election?: DirElection; lastElection?: ElectionSummary
 }
+export type ElStage = 'campaign' | 'night' | 'formation'
+export interface ElPoll { id: string; name: string; before: number; after: number }
+export interface ElMonthReport { month: number; stage: string; lines: string[]; polls: ElPoll[]; actions: DirDone[]; rivals: string[] }
+export interface ElGoal { id: 'largest' | 'beatPoll' | 'majority'; title: string; capital: number; state: 'open' | 'done' | 'failed' }
+export interface DirElection {
+  partyId: string; month: number; months: number; actionsLeft: number; actionsMax: number; done: DirDone[]
+  pollStart: number; seatsStart: number; debate: number; vetoes: string[]; courted: string[]; refused: string[]; demands: string[]
+  reports: ElMonthReport[]; goals: ElGoal[]; round: number; roundsMax: number
+  result?: { seats: Record<string, number>; partySeats: number; largestId: string; knesset: number }
+}
+export interface ElectionSummary { knesset: number; lines: string[]; goals: ElGoal[]; reward: number; pm: string; coalitionSeats: number }
 export type ObjTier = 'short' | 'medium' | 'long'
 export interface Objective { id: string; tmpl: string; tier: ObjTier; title: string; why: string; metric: string; op: '>=' | '+='; target: number; baseline: number; startMonth: number; deadlineMonth: number; helpers: string[] }
 export interface ObjectiveReport { done: { title: string; tier: ObjTier; reward: number }[]; expired: { title: string; tier: ObjTier }[]; created: { title: string; tier: ObjTier }[]; achievements: { id: string; title: string; desc: string }[] }
