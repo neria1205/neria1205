@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // new world via wizard
     await p.goto(URL + '#/home'); await p.getByRole('button', { name: 'משחק חדש' }).click(); await p.getByPlaceholder('לדוגמה: ישראל נשיאותית').pressSequentially('עולם בדיקה', { delay: 15 })
     ok(await p.getByPlaceholder('לדוגמה: ישראל נשיאותית').inputValue() === 'עולם בדיקה', t + 'typing in wizard keeps focus')
-    await p.getByRole('radio', { name: /בחירות ריקות/ }).click(); await p.getByRole('button', { name: 'התחל עולם חדש' }).click(); await p.waitForSelector('text=מרכז הפיקוד', { timeout: 8000 })
+    await p.getByRole('radio', { name: /בחירות ריקות/ }).click(); await p.getByRole('button', { name: 'התחל עולם חדש' }).click(); await p.waitForSelector('text=הגדרת בחירות', { timeout: 8000 })
     await p.goto(URL + '#/home'); await p.waitForTimeout(600)
     ok(await p.locator('article').count() >= 2, t + 'two independent worlds listed')
     ok(await p.locator('article:has-text("עולם בדיקה")').count() === 1, t + 'new world present')
