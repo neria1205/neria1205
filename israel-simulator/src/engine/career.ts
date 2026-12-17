@@ -254,7 +254,8 @@ export function careerOnElection(s: GameState) {
   if (c.subStage === '1.5' && c.partyId) {
     const party = partyOf(s)
     const quality = clamp((c.influence + c.recognition + c.closeness) / 3) / 100
-    const pos = Math.max(1, Math.ceil((1 - quality * cfg.gates.list.qualityWeight) * cfg.gates.list.size))
+    const fought = s.career61?.election?.slot?.est
+    const pos = fought ?? Math.max(1, Math.ceil((1 - quality * cfg.gates.list.qualityWeight) * cfg.gates.list.size))
     if (party && pos <= party.seats) {
       const mine = partyMembers(s, party.id).sort((a, b) => b.originalListPosition - a.originalListPosition)
       if (mine[0]) mine[0].status = 'replaced'

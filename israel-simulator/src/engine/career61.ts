@@ -1,10 +1,12 @@
-import type { Background61, Difficulty61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
+import type { Background61, Difficulty61, Ending61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
 import { advanceTurn } from './turn'
 import { careerAct, careerTick, refresh, startCareer, availableActions, type CareerActionId } from './career'
 import { baseMember, createParty, partyMembers, syncSeats } from './members'
-import { createPolitician } from './government'
+import { appointMinister, createPolitician, dismissMinister } from './government'
+import prog from '../../config/progression.json'
+import { STAGE_LABEL, STAGE_ORDER } from './career'
 import { expirePledges } from './pledges'
 import { logEvent } from './log'
 import { Rng } from './rng'
@@ -16,6 +18,9 @@ export const C61 = cfgRaw as unknown as {
   talk: { trust: number; network: number; ownPartyBonus: number }
   meeting: { weights: Record<string, number>; intents: Record<'support' | 'alliance' | 'commitment' | 'pressure', { threshold: number; minTrust?: number; trustYes: number; trustMaybe: number; trustNo: number; leverage?: number }>; diminish: number; pledgeMonths: number; reliableBase: number; reliablePerTrust: number; reliablePressurePenalty: number }
   difficulty: Record<Difficulty61, { actionsPerMonth: number; startFunds: number; monthlyIncome: number; harshness: number; forgiveness: number; aiAggression: number }>
+  election: { fundsPerCapital: number; mandateRatio: number; slotSpread: number; texts: Record<string, string> }
+  tracks: { labels: Record<string, string> }
+  ending: { maxOutElections: number; stagePoints: Record<string, number>; billPoints: number; billCap: number; integrityMin: number; integrityBonus: number; trackPoints: number; grades: { min: number; label: string }[]; highlights: number }
   backgrounds: Record<Background61, { label: string; blurb: string; start: Record<string, number>; funds: number; action: { id: string; label: string; stats: Record<string, number>; funds: number } }>
 }
 export const BACKGROUNDS = Object.keys(C61.backgrounds) as Background61[]
@@ -59,7 +64,7 @@ export function startCareer61(s: GameState, o: Start61) {
   refresh(s)
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
-    funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [],
+    funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
   }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
@@ -120,6 +125,8 @@ export function career61Act(s: GameState, act: string, params: { partyId?: strin
   } else {
     c.apLeft = 99
     try { careerAct(s, act as CareerActionId, { partyId: params.partyId }) } finally { c.apLeft = 0 }
+    if (act === 'foundParty') k.founded = true
+    if (act === 'retire') makeEnding(s, 'retire')
   }
   k.actionsLeft -= 1
 }
@@ -151,7 +158,7 @@ export function endMonth(input: GameState): GameState {
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
-  refresh(s)
+  refresh(s); trackTick(s)
   const after = snapshot(s)
   const cards: ReportCard[] = []
   // headlines about you / big events
@@ -202,3 +209,102 @@ export function endMonth(input: GameState): GameState {
   return s
 }
 
+
+/* ───────── Phase 61-D: tracks, election hooks, endings ───────── */
+/** The career tracks the world currently puts the player on (derived; nothing is stored but the first month reached). */
+export function currentTracks(s: GameState): string[] {
+  const c = s.career; const k = s.career61; if (!c || !k) return []
+  const out: string[] = []; const st = c.subStage
+  if (st === '3.4') out.push('pm'); if (st === '2.4') out.push('minister'); if (st === '3.3') out.push('coalitionLeader'); if (st === '3.2') out.push('oppLeader')
+  if (c.tier === 3) { out.push('partyLeader'); if (k.founded) out.push('founder') }
+  if (c.tier >= 2) out.push('mk')
+  return out
+}
+export function trackTick(s: GameState) {
+  const k = s.career61; if (!k) return
+  k.tracks ??= {}
+  for (const t of currentTracks(s)) if (k.tracks[t] === undefined) { k.tracks[t] = k.month; if (t !== 'mk' && t !== 'partyLeader') logEvent(s, 'system', 'career', `מסלול חדש: ${C61.tracks.labels[t]}`) }
+}
+
+/** One career month passed outside the weekly government simulation (campaign month / negotiation round). Short rounds only tick the career. */
+export function passCareerMonth(s: GameState, weeks: number) {
+  const k = s.career61; if (!k || !s.career) return
+  careerTick(s, weeks)
+  if (weeks >= C61.ticksPerMonth) {
+    expirePledges(s); k.meets = {}; k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
+    for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
+  }
+  refresh(s); trackTick(s)
+}
+
+const mkNow = (s: GameState) => s.members.find(m => m.id === s.career?.personId && m.status === 'active')
+/** Right before the results are applied: put the player on the list (a sitting MK gets the earned slot), remember whether he/she sat in the Knesset. */
+export function careerBeforeElection(s: GameState, partyId: string | undefined, pos?: number) {
+  const k = s.career61; const c = s.career; if (!k || !c) return
+  k.wasMk = !!mkNow(s)
+  const me = mkNow(s)
+  if (me && partyId && pos !== undefined && me.currentPartyId === partyId) {
+    const others = partyMembers(s, partyId).filter(m => m.id !== me.id).sort((a, b) => a.originalListPosition - b.originalListPosition)
+    const lo = others[pos - 2]?.originalListPosition ?? 0; const hi = others[pos - 1]?.originalListPosition
+    me.originalListPosition = hi !== undefined ? (lo + hi) / 2 : (others.at(-1)?.originalListPosition ?? 0) + 1
+    logEvent(s, 'player', 'career', C61.election.texts.slotLine.replace('{slot}', String(pos)).replace('{seats}', String(s.parties.find(p => p.id === partyId)?.seats ?? '?')))
+  }
+}
+/** After the results: a founder whose party passed the threshold enters as its leader; count seat loss; the career may end. */
+export function careerAfterElection(s: GameState) {
+  const k = s.career61; const c = s.career; if (!k || !c || c.legacy) return
+  const party = s.parties.find(p => p.id === c.partyId)
+  if (party && party.leaderId === c.personId && party.seats > 0 && !mkNow(s)) {
+    const mine = partyMembers(s, party.id).sort((a, b) => b.originalListPosition - a.originalListPosition)
+    if (mine[0]) mine[0].status = 'replaced'
+    const m = baseMember(c.personId!, c.name, party.id, 0, 'elected', false); m.fullName = c.name; s.members.push(m)
+    const pol = s.politicians.find(p => p.id === c.personId); if (pol) { pol.partyId = party.id; pol.position = 'חבר/ת כנסת' }
+    syncSeats(s); logEvent(s, 'player', 'career', `${party.hebrewName} עברה את אחוז החסימה – נכנסתם לכנסת כיו"ר הסיעה.`)
+  }
+  refresh(s)
+  const now = !!mkNow(s)
+  if (now) k.outStreak = 0
+  else if (k.wasMk || STAGE_ORDER.indexOf(c.peak) >= STAGE_ORDER.indexOf('2.1')) {
+    k.outStreak = (k.outStreak ?? 0) + 1
+    logEvent(s, 'player', 'career', C61.election.texts.outLine.replace('{slot}', '—').replace('{seats}', String(party?.seats ?? 0)))
+    if (k.outStreak >= C61.ending.maxOutElections) makeEnding(s, 'lostSeat')
+  }
+  trackTick(s)
+}
+/** After the government forms: report coalition/opposition and offer a ministry to a qualified MK of a coalition party. */
+export function careerAfterGovernment(s: GameState, partyId: string): string[] {
+  const c = s.career; if (!c) return []
+  const lines: string[] = []; const gov = s.government; const inCo = !!c.partyId && gov.coalitionPartyIds.includes(c.partyId)
+  if (c.partyId) lines.push(inCo ? C61.election.texts.coalitionIn : C61.election.texts.coalitionOut)
+  const me = mkNow(s); const party = s.parties.find(p => p.id === c.partyId)
+  const g = prog.gates.minister
+  if (me && inCo && party && party.leaderId !== c.personId && !gov.ministries.some(m => m.ministerId === c.personId) && c.reputation >= g.reputation && c.closeness >= g.closeness) {
+    const own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && s.politicians.find(p => p.id === m.ministerId)?.partyId === party.id && m.ministerId !== party.leaderId)
+    if (own.length) {
+      const m = new Rng(s).pick(own)
+      try { dismissMinister(s, m.id); m.deputyIds = m.deputyIds.filter(d => d !== c.personId); appointMinister(s, m.id, c.personId!); lines.push(C61.election.texts.ministryOffer.replace('{ministry}', m.name)); logEvent(s, 'player', 'career', lines.at(-1)!) } catch { /* ineligible: stays a plain MK */ }
+    }
+  }
+  void partyId; refresh(s); trackTick(s)
+  return lines
+}
+
+export function makeEnding(s: GameState, reason: Ending61['reason']) {
+  const c = s.career; const k = s.career61; if (!c || !k || k.ending) return
+  const E = C61.ending
+  const bills = s.bills.filter(b => b.author === 'player' && b.stage === 'passed').length
+  const tracks = Object.keys(k.tracks ?? {}).filter(t => t !== 'mk' && t !== 'partyLeader').length
+  const points = (E.stagePoints[c.peak] ?? 0) + Math.min(bills, E.billCap) * E.billPoints + (c.integrity >= E.integrityMin ? E.integrityBonus : 0) + tracks * E.trackPoints
+  const grade = E.grades.find(g => points >= g.min)!.label
+  const years = Math.round(c.weeks / 52 * 10) / 10
+  const peakLabel = STAGE_LABEL[c.peak]
+  const key = c.history.filter(h => /הגעת|נבחרת|מונית|ניצחת|הוקמ|נכנס|פרשת|שלב/.test(h.text)).slice(0, E.highlights)
+  const highlights = (key.length ? key : c.history.slice(0, E.highlights)).map(h => `${h.date}: ${h.text}`)
+  const kept = k.pledges.filter(p => p.status === 'kept').length
+  const stats = [{ label: 'שיא הקריירה', value: `${peakLabel} (${c.peak})` }, { label: 'שנים בפוליטיקה', value: String(years) }, { label: 'חוקים שעברו', value: String(bills) }, { label: 'הבטחות שקויימו', value: String(kept) }, { label: 'מסלולים שנחצו', value: String(tracks) }, { label: 'יושרה', value: String(Math.round(c.integrity)) }]
+  const seed = (s as unknown as { seed?: number }).seed ?? s.rngState
+  const share = `ישראל: הסימולטור הפוליטי · ${c.name} · ${grade} · שיא: ${peakLabel} · ${years} שנים · seed ${seed}`
+  k.ending = { date: s.currentDate, reason, grade, points, peak: c.peak, peakLabel, months: k.month, years, highlights, stats, seed, share }
+  if (!c.legacy) { c.legacy = { date: s.currentDate, text: reason === 'lostSeat' ? `${c.name} לא חזר/ה לכנסת אחרי ${E.maxOutElections} מערכות בחירות. שיא: ${peakLabel}.` : `${c.name}: שיא הקריירה – ${peakLabel}.` }; c.apLeft = 0 }
+  logEvent(s, 'player', 'career', `סוף הקריירה (${grade}): ${share}`)
+}

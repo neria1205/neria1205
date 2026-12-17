@@ -84,3 +84,8 @@ Use these exact terms in all UI strings. Keep them consistent.
 | High Court of Justice | בג"ץ |
 | Post / Interview / Tour | פוסט / ראיון / סיור |
 | Gather votes | גיוס קולות |
+| List slot | מקום ברשימה |
+| List fight | מאבק על מקום ברשימה |
+| Mandate (to form a government) | מנדט להרכבת ממשלה |
+| Career tracks | מסלולי קריירה |
+| Ending screen / Share result | סוף הקריירה / שיתוף התוצאה |

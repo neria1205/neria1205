@@ -1,4 +1,6 @@
 import type { DirDone, DirElection, ElMonthReport, ElPoll, GameState, Party, Politician } from '../types'
+import c61Raw from '../../config/career61.json'
+import { passCareerMonth, careerBeforeElection, careerAfterElection, careerAfterGovernment } from './career61'
 import { GameError } from '../types'
 import cfgRaw from '../../config/election.json'
 import { FOCUS_LABEL, confirmElection, holdElection, normalizePopularity, runCampaign } from './campaign'
@@ -29,6 +31,22 @@ export const EC = cfgRaw as unknown as {
   goals: Record<'largest' | 'beatPoll' | 'majority', { title: string; capital: number }>
 }
 export const EL_ACTIONS = EC.actions
+interface LAct { id: string; label: string; hint: string; stages: string[]; funds: number; base: number; ok: Record<string, number>; fail: Record<string, number>; okText: string; failText: string }
+export const CE = (c61Raw as unknown as { election: { fundsPerCapital: number; mandateRatio: number; slotSpread: number; qualityDivisor: number; listActions: LAct[]; texts: Record<string, string> } }).election
+/** The election holder: the director loop or a career-61 game (both keep one optional `election`). */
+export const getEl = (s: GameState): DirElection | undefined => (s.director ?? s.career61)?.election
+const isCareer = (s: GameState) => !s.director && !!s.career61
+/** political capital (director) or campaign funds (career) behind one interface */
+export const capOf = (s: GameState) => (isCareer(s) ? s.career61!.funds / CE.fundsPerCapital : ensureNation(s).capital)
+const spendCap = (s: GameState, x: number) => { if (isCareer(s)) s.career61!.funds = Math.max(0, round1(s.career61!.funds - x * CE.fundsPerCapital)); else { const n = ensureNation(s); n.capital = round1(n.capital - x) } }
+const gainCap = (s: GameState, x: number) => { if (isCareer(s)) s.career61!.funds = round1(s.career61!.funds + x * CE.fundsPerCapital); else { const n = ensureNation(s); n.capital = Math.min(ncfg.organization.capitalMax, round1(n.capital + x)) } }
+export const playerRole = (s: GameState): 'leader' | 'member' | 'candidate' | null => {
+  const c = s.career; if (!c || !c.partyId) return null
+  const party = s.parties.find(p => p.id === c.partyId); if (!party) return null
+  if (party.leaderId === c.personId) return 'leader'
+  return s.members.some(m => m.id === c.personId && m.status === 'active') ? 'member' : c.subStage === '1.5' ? 'candidate' : null
+}
+export const isLeaderRole = (s: GameState) => !isCareer(s) || playerRole(s) === 'leader'
 export type ElStageNow = 'campaign' | 'night' | 'formation' | null
 export type SubStage = 'prep' | 'campaign' | 'final'
 
@@ -39,39 +57,60 @@ const short = (p?: Party) => p?.shortName || p?.hebrewName || '—'
 
 /** Create/clear the milestone state to follow the game phase (safe to call after any action). */
 export function syncElection(s: GameState) {
-  const d = s.director; if (!d) return
+  const d = s.director ?? s.career61; if (!d) return
   if (s.phase === 'simulation') { if (d.election) delete d.election; return }
   if (d.election) return
   if (s.phase !== 'campaign' && s.phase !== 'formation') return
   const live = s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id))
+  const role = isCareer(s) ? playerRole(s) : null
   const pmParty = s.politicians.find(p => p.id === s.government.primeMinisterId)?.partyId
-  const pid = (pmParty && s.parties.some(p => p.id === pmParty) ? pmParty : coalitionParties(s)[0]?.id) ?? live[0]?.id
+  const pid = isCareer(s) ? (role ? s.career!.partyId! : live[0]?.id) : ((pmParty && s.parties.some(p => p.id === pmParty) ? pmParty : coalitionParties(s)[0]?.id) ?? live[0]?.id)
   if (!pid) return
   const me = s.parties.find(p => p.id === pid)!
   const weeks = s.phase === 'campaign' ? (s.campaign?.weeksLeft ?? 0) : 0
   const months = Math.max(1, Math.ceil(weeks / EC.weeksPerMonth))
-  d.election = {
-    partyId: pid, month: 1, months, actionsLeft: EC.actionsPerMonth, actionsMax: EC.actionsPerMonth, done: [], pollStart: round1(me.popularity), seatsStart: s.polls.at(-1)?.seats[pid] ?? me.seats,
+  const amax = isCareer(s) ? s.career61!.actionsMax : EC.actionsPerMonth
+  const e: DirElection = {
+    partyId: pid, month: 1, months, actionsLeft: amax, actionsMax: amax, done: [], pollStart: round1(me.popularity), seatsStart: s.polls.at(-1)?.seats[pid] ?? me.seats,
     debate: 0, vetoes: [], courted: [], refused: [], demands: [], reports: [], round: 1, roundsMax: EC.formation.rounds,
     goals: (['largest', 'beatPoll', 'majority'] as const).map(id => ({ id, title: EC.goals[id].title, capital: EC.goals[id].capital, state: 'open' as const })),
   }
+  if (role) { e.role = role; if (role !== 'leader') e.slot = { bonus: 0, est: 0 } }
+  d.election = e
   if (s.phase === 'formation') {
-    d.election.actionsLeft = d.election.actionsMax = EC.formation.actionsPerRound
-    d.election.result = { seats: Object.fromEntries(live.map(p => [p.id, p.seats])), partySeats: me.seats, largestId: live[0]?.id ?? pid, knesset: s.currentKnesset }
-    if (!s.government.primeMinisterId) setLead(s, d.election, me.seats > 0 ? pid : live[0].id)
+    e.actionsLeft = e.actionsMax = EC.formation.actionsPerRound
+    e.result = { seats: Object.fromEntries(live.map(p => [p.id, p.seats])), partySeats: me.seats, largestId: live[0]?.id ?? pid, knesset: s.currentKnesset }
+    if (isCareer(s)) {
+      e.mandate = role === 'leader' && me.seats > 0 && me.seats >= live[0].seats * CE.mandateRatio
+      if (!e.mandate) { setLead(s, e, live[0].id); finalize(s, autoComplete(s, e), role === 'leader' ? CE.texts.mandateNo : undefined); return }
+    }
+    if (!s.government.primeMinisterId) setLead(s, e, me.seats > 0 ? pid : live[0].id)
+  }
+  if (e.slot) e.slot.est = estSlot(s, e)
+}
+
+/** Run a whole election without the player (no party, or "skip"): the rest of the campaign, election night and an automatic government. */
+export function autoElection(s: GameState) {
+  syncElection(s)
+  for (let g = 0; g < 12 && getEl(s); g++) {
+    const st = electionStage(s)
+    if (st === 'campaign') endElectionMonth(s)
+    else if (st === 'night') confirmNight(s)
+    else if (st === 'formation') { const e = getEl(s)!; const live = s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id)); setLead(s, e, live[0].id); finalize(s, autoComplete(s, e)) }
+    else break
   }
 }
 
 /* ───────── campaign ───────── */
 export function elTargets(s: GameState, def: ActionCfg): { id: string; label: string }[] {
-  const e = s.director?.election
+  const e = getEl(s)
   if (def.target === 'focus') return (Object.keys(FOCUS_LABEL) as (keyof typeof FOCUS_LABEL)[]).map(k => ({ id: k, label: FOCUS_LABEL[k] }))
   if (def.target === 'none' || !e) return []
   return s.parties.filter(p => p.seats > 0 && p.id !== e.partyId).sort((a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id)).map(p => ({ id: p.id, label: `${p.shortName} (${p.popularity}%)` }))
 }
 const alignTerm = (a: Party, b: Party) => (0.5 - distance(a, b) / 400) * EC.chance.distanceWeight * 2
 export function elChance(s: GameState, def: ActionCfg, target?: string): { p: number | null; factors: { label: string; d: number }[] } {
-  const e = s.director!.election!; if (def.base === undefined) return { p: null, factors: [] }
+  const e = getEl(s)!; if (def.base === undefined) return { p: null, factors: [] }
   const me = playerParty(s, e)!; const tg = s.parties.find(p => p.id === target)
   const f: { label: string; d: number }[] = [{ label: 'סיכוי בסיס', d: def.base }]
   const mom = (me.popularity - e.pollStart) * 0.02; if (Math.abs(mom) >= 0.005) f.push({ label: mom > 0 ? 'מומנטום בסקרים' : 'ירידה בסקרים', d: mom })
@@ -82,14 +121,43 @@ export function elChance(s: GameState, def: ActionCfg, target?: string): { p: nu
 }
 const sgn = (n: number) => `${n > 0 ? '+' : ''}${round1(n)}`
 
+/** Phase 61-D: the list-slot fight of a non-leader (member/candidate). Score = (influence+recognition+closeness)/3 + accumulated bonus. */
+export const slotScore = (s: GameState, e: DirElection) => { const c = s.career!; return clamp((c.influence + c.recognition + c.closeness) / 3 + (e.slot?.bonus ?? 0)) }
+export function estSlot(s: GameState, e: DirElection): number {
+  const seats = Math.max(1, s.polls.at(-1)?.seats[e.partyId] ?? s.parties.find(p => p.id === e.partyId)?.seats ?? 1)
+  return Math.max(1, Math.round((1 - slotScore(s, e) / 100) * seats * CE.slotSpread))
+}
+export function listChance(s: GameState, def: LAct): { p: number; factors: { label: string; d: number }[] } {
+  const e = getEl(s)!; const c = s.career!; const q = (c.influence + c.recognition + c.closeness) / 3
+  const f = [{ label: 'סיכוי בסיס', d: def.base }, { label: 'איכות הפרופיל שלכם', d: (q - 50) / CE.qualityDivisor }]
+  const rep = e.done.filter(x => x.act === def.id).length; if (rep) f.push({ label: 'חזרה על אותה פעולה', d: -EC.chance.repeatPenalty * rep })
+  return { p: clamp(f.reduce((a, x) => a + x.d, 0), EC.chance.min, EC.chance.max), factors: f }
+}
+function listAct(s: GameState, e: DirElection, act: string) {
+  const def = CE.listActions.find(a => a.id === act); if (!def) throw new GameError('פעולה לא מוכרת.', 'BAD_ACTION')
+  if (!def.stages.includes(subStage(e))) throw new GameError('הפעולה אינה זמינה בשלב הנוכחי של הקמפיין.', 'BAD_STAGE')
+  if (e.actionsLeft <= 0) throw new GameError('נגמרו הפעולות החודש. סיימו את החודש כדי להמשיך.', 'NO_ACTIONS')
+  if (capOf(s) < def.funds) throw new GameError(`אין מספיק כסף (נדרש ${def.funds}).`, 'NO_CAPITAL')
+  const c = s.career!; const ch = listChance(s, def); const ok = new Rng(s).chance(ch.p); const eff = ok ? def.ok : def.fail; const changes: string[] = []
+  const slot0 = e.slot!.est
+  if (eff.slot) e.slot!.bonus = clamp(e.slot!.bonus + eff.slot, -30, 60)
+  for (const k of ['influence', 'recognition', 'closeness'] as const) if (eff[k]) { c[k] = round1(clamp(c[k] + eff[k])); changes.push(`${{ influence: 'השפעה', recognition: 'הכרות', closeness: 'קרבה' }[k]} ${sgn(eff[k])}`) }
+  const me = playerParty(s, e); if (eff.partyPop && me) { me.popularity = Math.max(0.2, round1(me.popularity + eff.partyPop)); normalizePopularity(s); changes.push(`${short(me)} ${sgn(eff.partyPop)} נק' בסקר`) }
+  e.slot!.est = estSlot(s, e); if (e.slot!.est !== slot0) changes.unshift(`מקום צפוי ברשימה ${slot0} ← ${e.slot!.est}`)
+  if (def.funds) { spendCap(s, def.funds); changes.push(`כסף −${def.funds}`) }
+  e.actionsLeft -= 1; e.done.push({ act, label: def.label, cat: 'media', ok, chance: ch.p, text: ok ? def.okText : def.failText, month: e.month, changes })
+  logEvent(s, 'player', 'election', `מאבק על הרשימה: ${def.label}${ok ? ' (הצליח)' : ' (נכשל)'}`)
+}
+
 export function electionAct(s: GameState, act: string, target?: string) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'campaign') throw new GameError('אפשר לפעול בקמפיין רק לפני יום הבחירות.', 'WRONG_PHASE')
+  if (e.slot) { listAct(s, e, act); return }
   const def = EL_ACTIONS.find(a => a.id === act); if (!def) throw new GameError('פעולה לא מוכרת.', 'BAD_ACTION')
   if (!def.stages.includes(subStage(e))) throw new GameError('הפעולה אינה זמינה בשלב הנוכחי של הקמפיין.', 'BAD_STAGE')
   if (e.actionsLeft <= 0) throw new GameError('נגמרו הפעולות החודש. סיימו את החודש כדי להמשיך.', 'NO_ACTIONS')
   if (def.target !== 'none' && !elTargets(s, def).some(t => t.id === target)) throw new GameError('בחרו יעד תקף לפעולה.', 'BAD_TARGET')
-  const n = ensureNation(s); if (n.capital < def.capital) throw new GameError(`אין מספיק הון פוליטי (נדרש ${def.capital}, יש ${round1(n.capital)}).`, 'NO_CAPITAL')
+  if (capOf(s) < def.capital) throw new GameError(`אין מספיק ${isCareer(s) ? 'כסף' : 'הון פוליטי'} (נדרש ${def.capital}, יש ${round1(capOf(s))}).`, 'NO_CAPITAL')
   const me = playerParty(s, e)!; const tg = s.parties.find(p => p.id === target)
   const ch = elChance(s, def, target); const ok = ch.p === null ? true : new Rng(s).chance(ch.p)
   const eff = (ok ? def.ok : def.fail) ?? {}; const changes: string[] = []
@@ -112,7 +180,7 @@ export function electionAct(s: GameState, act: string, target?: string) {
   if (tg?.leaderId && def.id === 'attack') remember(s, tg.leaderId, { kind: 'criticized', otherId: lead?.id, text: `הותקפה בקמפיין על ידי ${short(me)}`, weight: ok ? 0.8 : 0.4 })
   if (tg?.leaderId && def.id === 'veto') remember(s, tg.leaderId, { kind: 'excluded', otherId: lead?.id, text: `נפסלה כשותפה על ידי ${short(me)}`, weight: 0.8 })
   if (tg?.leaderId && ok && (def.id === 'court' || def.id === 'surplus')) remember(s, tg.leaderId, { kind: 'supported', otherId: lead?.id, text: `${short(me)} שלחה אות שותפות`, weight: 0.6 })
-  if (def.capital) { n.capital = round1(n.capital - def.capital); changes.push(`הון פוליטי −${def.capital}`) }
+  if (def.capital) { spendCap(s, def.capital); changes.push(`${isCareer(s) ? 'כסף' : 'הון פוליטי'} −${def.capital}`) }
   const rec: DirDone = { act, label: def.label, cat: 'media', target, targetLabel: tg ? short(tg) : target && def.target === 'focus' ? FOCUS_LABEL[target as keyof typeof FOCUS_LABEL] : undefined, ok: ch.p === null ? null : ok, chance: ch.p, text: (ok ? def.okText : def.failText) ?? '', month: e.month, changes }
   e.actionsLeft -= 1; e.done.push(rec)
   logEvent(s, 'player', 'election', `קמפיין: ${def.label}${rec.targetLabel ? ` – ${rec.targetLabel}` : ''}${rec.ok === null ? '' : rec.ok ? ' (הצליח)' : ' (נכשל)'}`)
@@ -139,7 +207,7 @@ const pollRows = (s: GameState, e: DirElection): { id: string; name: string; v: 
 }
 
 export function endElectionMonth(s: GameState) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'campaign') throw new GameError('הקמפיין הסתיים.', 'WRONG_PHASE')
   const rng = new Rng(s); const sub = subStage(e); const me = playerParty(s, e)!
   const before = pollRows(s, e); const lines: string[] = []
@@ -159,6 +227,7 @@ export function endElectionMonth(s: GameState) {
   const rep: ElMonthReport = { month: e.month, stage: EC.stageLabels[sub], lines, polls, actions: [...e.done], rivals }
   if (s.campaign!.weeksLeft <= 0) { holdElection(s); rep.lines.push('יום הבחירות הגיע. הקלפיות נסגרו והספירה מתחילה.') }
   e.reports.unshift(rep); e.month += 1; e.actionsLeft = e.actionsMax; e.done = []
+  if (isCareer(s)) { if (e.slot) { e.slot.est = estSlot(s, e); rep.lines.push(CE.texts.slotLine.replace('{slot}', String(e.slot.est)).replace('{seats}', String(s.polls.at(-1)?.seats[e.partyId] ?? me.seats))) } passCareerMonth(s, EC.weeksPerMonth); e.actionsLeft = e.actionsMax = s.career61!.actionsMax }
   s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `קמפיין הבחירות: ${rep.stage}`, summary: [...rivals, ...lines].slice(0, 2).join(' · ').slice(0, 140), category: 'politics', severity: 'low', partyIds: [], outlet: 'הערכת מצב (בדיוני)' })
   s.news.length = Math.min(s.news.length, 150)
   logEvent(s, 'system', 'election', `חודש קמפיין ${rep.month} הסתיים`)
@@ -166,10 +235,16 @@ export function endElectionMonth(s: GameState) {
 
 /** Election night is over: commit the results (the proposal from the voter model) and open the formation stage. */
 export function confirmNight(s: GameState) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'night') throw new GameError('אפשר לאשר תוצאות רק אחרי קיום הבחירות.', 'WRONG_PHASE')
   const proposal = { ...s.campaign!.proposal! }
+  if (isCareer(s)) {
+    const seats = proposal[e.partyId] ?? 0
+    if (e.slot) e.slot.est = Math.max(1, Math.round((1 - slotScore(s, e) / 100) * Math.max(1, seats) * CE.slotSpread))
+    careerBeforeElection(s, e.role ? e.partyId : undefined, e.slot?.est)
+  }
   confirmElection(s, proposal)
+  if (isCareer(s)) careerAfterElection(s)
   const ranked = s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id))
   const mine = proposal[e.partyId] ?? 0; const largest = ranked[0]
   e.result = { seats: proposal, partySeats: mine, largestId: largest.id, knesset: s.currentKnesset }
@@ -178,7 +253,9 @@ export function confirmNight(s: GameState) {
   gl('beatPoll').state = mine >= e.seatsStart ? 'done' : 'failed'
   if (largest.id === e.partyId) bumpStat(s, 'electionsWon')
   e.round = 1; e.actionsMax = e.actionsLeft = EC.formation.actionsPerRound; e.done = []; e.refused = []; e.demands = []
-  setLead(s, e, mine > 0 ? e.partyId : largest.id)
+  const mandate = !isCareer(s) || (e.role === 'leader' && mine > 0 && mine >= largest.seats * CE.mandateRatio)
+  setLead(s, e, mandate ? e.partyId : largest.id); e.mandate = mandate
+  if (!mandate) { const minority = autoComplete(s, e); finalize(s, minority, e.role === 'leader' ? CE.texts.mandateNo : undefined); return }
   logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים`)
 }
 
@@ -195,7 +272,7 @@ export function setLead(s: GameState, e: DirElection, partyId: string) {
 }
 export const leadParty = (s: GameState) => s.parties.find(p => p.id === s.politicians.find(x => x.id === s.government.primeMinisterId)?.partyId)
 export function inviteChance(s: GameState, partyId: string, external: boolean): { p: number; factors: { label: string; d: number }[] } {
-  const e = s.director!.election!; const lead = leadParty(s)!; const tg = s.parties.find(p => p.id === partyId)!
+  const e = getEl(s)!; const lead = leadParty(s)!; const tg = s.parties.find(p => p.id === partyId)!
   const f: { label: string; d: number }[] = [{ label: 'סיכוי בסיס', d: EC.formation.chance.base }, { label: 'קרבה אידיאולוגית', d: alignTerm(lead, tg) }]
   if (e.courted.includes(partyId)) f.push({ label: 'שלחתם אות שותפות בקמפיין', d: EC.chance.courtedBonus })
   if (e.vetoes.includes(partyId)) f.push({ label: 'פסלתם אותה בקמפיין', d: -EC.chance.vetoPenalty })
@@ -204,23 +281,24 @@ export function inviteChance(s: GameState, partyId: string, external: boolean): 
   return { p: clamp(f.reduce((a, x) => a + x.d, 0), EC.chance.min, EC.chance.max), factors: f }
 }
 export const formTargets = (s: GameState, act: string) => {
-  const e = s.director!.election!; const g = s.government
+  const e = getEl(s)!; const g = s.government
   return s.parties.filter(p => p.seats > 0 && !g.coalitionPartyIds.includes(p.id) && !g.externalSupportPartyIds.includes(p.id) && (act === 'concede' ? e.demands.includes(p.id) : !e.demands.includes(p.id))).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id))
 }
 
 export function formationAct(s: GameState, act: string, target?: string) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'formation') throw new GameError('אפשר לנהל משא ומתן רק בשלב הרכבת הממשלה.', 'WRONG_PHASE')
+  if (isCareer(s) && !e.mandate) throw new GameError('המנדט להרכבת הממשלה אינו אצלכם.', 'NO_MANDATE')
   const tg = s.parties.find(p => p.id === target); if (!tg || tg.seats <= 0) throw new GameError('בחרו מפלגה בכנסת.', 'BAD_TARGET')
   if (act === 'lead') { setLead(s, e, tg.id); logEvent(s, 'player', 'formation', `המנדט ניתן ל${short(tg)}`); return }
   if (!['invite', 'external', 'concede'].includes(act)) throw new GameError('פעולה לא מוכרת.', 'BAD_ACTION')
   if (e.actionsLeft <= 0) throw new GameError('נגמרו הפעולות בסבב. סיימו את הסבב כדי להמשיך.', 'NO_ACTIONS')
   if (!formTargets(s, act).some(p => p.id === tg.id)) throw new GameError('המפלגה אינה זמינה לפעולה הזאת.', 'BAD_TARGET')
-  const g = s.government; const n = ensureNation(s); const changes: string[] = []; let ok: boolean | null; let text: string; let chance: number | null = null
+  const g = s.government; const changes: string[] = []; let ok: boolean | null; let text: string; let chance: number | null = null
   const label = act === 'invite' ? 'הצעה לקואליציה' : act === 'external' ? 'בקשת תמיכה מבחוץ' : 'היענות לדרישות'
   if (act === 'concede') {
-    const cost = EC.formation.concedeCapital; if (n.capital < cost) throw new GameError(`אין מספיק הון פוליטי (נדרש ${cost}).`, 'NO_CAPITAL')
-    n.capital = round1(n.capital - cost); changes.push(`הון פוליטי −${cost}`)
+    const cost = EC.formation.concedeCapital; if (capOf(s) < cost) throw new GameError(`אין מספיק ${isCareer(s) ? 'כסף' : 'הון פוליטי'} (נדרש ${cost}).`, 'NO_CAPITAL')
+    spendCap(s, cost); changes.push(`${isCareer(s) ? 'כסף' : 'הון פוליטי'} −${cost}`)
     g.coalitionPartyIds.push(tg.id); e.demands = e.demands.filter(x => x !== tg.id)
     addAgreement(s, { category: 'party', text: EC.formation.agreementText.replace('{party}', short(tg)), partyId: tg.id })
     ok = null; text = `${short(tg)} הצטרפה אחרי שהסכמתם לדרישותיה.`; changes.push('נוסף הסכם קואליציוני')
@@ -261,30 +339,37 @@ function autoComplete(s: GameState, e: DirElection): boolean {
 }
 
 export function formationEnd(s: GameState) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'formation') throw new GameError('אין משא ומתן קואליציוני פעיל.', 'WRONG_PHASE')
   s.currentDate = addDays(s.currentDate, EC.formation.weeksPerRound * 7)
+  if (isCareer(s)) passCareerMonth(s, EC.formation.weeksPerRound)
   e.reports.unshift({ month: e.round, stage: `סבב ${e.round} של מו"מ`, lines: e.done.map(d => `${d.label} – ${d.targetLabel}: ${d.text}`), polls: [], actions: [...e.done], rivals: [] })
   e.round += 1; e.actionsLeft = e.actionsMax; e.done = []
   if (e.round > e.roundsMax) { const minority = autoComplete(s, e); finalize(s, minority, EC.formation.fallbackNote) }
 }
 
 export function finalize(s: GameState, minority: boolean, note?: string) {
-  const e = s.director?.election; if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+  const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'formation') throw new GameError('אי אפשר להקים ממשלה בשלב הזה.', 'WRONG_PHASE')
   autoAllocate(s)
   s.government.minorityAccepted = minority
   confirmGovernment(s)
-  const d = s.director!; const m = majorityInfo(s); const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)
+  const m = majorityInfo(s); const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)
   const largestId = e.result?.largestId; const pmParty = pm?.partyId
   const maj = e.goals.find(g => g.id === 'majority')!; maj.state = m.paper >= 61 && !minority ? 'done' : 'failed'
   const kingmaker = !!pmParty && !!largestId && pmParty !== largestId; if (kingmaker) bumpStat(s, 'kingmaker')
   const reward = e.goals.filter(g => g.state === 'done').reduce((a, g) => a + g.capital, 0)
-  const n = ensureNation(s); n.capital = Math.min(ncfg.organization.capitalMax, round1(n.capital + reward))
-  const lines = [`הממשלה הוקמה בראשות ${pm?.name ?? '—'} עם ${m.paper} מנדטים${minority ? ' (ממשלת מיעוט)' : ''}.`, ...(note ? [note] : []), ...(kingmaker ? ['הרכבתם ממשלה בלי להיות המפלגה הגדולה.'] : []), ...(reward ? [`יעדי הבחירות הניבו ${reward} הון פוליטי.`] : [])]
-  d.lastElection = { knesset: s.currentKnesset, lines, goals: e.goals.map(g => ({ ...g })), reward, pm: pm?.name ?? '—', coalitionSeats: m.paper }
-  delete d.election
-  d.chains = []; d.objectives = []; d.actionsLeft = d.actionsMax; d.done = []; d.report = null
-  refreshAgendas(s); refreshObjectives(s); d.snap = snapshotDirector(s)
+  gainCap(s, reward)
+  const career = isCareer(s) ? careerAfterGovernment(s, e.partyId) : []
+  const lines = [`הממשלה הוקמה בראשות ${pm?.name ?? '—'} עם ${m.paper} מנדטים${minority ? ' (ממשלת מיעוט)' : ''}.`, ...(note ? [note] : []), ...career, ...(kingmaker ? ['הרכבתם ממשלה בלי להיות המפלגה הגדולה.'] : []), ...(reward ? [`יעדי הבחירות הניבו ${reward} ${isCareer(s) ? 'כסף' : 'הון פוליטי'}.`] : [])]
+  const summary = { knesset: s.currentKnesset, lines, goals: e.goals.map(g => ({ ...g })), reward, pm: pm?.name ?? '—', coalitionSeats: m.paper }
+  const h = (s.director ?? s.career61)!
+  h.lastElection = summary
+  delete h.election
+  if (s.director) {
+    const d = s.director
+    d.chains = []; d.objectives = []; d.actionsLeft = d.actionsMax; d.done = []; d.report = null
+    refreshAgendas(s); refreshObjectives(s); d.snap = snapshotDirector(s)
+  }
   logEvent(s, 'system', 'formation', lines[0])
 }

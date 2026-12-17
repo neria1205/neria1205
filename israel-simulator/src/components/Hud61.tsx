@@ -37,7 +37,7 @@ export function Hud61() {
       </div>
       <div className="flex items-center gap-2">
         <div className="text-[11px] text-tx2 flex-1 min-w-0 truncate">{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש {k.month + 1} · פעולות: <b className="text-tx" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b></div>
-        <Btn variant="primary" className="min-h-[44px] px-4 font-extrabold" disabled={busy || !!c.legacy} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
+        <Btn variant="primary" className="min-h-[44px] px-4 font-extrabold" disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
       </div>
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>

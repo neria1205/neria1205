@@ -436,7 +436,10 @@ export interface Career61State {
   /** Phase 61-C: the player's declared plenum votes and the log of how he/she actually voted */
   votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
+  /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
+  election?: DirElection; lastElection?: ElectionSummary; tracks?: Record<string, number>; founded?: boolean; wasMk?: boolean; outStreak?: number; ending?: Ending61
 }
+export interface Ending61 { date: string; reason: 'retire' | 'lostSeat'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {
   date: string
@@ -542,6 +545,8 @@ export interface DirElection {
   pollStart: number; seatsStart: number; debate: number; vetoes: string[]; courted: string[]; refused: string[]; demands: string[]
   reports: ElMonthReport[]; goals: ElGoal[]; round: number; roundsMax: number
   result?: { seats: Record<string, number>; partySeats: number; largestId: string; knesset: number }
+  /** Phase 61-D (career): the player's role in the cycle and the estimated list slot */
+  role?: 'leader' | 'member' | 'candidate'; slot?: { bonus: number; est: number }; mandate?: boolean
 }
 export interface ElectionSummary { knesset: number; lines: string[]; goals: ElGoal[]; reward: number; pm: string; coalitionSeats: number }
 export interface DirectorOp { kind: 'override' | 'inject' | 'command'; text: string }

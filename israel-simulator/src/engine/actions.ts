@@ -1,5 +1,5 @@
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
-import { confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, syncElection } from './dirElection'
+import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
 import { nationAct } from './nation'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
@@ -26,7 +26,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
-  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
+  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
@@ -79,10 +79,11 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'DIRECTOR_END_MONTH': w = endDirectorMonth(w); break
     case 'DIRECTOR_ADVANCED': if (!w.director) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR'); w.director.advanced = a.on; break
     case 'DIRECTOR_ELECTION': {
-      if (!w.director) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR')
+      if (!w.director && !w.career61) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR')
       syncElection(w)
       if (a.op === 'sync') break
-      if (!w.director.election) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+      if (a.op === 'auto') { autoElection(w); break }
+      if (!getEl(w)) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
       if (a.op === 'act') electionAct(w, a.act ?? '', a.target)
       else if (a.op === 'month') endElectionMonth(w)
       else if (a.op === 'confirm') confirmNight(w)
@@ -94,6 +95,6 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'NATION_ACT': chargeDirectorAction(w); nationAct(w, a.act, a.target); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
-  if (w.director) syncElection(w)
+  if (w.director || w.career61) syncElection(w)
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
 }

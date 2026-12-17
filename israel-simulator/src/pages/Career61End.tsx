@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { Badge, Btn, Card } from '../components/ui'
+import { useGame } from '../store/gameStore'
+import { C61, currentTracks } from '../engine/career61'
+import { go } from '../utils/useRoute'
+
+/** Phase 61-D: the tracks the world has put the player on, and the ending screen with a share text. */
+export function TracksCard() {
+  const { game: g } = useGame(); const k = g.career61!
+  const now = currentTracks(g); const reached = k.tracks ?? {}
+  const all = Object.keys(C61.tracks.labels)
+  return (
+    <div data-testid="tracks-card"><Card title="מסלולי קריירה">
+      <ul className="flex flex-wrap gap-1.5">{all.map(t => <li key={t}><Badge tone={now.includes(t) ? 'ok' : reached[t] !== undefined ? 'info' : 'mute'}>{reached[t] !== undefined ? (now.includes(t) ? '● ' : '✓ ') : '○ '}{C61.tracks.labels[t]}</Badge></li>)}</ul>
+      <p className="text-[11px] text-tx2 mt-2">● המסלול הנוכחי · ✓ מסלול שכבר חציתם · ○ עוד לא. המסלולים נקבעים לפי מה שקורה בעולם, לא לפי כפתור.</p>
+    </Card></div>)
+}
+
+export function EndingCard() {
+  const { game: g } = useGame(); const k = g.career61!; const en = k.ending; const [msg, setMsg] = useState('')
+  if (!en) return null
+  const share = async () => {
+    try {
+      if (typeof navigator.share === 'function') { await navigator.share({ text: en.share }); setMsg('שותף') }
+      else { await navigator.clipboard.writeText(en.share); setMsg('הועתק ללוח') }
+    } catch { setMsg('השיתוף בוטל') }
+  }
+  return (
+    <div data-testid="ending-card"><Card title="סוף הקריירה" className="border-accent/50">
+      <div className="text-center py-2"><div className="text-xs text-tx2">{en.reason === 'lostSeat' ? 'יצאתם מהכנסת' : 'פרשתם מהחיים הפוליטיים'}</div>
+        <div className="text-2xl font-black mt-1" data-testid="ending-grade">{en.grade}</div><div className="text-sm text-tx2">שיא: {en.peakLabel} · {en.points} נקודות</div></div>
+      <dl className="grid grid-cols-2 gap-1.5 text-xs">{en.stats.map(x => <div key={x.label} className="bg-white/5 rounded-lg px-2 py-1.5"><dt className="text-tx2">{x.label}</dt><dd className="font-bold">{x.value}</dd></div>)}</dl>
+      {en.highlights.length > 0 && <><div className="text-[11px] font-bold text-tx2 mt-3">רגעי מפתח</div><ul className="text-xs list-disc ps-4 space-y-0.5">{en.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul></>}
+      <div className="flex flex-wrap gap-2 mt-3"><Btn variant="primary" className="min-h-[48px]" onClick={share}>שיתוף התוצאה</Btn><Btn className="min-h-[48px]" onClick={() => go('home')}>קריירה חדשה</Btn></div>
+      {msg && <p className="text-xs text-tx2 mt-1" role="status">{msg}</p>}
+      <p className="text-[11px] text-tx2 mt-2">{en.share}</p>
+      <p className="text-[11px] text-tx2 leading-relaxed mt-1">המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
+    </Card></div>)
+}

@@ -99,3 +99,8 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 ## D17 — Dashboard/mobile polish (Phase D-G)
 - Secondary month-page sections (objectives, actors, schedule/settings, editor note) are collapsible with a one-line summary; urgent info, the pending decision and the actions stay open. A jump-chip row and a bottom bar with the remaining action count replace scrolling. State is local UI state only (no save impact).
 - Touch targets: the global `main button { min-height: 32px }` rule beat Tailwind utilities (inline `min-h-*` was ignored); it is now `:where()` (zero specificity) with 40px on coarse pointers, so component-level sizes apply. Checkboxes are 20px on touch.
+
+## D18 — Career elections reuse the D-E election engine (Phase 61-D)
+- `dirElection.ts` works for both holders: `getEl(s) = (s.director ?? s.career61).election`; capital is abstracted (`capOf/spendCap/gainCap`: political capital for the director, campaign funds for the career). No schema bump (all new fields optional).
+- Role decides the cycle: leader → full campaign actions and, only with at least `mandateRatio` of the largest party's seats, the negotiation UI; otherwise the world forms a government by proximity and a line reports coalition/opposition. A non-leader MK/candidate fights for a list slot (4 actions) and the slot is converted to a list position before results (rank-based, so the player may lose the seat).
+- Tracks are derived from the world (never stored as flags except "first month reached"). Ending = retire or `maxOutElections` elections without a seat after having been an MK; grade from config points.

@@ -12,6 +12,8 @@ import { OUTLETS } from '../data/world'
 import type { BillTopic } from '../types'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
+import { ElectionMilestone, LastElectionCard } from './DirElection'
+import { EndingCard, TracksCard } from './Career61End'
 
 export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) {
   const { game: g, apply } = useGame()
@@ -109,11 +111,15 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
       </ul>{modals}</div>)
 
   const careerActs = acts.filter(a => a.kind === 'career')
+  if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   return (
     <div className="grid gap-3">
       <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">חודש {k.month + 1}</Badge>} />
+      {k.ending && <EndingCard />}
+      {!k.ending && <LastElectionCard />}
       <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}
         {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
+      <TracksCard />
       <Card title={`פעולות (נותרו ${k.actionsLeft} מתוך ${k.actionsMax})`}>
         {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
         <div className="grid gap-2">

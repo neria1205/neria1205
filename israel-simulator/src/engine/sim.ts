@@ -1,5 +1,5 @@
 import { majorityInfo } from './coalition'
-import { EL_ACTIONS, elTargets, electionStage, formTargets, subStage } from './dirElection'
+import { CE, EL_ACTIONS, elTargets, electionStage, formTargets, getEl, subStage } from './dirElection'
 import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
@@ -151,36 +151,44 @@ export function shockExperiment(seed: number, months = 12): ShockResult[] {
 }
 
 /** Phase 61-A: a test bot plays the monthly career loop (backbench MK) and the world must stay consistent. */
-export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' | 'normal' | 'hard' = 'normal') {
+export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' | 'normal' | 'hard' = 'normal', opening: 'backbench' | 'founder' | 'activist' = 'backbench') {
+  const plan = (['climb', 'challenge', 'found'] as const)[Math.abs(seed) % 3]
   let s = newDefaultGame(`c61-${seed}`, seed)
   const party = [...s.parties].filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => a.seats - b.seats)[Math.abs(seed) % 3] ?? s.parties[0]
-  s = applyAction(s, { type: 'CAREER61_START', name: 'שחקן הבוט', opening: 'backbench', background: (['military', 'local', 'media', 'academia', 'business', 'activism', 'law'] as const)[Math.abs(seed) % 7], difficulty, partyId: party.id }).world
-  const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x9e3779b1) >>> 0 }); const series: number[] = []
+  s = applyAction(s, { type: 'CAREER61_START', name: 'שחקן הבוט', opening, background: (['military', 'local', 'media', 'academia', 'business', 'activism', 'law'] as const)[Math.abs(seed) % 7], difficulty, partyId: opening === 'backbench' ? party.id : undefined }).world
+  const violations: string[] = []; const pilot = new Rng({ rngState: (seed ^ 0x9e3779b1) >>> 0 }); const series: number[] = []; const estats = { elections: 0, listActs: 0, formActs: 0, mandate: 0 }
   for (let m = 0; m < months; m++) {
-    for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) {
-      if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) }
-      else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') }
-    }
+    if (s.phase !== 'simulation') { s = playCareerElection(s, pilot, estats); if ((s.phase as string) !== 'simulation') { for (let g = 0; g < 6 && s.phase !== 'simulation'; g++) { if (s.phase === 'campaign') { holdElection(s); confirmElection(s, s.campaign!.proposal!) } else if (s.phase === 'formation') { if (!autoForm(s)) startCampaign(s, 'כשל בהרכבת ממשלה') } } } }
     const e = s.events.find(x => x.id === s.currentEventId)
     if (s.phase === 'simulation' && e && e.status === 'pending') s = processDecision(s, { optionId: pilot.pick(e.availableDecisions.filter(d => !d.id.endsWith(CUSTOM_OPTION_SUFFIX))).id }).state
     if (s.career61 && !s.career?.legacy) {
-      const max = s.career61.actionsMax
+      const max = s.career61.actionsMax; const c = s.career!
+      const PRIO: Record<string, string[]> = {
+        t1: ['joinParty', 'joinMovement', 'media', 'recruit', 'meetLeader', 'runCouncil', 'primaries', 'localAlliance', 'listCampaign', 'branch', 'committee', 'book'],
+        t2: [...(plan === 'challenge' ? ['challengeLeader', 'recruit', 'struggle'] : []), ...(plan === 'found' ? ['foundParty', 'media', 'book'] : []), 'ministryWork', 'meetLeader', 'speech', 'ally', 'hearing', 'media', 'question', 'book'],
+        t3: ['rally', 'partyMedia', 'pressure', 'media'],
+      }
       for (let i = 0; i < max; i++) {
         const open = availableActions61(s).filter(a => !a.blocked)
-        const target = s.members.filter(x => x.status === 'active' && x.id !== s.career!.personId && trustOf(s, x.id) < 60).sort((a, b) => trustOf(s, b.id) - trustOf(s, a.id))[0]
+        const target = s.members.filter(x => x.status === 'active' && x.id !== c.personId && trustOf(s, x.id) < 60).sort((a, b) => trustOf(s, b.id) - trustOf(s, a.id))[0]
+        const isMk = s.members.some(x => x.id === c.personId && x.status === 'active')
         try {
-          if (i === 0 && open.some(a => a.kind === 'background')) s = applyAction(s, { type: 'CAREER61_ACT', act: open.find(a => a.kind === 'background')!.id }).world
-          else if (i === 1 && target) {
+          if (i === 0 && m % 3 === 0 && open.some(a => a.kind === 'background')) s = applyAction(s, { type: 'CAREER61_ACT', act: open.find(a => a.kind === 'background')!.id }).world
+          else if (i === max - 1 && isMk && m % 2 === 0) {
+            const own = s.bills.find(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage))
+            if (!own) s = applyAction(s, { type: 'CAREER61_BILL', topic: pilot.pick(['economy', 'security', 'religion', 'judiciary', 'society'] as const), title: `הצעת חוק לבדיקה מספר ${m + 1}`, position: pilot.int(-60, 60), cost: 0.2 }).world
+            else if (projectVote(s, own).for > projectVote(s, own).against || m % 4 === 2) s = applyAction(s, { type: 'CAREER61_BILL_STEP', billId: own.id }).world
+            else s = applyAction(s, { type: 'CAREER61_PUBLIC', kind: pilot.pick(['post', 'tour'] as const) }).world
+          }
+          else if (i === max - 1 && target) {
             const bill = openBills(s)[0]
             s = bill ? applyAction(s, { type: 'CAREER61_MEET', targetId: target.id, intent: pilot.pick(['support', 'commitment', 'pressure'] as const), billId: bill.id }).world : applyAction(s, { type: 'CAREER61_ACT', act: 'talk', targetId: target.id }).world
           }
-          else if (i === 2 && s.members.some(x => x.id === s.career!.personId && x.status === 'active')) {
-            const own = s.bills.find(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage))
-            if (!own) s = applyAction(s, { type: 'CAREER61_BILL', topic: pilot.pick(['economy', 'security', 'religion', 'judiciary', 'society'] as const), title: `הצעת חוק לבדיקה מספר ${m + 1}`, position: pilot.int(-60, 60), cost: 0.2 }).world
-            else if (projectVote(s, own).for > projectVote(s, own).against || m % 4 === 3) s = applyAction(s, { type: 'CAREER61_BILL_STEP', billId: own.id }).world
-            else s = applyAction(s, { type: 'CAREER61_PUBLIC', kind: pilot.pick(['post', 'tour'] as const) }).world
+          else {
+            const order = PRIO[c.tier === 1 ? 't1' : c.tier === 2 ? 't2' : 't3']; const careerOpen = open.filter(a => a.kind === 'career' && a.id !== 'retire' && a.id !== 'challengeLeader' && a.id !== 'foundParty' || (a.id === 'challengeLeader' && plan === 'challenge') || (a.id === 'foundParty' && plan === 'found'))
+            const pickA = order.map(id => careerOpen.find(a => a.id === id)).find(Boolean) ?? (careerOpen.length ? pilot.pick(careerOpen) : undefined)
+            if (pickA) s = applyAction(s, { type: 'CAREER61_ACT', act: pickA.id, partyId: pickA.id === 'joinParty' ? s.parties.filter(p => p.seats > 4 && p.kind !== 'faction')[Math.abs(seed) % 3]?.id : undefined }).world
           }
-          else { const c = open.filter(a => a.kind === 'career'); if (c.length) s = applyAction(s, { type: 'CAREER61_ACT', act: pilot.pick(c).id, partyId: s.parties.find(p => p.seats > 0 && p.kind !== 'faction')?.id }).world }
         } catch { /* a blocked action simply costs nothing */ }
       }
     }
@@ -188,7 +196,7 @@ export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' 
     series.push(withYou(s).count)
     for (const x of invariantViolations(s, { date: '', seq: 0 })) if (violations.length < 20) violations.push(`${s.currentDate}: ${x}`)
   }
-  return { final: s, violations, series, stage: s.career?.subStage }
+  return { final: s, violations, series, stage: s.career?.subStage, elections: estats, tracks: s.career61?.tracks ?? {}, ending: s.career61?.ending }
 }
 
 /** Phase D-A..C: a bot plays the monthly director loop (acts on suggestions, decides events, ends months); the world must stay consistent. */
@@ -218,6 +226,34 @@ export function runDirectorSim(seed: number, months: number) {
 }
 
 /** Phase D-E: the bot plays one whole election cycle through the director actions (campaign months, election night, negotiation, government). */
+/** Phase 61-D: the career bot plays its own election cycle through the same ops as the UI. */
+function playCareerElection(input: GameState, pilot: Rng, stats: { elections: number; listActs: number; formActs: number; mandate: number }): GameState {
+  let s = applyAction(input, { type: 'DIRECTOR_ELECTION', op: 'sync' }).world
+  for (let guard = 0; guard < 40 && s.phase !== 'simulation' && getEl(s); guard++) {
+    const st = electionStage(s); const e = getEl(s)!
+    if (st === 'campaign') {
+      if (!e.role) { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'auto' }).world; continue }
+      const sub = subStage(e)
+      for (let i = 0; i < e.actionsMax; i++) {
+        const open = e.slot ? CE.listActions.filter(a => a.stages.includes(sub)) : EL_ACTIONS.filter(a => a.stages.includes(sub))
+        const pref = e.slot ? ['listFight', 'leaderPledge', 'personalCampaign', 'partyRally'] : []; const def = (pref.map(id => open.find(a => a.id === id)).find(Boolean) ?? pilot.pick(open as { id: string; target?: string }[])) as { id: string; target?: string }; const t = e.slot || !(def as { target?: string }).target || (def as { target?: string }).target === 'none' ? undefined : pilot.pick(elTargets(s, def as never))?.id
+        try { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'act', act: def.id, target: t }).world; stats.listActs++ } catch { /* funds or target missing */ }
+      }
+      s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'month' }).world
+    } else if (st === 'night') { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'confirm' }).world; stats.elections++ }
+    else if (st === 'formation') {
+      stats.mandate++
+      for (let i = 0; i < e.actionsMax; i++) {
+        const act = pilot.pick(['invite', 'invite', 'external'] as const); const tg = formTargets(s, act)[0]; if (!tg) continue
+        try { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'form', act, target: tg.id }).world; stats.formActs++ } catch { /* refused */ }
+      }
+      const m = majorityInfo(s)
+      s = m.paper >= 61 ? applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'finalize' }).world : applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'formEnd' }).world
+    } else break
+  }
+  return s
+}
+
 function playElectionCycle(input: GameState, pilot: Rng, stats: { elections: number; elActions: number; elFormed: number; kingmaker: number }): GameState {
   let s = applyAction(input, { type: 'DIRECTOR_ELECTION', op: 'sync' }).world
   for (let guard = 0; guard < 40 && s.phase !== 'simulation'; guard++) {

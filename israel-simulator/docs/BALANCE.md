@@ -209,3 +209,16 @@ Objectives (17 templates) are offered only when the live state shows the problem
 | formation.externalBonus / concedeCapital | +0.15 / 1 | external support is easier; conceding costs capital |
 | goals | largest +1 / beatPoll +1 / majority +2 capital | election goals paid once at government formation |
 Achievements added: electionWinner (largest list), kingmaker (PM from a party that is not the largest). Poll values are fictional model output, not predictions of real results.
+
+## Phase 61-D — career elections, tracks, endings (`config/career61.json`)
+| Key | Value | Meaning |
+|---|---|---|
+| election.fundsPerCapital | 1 | campaign funds per unit of "capital" in election costs (career only) |
+| election.mandateRatio | 0.8 | a leader's party needs this share of the largest party's seats to get the mandate |
+| election.slotSpread | 1.4 | list position ≈ (1 − score/100) × party seats × spread; score = (influence+recognition+closeness)/3 + slot bonus |
+| election.qualityDivisor | 250 | profile quality (−50..+50) shifts a list action's chance by quality/250 |
+| election.listActions | listFight 55% (+10 slot), personalCampaign 70% (2 funds, +6), partyRally 75% (1 fund, +3), leaderPledge 60% (+7) | slot bonus and stat effects on success/failure |
+| ending.maxOutElections | 2 | elections without a seat (after having been an MK) that end the career |
+| ending.stagePoints | 2 (1.1) … 80 (3.4) | ending points by peak stage; + 2/bill passed (cap 5), +5 integrity ≥70, +3/track |
+| ending.grades | ≥85 / 65 / 45 / 25 / 0 | grade labels |
+All values are fictional game tuning, not real-world data.

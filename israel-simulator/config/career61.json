@@ -320,5 +320,168 @@
       "mishapReputation": -2
     },
     "charismaWeight": 0.02
+  },
+  "election": {
+    "_doc": "Phase 61-D: the player's election cycle (campaign in months, list slot, formation). Documented in docs/BALANCE.md.",
+    "fundsPerCapital": 1,
+    "mandateRatio": 0.8,
+    "slotSpread": 1.4,
+    "qualityDivisor": 250,
+    "listActions": [
+      {
+        "id": "listFight",
+        "label": "מאבק על מקום ברשימה",
+        "hint": "משא ומתן מול היו\"ר וצוות הרשימה על מקום ריאלי.",
+        "stages": [
+          "prep",
+          "campaign",
+          "final"
+        ],
+        "funds": 0,
+        "base": 0.55,
+        "ok": {
+          "slot": 10,
+          "influence": 1.5
+        },
+        "fail": {
+          "slot": -3,
+          "closeness": -3
+        },
+        "okText": "הצלחתם לשריין קדימות ברשימה.",
+        "failText": "היו\"ר דחה את הדרישה והיחסים התקררו."
+      },
+      {
+        "id": "personalCampaign",
+        "label": "קמפיין אישי",
+        "hint": "סיבוב ראיונות ואירועי שטח שמעלים את ההכרות שלכם.",
+        "stages": [
+          "prep",
+          "campaign",
+          "final"
+        ],
+        "funds": 2,
+        "base": 0.7,
+        "ok": {
+          "slot": 6,
+          "recognition": 3
+        },
+        "fail": {
+          "slot": 1,
+          "recognition": 1
+        },
+        "okText": "הקמפיין האישי תפס והשם שלכם מוכר יותר.",
+        "failText": "הקמפיין האישי עבר כמעט בלי הד."
+      },
+      {
+        "id": "partyRally",
+        "label": "כנס מטעם הסיעה",
+        "hint": "עוזרים לסיעה כולה ומרוויחים נקודות אצל היו\"ר.",
+        "stages": [
+          "campaign",
+          "final"
+        ],
+        "funds": 1,
+        "base": 0.75,
+        "ok": {
+          "slot": 3,
+          "partyPop": 0.4,
+          "closeness": 1
+        },
+        "fail": {
+          "slot": 0,
+          "partyPop": 0.1
+        },
+        "okText": "הכנס חיזק את הסיעה בסקרים.",
+        "failText": "הכנס היה דליל."
+      },
+      {
+        "id": "leaderPledge",
+        "label": "הצהרת נאמנות ליו\"ר",
+        "hint": "מקרבת אתכם ליו\"ר, במחיר חופש הפעולה.",
+        "stages": [
+          "prep",
+          "campaign"
+        ],
+        "funds": 0,
+        "base": 0.6,
+        "ok": {
+          "slot": 7,
+          "closeness": 3
+        },
+        "fail": {
+          "closeness": -2
+        },
+        "okText": "היו\"ר העריך את ההצהרה.",
+        "failText": "ההצהרה נתפסה כניסיון מתחנף."
+      }
+    ],
+    "texts": {
+      "slotLine": "מקום צפוי ברשימה: {slot} (הסיעה צפויה לקבל {seats} מנדטים).",
+      "inLine": "נבחרתם לכנסת מהמקום {slot} ברשימה.",
+      "outLine": "מקום {slot} ברשימה לא הספיק ({seats} מנדטים) – יצאתם מהכנסת.",
+      "coalitionIn": "הסיעה שלכם בקואליציה.",
+      "coalitionOut": "הסיעה שלכם באופוזיציה.",
+      "mandateNo": "הסיעה קטנה מדי לקבל את המנדט, והממשלה הוקמה בלעדיכם.",
+      "ministryOffer": "הוצע לכם תיק שר/ה: {ministry}."
+    }
+  },
+  "tracks": {
+    "_doc": "Phase 61-D: career tracks derived from the world state (first month reached is recorded).",
+    "labels": {
+      "pm": "ראש/ת ממשלה",
+      "minister": "שר/ה בממשלה",
+      "coalitionLeader": "יו\"ר מפלגה בקואליציה",
+      "oppLeader": "ראש/ת האופוזיציה",
+      "partyLeader": "יו\"ר מפלגה",
+      "founder": "מקים/ת מפלגה חדשה",
+      "mk": "חבר/ת כנסת"
+    }
+  },
+  "ending": {
+    "_doc": "Phase 61-D: ending screen. Points = stage + bills + integrity + tracks; grade by threshold.",
+    "maxOutElections": 2,
+    "stagePoints": {
+      "1.1": 2,
+      "1.2": 5,
+      "1.3": 8,
+      "1.4": 12,
+      "1.5": 16,
+      "2.1": 25,
+      "2.2": 30,
+      "2.3": 35,
+      "2.4": 42,
+      "3.1": 50,
+      "3.2": 58,
+      "3.3": 66,
+      "3.4": 80
+    },
+    "billPoints": 2,
+    "billCap": 5,
+    "integrityMin": 70,
+    "integrityBonus": 5,
+    "trackPoints": 3,
+    "grades": [
+      {
+        "min": 85,
+        "label": "אגדה פוליטית"
+      },
+      {
+        "min": 65,
+        "label": "מנהיג/ה היסטורי/ת"
+      },
+      {
+        "min": 45,
+        "label": "פוליטיקאי/ת מוערך/ת"
+      },
+      {
+        "min": 25,
+        "label": "שחקן/ית בכנסת"
+      },
+      {
+        "min": 0,
+        "label": "פעיל/ת בשוליים"
+      }
+    ],
+    "highlights": 6
   }
 }

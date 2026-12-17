@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Phase 61-D — career elections, tracks, endings (done)
+**Built:** the D-E election cycle now runs in career mode (campaign in months, 4 list-slot actions for MKs/candidates, full campaign for a party leader, negotiation only with the mandate, otherwise an automatic government + coalition/opposition report); the player's slot becomes a real list position (can lose the seat; founders enter when the party passes the threshold); ministry offer to a qualified MK of a coalition party; career tracks (PM, minister, coalition leader, opposition leader, party leader, founder, MK) derived from the world and shown on a card; endings (retire, or 2 elections out of the Knesset) with grade, stats, key moments and a share text; HUD end-month is disabled during elections; party-less careers skip elections ("auto").
+**Files:** engine/{dirElection,career61,career,sim,actions}.ts, types, config/career61.json, pages/{DirElection,Career61,Career61End}.tsx, components/Hud61.tsx, scripts/{sim.ts,career61d.cjs}, tests/career61d.test.ts, docs.
+**Run:** `npm run sim -- --years 30 --seed 42` (prints the 61-D bot line).
+**Tests:** tsc clean; vitest all pass (incl. 11 new); sim 0 violations; Playwright career61d at 360/393 all PASS.
+**Bot tracks (seeds 40-75, 72 months):** minister, coalition leader, party leader, founder and PM (seed 44 founder) reached; **opposition leader was not reached by a bot** (covered by a unit test that derives it from state).
+**Known / not yet:** bot is weak for backbench climbs; balance not playtested; real device untested. **Next:** 61-E (weekly challenge, LLM free-text meetings, multiplayer) needs approval.
+
 ## Phase D-G — dashboard and mobile polish (done) · overhaul wrapped up
 **Built:** month page 5.3 → ~3 screens at 360px: objectives (top 3 + "show all"), actors, schedule/settings and the editor note are collapsible with one-line summaries; urgent info, the pending decision and the actions stay open; jump chips (דחוף / פעולות / יעדים / שחקנים / כלי במאי); the bottom bar shows the remaining actions. Touch audit: undersized targets 22 → 1 (root cause: a global `main button {min-height:32px}` rule overriding utilities, fixed with `:where()` and 40px for coarse pointers; larger checkboxes). Final overhaul report: `docs/GAMEPLAY_OVERHAUL_REPORT.md`.
 **Files:** pages/{Director,Commands}.tsx, components/ui.tsx, App.tsx, styles/index.css, scripts/{directorA,directorF}.cjs, docs.
