@@ -71,3 +71,7 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - While active, `NATION_ACT` also costs one monthly action; the weekly time controls are hidden unless "advanced mode" is on. Crisis decisions (`processDecision`) are free, as they are the month's urgent matter.
 - Report is **diffed from a month-start snapshot** (indicators, party fields, events, memory) — nothing in it is invented. Chance of each action is shown with its factor list.
 - Real-person rule: effects touch only party-level fields and memory; no scandal/criminal content (leaks are generic and affect party polling only).
+
+## D12 — Actors (Phase D-B)
+- Agendas live in `director.agendas` (re-derived every month from live state + the leader's memory, never stored as a script). A move applies real effects to party fields/indicators, writes the leader's history and, for competitive moves, the rival's memory + relationship. Texts have 1–3 variants; recent movers are down-weighted so the same four don't act every month.
+- Actors are party leaders, including real-person roster entries. Only political stances/tactics are modelled (no criminal/sexual/racist/violence/health content). The actors card shows the standard satirical disclaimer.

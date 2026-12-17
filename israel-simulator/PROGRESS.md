@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Phase D-B — independent political actors (done)
+**Built:** `src/engine/actors.ts`: each active party leader (≤12) gets an agenda (7 goals) derived monthly from party state, government weakness, polls and *their memory of how the government/player treated them* (e.g. a denied leader → "retaliate"). Each month ≤4 weighted-random actors act (success from their traits), with real effects on parties/indicators, history entries, and rival/ally relationship+memory changes. The report lists "מהלכים של שחקנים"; the briefing shows them under "מה קרה בעולם" and suggests a personal meeting when a leader retaliates. New "שחקנים מרכזיים" card (goal, why, long-term ambition, rival/ally, attitude to you, last move, meet button) with the satirical disclaimer.
+**Files:** engine/actors.ts, engine/director.ts, types, config/director.json, pages/Director.tsx, tests/directorB.test.ts (8), scripts/directorA.cjs, docs.
+**Tests:** tsc clean; vitest 201 pass; sim 30y seed 42 0 violations; Playwright directorA (360/393) pass.
+**Known / not yet:** no multi-month plans or event chains yet (D-C); actors never defect/resign via this layer (existing party AI still does that); relationship graph is shown only as rival/ally; failed "support" moves have no effect; balance needs playtests.
+**Next:** D-C (events from state + chains) after approval.
+
+
 ## Phase D-A — monthly director loop (done)
 **Built:** `src/engine/director.ts` (+`config/director.json`): opt-in monthly loop, 5-action budget, 15 catalog actions in 6 categories with explainable success chances and capital costs, state-derived briefing (6 national tiles, urgent matters, developments, "worth considering" suggestions from live state), month resolution diffed from snapshots (actions, indicator moves, who gained/lost, events, remembered relationship changes, what carries on). New page "החודש" (`src/pages/Director.tsx`) first in the nav; weekly controls behind "advanced mode". Actions: `DIRECTOR_START/ACT/END_MONTH/ADVANCED`; `NATION_ACT` costs an action while active; `advanceTurn` got `noEvent`.
 **Files:** engine/director.ts, engine/actions.ts, engine/turn.ts, types, config/director.json, pages/Director.tsx, App.tsx, components/nav.ts, tests/director.test.ts (11), scripts/directorA.cjs, docs/{BALANCE,DECISIONS,DIRECTOR_LOOP_AUDIT}.md.

@@ -2,6 +2,7 @@ import type { DirCat, DirDone, DirSnap, DirectorReport, DirectorState, GameState
 import { GameError } from '../types'
 import cfgRaw from '../../config/director.json'
 import { advanceTurn } from './turn'
+import { actorTick, refreshAgendas } from './actors'
 import { STATUS_LABEL, coalitionParties, coalitionSeats, majorityInfo, oppositionSeats } from './coalition'
 import { buildEvent, templateWeights } from './eventgen'
 import { grievance, remember } from './memory'
@@ -53,6 +54,7 @@ export function startDirector(s: GameState) {
     const rng = new Rng(s); const t = rng.weighted(templateWeights(s).filter(x => x.item.category === 'coalition'))
     if (t) { const ev = buildEvent(s, t, rng); s.events.push(ev); s.currentEventId = ev.id; s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: 'politics', severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' }) }
   }
+  refreshAgendas(s)
   s.director.snap = snapshotDirector(s)
   logEvent(s, 'system', 'director', 'נפתחה הלולאה החודשית')
 }
@@ -161,12 +163,17 @@ export function buildBriefing(s: GameState): Briefing {
   const developments: string[] = []
   const seq = d?.snap.logSeq ?? 0
   for (const l of [...(s.log ?? [])].reverse()) { if (l.seq <= seq) break; if ((l.source === 'ai' || l.source === 'system') && l.kind !== 'tick' && l.kind !== 'director') developments.push(l.text) }
-  if (d?.report) developments.unshift(...d.report.world.slice(0, 3))
+  if (d?.report) developments.unshift(...(d.report.moves ?? []).map(m => m.text), ...d.report.world.slice(0, 2))
   const since = d?.report?.from ?? d?.snap.date ?? s.currentDate
   for (const n of s.news) if (n.date > since) developments.push(n.headline)
   const dev = [...new Set(developments)].slice(0, DC.briefing.developments)
 
   const o = DC.opportunity; const opps: Briefing['opportunities'] = []; const co = coalitionParties(s)
+  for (const ag of Object.values(d?.agendas ?? {})) {
+    if (ag.goal !== 'retaliate') continue
+    const pt = s.parties.find(x => x.id === ag.partyId); const ld = s.politicians.find(x => x.id === ag.personId)
+    if (pt && ld) opps.push({ text: `${ld.name} (${pname(pt)}) פועל/ת נגדך. ${ag.reason}. פגישה אישית עשויה לרכך`, act: 'meetLeader', target: pt.id, why: 'שחקן פגוע' })
+  }
   const worst = [...co].sort((a, b) => a.satisfaction - b.satisfaction)[0]
   if (worst && worst.satisfaction < o.lowSatisfaction) opps.push({ text: `${pname(worst)} לא מרוצה (${Math.round(worst.satisfaction)}). הסכם או פגישה ימנעו מרד`, act: 'coalitionDeal', target: worst.id, why: 'שביעות רצון נמוכה של שותף' })
   if (i.coalitionTension > o.highTension) opps.push({ text: `מתח קואליציוני גבוה (${Math.round(i.coalitionTension)}). תיווך יכול להוריד אותו`, act: 'mediate', why: 'מתח גבוה' })
@@ -223,9 +230,11 @@ export function endDirectorMonth(input: GameState): GameState {
     if (s.phase !== 'simulation') { stopped = 'נפתחו בחירות או שהמערכת עברה שלב – החודש נקטע'; break }
   }
   const d = s.director!
-  const report = buildReport(input, s, d, lines, stopped)
+  const moves = s.phase === 'simulation' ? actorTick(s) : []
+  const report = buildReport(input, s, d, lines, stopped); report.moves = moves
   d.reports.unshift(report); d.reports.length = Math.min(d.reports.length, DC.reportsKept)
   d.report = report; d.month += 1; d.actionsLeft = d.actionsMax; d.done = []
+  refreshAgendas(s)
   d.snap = snapshotDirector(s)
   logEvent(s, 'system', 'director', `חודש ${report.month} הסתיים: ${report.headline}`)
   return s

@@ -159,3 +159,15 @@ All values are GAME ASSUMPTIONS, not statistics.
 | significant.* | 0.3 / 4 / 1 / 4 | thresholds for what the resolution report lists |
 | opportunity.* | 42 / 55 / 45 / 45 / 3 | thresholds that turn state into "worth considering" suggestions |
 Catalog: 15 actions in 6 categories; each effect list is in the JSON. Costs: 1 action + capital (0–3). Wrapper actions (`narrative`, `localFund`, `infra`, `cabinet`) reuse `nationAct` and its costs. Indicators that are *derived* each tick (coalition stability/tension) are never edited directly: actions change party satisfaction/loyalty/unity instead so effects persist.
+
+## Phase D-B — independent actors (`config/director.json` → `actors`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| maxActors / maxMoves | 12 / 4 | party leaders with an agenda; actor moves per month |
+| recentFactor | 0.35 | weight multiplier for an actor who moved within 45 days (rotation) |
+| hostileGrievance / friendlyGrievance | 5 / −4 | grievance (memory) above which a leader retaliates / below which they back the government |
+| thresholds.* | 45/50/4/45/60/1 | low satisfaction, low unity, small party seats, weak government, strong satisfaction, polling-vs-seats gap used to pick a goal |
+| moveChance | 0.45 + risk/250 + ambition/300 | chance a drawn actor acts |
+| success | 0.5 + (trait−50)×0.004, clamp 0.15–0.85 | trait per goal in `actors.trait` |
+| relationStep | 4 | relationship change toward rival/ally after a successful move |
+Goals: bargain, topple, consolidate, expand, survive, support, retaliate (each has ok/fail effects and 1–3 text variants in the JSON). External supporters bargain, they do not topple.

@@ -6,6 +6,8 @@ import { EventPanel } from '../components/EventPanel'
 import { Report } from '../components/Report'
 import { buildBriefing, CAT_LABEL, CATS, chanceOf, costOf, DC, DIR_ACTIONS, targetsOf, type DirActionDef } from '../engine/director'
 import { ensureNation } from '../engine/nation'
+import { GOAL_LABEL } from '../engine/actors'
+import { grievance } from '../engine/memory'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
 import type { DirDone, DirectorReport } from '../types'
@@ -23,6 +25,7 @@ function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) 
       {(r.benefited.length > 0 || r.harmed.length > 0) && <Sec t="מי הרוויח ומי הפסיד">
         <ul className="text-xs space-y-1">{r.benefited.map(b => <li key={'b' + b.id}><span className="text-emerald-300 font-bold">▲ {b.name}</span> · {b.text}</li>)}{r.harmed.map(b => <li key={'h' + b.id}><span className="text-red-300 font-bold">▼ {b.name}</span> · {b.text}</li>)}</ul></Sec>}
       {r.events.length > 0 && <Sec t="אירועים">{r.events.map((e, i) => <div key={i} className="text-xs flex flex-wrap items-center gap-1.5"><Badge tone={e.kind === 'new' ? 'warn' : 'ok'}>{e.kind === 'new' ? 'חדש' : 'נסגר'}</Badge>{e.title}{e.kind === 'new' && <SevBadge s={e.severity} />}</div>)}</Sec>}
+      {(r.moves?.length ?? 0) > 0 && <Sec t="מהלכים של שחקנים (פעלו בעצמם)"><ul className="text-xs space-y-1">{r.moves!.map((m, i) => <li key={i}><Badge tone={m.ok ? 'ok' : 'warn'}>{GOAL_LABEL[m.goal]}</Badge> {m.text}</li>)}</ul></Sec>}
       {r.relations.length > 0 && <Sec t="יחסים שהשתנו (זיכרון פוליטי)"><ul className="text-xs space-y-0.5 list-disc ps-4">{r.relations.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
       {r.world.length > 0 && <Sec t="מה העולם עשה בעצמו"><ul className="text-xs space-y-0.5 list-disc ps-4 text-tx2">{r.world.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
       {r.carry.length > 0 && <Sec t="ממשיך לחודש הבא"><ul className="text-xs space-y-0.5 list-disc ps-4 text-orange-200">{r.carry.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
@@ -39,6 +42,33 @@ function ActionLine({ a }: { a: DirDone }) {
       {a.changes.length > 0 && <div className="text-[11px] text-tx2 mt-0.5">{a.changes.join(' · ')}</div>}
     </div>
   )
+}
+
+function ActorsCard() {
+  const { game: g, apply } = useGame(); const [all, setAll] = useState(false)
+  const ags = Object.values(g.director?.agendas ?? {}); if (!ags.length) return null
+  const nm = (id?: string) => g.politicians.find(p => p.id === id)?.name
+  const shown = all ? ags : ags.slice(0, 5)
+  return (
+    <Card title={`שחקנים מרכזיים (${ags.length})`} className="mb-4">
+      <p className="text-xs text-tx2 mb-2">כל מנהיג/ה פועל/ת לפי יעד שנגזר מהמצב ומהזיכרון שלו/ה. אתם יכולים להשפיע עליהם, אבל הם לא ממתינים לכם.</p>
+      <div className="space-y-2">{shown.map(a => { const lead = g.politicians.find(p => p.id === a.personId); const party = g.parties.find(p => p.id === a.partyId); if (!lead || !party) return null
+        const gr = grievance(lead); const mem = [...(lead.memory ?? [])].sort((x, y) => y.weight - x.weight)[0]
+        return (
+          <details key={a.personId} className="rounded-xl border border-line p-2.5" data-testid="actor">
+            <summary className="cursor-pointer min-h-[40px] flex flex-wrap items-center gap-x-2 gap-y-0.5"><b className="text-sm">{lead.name}</b><span className="text-xs text-tx2">{party.shortName}</span><Badge tone={a.goal === 'retaliate' ? 'bad' : a.goal === 'support' ? 'ok' : 'info'}>{GOAL_LABEL[a.goal]}</Badge></summary>
+            <div className="text-xs mt-2 space-y-1">
+              <div><b>למה: </b>{a.reason}</div>
+              {lead.ambitions && <div><b>יעד ארוך טווח: </b>{lead.ambitions}</div>}
+              <div className="flex flex-wrap gap-x-4"><span><b>יריב/ה: </b>{nm(a.rivalId) ?? '—'}</span><span><b>בעל/ת ברית: </b>{nm(a.allyId) ?? '—'}</span></div>
+              <div><b>יחס אליכם: </b>{gr >= 3 ? 'טינה' : gr <= -2 ? 'רצון טוב' : 'ניטרלי'}{mem ? ` · זוכר/ת: ${mem.text}` : ''}</div>
+              {a.lastMove && <div className={a.lastMove.ok ? 'text-emerald-200' : 'text-orange-200'}><b>מהלך אחרון: </b>{a.lastMove.text}</div>}
+              <Btn size="sm" onClick={() => apply({ type: 'DIRECTOR_ACT', act: 'meetLeader', target: party.id })} disabled={(g.director?.actionsLeft ?? 0) <= 0}>פגישה אישית</Btn>
+            </div>
+          </details>) })}</div>
+      {ags.length > 5 && <Btn size="sm" variant="ghost" className="mt-2" onClick={() => setAll(!all)}>{all ? 'הצג פחות' : `הצג את כולם (${ags.length})`}</Btn>}
+      <p className="text-[11px] text-tx2 mt-3 leading-relaxed">המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
+    </Card>)
 }
 
 export default function Director() {
@@ -85,6 +115,7 @@ export default function Director() {
           <div className="text-[11px] mt-1 text-tx2">עלות: פעולה אחת{cst ? ` + ${cst} הון` : ''}{a.base !== undefined ? ` · סיכוי בסיס ${pct(a.base)}` : ' · ללא סיכון'}</div></button>) })}</div>
         : <p className="text-sm text-tx2">בחרו קטגוריה כדי לראות את הפעולות הזמינות. כל פעולה עולה פעולה אחת מהתקציב החודשי, ולעיתים גם הון פוליטי.</p>}
     </Card>
+    <ActorsCard />
     {d.done.length > 0 && <Card title="בוצע החודש" className="mb-4"><div className="space-y-1.5">{d.done.map((a, i) => <ActionLine key={i} a={a} />)}</div></Card>}
     <Card className="mb-4" title={<span className="flex items-center gap-1.5"><CalendarDays size={16} />לוח זמנים</span>}>
       <div className="text-sm text-tx2 flex flex-wrap gap-x-4 gap-y-1"><span>החודש הנוכחי: {formatDate(g.currentDate)}</span>{upcoming.map((u, i) => <span key={i}>{u}</span>)}<span>סיום החודש מקדם {DC.ticksPerMonth} שבועות</span></div>

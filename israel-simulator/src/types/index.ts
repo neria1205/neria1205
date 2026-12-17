@@ -510,9 +510,14 @@ export interface DirectorReport {
   indicators: { key: string; label: string; before: number; after: number }[]
   benefited: { id: string; name: string; text: string }[]; harmed: { id: string; name: string; text: string }[]
   events: { title: string; severity: Severity; kind: 'new' | 'closed' | 'open' }[]
-  relations: string[]; carry: string[]; world: string[]; stopped?: string
+  relations: string[]; carry: string[]; world: string[]; stopped?: string; moves?: ActorMove[]
 }
 export interface DirectorState {
   month: number; actionsLeft: number; actionsMax: number; done: DirDone[]; snap: DirSnap
   report: DirectorReport | null; reports: DirectorReport[]; advanced: boolean; startDate: string
+  /** Phase D-B: per-actor agendas, re-derived monthly from live state */
+  agendas?: Record<string, Agenda>
 }
+export type Goal = 'bargain' | 'topple' | 'consolidate' | 'expand' | 'survive' | 'support' | 'retaliate'
+export interface Agenda { personId: string; partyId: string; goal: Goal; reason: string; since: string; rivalId?: string; allyId?: string; lastMove?: { date: string; text: string; ok: boolean } ; moves: number }
+export interface ActorMove { personId: string; partyId: string; goal: Goal; ok: boolean; text: string }
