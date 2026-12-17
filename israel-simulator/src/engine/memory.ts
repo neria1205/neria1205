@@ -26,4 +26,4 @@ export function remember(s: GameState, personId: string | null | undefined, e: O
 }
 /** Net grievance (+) or goodwill (−) of a character toward the government / a person. */
 export const grievance = (p: Politician, otherId?: string) =>
-  (p.memory ?? []).filter(m => !otherId || m.otherId === otherId).reduce((t, m) => t + (m.kind === 'denied' || m.kind === 'dismissed' || m.kind === 'criticized' || m.kind === 'betrayed' || m.kind === 'excluded' ? m.weight : -m.weight), 0)
+  (p.memory ?? []).filter(m => !otherId || m.otherId === otherId).reduce((t, m) => t + (m.kind === 'denied' || m.kind === 'dismissed' || m.kind === 'criticized' || m.kind === 'betrayed' || m.kind === 'excluded' || m.kind === 'broken_promise' ? m.weight : -m.weight), 0)

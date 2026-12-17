@@ -42,6 +42,12 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.log)) s.log = []
     return s
   },
+  9: s => {
+    // v9 → v10: promises, meetings and alliances in the monthly career (Phase 61-B)
+    const k = s.career61 as Record<string, unknown> | undefined
+    if (k && typeof k === 'object') { if (!Array.isArray(k.pledges)) k.pledges = []; if (!k.meets || typeof k.meets !== 'object') k.meets = {}; if (!Array.isArray(k.allies)) k.allies = [] }
+    return s
+  },
   8: s => {
     // v8 → v9: monthly career loop (Phase 61-A) – optional, absent in older saves
     if (s.career61 && typeof s.career61 !== 'object') delete s.career61

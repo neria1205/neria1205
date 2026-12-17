@@ -114,7 +114,7 @@ export interface Politician {
   /** date of the last AI-driven party move (cooldown) */
   aiMovedAt?: string
 }
-export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded'; otherId?: string; text: string; weight: number }
+export interface MemoryEntry { date: string; kind: 'denied' | 'promoted' | 'dismissed' | 'criticized' | 'supported' | 'betrayed' | 'excluded' | 'broken_promise'; otherId?: string; text: string; weight: number }
 export type StorylineKind = 'coalition_ultimatum' | 'leadership_challenge' | 'opposition_campaign' | 'recession' | 'power_base' | 'minister_dissent' | 'custom'
 export interface Storyline {
   id: string; kind: StorylineKind; title: string; background: string; trigger: string
@@ -399,6 +399,19 @@ export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'busine
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
 export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats'; title: string; lines: string[] }
 export interface MonthlyReport { month: number; date: string; cards: ReportCard[] }
+export type Intent61 = 'support' | 'alliance' | 'commitment' | 'pressure'
+export interface MeetingResult {
+  targetId: string; name: string; intent: Intent61; billTitle?: string; outcome: 'yes' | 'maybe' | 'no'; line: string
+  trustBefore: number; trustAfter: number; factors: { label: string; value: number }[]; total: number; needed: number; date: string
+}
+export type PledgeKind = 'vote' | 'favor'
+/** dir 'theirs' = the character promised the player; 'mine' = the player promised the character */
+export interface Pledge {
+  id: string; memberId: string; dir: 'theirs' | 'mine'; kind: PledgeKind; billId?: string
+  text: string; madeOn: string; dueDate: string; status: 'open' | 'kept' | 'broken' | 'void'
+  /** decided when the promise is made (seeded); an unreliable promise is broken at the vote */
+  reliable: boolean
+}
 export interface Career61State {
   opening: Opening61; background: Background61; difficulty: Difficulty61
   /** completed months (0 = the first month is in progress) */
@@ -406,6 +419,9 @@ export interface Career61State {
   /** explicit trust of other MKs toward the player (0-100); unset = config default */
   trust: Record<string, number>
   startDate: string
+  /** Phase 61-B: promises in both directions, meetings held this month (per character) and sealed alliances */
+  pledges: Pledge[]; meets: Record<string, number>; allies: string[]
+  lastMeeting?: MeetingResult
   report: MonthlyReport | null; reports: MonthlyReport[]
 }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }

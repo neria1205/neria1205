@@ -50,3 +50,10 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Career UI vs Architect UI: Career shows a HUD + short bottom tabs (החודש שלי / אנשים / כנסת / מפלגה (unlocks as leader or minister) / חדשות) and "עוד"; Architect keeps the full navigation and hides the HUD. Time controls are hidden in Career (the month is the unit).
 - Originality: only the gameplay structure of the reference game is used; no names, wording or art.
 - SCHEMA 9 (optional `career61`).
+
+## D9 — Meetings and promises (Phase 61-B)
+- A meeting costs 1 action. The outcome is a scored decision (trust, ideology/bill alignment, party, camp divide, loyalty, ambition, memory, player's trust/influence, fatigue, a seeded jitter); the factor list is stored in `career61.lastMeeting` and shown by "למה זה קרה?" — the explanation is the real calculation, not a story told afterwards. Template lines are chosen after the outcome (an LLM may only voice it in 61-E).
+- Promises (`career61.pledges`): "theirs" (a character promised to vote for a bill) and "mine" (a favor I owe). Whether a promise to the player is reliable is decided with the seeded RNG when it is made; the vote forecast (no rng) assumes it is kept, the real vote (with rng) may break it — so a forecast can be wrong. A promise by a character counts toward "ח"כים איתך" while open.
+- Breaking or missing a promise made by the player: trust −22, integrity −3, reputation −2, a `broken_promise` memory on the character, sometimes a news item. Keeping one: trust +8.
+- List-slot and portfolio commitments are deferred to 61-D (they need elections/coalition talks to be verifiable).
+- SCHEMA 10 (pledges/meets/allies, with migration).

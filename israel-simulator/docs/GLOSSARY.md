@@ -72,3 +72,11 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Funds | כסף / קופה |
 | Opening (backbench / founder / activist) | פתיחה (ח"כ בתחתית הרשימה / מקימים מפלגה / פעיל/ה) |
 | Background | רקע |
+| Meeting | פגישה |
+| Request for support | בקשת תמיכה בהצעת חוק |
+| Alliance proposal | הצעת ברית |
+| Commitment | התחייבות |
+| Applying pressure | הפעלת לחץ |
+| Personal trust | אמון אישי |
+| Promises | הבטחות |
+| Why did this happen? | למה זה קרה? |

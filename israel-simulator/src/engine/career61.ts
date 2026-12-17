@@ -5,6 +5,7 @@ import { advanceTurn } from './turn'
 import { careerAct, careerTick, refresh, startCareer, availableActions, type CareerActionId } from './career'
 import { baseMember, createParty, partyMembers, syncSeats } from './members'
 import { createPolitician } from './government'
+import { expirePledges } from './pledges'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
@@ -13,6 +14,7 @@ import { clamp, round1 } from '../utils/misc'
 export const C61 = cfgRaw as unknown as {
   ticksPerMonth: number; reportsKept: number; withYouThreshold: number; ownPartyBaseTrust: number; otherBaseTrust: number; trustDecayPerMonth: number
   talk: { trust: number; network: number; ownPartyBonus: number }
+  meeting: { weights: Record<string, number>; intents: Record<'support' | 'alliance' | 'commitment' | 'pressure', { threshold: number; minTrust?: number; trustYes: number; trustMaybe: number; trustNo: number; leverage?: number }>; diminish: number; pledgeMonths: number; reliableBase: number; reliablePerTrust: number; reliablePressurePenalty: number }
   difficulty: Record<Difficulty61, { actionsPerMonth: number; startFunds: number; monthlyIncome: number; harshness: number; forgiveness: number; aiAggression: number }>
   backgrounds: Record<Background61, { label: string; blurb: string; start: Record<string, number>; funds: number; action: { id: string; label: string; stats: Record<string, number>; funds: number } }>
 }
@@ -57,7 +59,7 @@ export function startCareer61(s: GameState, o: Start61) {
   refresh(s)
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
-    funds: Math.max(0, funds), trust: {}, startDate: s.currentDate, report: null, reports: [],
+    funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], startDate: s.currentDate, report: null, reports: [],
   }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
@@ -75,7 +77,8 @@ export function withYou(s: GameState): { count: number; missing: number; own: nu
   let own = 0, allies = 0
   for (const m of s.members) {
     if (m.status !== 'active') continue
-    if (trustOf(s, m.id) < C61.withYouThreshold) continue
+    const pledged = s.career61.pledges.some(p => p.memberId === m.id && p.dir === 'theirs' && p.status === 'open')
+    if (trustOf(s, m.id) < C61.withYouThreshold && !pledged) continue
     if (c.partyId && m.currentPartyId === c.partyId) own++; else allies++
   }
   const count = own + allies
@@ -91,7 +94,7 @@ export function availableActions61(s: GameState): Act61[] {
   const out: Act61[] = []
   const bg = C61.backgrounds[k.background]
   out.push({ id: bg.action.id, label: bg.action.label + ' (ייחודי לרקע)', blocked: '', kind: 'background' })
-  out.push({ id: 'talk', label: 'שיחה עם חבר/ת כנסת', blocked: s.members.some(m => m.status === 'active' && m.id !== s.career!.personId) ? '' : 'אין ח"כים', kind: 'talk' })
+  out.push({ id: 'talk', label: 'פגישה עם חבר/ת כנסת', blocked: s.members.some(m => m.status === 'active' && m.id !== s.career!.personId) ? '' : 'אין ח"כים', kind: 'talk' })
   const saved = s.career.apLeft; s.career.apLeft = 99
   try { for (const a of availableActions(s)) out.push({ id: a.id, label: a.label, blocked: a.blocked, kind: 'career' }) } finally { s.career.apLeft = saved }
   return out
@@ -144,6 +147,7 @@ export function endMonth(input: GameState): GameState {
     const d = new Date(s.currentDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 28); s.currentDate = d.toISOString().slice(0, 10); careerTick(s, 4)
   }
   const k = s.career61!; const c = s.career!
+  expirePledges(s); k.meets = {}
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s)
@@ -173,7 +177,7 @@ export function endMonth(input: GameState): GameState {
   const reactions: string[] = []
   const wy = withYou(s)
   if (wy.count !== before.withYou) reactions.push(`ח"כים איתך: ${before.withYou} → ${wy.count}`)
-  for (const e of s.log.filter(x => x.seq > before.logSeq && (x.kind === 'vote' || x.kind === 'rebel'))) reactions.push(e.text)
+  for (const e of s.log.filter(x => x.seq > before.logSeq && (x.kind === 'vote' || x.kind === 'rebel' || x.kind === 'promise'))) reactions.push(e.text)
   if (reactions.length) cards.push({ kind: 'reaction', title: 'תגובות', lines: reactions.slice(-4) })
   // opportunities / threats
   const opp: string[] = []; const thr: string[] = []
@@ -181,6 +185,7 @@ export function endMonth(input: GameState): GameState {
   else opp.push('יש לך 61! אפשר לנסות לחוקק או להפיל.')
   const free = availableActions61(s).filter(a => !a.blocked && a.kind === 'career').length
   opp.push(`${free} פעולות קריירה זמינות כרגע.`)
+  for (const pl of k.pledges) if (pl.status === 'open' && pl.dir === 'mine' && pl.dueDate <= new Date(Date.parse(s.currentDate) + 31 * 864e5).toISOString().slice(0, 10)) thr.push(`הבטחה שעומדת לפוג: ${pl.text}`)
   if (c.integrity < 50) thr.push('היושרה נמוכה – סכנה לפרשה.')
   if (after.funds < 5) thr.push('הקופה כמעט ריקה.')
   const ev = s.events.find(e => e.status === 'pending'); if (ev) thr.push(`אירוע ממתין: ${ev.title}`)

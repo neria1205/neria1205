@@ -113,3 +113,20 @@ All values are GAME ASSUMPTIONS, not statistics.
 | `difficulty.*.harshness / forgiveness / aiAggression` | 0.7–1.4 | Reserved multipliers for event harshness / forgiveness / AI aggression (wired in later phases) |
 | `backgrounds.*.start / funds / action` | per background | Starting stats, funds delta and the unique monthly action of each of the 7 backgrounds |
 | `reportsKept` | 24 | Monthly reports kept in the save |
+
+## Phase 61-B (config/career61.json → `meeting`)
+| Key | Value | Meaning |
+|---|---|---|
+| `weights.trust` | 0.5 | Score per trust point above 50 |
+| `weights.ideology` | 22 | Max score from bill/ideology alignment (−22…+22; alignment −1…1) |
+| `weights.sameParty / campDivide` | +10 / −8 | Same party bonus; coalition↔opposition divide penalty |
+| `weights.loyaltyPull` | 0.15 | Pull of a target's loyalty to their own leader (other parties only) |
+| `weights.ambition / memory / publicTrust / influence` | 0.1 / −8 / 0.15 / 0.2 | Ambition, grievance memory toward the player, player's public trust and influence |
+| `weights.fatigue` | −9 | Per earlier meeting with the same person this month |
+| `weights.jitter / maybeBand` | 6 / 12 | Seeded random ±; score within `maybeBand` below the threshold = "maybe" |
+| `intents.*.threshold` | 16 / 24 / 8 / 22 | Score needed: support / alliance / commitment / pressure |
+| `intents.alliance.minTrust` | 40 | Trust required to propose an alliance |
+| `intents.*.trustYes/Maybe/No` | see file | Trust change per outcome (pressure always costs trust) |
+| `diminish` | 0.6 | Trust gain × 0.6^(earlier meetings this month) |
+| `pledgeMonths` | 3 | Deadline of a promise |
+| `reliableBase / reliablePerTrust / reliablePressurePenalty` | 0.5 / 0.004 / 0.25 | Seeded chance that a promise made to the player is kept at the vote |

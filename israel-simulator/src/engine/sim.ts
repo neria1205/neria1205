@@ -1,6 +1,7 @@
 import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
+import { openBills } from './meetings'
 import { availableActions61, trustOf, withYou } from './career61'
 import { applyAction } from './actions'
 import { botTurn, newBot } from './bot'
@@ -165,7 +166,10 @@ export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' 
         const target = s.members.filter(x => x.status === 'active' && x.id !== s.career!.personId && trustOf(s, x.id) < 60).sort((a, b) => trustOf(s, b.id) - trustOf(s, a.id))[0]
         try {
           if (i === 0 && open.some(a => a.kind === 'background')) s = applyAction(s, { type: 'CAREER61_ACT', act: open.find(a => a.kind === 'background')!.id }).world
-          else if (i === 1 && target) s = applyAction(s, { type: 'CAREER61_ACT', act: 'talk', targetId: target.id }).world
+          else if (i === 1 && target) {
+            const bill = openBills(s)[0]
+            s = bill ? applyAction(s, { type: 'CAREER61_MEET', targetId: target.id, intent: pilot.pick(['support', 'commitment', 'pressure'] as const), billId: bill.id }).world : applyAction(s, { type: 'CAREER61_ACT', act: 'talk', targetId: target.id }).world
+          }
           else { const c = open.filter(a => a.kind === 'career'); if (c.length) s = applyAction(s, { type: 'CAREER61_ACT', act: pilot.pick(c).id, partyId: s.parties.find(p => p.seats > 0 && p.kind !== 'faction')?.id }).world }
         } catch { /* a blocked action simply costs nothing */ }
       }

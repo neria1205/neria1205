@@ -22,7 +22,8 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     // play 12 months: use actions, talk to people, end month, close report
     for (let m = 1; m <= 12; m++) {
       await p.locator('nav[aria-label="ניווט מהיר"]').getByText('אנשים', { exact: true }).click()
-      const talk = p.getByRole('button', { name: /^שיחה עם/ }); await talk.nth(m % 5).click().catch(() => {})
+      const talk = p.getByRole('button', { name: /^פגישה עם/ }); await talk.nth(m % 5).click({ timeout: 3000 }).catch(() => {})
+      if (await p.getByRole('radio', { name: /בקשת תמיכה/ }).count()) { await p.getByRole('radio', { name: /הצעת ברית/ }).click(); await p.getByRole('button', { name: /קיים פגישה/ }).click({ timeout: 3000 }).catch(() => {}); if (m === 1) { ok(await p.getByTestId('meeting-result').count() === 1, `${w} meeting result shown`); await p.getByRole('button', { name: 'למה זה קרה?' }).click(); ok(await p.getByTestId('meeting-why').count() === 1, `${w} why panel`); await p.screenshot({ path: `${OUT}/61b-meeting-${w}.png` }) } await p.keyboard.press('Escape'); }
       await p.locator('nav[aria-label="ניווט מהיר"]').getByText('החודש שלי', { exact: true }).click()
       await p.getByRole('button', { name: 'סיום החודש' }).click()
       const conf = p.getByRole('button', { name: 'סיים חודש' }); if (await conf.count()) await conf.click()

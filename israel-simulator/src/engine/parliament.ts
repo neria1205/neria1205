@@ -4,6 +4,7 @@ import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
 import { logEvent } from './log'
 import { alignment } from './politics'
+import { applyPledgesToTally, resolveBillPledges } from './pledges'
 import { runAction } from './action'
 import { partyMembers } from './members'
 import { remember, traitsOf, grievance } from './memory'
@@ -113,6 +114,10 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     byParty.push({ partyId: p.id, for: pf, against: pa, abstain: pab }); f += pf; a += pa; ab += pab
     members.push(...assignVotes(s, p.id, lean, pf, pa, pab))
   }
+  if (s.career61?.pledges.length) { // Phase 61-B: members who promised the player vote for the bill (seeded = the real vote; a forecast assumes they keep their word)
+    applyPledgesToTally(s, bill.id, members, byParty, !!rng)
+    f = byParty.reduce((n, x) => n + x.for, 0); a = byParty.reduce((n, x) => n + x.against, 0); ab = byParty.reduce((n, x) => n + x.abstain, 0)
+  }
   return { for: f, against: a, abstain: ab, passes: f > a, members, byParty }
 }
 
@@ -137,6 +142,7 @@ function applyFailed(s: GameState, b: Bill, why: string) {
 export function holdVote(s: GameState, id: string, rng: Rng, forced?: boolean) {
   const b = s.bills.find(x => x.id === id); if (!b || (b.stage !== 'proposed' && b.stage !== 'final')) throw new GameError('אין הצבעה בשלב הנוכחי.')
   const t = projectVote(s, b, rng); const passed = forced ?? t.passes
+  if (s.career61?.pledges.length) resolveBillPledges(s, b.id, t.members)
   const stageName = STAGE_LABEL[b.stage]
   b.votes.push({ stage: stageName, date: s.currentDate, for: t.for, against: t.against, abstain: t.abstain, passed })
   logBill(b, s, `${stageName}: ${t.for} בעד, ${t.against} נגד, ${t.abstain} נמנעו – ${passed ? 'אושר' : 'נדחה'}${forced !== undefined ? ' (בהכרעת השחקן)' : ''}`)

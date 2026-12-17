@@ -4,6 +4,8 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { meet } from './meetings'
+import { settleMine } from './pledges'
 import { career61Act, endMonth, startCareer61 } from './career61'
 import { architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
@@ -20,6 +22,8 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
+  z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
 export type Action = z.infer<typeof ActionSchema>
@@ -46,6 +50,13 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_START': startCareer61(w, a); break
     case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
     case 'CAREER61_END_MONTH': w = endMonth(w); break
+    case 'CAREER61_MEET': meet(w, a); break
+    case 'CAREER61_PLEDGE': {
+      const pl = w.career61?.pledges.find(x => x.id === a.id)
+      if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')
+      if (a.keep) { if (w.career61!.actionsLeft <= 0) throw new GameError('קיום הבטחה עולה פעולה אחת, ואין פעולות החודש.', 'NO_ACTIONS'); w.career61!.actionsLeft -= 1 }
+      settleMine(w, pl, a.keep); break
+    }
     case 'NATION_ACT': nationAct(w, a.act, a.target); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }

@@ -1,5 +1,23 @@
 # PROGRESS
 
+## Phase 61-B — Meetings and trust (done)
+**Built**
+- **Meetings** (`src/engine/meetings.ts`, action `CAREER61_MEET`): 4 intents (בקשת תמיכה בהצעת חוק / הצעת ברית / התחייבות / הפעלת לחץ), 1 action each. The response is a scored decision using trust, ideology/bill alignment, party/camp, loyalty, ambition, grievance memory, the player's trust & influence, fatigue and a seeded jitter; Hebrew template lines per intent×outcome.
+- **Per-character trust** with diminishing returns for repeated meetings in a month; alliances (need trust ≥ 40) lock trust above the "with you" threshold.
+- **Promises tracker** (`src/engine/pledges.ts`, `CAREER61_PLEDGE`): promises both ways; promises to the player change the real vote (`projectVote`) and are kept or broken at the vote; the player keeps/breaks theirs (or they expire at month end) → trust, integrity, a `broken_promise` memory and sometimes news. Open promises count toward "ח"כים איתך".
+- **UI:** "פגישה" button per person (and from the month tab), a meeting modal with intent choice, bill picker with vote forecast, result card and **"למה זה קרה?"** showing the real weighted factors; a Promises card in "החודש שלי"; the monthly report mentions kept/broken promises and promises about to expire.
+- SCHEMA 10 + migration; sim bot now holds meetings.
+**Files:** `config/career61.json`, `src/engine/{meetings,pledges,career61,parliament,actions,memory,validate,init,sim}.ts`, `src/types/index.ts`, `src/pages/Career61.tsx`, `tests/career61b.test.ts`, `scripts/phase61a.cjs`, docs (BALANCE, GLOSSARY, DECISIONS D9).
+**Results:** typecheck clean; 171 tests pass (8 new: budget, diminishing returns, promise → forecast/counter, kept/broken at real vote, player breaks promise, expiry, alliance/pressure/commitment, determinism); sim 30y: 0 violations; Playwright 61-A/B flow.
+**Known issues / incomplete**
+- A meeting needs an open bill; the player cannot yet write bills (61-C), so the bills are the world's.
+- List-slot / portfolio commitments and coalition-talk intents: 61-D. LLM free-text meetings: 61-E.
+- The seeded reliability of promises is hidden from the player (only the forecast, which assumes promises are kept).
+- Elections inside the career still end a backbencher's seat (61-D).
+**Next:** 61-C Bills, public actions, judicial review (awaiting approval).
+
+---
+
 ## Phase 61-A — Core loop (done)
 **Built**
 - **Monthly career loop** (`src/engine/career61.ts`, `config/career61.json`, actions `CAREER61_START | CAREER61_ACT | CAREER61_END_MONTH`): one "סיום החודש" runs 4 weekly ticks, refills a monthly action budget (3 on normal), adds income, decays earned trust and builds the **Monthly Report** (headlines, polls, votes, reactions, opportunities/threats, stat changes).
