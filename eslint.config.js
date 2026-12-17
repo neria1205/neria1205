@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', 'node_modules/**', 'english-command/**', 'docs/**', 'apps/web/e2e/**'],
+    ignores: ['**/dist/**', 'node_modules/**', 'english-command/**', 'docs/**', 'apps/web/e2e/**', 'apps/web/public/sw.js'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
