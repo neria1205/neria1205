@@ -1,0 +1,364 @@
+{
+  "id": "israel2026",
+  "mainKey": "likud",
+  "youngKeys": ["likud", "democrats", "rz"],
+  "parties": {
+    "likud": {
+      "type": "primaries",
+      "closed": false,
+      "members": 89100,
+      "treasury": 4050000,
+      "brand": 60,
+      "listRules": {
+        "voteSeniorityWeeks": 26,
+        "runSeniorityWeeks": 52,
+        "votesPerMember": 10,
+        "primariesTurnout": 0.55,
+        "reservedSlots": [
+          {
+            "slot": 2,
+            "kind": "leader_pick"
+          },
+          {
+            "slot": 6,
+            "kind": "woman"
+          },
+          {
+            "slot": 9,
+            "kind": "leader_pick"
+          },
+          {
+            "slot": 14,
+            "kind": "young"
+          }
+        ],
+        "candidacyFee": 5000,
+        "spendingCap": 600000,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [
+        {
+          "key": "likud_vet",
+          "name": "המחנה הוותיק",
+          "leader": "gen:"
+        },
+        {
+          "key": "likud_young",
+          "name": "המחנה הצעיר",
+          "leader": "gen:"
+        }
+      ],
+      "surplusPartner": "rz",
+      "memberMix": {
+        "traditional_periphery": 0.333,
+        "secular_right": 0.333,
+        "russian_speaking": 0.333
+      },
+      "generated": {
+        "mks": 9,
+        "chairs": 2
+      },
+      "pool": 60
+    },
+    "yashar": {
+      "type": "leader",
+      "closed": false,
+      "members": 0,
+      "treasury": 3150000,
+      "brand": 60,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": "together",
+      "memberMix": {
+        "secular_center": 0.333,
+        "kibbutz_moshav": 0.333,
+        "young_first_time": 0.333
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "together": {
+      "type": "leader",
+      "closed": false,
+      "members": 0,
+      "treasury": 1800000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": "yashar",
+      "memberMix": {
+        "secular_center": 0.333,
+        "secular_right": 0.333,
+        "religious_zionist": 0.333
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "joint_list": {
+      "type": "sectoral_council",
+      "closed": true,
+      "members": 0,
+      "treasury": 1650000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": null,
+      "memberMix": {
+        "arab_secular": 0.5,
+        "arab_religious": 0.5
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "democrats": {
+      "type": "primaries",
+      "closed": false,
+      "members": 26400,
+      "treasury": 1200000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 26,
+        "runSeniorityWeeks": 52,
+        "votesPerMember": 8,
+        "primariesTurnout": 0.55,
+        "reservedSlots": [
+          {
+            "slot": 2,
+            "kind": "leader_pick"
+          },
+          {
+            "slot": 5,
+            "kind": "woman"
+          }
+        ],
+        "candidacyFee": 3000,
+        "spendingCap": 300000,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [
+        {
+          "key": "democrats_vet",
+          "name": "המחנה הוותיק",
+          "leader": "gen:"
+        },
+        {
+          "key": "democrats_young",
+          "name": "המחנה הצעיר",
+          "leader": "gen:"
+        }
+      ],
+      "surplusPartner": null,
+      "memberMix": {
+        "secular_left": 0.333,
+        "kibbutz_moshav": 0.333,
+        "young_first_time": 0.333
+      },
+      "generated": {
+        "mks": 7,
+        "chairs": 2
+      },
+      "pool": 30
+    },
+    "raam": {
+      "type": "sectoral_council",
+      "closed": true,
+      "members": 0,
+      "treasury": 1200000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": null,
+      "memberMix": {
+        "arab_religious": 1.0
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "yisrael_beiteinu": {
+      "type": "leader",
+      "closed": false,
+      "members": 0,
+      "treasury": 1050000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": null,
+      "memberMix": {
+        "russian_speaking": 0.5,
+        "secular_right": 0.5
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "otzma": {
+      "type": "leader",
+      "closed": false,
+      "members": 0,
+      "treasury": 1050000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": null,
+      "memberMix": {
+        "traditional_periphery": 0.5,
+        "religious_zionist": 0.5
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "utj": {
+      "type": "sectoral_council",
+      "closed": true,
+      "members": 0,
+      "treasury": 1050000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": "shas",
+      "memberMix": {
+        "haredi_ashkenazi": 1.0
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "shas": {
+      "type": "sectoral_council",
+      "closed": true,
+      "members": 0,
+      "treasury": 900000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": "utj",
+      "memberMix": {
+        "haredi_sephardi": 0.5,
+        "traditional_periphery": 0.5
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    },
+    "rz": {
+      "type": "leader",
+      "closed": false,
+      "members": 0,
+      "treasury": 900000,
+      "brand": 50,
+      "listRules": {
+        "voteSeniorityWeeks": 0,
+        "runSeniorityWeeks": 0,
+        "votesPerMember": 0,
+        "primariesTurnout": 0,
+        "reservedSlots": [],
+        "candidacyFee": 0,
+        "spendingCap": 0,
+        "donationCapPerDonor": 2000
+      },
+      "camps": [],
+      "surplusPartner": "likud",
+      "memberMix": {
+        "religious_zionist": 1.0
+      },
+      "generated": {
+        "mks": 2,
+        "chairs": 0
+      },
+      "pool": 0
+    }
+  }
+}
