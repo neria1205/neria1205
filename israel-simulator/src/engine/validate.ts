@@ -42,6 +42,12 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
     if (!Array.isArray(s.log)) s.log = []
     return s
   },
+  10: s => {
+    // v10 → v11: declared votes and vote log in the monthly career (Phase 61-C); bills may carry author/review
+    const k = s.career61 as Record<string, unknown> | undefined
+    if (k && typeof k === 'object') { if (!k.votes || typeof k.votes !== 'object') k.votes = {}; if (!Array.isArray(k.voteLog)) k.voteLog = [] }
+    return s
+  },
   9: s => {
     // v9 → v10: promises, meetings and alliances in the monthly career (Phase 61-B)
     const k = s.career61 as Record<string, unknown> | undefined

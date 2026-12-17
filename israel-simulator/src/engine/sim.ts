@@ -2,6 +2,7 @@ import { applyRosterMode, type RosterMode } from './roster'
 import { economicShock, securityShock } from './nation'
 import { approveBudget } from './policy'
 import { openBills } from './meetings'
+import { projectVote } from './parliament'
 import { availableActions61, trustOf, withYou } from './career61'
 import { applyAction } from './actions'
 import { botTurn, newBot } from './bot'
@@ -169,6 +170,12 @@ export function runCareer61Sim(seed: number, months: number, difficulty: 'easy' 
           else if (i === 1 && target) {
             const bill = openBills(s)[0]
             s = bill ? applyAction(s, { type: 'CAREER61_MEET', targetId: target.id, intent: pilot.pick(['support', 'commitment', 'pressure'] as const), billId: bill.id }).world : applyAction(s, { type: 'CAREER61_ACT', act: 'talk', targetId: target.id }).world
+          }
+          else if (i === 2 && s.members.some(x => x.id === s.career!.personId && x.status === 'active')) {
+            const own = s.bills.find(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage))
+            if (!own) s = applyAction(s, { type: 'CAREER61_BILL', topic: pilot.pick(['economy', 'security', 'religion', 'judiciary', 'society'] as const), title: `הצעת חוק לבדיקה מספר ${m + 1}`, position: pilot.int(-60, 60), cost: 0.2 }).world
+            else if (projectVote(s, own).for > projectVote(s, own).against || m % 4 === 3) s = applyAction(s, { type: 'CAREER61_BILL_STEP', billId: own.id }).world
+            else s = applyAction(s, { type: 'CAREER61_PUBLIC', kind: pilot.pick(['post', 'tour'] as const) }).world
           }
           else { const c = open.filter(a => a.kind === 'career'); if (c.length) s = applyAction(s, { type: 'CAREER61_ACT', act: pilot.pick(c).id, partyId: s.parties.find(p => p.seats > 0 && p.kind !== 'faction')?.id }).world }
         } catch { /* a blocked action simply costs nothing */ }

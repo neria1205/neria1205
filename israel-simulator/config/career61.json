@@ -244,5 +244,81 @@
     "reliableBase": 0.5,
     "reliablePerTrust": 0.004,
     "reliablePressurePenalty": 0.25
+  },
+  "bill": {
+    "topicAxis": {
+      "economy": "economy",
+      "security": "security",
+      "religion": "religion",
+      "judiciary": "judiciary",
+      "society": "economy"
+    },
+    "topicEffect": {
+      "economy": "investment",
+      "security": "securityCondition",
+      "religion": "socialCohesion",
+      "judiciary": "publicTrust",
+      "society": "socialCohesion"
+    },
+    "effectPerPosition": 0.03,
+    "costMax": 1.0,
+    "withdrawAfterMonths": 6,
+    "titleMaxLen": 80,
+    "coalitionBlock": 0.55
+  },
+  "judicial": {
+    "topicWeight": {
+      "judiciary": 0.55,
+      "religion": 0.35,
+      "security": 0.2,
+      "society": 0.15,
+      "economy": 0.1
+    },
+    "positionBase": 0.3,
+    "basicLawBonus": 4,
+    "basicLawBonusMax": 12,
+    "petitionPerConflict": 1.2,
+    "petitionMin": 0.05,
+    "petitionMax": 0.9,
+    "strikeFloor": 25,
+    "strikeSpan": 60,
+    "strikeMin": 0.02,
+    "strikeMax": 0.85,
+    "overrideKeyword": "התגברות",
+    "overrideDamp": 0.35,
+    "rulingWeeks": 8,
+    "strikeTrustHit": 2,
+    "petitioners": [
+      "עמותה ציבורית (בדיונית)",
+      "קבוצת ח\"כים מהאופוזיציה",
+      "ארגון זכויות (בדיוני)"
+    ]
+  },
+  "public": {
+    "post": {
+      "recognition": 2.2,
+      "reputation": 0.6,
+      "backfireChance": 0.22,
+      "backfireReputation": -3,
+      "backfireRecognition": 0.5
+    },
+    "interview": {
+      "recognition": 4,
+      "reputation": 1.5,
+      "friendlyBonus": 1.5,
+      "hostileGaffeChance": 0.35,
+      "friendlyGaffeChance": 0.1,
+      "gaffeReputation": -4,
+      "gaffeIntegrity": -1
+    },
+    "tour": {
+      "localStanding": 3,
+      "recognition": 1.5,
+      "reputation": 1,
+      "popularity": 0.15,
+      "mishapChance": 0.08,
+      "mishapReputation": -2
+    },
+    "charismaWeight": 0.02
   }
 }

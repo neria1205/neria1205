@@ -130,3 +130,18 @@ All values are GAME ASSUMPTIONS, not statistics.
 | `diminish` | 0.6 | Trust gain × 0.6^(earlier meetings this month) |
 | `pledgeMonths` | 3 | Deadline of a promise |
 | `reliableBase / reliablePerTrust / reliablePressurePenalty` | 0.5 / 0.004 / 0.25 | Seeded chance that a promise made to the player is kept at the vote |
+
+## Phase 61-C (config/career61.json → `bill`, `judicial`, `public`)
+| Key | Value | Meaning |
+|---|---|---|
+| `bill.effectPerPosition / costMax` | 0.03 / 1.0 | Effect size per point of |position| (capped at 3) and the highest cost (% GDP) in the wizard |
+| `bill.coalitionBlock` | 0.55 | Lean reduction for coalition parties when an opposition MK's private bill is voted (without it nearly every player bill passed) |
+| `bill.withdrawAfterMonths` | 6 | An unhandled player bill is withdrawn after six months (engine constant 6 × 30.4 days) |
+| `judicial.topicWeight` | judiciary .55, religion .35, security .2, society .15, economy .1 | Sensitivity of each topic to judicial review |
+| `judicial.positionBase` | 0.3 | Share of the topic weight that applies even to a mild bill |
+| `judicial.basicLawBonus / Max` | 4 / 12 | Conflict added per Basic Law in the world (judiciary, religion, society) up to the cap |
+| `judicial.petitionPerConflict / Min / Max` | 1.2 / .05 / .9 | Chance a petition is filed = conflict/100 × 1.2, clamped |
+| `judicial.strikeFloor / Span / Min / Max` | 25 / 60 / .02 / .85 | Strike probability = (conflict − 25)/60, clamped |
+| `judicial.overrideKeyword / overrideDamp` | "התגברות" / 0.35 | A Basic Law text containing the keyword (an override clause) multiplies the strike probability by 0.35. Game assumption, not real law (verified: false) |
+| `judicial.rulingWeeks / strikeTrustHit` | 8 / 2 | Weeks from petition to ruling; reputation lost when the player's own bill is struck |
+| `public.post/interview/tour.*` | see file | Stat gains and seeded backfire/gaffe/mishap chances of the three public actions; `charismaWeight` scales the media trait |

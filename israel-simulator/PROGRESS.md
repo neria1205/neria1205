@@ -1,5 +1,24 @@
 # PROGRESS
 
+## Phase 61-C — Bills, public actions, judicial review (done)
+**Built**
+- **Bill wizard** ("כתיבת הצעת חוק", `src/engine/bills61.ts`, action `CAREER61_BILL`): topic → title (+ optional short content) → ideological position slider → estimated cost, with a live "סיכון עתירה לבג"ץ" preview and its factors. 1 action; MKs only. The bill uses the existing pipeline but waits for the player (`mode:'player'`): gather votes by meetings, then "העלה להצבעה" (1 action; committee → second/third reading or a plenum vote). Unhandled bills are withdrawn after 6 months.
+- **Vote gathering:** every bill card shows the live forecast ("X בעד / Y נגד · חסרים N קולות") from the real vote model, a "גייס קולות" button into the meeting modal, and promises made to the player change the forecast (61-B). Coalition parties block opposition MKs' private bills (`bill.coalitionBlock`, documented).
+- **Free plenum vote** (`CAREER61_VOTE`, 0 actions): בעד / נגד / נמנע on any open bill; without it the player follows the party line (the monthly report says which); voting against the line costs closeness; "I'll vote for your bill" promises are kept only if the player voted for it.
+- **Judicial review (בג"ץ)** (`src/engine/judicial.ts`): after a bill passes, a seeded petition may be filed (probability from the bill's conflict score: topic sensitivity × extremity + Basic Laws); the ruling comes 8 weeks later: dismissed, or struck down (effects reversed, news, author loses reputation). An override-clause Basic Law lowers the strike chance. Shown on bill cards with "למה בג"ץ?" (the real factors). Only in career worlds; the player cannot influence the ruling.
+- **Public actions** (`src/engine/publicact.ts`, `CAREER61_PUBLIC`): פוסט (cheap, risky), ראיון (outlet chosen; friendly/hostile by the outlet's leaning, gaffe risk), סיור (slow, steady, party popularity +). 1 action each, seeded risks, config-driven.
+- SCHEMA 11 + migration; the sim bot writes bills, steps/votes and posts.
+**Files:** `config/career61.json` (bill/judicial/public), `src/engine/{bills61,judicial,publicact,pledges,parliament,career61,actions,sim,validate,init}.ts`, `src/types/index.ts`, `src/pages/Career61.tsx`, `tests/career61c.test.ts`, `scripts/phase61a.cjs`, docs (BALANCE, GLOSSARY, DECISIONS D10).
+**Results:** typecheck clean; 182 tests pass (11 new); sim 30y seed 42: 0 violations (+36-month career bot with bills/petitions); Playwright 61 flow at 360/393 incl. wizard, forecast, free vote, post.
+**Known issues / incomplete**
+- Bot-written bills still pass fairly often (27 passed / 7 failed / 9 withdrawn over 8 seeds × 30 months; 5 petitions, none struck) — needs human play-testing; thresholds are in config.
+- Petitions target any passed bill in career worlds, including the world's own bills. Only "dismissed/struck" outcomes (no partial invalidation, no override-by-legislation response yet).
+- Judicial parameters are game assumptions, not real law (verified: false).
+- List-slot/portfolio commitments, elections inside the career, coalition talks, endings: 61-D.
+**Next:** 61-D Paths, elections, coalition talks, endings (awaiting approval).
+
+---
+
 ## Phase 61-B — Meetings and trust (done)
 **Built**
 - **Meetings** (`src/engine/meetings.ts`, action `CAREER61_MEET`): 4 intents (בקשת תמיכה בהצעת חוק / הצעת ברית / התחייבות / הפעלת לחץ), 1 action each. The response is a scored decision using trust, ideology/bill alignment, party/camp, loyalty, ambition, grievance memory, the player's trust & influence, fatigue and a seeded jitter; Hebrew template lines per intent×outcome.

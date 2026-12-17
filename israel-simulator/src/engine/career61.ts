@@ -59,7 +59,7 @@ export function startCareer61(s: GameState, o: Start61) {
   refresh(s)
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
-    funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], startDate: s.currentDate, report: null, reports: [],
+    funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [],
   }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
@@ -96,7 +96,7 @@ export function availableActions61(s: GameState): Act61[] {
   out.push({ id: bg.action.id, label: bg.action.label + ' (ייחודי לרקע)', blocked: '', kind: 'background' })
   out.push({ id: 'talk', label: 'פגישה עם חבר/ת כנסת', blocked: s.members.some(m => m.status === 'active' && m.id !== s.career!.personId) ? '' : 'אין ח"כים', kind: 'talk' })
   const saved = s.career.apLeft; s.career.apLeft = 99
-  try { for (const a of availableActions(s)) out.push({ id: a.id, label: a.label, blocked: a.blocked, kind: 'career' }) } finally { s.career.apLeft = saved }
+  try { for (const a of availableActions(s).filter(x => x.id !== 'privateBill')) out.push({ id: a.id, label: a.label, blocked: a.blocked, kind: 'career' }) } finally { s.career.apLeft = saved }
   return out
 }
 export function career61Act(s: GameState, act: string, params: { partyId?: string; targetId?: string } = {}) {
@@ -148,6 +148,7 @@ export function endMonth(input: GameState): GameState {
   }
   const k = s.career61!; const c = s.career!
   expirePledges(s); k.meets = {}
+  for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s)
@@ -168,16 +169,15 @@ export function endMonth(input: GameState): GameState {
   cards.push({ kind: 'poll', title: 'סקרים', lines: polls })
   // votes that happened this month, incl. how you voted if you did not act
   const votes: string[] = []
-  for (const b of s.bills) for (const v of b.votes) if (v.date > before.date) {
-    const line = !party ? '' : v.for > v.against ? 'הרוב תמך' : 'הרוב התנגד'
-    votes.push(`${b.title} – ${v.stage}: ${v.for} בעד, ${v.against} נגד, ${v.abstain} נמנעו (${v.passed ? 'אושר' : 'נדחה'}). ${line ? `(${line}; לא הצבעת בעצמך – קול הסיעה.)` : ''}`.trim())
-  }
+  const VOTE_HE = { for: 'בעד', against: 'נגד', abstain: 'נמנעת' } as const
+  for (const v of k.voteLog.filter(x => x.date > before.date)) votes.push(`${v.title}: ${v.declared ? `הצבעת ${VOTE_HE[v.vote]}` : `לא הצבעת בעצמך – הצבעת לפי קו הסיעה (${VOTE_HE[v.vote]})`}`)
+  for (const b of s.bills) for (const v of b.votes) if (v.date > before.date && !k.voteLog.some(x => x.billId === b.id && x.date === v.date)) votes.push(`${b.title} – ${v.stage}: ${v.for} בעד, ${v.against} נגד (${v.passed ? 'אושר' : 'נדחה'})`)
   if (votes.length) cards.push({ kind: 'vote', title: 'הצבעות החודש', lines: votes.slice(-3) })
   // reactions of characters
   const reactions: string[] = []
   const wy = withYou(s)
   if (wy.count !== before.withYou) reactions.push(`ח"כים איתך: ${before.withYou} → ${wy.count}`)
-  for (const e of s.log.filter(x => x.seq > before.logSeq && (x.kind === 'vote' || x.kind === 'rebel' || x.kind === 'promise'))) reactions.push(e.text)
+  for (const e of s.log.filter(x => x.seq > before.logSeq && (x.kind === 'vote' || x.kind === 'rebel' || x.kind === 'promise' || x.kind === 'judicial' || x.kind === 'bill'))) reactions.push(e.text)
   if (reactions.length) cards.push({ kind: 'reaction', title: 'תגובות', lines: reactions.slice(-4) })
   // opportunities / threats
   const opp: string[] = []; const thr: string[] = []

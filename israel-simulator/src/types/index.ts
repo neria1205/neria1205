@@ -316,7 +316,11 @@ export interface Bill {
   mode: 'auto' | 'player'
   votes: { stage: string; date: string; for: number; against: number; abstain: number; passed: boolean }[]
   history: { date: string; text: string }[]; createdDate: string
+  /** Phase 61-C: written by the player in the wizard */
+  author?: 'player'; content?: string; conflict?: number; review?: BillReview
 }
+/** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
+export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }
 export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
 
 export interface GameState {
@@ -422,6 +426,8 @@ export interface Career61State {
   /** Phase 61-B: promises in both directions, meetings held this month (per character) and sealed alliances */
   pledges: Pledge[]; meets: Record<string, number>; allies: string[]
   lastMeeting?: MeetingResult
+  /** Phase 61-C: the player's declared plenum votes and the log of how he/she actually voted */
+  votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
 }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }

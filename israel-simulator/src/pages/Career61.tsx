@@ -6,7 +6,10 @@ import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
 import { Bar } from '../components/ui'
 import { INTENT_HINT, INTENT_LABEL, openBills } from '../engine/meetings'
-import { projectVote } from '../engine/parliament'
+import { projectVote, STAGE_LABEL as BILL_STAGE, TOPIC_LABEL } from '../engine/parliament'
+import { previewBill } from '../engine/bills61'
+import { OUTLETS } from '../data/world'
+import type { BillTopic } from '../types'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 
@@ -22,8 +25,42 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
   const mks = useMemo(() => g.members.filter(m => m.status === 'active' && m.id !== c.personId).map(m => ({ m, t: trustOf(g, m.id), party: g.parties.find(p => p.id === m.currentPartyId) })).sort((a, b) => b.t - a.t || a.m.fullName.localeCompare(b.m.fullName, 'he')), [g, c.personId])
   const [filter, setFilter] = useState<'all' | 'with' | 'mine'>('all')
   const w = withYou(g)
+  const [wizard, setWizard] = useState(false); const [outlet, setOutlet] = useState('o-channel'); const [openWhy, setOpenWhy] = useState('')
+  const [draft, setDraft] = useState<{ topic: BillTopic; title: string; content: string; position: number; cost: number }>({ topic: 'economy', title: '', content: '', position: 30, cost: 0.2 })
+  const isMk = g.members.some(m => m.id === c.personId && m.status === 'active')
+  const AXIS: Record<BillTopic, string> = { economy: 'שלילי = חברתי · חיובי = שוק חופשי', security: 'שלילי = מתון · חיובי = נוקשה', religion: 'שלילי = חילוני · חיובי = דתי', judiciary: 'שלילי = בית משפט אקטיביסטי · חיובי = מרסן אותו', society: 'שלילי = חברתי · חיובי = שוק חופשי' }
+  const prev = previewBill(g, draft)
+  const myBills = g.bills.filter(b => b.author === 'player').slice(-4).reverse()
+  const open = openBills(g); const shown = [...open.filter(b => b.author === 'player'), ...open.filter(b => b.author !== 'player').slice(0, 4), ...myBills.filter(b => !open.includes(b))]
+  const VOTE_HE = { for: 'בעד', against: 'נגד', abstain: 'נמנע' } as const
+  const billCard = (b: typeof g.bills[number]) => {
+    const isOpen = open.includes(b); const f = isOpen ? projectVote(g, b) : null; const decl = k.votes[b.id]
+    return (
+      <li key={b.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="bill-card">
+        <div className="flex items-center gap-1.5 flex-wrap"><b className="text-sm">{b.title}</b>{b.author === 'player' && <Badge tone="info">שלי</Badge>}<Badge tone={b.stage === 'passed' ? 'ok' : b.stage === 'failed' || b.stage === 'withdrawn' ? 'bad' : 'mute'}>{BILL_STAGE[b.stage]}</Badge>
+          {b.review && <Badge tone={b.review.status === 'struck' ? 'bad' : b.review.status === 'dismissed' ? 'ok' : 'warn'}>{b.review.status === 'pending' ? 'עתירה לבג"ץ' : b.review.status === 'struck' ? 'בוטל בבג"ץ' : 'בג"ץ דחה עתירה'}</Badge>}</div>
+        {f && <div className="text-xs text-tx2" data-testid="forecast">תחזית: <b className="text-tx">{f.for} בעד / {f.against} נגד</b> · {f.for > f.against ? 'עוברת' : `חסרים ${f.against - f.for + 1} קולות`}{b.conflict !== undefined && b.author === 'player' ? ` · סיכון בג"ץ ${Math.round(b.conflict)}` : ''}</div>}
+        {b.review && <div><Btn size="sm" onClick={() => setOpenWhy(openWhy === b.id ? '' : b.id)} aria-expanded={openWhy === b.id}>למה בג"ץ?</Btn>
+          {openWhy === b.id && <ul className="text-xs grid gap-0.5 mt-1.5">{b.review.factors.map(x => <li key={x.label} className="flex justify-between gap-2"><span>{x.label}</span><b dir="ltr">{x.value}</b></li>)}<li className="flex justify-between border-t border-line pt-1"><span>סיכוי לביטול (%)</span><b dir="ltr">{b.review.probability}</b></li><li className="text-tx2">מגיש/ה: {b.review.petitioner} · הכרעה: {b.review.rulingOn}</li></ul>}</div>}
+        {isOpen && <div className="flex gap-1.5 flex-wrap">
+          {isMk && (['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px]" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => apply({ type: 'CAREER61_VOTE', billId: b.id, vote: v })}>{VOTE_HE[v]}</Btn>)}
+          <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { setBillId(b.id); setPickTalk(true) }}>גייס קולות</Btn>
+          {b.author === 'player' && <Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_BILL_STEP', billId: b.id })}>{b.stage === 'committee' ? 'לקריאה שנייה' : 'העלה להצבעה'} (פעולה)</Btn>}</div>}
+      </li>)
+  }
 
   const modals = (<>
+      <Modal open={wizard} onClose={() => setWizard(false)} title="כתיבת הצעת חוק" full>
+        <div className="grid gap-3 text-sm">
+          <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא" className="input" value={draft.topic} onChange={e => setDraft({ ...draft, topic: e.target.value as BillTopic })}>{(Object.keys(TOPIC_LABEL) as BillTopic[]).map(x => <option key={x} value={x}>{TOPIC_LABEL[x]}</option>)}</select></label>
+          <label className="grid gap-1 text-xs text-tx2">כותרת ההצעה<input aria-label="כותרת ההצעה" className="input" value={draft.title} maxLength={80} placeholder="הצעת חוק ל…" onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
+          <label className="grid gap-1 text-xs text-tx2">תוכן קצר (אופציונלי)<textarea aria-label="תוכן קצר" className="input" rows={3} maxLength={400} value={draft.content} onChange={e => setDraft({ ...draft, content: e.target.value })} /></label>
+          <label className="grid gap-1 text-xs text-tx2">עמדה אידיאולוגית: <b className="text-tx" dir="ltr">{draft.position}</b><input aria-label="עמדה אידיאולוגית" type="range" min={-100} max={100} step={5} value={draft.position} onChange={e => setDraft({ ...draft, position: Number(e.target.value) })} /><span>{AXIS[draft.topic]}</span></label>
+          <label className="grid gap-1 text-xs text-tx2">עלות מוערכת (% תוצר): <b className="text-tx" dir="ltr">{draft.cost}</b><input aria-label="עלות מוערכת" type="range" min={0} max={1} step={0.1} value={draft.cost} onChange={e => setDraft({ ...draft, cost: Number(e.target.value) })} /></label>
+          <div className="card p-2.5 text-xs" data-testid="wizard-preview"><b>סיכון לעתירה לבג"ץ: {Math.round(prev.conflict.score)}/100</b><ul className="mt-1 grid gap-0.5">{prev.conflict.factors.map(f => <li key={f.label} className="flex justify-between gap-2"><span>{f.label}</span><b dir="ltr">{f.value}</b></li>)}</ul><p className="text-tx2 mt-1">סיכון גבוה = סיכוי גבוה שהחוק יותקף ויבוטל אחרי שיעבור.</p></div>
+          <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || draft.title.trim().length < 6} onClick={() => { if (apply({ type: 'CAREER61_BILL', ...draft, content: draft.content || undefined })) { setWizard(false); setDraft({ ...draft, title: '', content: '' }) } }}>הגש הצעה (פעולה אחת)</Btn>
+        </div>
+      </Modal>
       <Modal open={!!meetWith} onClose={() => setMeetWith(null)} title={meetWith ? `פגישה עם ${meetWith.fullName}` : ''} full>
         {meetWith && (() => {
           const bills = openBills(g); const r = k.lastMeeting && showRes && k.lastMeeting.targetId === meetWith.id ? k.lastMeeting : null
@@ -87,6 +124,20 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
               {a.blocked && <div className="text-[11px] text-tx2 px-1">{a.blocked}</div>}</div>))}
         </div>
         {!canAct && !c.legacy && <p className="text-xs text-warn mt-2">נגמרו הפעולות. לחצו "סיום החודש".</p>}
+      </Card>
+      <Card title="חוקים והצבעות" actions={<Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct || !isMk} onClick={() => setWizard(true)}>כתיבת הצעת חוק</Btn>}>
+        {!isMk && <p className="text-xs text-tx2 mb-2">רק חבר/ת כנסת מכהן/ת יכול/ה להגיש חוקים ולהצביע.</p>}
+        {shown.length === 0 ? <Empty>אין הצעות פתוחות.</Empty> : <ul className="grid gap-2">{shown.map(billCard)}</ul>}
+        <p className="text-[11px] text-tx2 mt-2">הצבעה במליאה חינמית. בלי הצבעה מצביעים לפי קו הסיעה. הצבעה נגד הקו פוגעת בקרבה ליו"ר.</p>
+      </Card>
+      <Card title="פעולות פומביות (פעולה אחת כל אחת)">
+        <div className="grid grid-cols-2 gap-2">
+          <Btn className="min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'post' })}>פוסט</Btn>
+          <Btn className="min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'tour' })}>סיור</Btn>
+          <label className="col-span-2 grid gap-1 text-xs text-tx2">כלי תקשורת לראיון<select aria-label="כלי תקשורת לראיון" className="input" value={outlet} onChange={e => setOutlet(e.target.value)}>{OUTLETS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+          <Btn className="col-span-2 min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'interview', outletId: outlet })}>ראיון</Btn>
+        </div>
+        <p className="text-[11px] text-tx2 mt-2">פוסט: זול ומסוכן. ראיון: גדול, תלוי בנטיית כלי התקשורת. סיור: איטי ויציב.</p>
       </Card>
       <Card title={`הבטחות (${k.pledges.filter(p => p.status === 'open').length} פתוחות)`}>
         {k.pledges.length === 0 && <Empty>אין הבטחות. פגישה מוצלחת יוצרת הבטחה.</Empty>}

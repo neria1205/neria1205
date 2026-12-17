@@ -50,7 +50,7 @@ export function resolveBillPledges(s: GameState, billId: string, votes: { member
       const v = votes.find(x => x.memberId === pl.memberId)?.vote
       if (v === 'for') { pl.status = 'kept'; trustTo(s, pl.memberId, 6); logEvent(s, 'ai', 'promise', `${nameOf(s, pl.memberId)} עמד/ה בהבטחה והצביע/ה בעד`) }
       else { pl.status = 'broken'; trustTo(s, pl.memberId, -10); remember(s, c.personId, { kind: 'broken_promise', otherId: pl.memberId, text: `${nameOf(s, pl.memberId)} הפר/ה הבטחת תמיכה`, weight: 0.5 }); logEvent(s, 'ai', 'promise', `${nameOf(s, pl.memberId)} הפר/ה את ההבטחה ולא הצביע/ה בעד`) }
-    } else settleMine(s, pl, true) // the player promised to back the member's bill: voting happens, the promise is kept
+    } else settleMine(s, pl, votes.find(x => x.memberId === c.personId)?.vote === 'for') // the player promised to back the bill: kept only if he/she voted for it
   }
 }
 /** End of month: overdue promises. */
@@ -60,4 +60,21 @@ export function expirePledges(s: GameState) {
     if (pl.status !== 'open' || pl.dueDate > s.currentDate) continue
     if (pl.dir === 'mine') settleMine(s, pl, false); else pl.status = 'void'
   }
+}
+
+/** The player's own plenum vote (free, declared in the UI): overrides the party line for the player's seat. */
+export function applyPlayerVote(s: GameState, billId: string, members: { memberId: string; vote: 'for' | 'against' | 'abstain'; breaksLine: boolean; reason: string }[], byParty: { partyId: string; for: number; against: number; abstain: number }[]) {
+  const k = s.career61; const c = s.career; if (!k || !c?.personId) return
+  const declared = k.votes[billId]; const mv = members.find(x => x.memberId === c.personId); if (!declared || !mv || mv.vote === declared) return
+  const party = s.members.find(m => m.id === c.personId)?.currentPartyId; const bp = byParty.find(b => b.partyId === party); if (!bp) return
+  bp[mv.vote] -= 1; bp[declared] += 1; mv.vote = declared; mv.breaksLine = true; mv.reason = 'הצבעה עצמאית של השחקן'
+}
+/** After a real vote: log how the player voted (declared or by the party line); breaking the line costs closeness to the leader. */
+export function recordPlayerVote(s: GameState, bill: { id: string; title: string }, members: { memberId: string; vote: 'for' | 'against' | 'abstain'; breaksLine: boolean }[]) {
+  const k = s.career61; const c = s.career; if (!k || !c?.personId) return
+  const mv = members.find(x => x.memberId === c.personId); if (!mv) return
+  const declared = k.votes[bill.id] !== undefined
+  k.voteLog.unshift({ date: s.currentDate, billId: bill.id, title: bill.title, vote: mv.vote, declared }); if (k.voteLog.length > 30) k.voteLog.length = 30
+  if (declared && mv.breaksLine) { c.closeness = Math.max(0, c.closeness - 2); logEvent(s, 'player', 'vote', `הצבעת בניגוד לקו הסיעה על "${bill.title}"`) }
+  delete k.votes[bill.id]
 }

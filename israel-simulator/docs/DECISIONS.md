@@ -57,3 +57,10 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Breaking or missing a promise made by the player: trust −22, integrity −3, reputation −2, a `broken_promise` memory on the character, sometimes a news item. Keeping one: trust +8.
 - List-slot and portfolio commitments are deferred to 61-D (they need elections/coalition talks to be verifiable).
 - SCHEMA 10 (pledges/meets/allies, with migration).
+
+## D10 — Bills, plenum vote, judicial review, public actions (Phase 61-C)
+- A player-written bill (`Bill.author = 'player'`) is held in `mode: 'player'`: the weekly parliament tick skips it, the player brings it to its next stage (1 action) after gathering votes by meetings; unhandled bills are withdrawn after 6 months. Position/cost/topic from the wizard produce a one-axis stance and simple effects; no free-text content is interpreted by the engine (it is stored, never decides anything).
+- The plenum vote is free (0 actions): the declared vote overrides the party line for the player's seat in forecasts and in the real vote; without it the player follows the line (shown in the monthly report); voting against the line costs 2 closeness to the leader. A "vote" promise made by the player is kept only if the player voted for the bill.
+- Judicial review is a WORLD event (career worlds only, so Architect/free worlds are unchanged): at passage a petition is filed with probability from the bill's conflict score (topic sensitivity × position + Basic Laws); the ruling comes 8 weeks later with a seeded strike probability; a strike reverses the effects, marks the bill failed and costs the author reputation. The factors are stored on the bill and shown by "למה בג"ץ?". The override-clause handling is a game assumption.
+- Opposition MKs' private bills face a coalition block (`bill.coalitionBlock`) — documented balance change that only applies to player bills.
+- SCHEMA 11 (voting state; bills may carry author/review).

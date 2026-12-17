@@ -4,7 +4,8 @@ import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
 import { logEvent } from './log'
 import { alignment } from './politics'
-import { applyPledgesToTally, resolveBillPledges } from './pledges'
+import { applyPledgesToTally, applyPlayerVote, recordPlayerVote, resolveBillPledges } from './pledges'
+import { judicialTick, reviewOnPass } from './judicial'
 import { runAction } from './action'
 import { partyMembers } from './members'
 import { remember, traitsOf, grievance } from './memory'
@@ -16,6 +17,8 @@ import { remember, traitsOf, grievance } from './memory'
  */
 export const TOPIC_LABEL: Record<BillTopic, string> = { economy: 'כלכלה', security: 'ביטחון', religion: 'דת ומדינה', judiciary: 'משפט וממשל', society: 'חברה ורווחה' }
 export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה טרומית', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
+import cfg61 from '../../config/career61.json'
+const COALITION_BLOCK = (cfg61 as { bill: { coalitionBlock: number } }).bill.coalitionBlock
 const E = (key: Effect['key'], delta: number, reason: string): Effect => ({ key, delta, reason })
 
 interface Tpl { title: string; topic: BillTopic; stance: Stance; effects: Effect[]; cost: number }
@@ -106,6 +109,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     else if (bill.sponsorPartyId === p.id) lean = 0.9
     else if (inCo(s, bill.sponsorPartyId) && (co || ext)) lean = 0.6 + al * 0.2
     else lean = co ? al - 0.45 : al * 0.9 + (inCo(s, bill.sponsorPartyId) ? -0.3 : 0.05)
+    if (bill.author === 'player' && co && !inCo(s, bill.sponsorPartyId)) lean -= COALITION_BLOCK // the coalition blocks private bills of opposition MKs (Phase 61-C, config/career61.json → bill.coalitionBlock)
     const frac = clamp(0.5 + lean * 0.5, 0.03, 0.97)
     let pf = Math.round(p.seats * frac); const pab = Math.round(p.seats * (1 - Math.abs(lean)) * 0.12)
     if (co) { const rebels = partyMembers(s, p.id).filter(m => m.rebel).length; pf = lean > 0 ? Math.max(0, pf - rebels) : Math.min(p.seats - pab, pf + rebels) }
@@ -114,8 +118,9 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     byParty.push({ partyId: p.id, for: pf, against: pa, abstain: pab }); f += pf; a += pa; ab += pab
     members.push(...assignVotes(s, p.id, lean, pf, pa, pab))
   }
-  if (s.career61?.pledges.length) { // Phase 61-B: members who promised the player vote for the bill (seeded = the real vote; a forecast assumes they keep their word)
+  if (s.career61) { // Phase 61-B/C: promises to the player (seeded = the real vote; a forecast assumes they keep their word) and the player's own declared vote
     applyPledgesToTally(s, bill.id, members, byParty, !!rng)
+    applyPlayerVote(s, bill.id, members, byParty)
     f = byParty.reduce((n, x) => n + x.for, 0); a = byParty.reduce((n, x) => n + x.against, 0); ab = byParty.reduce((n, x) => n + x.abstain, 0)
   }
   return { for: f, against: a, abstain: ab, passes: f > a, members, byParty }
@@ -142,7 +147,7 @@ function applyFailed(s: GameState, b: Bill, why: string) {
 export function holdVote(s: GameState, id: string, rng: Rng, forced?: boolean) {
   const b = s.bills.find(x => x.id === id); if (!b || (b.stage !== 'proposed' && b.stage !== 'final')) throw new GameError('אין הצבעה בשלב הנוכחי.')
   const t = projectVote(s, b, rng); const passed = forced ?? t.passes
-  if (s.career61?.pledges.length) resolveBillPledges(s, b.id, t.members)
+  if (s.career61) { recordPlayerVote(s, b, t.members); resolveBillPledges(s, b.id, t.members) }
   const stageName = STAGE_LABEL[b.stage]
   b.votes.push({ stage: stageName, date: s.currentDate, for: t.for, against: t.against, abstain: t.abstain, passed })
   logBill(b, s, `${stageName}: ${t.for} בעד, ${t.against} נגד, ${t.abstain} נמנעו – ${passed ? 'אושר' : 'נדחה'}${forced !== undefined ? ' (בהכרעת השחקן)' : ''}`)
@@ -150,7 +155,7 @@ export function holdVote(s: GameState, id: string, rng: Rng, forced?: boolean) {
   for (const x of breakers) { const mm = s.members.find(y => y.id === x.memberId); if (mm) logEvent(s, 'ai', 'vote', `${mm.fullName} הצביע/ה ${x.vote === 'for' ? 'בעד' : x.vote === 'against' ? 'נגד' : 'נמנע/ה'} בניגוד לקו המפלגה בהצבעה על "${b.title}". סיבה: ${x.reason}`) }
   if (!passed) return applyFailed(s, b, `נדחה ב${stageName}`)
   if (b.stage === 'proposed') { b.stage = 'committee'; ensureCommittees(s); const c = committeeFor(s, b.topic); b.committeeId = c?.id ?? null; b.delayTurns = 0; logBill(b, s, `הועבר ל${c?.name ?? 'ועדה'}`) }
-  else applyPassed(s, b)
+  else { applyPassed(s, b); reviewOnPass(s, b, rng) }
 }
 
 /* ───────── player actions ───────── */
@@ -186,6 +191,7 @@ function pickTemplate(who: { positions: Politician['positions']; autonomy?: stri
 }
 export function parliamentTick(s: GameState, rng: Rng): string[] {
   const out: string[] = []; ensureCommittees(s)
+  judicialTick(s, rng)
   // 1) existing bills progress
   for (const b of openBills(s)) {
     if (b.mode === 'player') continue

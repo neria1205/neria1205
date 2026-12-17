@@ -4,6 +4,8 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { declareVote, stepBill, writeBill } from './bills61'
+import { publicAction } from './publicact'
 import { meet } from './meetings'
 import { settleMine } from './pledges'
 import { career61Act, endMonth, startCareer61 } from './career61'
@@ -23,6 +25,10 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
   z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
+  z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
@@ -51,6 +57,10 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
     case 'CAREER61_END_MONTH': w = endMonth(w); break
     case 'CAREER61_MEET': meet(w, a); break
+    case 'CAREER61_BILL': writeBill(w, a); break
+    case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
+    case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
+    case 'CAREER61_PUBLIC': publicAction(w, a); break
     case 'CAREER61_PLEDGE': {
       const pl = w.career61?.pledges.find(x => x.id === a.id)
       if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')

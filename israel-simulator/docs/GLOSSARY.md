@@ -80,3 +80,7 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Personal trust | אמון אישי |
 | Promises | הבטחות |
 | Why did this happen? | למה זה קרה? |
+| Write a bill | כתיבת הצעת חוק |
+| High Court of Justice | בג"ץ |
+| Post / Interview / Tour | פוסט / ראיון / סיור |
+| Gather votes | גיוס קולות |

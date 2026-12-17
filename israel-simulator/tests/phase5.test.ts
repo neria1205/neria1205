@@ -97,5 +97,5 @@ describe('advisors, organization, local government, election night', () => {
     for (const l of night.locals) expect(Object.values(l.shares).reduce((a, b) => a + b, 0)).toBeGreaterThan(99.5)
     expect(night.order.length).toBe(night.locals.length)
   })
-  it('migrates a v7 save to the current schema', () => { expect((migrate({ schemaVersion: 7 } as never) as { schemaVersion: number }).schemaVersion).toBe(10) })
+  it('migrates a v7 save to the current schema', () => { expect((migrate({ schemaVersion: 7 } as never) as { schemaVersion: number }).schemaVersion).toBe(11) })
 })
