@@ -1,3 +1,4 @@
+import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { nationAct } from './nation'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
@@ -20,6 +21,10 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ARCHITECT_ENTER') }),
   z.object({ type: z.literal('ARCHITECT_EXIT'), resume: z.boolean() }),
   z.object({ type: z.literal('ARCHITECT_OP'), operation: z.unknown() }),
+  z.object({ type: z.literal('DIRECTOR_START') }),
+  z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
+  z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
+  z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
@@ -67,7 +72,11 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       if (a.keep) { if (w.career61!.actionsLeft <= 0) throw new GameError('קיום הבטחה עולה פעולה אחת, ואין פעולות החודש.', 'NO_ACTIONS'); w.career61!.actionsLeft -= 1 }
       settleMine(w, pl, a.keep); break
     }
-    case 'NATION_ACT': nationAct(w, a.act, a.target); break
+    case 'DIRECTOR_START': startDirector(w); break
+    case 'DIRECTOR_ACT': directorAct(w, a.act, a.target); break
+    case 'DIRECTOR_END_MONTH': w = endDirectorMonth(w); break
+    case 'DIRECTOR_ADVANCED': if (!w.director) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR'); w.director.advanced = a.on; break
+    case 'NATION_ACT': chargeDirectorAction(w); nationAct(w, a.act, a.target); break
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }

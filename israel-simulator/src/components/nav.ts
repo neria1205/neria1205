@@ -4,7 +4,8 @@ import type { ComponentType } from 'react'
 export interface NavItem { id: string; label: string; icon: ComponentType<{ size?: number }>; primary?: boolean }
 export const NAV: NavItem[] = [
   { id: 'home', label: 'מסך הבית', icon: House },
-  { id: 'overview', label: 'סקירה', icon: Landmark, primary: true },
+  { id: 'director', label: 'החודש', icon: CalendarDays, primary: true },
+  { id: 'overview', label: 'סקירה', icon: Landmark },
   { id: 'knesset', label: 'כנסת', icon: Building2, primary: true },
   { id: 'government', label: 'ממשלה', icon: Gavel, primary: true },
   { id: 'parties', label: 'מפלגות', icon: Flag, primary: true },

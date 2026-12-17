@@ -15,6 +15,7 @@ const hubPage = (h: string) => () => <Hub hub={h} />
 const pages: Record<string, React.ComponentType> = {
   ...Object.fromEntries(Object.entries(HUB_OF).map(([r, h]) => [r, hubPage(h)])),
   overview: lazy(() => import('./pages/Overview')),
+  director: lazy(() => import('./pages/Director')),
   elections: lazy(() => import('./pages/Elections')),
   government: lazy(() => import('./pages/GovernmentPage')),
   parties: lazy(() => import('./pages/Parties')),
@@ -44,10 +45,11 @@ export default function App() {
   const c61 = !!game.career61 && !!game.career && !game.architect?.active
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
   const partyTab = c61 && (game.career!.tier >= 3 || game.parties.some(p => p.leaderId === game.career!.personId) || game.career!.subStage === '2.4' || game.career!.subStage === '2.3')
-  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
+  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career', 'director'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
   const primary = c61 ? NAV61.filter(n => n.id !== 'parties' || partyTab) : NAVV.filter(n => n.primary)
   void mk
-  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : 'overview') }} />
+  const monthly = !!game.director && !game.director.advanced && !game.architect?.active
+  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
@@ -74,14 +76,14 @@ export default function App() {
               {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
             <Btn size="sm" aria-label="מצב ארכיטקט" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'ארכיטקט פעיל' : 'ארכיטקט'}</span></Btn>
-            {game.phase === 'simulation' && !game.architect?.active && !c61 && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
+            {game.phase === 'simulation' && !game.architect?.active && !c61 && !monthly && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
               if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
               act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
             }}><span>התקדם תור</span><FastForward size={14} className="rotate-180" /></Btn>}
             <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
-        {c61 ? <Hud61 /> : <TimeControls />}
+        {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
         {game.architect?.active && <div className="architect-banner" role="status">🛠 מצב ארכיטקט · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>

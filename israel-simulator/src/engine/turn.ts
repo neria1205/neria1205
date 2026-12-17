@@ -37,7 +37,7 @@ function termEnded(s: GameState): boolean {
 
 export interface TurnSummary { lines: string[] }
 
-export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): { state: GameState; summary: TurnSummary } {
+export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?: boolean } = {}): { state: GameState; summary: TurnSummary } {
   if (input.phase !== 'simulation') throw new GameError('אפשר להתקדם בזמן רק בשלב סימולציית הממשלה.', 'WRONG_PHASE')
   if (input.settings.paused) throw new GameError('הסימולציה מושהית. בטלו את ההשהיה כדי להתקדם.', 'PAUSED')
   const s = clone(input); const rng = new Rng(s)
@@ -119,7 +119,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
     s.currentEventId = null
   } else if (s.indicators.coalitionStability < 8 && s.government.coalitionPartyIds.length === 0) {
     startCampaign(s, 'התפרקות הקואליציה'); lines.push('הקואליציה התפרקה לחלוטין – בחירות.')
-  } else {
+  } else if (!opts.noEvent) {
     const ev = generateEvent(s, rng)
     s.events.push(ev); s.currentEventId = ev.id
     s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: catOf(ev.category), severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' })

@@ -374,6 +374,8 @@ export interface GameState {
   career?: CareerState
   /** Phase 61-A: monthly career loop wrapped around `career` (absent in Architect / free play) */
   career61?: Career61State
+  /** Phase D-A: the monthly director loop (opt-in; absent in old saves and in careers) */
+  director?: DirectorState
   /** national systems (Phase 5): security, foreign, electorate, media, local government, advisors, organization */
   nation?: NationState
 }
@@ -497,4 +499,20 @@ export interface NationState {
   campaignBoost: Record<string, number>
   shocks: ShockRecord[]
   night: ElectionNight | null
+}
+
+/* ───────── Phase D-A: monthly director loop ───────── */
+export type DirCat = 'influence' | 'party' | 'coalition' | 'public' | 'media' | 'institution'
+export interface DirDone { act: string; label: string; cat: DirCat; target?: string; targetLabel?: string; ok: boolean | null; chance: number | null; text: string; month: number; changes: string[] }
+export interface DirSnap { date: string; turn: number; ind: Record<string, number>; parties: Record<string, { pop: number; sat: number; loy: number; unity: number; seats: number; status: string }>; capital: number; eventIds: string[]; logSeq: number }
+export interface DirectorReport {
+  month: number; from: string; to: string; headline: string; actions: DirDone[]
+  indicators: { key: string; label: string; before: number; after: number }[]
+  benefited: { id: string; name: string; text: string }[]; harmed: { id: string; name: string; text: string }[]
+  events: { title: string; severity: Severity; kind: 'new' | 'closed' | 'open' }[]
+  relations: string[]; carry: string[]; world: string[]; stopped?: string
+}
+export interface DirectorState {
+  month: number; actionsLeft: number; actionsMax: number; done: DirDone[]; snap: DirSnap
+  report: DirectorReport | null; reports: DirectorReport[]; advanced: boolean; startDate: string
 }

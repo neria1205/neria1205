@@ -64,3 +64,10 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - Judicial review is a WORLD event (career worlds only, so Architect/free worlds are unchanged): at passage a petition is filed with probability from the bill's conflict score (topic sensitivity × position + Basic Laws); the ruling comes 8 weeks later with a seeded strike probability; a strike reverses the effects, marks the bill failed and costs the author reputation. The factors are stored on the bill and shown by "למה בג"ץ?". The override-clause handling is a game assumption.
 - Opposition MKs' private bills face a coalition block (`bill.coalitionBlock`) — documented balance change that only applies to player bills.
 - SCHEMA 11 (voting state; bills may carry author/review).
+
+## D11 — Director monthly loop (Phase D-A)
+- **Opt-in state** `GameState.director` created by `DIRECTOR_START` (auto on opening the "החודש" page in a simulation-phase non-career game). Old saves and tests without it behave exactly as before, so **no schema bump** (optional field, backward compatible; test asserts migrate leaves it undefined).
+- Month = 4 forced weekly ticks (`advanceTurn(force, noEvent)`; `noEvent` skips decision-event generation except on the last tick, so a month yields at most one new decision). A pending decision left undecided turns ongoing (existing rule).
+- While active, `NATION_ACT` also costs one monthly action; the weekly time controls are hidden unless "advanced mode" is on. Crisis decisions (`processDecision`) are free, as they are the month's urgent matter.
+- Report is **diffed from a month-start snapshot** (indicators, party fields, events, memory) — nothing in it is invented. Chance of each action is shown with its factor list.
+- Real-person rule: effects touch only party-level fields and memory; no scandal/criminal content (leaks are generic and affect party polling only).

@@ -1,0 +1,114 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, CalendarDays, Lightbulb, Zap } from 'lucide-react'
+import { useGame } from '../store/gameStore'
+import { Badge, Btn, Card, Modal, PageTitle, SevBadge, Stat } from '../components/ui'
+import { EventPanel } from '../components/EventPanel'
+import { Report } from '../components/Report'
+import { buildBriefing, CAT_LABEL, CATS, chanceOf, costOf, DC, DIR_ACTIONS, targetsOf, type DirActionDef } from '../engine/director'
+import { ensureNation } from '../engine/nation'
+import { formatDate } from '../utils/misc'
+import { go } from '../utils/useRoute'
+import type { DirDone, DirectorReport } from '../types'
+
+const pct = (p: number | null) => (p === null ? '—' : `${Math.round(p * 100)}%`)
+
+function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) {
+  const sign = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}`
+  return (
+    <Card title={<span>סיכום חודש {r.month} · {formatDate(r.from)} → {formatDate(r.to)}</span>} className="border-accent/50 mb-4" actions={<Btn size="sm" variant="primary" onClick={onClose}>הבנתי, לחודש הבא <ArrowLeft size={14} /></Btn>}>
+      <p className="text-sm font-bold mb-2">{r.headline}{r.stopped && <span className="text-orange-300"> · {r.stopped}</span>}</p>
+      {r.actions.length > 0 && <Sec t="הפעולות שלכם">{r.actions.map((a, i) => <ActionLine key={i} a={a} />)}</Sec>}
+      {r.indicators.length > 0 && <Sec t="מה זז במדינה">
+        <div className="grid grid-cols-2 gap-1.5 text-xs">{r.indicators.map(x => <div key={x.key} className="flex justify-between gap-2 bg-white/5 rounded-lg px-2 py-1"><span>{x.label}</span><span className={`num font-bold ${x.after >= x.before ? 'text-emerald-300' : 'text-red-300'}`}>{Math.round(x.before)} → {Math.round(x.after)} ({sign(x.after - x.before)})</span></div>)}</div></Sec>}
+      {(r.benefited.length > 0 || r.harmed.length > 0) && <Sec t="מי הרוויח ומי הפסיד">
+        <ul className="text-xs space-y-1">{r.benefited.map(b => <li key={'b' + b.id}><span className="text-emerald-300 font-bold">▲ {b.name}</span> · {b.text}</li>)}{r.harmed.map(b => <li key={'h' + b.id}><span className="text-red-300 font-bold">▼ {b.name}</span> · {b.text}</li>)}</ul></Sec>}
+      {r.events.length > 0 && <Sec t="אירועים">{r.events.map((e, i) => <div key={i} className="text-xs flex flex-wrap items-center gap-1.5"><Badge tone={e.kind === 'new' ? 'warn' : 'ok'}>{e.kind === 'new' ? 'חדש' : 'נסגר'}</Badge>{e.title}{e.kind === 'new' && <SevBadge s={e.severity} />}</div>)}</Sec>}
+      {r.relations.length > 0 && <Sec t="יחסים שהשתנו (זיכרון פוליטי)"><ul className="text-xs space-y-0.5 list-disc ps-4">{r.relations.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
+      {r.world.length > 0 && <Sec t="מה העולם עשה בעצמו"><ul className="text-xs space-y-0.5 list-disc ps-4 text-tx2">{r.world.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
+      {r.carry.length > 0 && <Sec t="ממשיך לחודש הבא"><ul className="text-xs space-y-0.5 list-disc ps-4 text-orange-200">{r.carry.map((x, i) => <li key={i}>{x}</li>)}</ul></Sec>}
+    </Card>
+  )
+}
+const Sec = ({ t, children }: { t: string; children: React.ReactNode }) => <div className="mt-3"><div className="text-[11px] font-bold text-tx2 mb-1">{t}</div><div className="space-y-1">{children}</div></div>
+function ActionLine({ a }: { a: DirDone }) {
+  return (
+    <div className="text-xs bg-white/5 rounded-lg px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-1.5"><b>{a.label}{a.targetLabel ? ` · ${a.targetLabel}` : ''}</b>
+        {a.ok === null ? <Badge tone="info">בוצע</Badge> : <Badge tone={a.ok ? 'ok' : 'bad'}>{a.ok ? 'הצליח' : 'נכשל'}{a.chance !== null ? ` (סיכוי ${pct(a.chance)})` : ''}</Badge>}</div>
+      <div className="text-tx2">{a.text}</div>
+      {a.changes.length > 0 && <div className="text-[11px] text-tx2 mt-0.5">{a.changes.join(' · ')}</div>}
+    </div>
+  )
+}
+
+export default function Director() {
+  const { game: g, apply, report } = useGame()
+  const d = g.director
+  const [pick, setPick] = useState<{ def: DirActionDef; target?: string } | null>(null)
+  const [cat, setCat] = useState<string | null>(null)
+  const [hideRep, setHideRep] = useState<number>(0)
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const started = useRef(false)
+  const canRun = g.phase === 'simulation' && !g.career61
+  useEffect(() => { if (canRun && !d && !started.current) { started.current = true; apply({ type: 'DIRECTOR_START' }) } }, [canRun, d, apply])
+  const b = useMemo(() => (d ? buildBriefing(g) : null), [g, d])
+  if (g.career61) return <Card title="החודש"><p className="text-sm text-tx2">במצב קריירה משחקים בלולאה החודשית של השחקן (לשונית "החודש שלי").</p></Card>
+  if (g.phase !== 'simulation') return (<><PageTitle title="החודש" sub="הלולאה החודשית פועלת בשלב סימולציית הממשלה" /><Card><p className="text-sm text-tx2 mb-3">כרגע המשחק בשלב "{g.phase === 'campaign' ? 'קמפיין בחירות' : g.phase === 'election' ? 'הגדרת בחירות' : 'הקמת ממשלה'}".</p><Btn variant="primary" onClick={() => go(g.phase === 'formation' ? 'coalition' : 'elections')}>להמשך השלב</Btn></Card></>)
+  if (!d || !b) return <div className="text-tx2 py-10 text-center">פותח את החודש…</div>
+  const n = ensureNation(g); const pending = g.events.find(e => e.id === g.currentEventId)?.status === 'pending'
+  const showRep = d.report && hideRep !== d.month
+  const rem = d.actionsLeft
+  const upcoming = [g.settings.electionDate ? `בחירות: ${formatDate(g.settings.electionDate)}` : null, !g.economy.budgetApproved ? 'תקציב ממתין לאישור' : null].filter(Boolean)
+  const doPick = (def: DirActionDef, target?: string) => setPick({ def, target: target ?? (def.target === 'none' ? undefined : targetsOf(g, def)[0]?.id) })
+  const ch = pick ? chanceOf(g, pick.def, pick.target) : null
+  const cost = pick ? costOf(pick.def) : 0
+  return (<>
+    <PageTitle title={`חודש ${d.month}`} sub={`${formatDate(g.currentDate)} · כנסת ${g.currentKnesset}`}
+      right={<div className="flex items-center gap-2 text-sm"><Badge tone={rem > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{rem}/{d.actionsMax}</span></Badge><Badge tone={n.capital < DC.opportunity.lowCapital ? 'warn' : 'info'}>הון פוליטי: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge></div>} />
+    {showRep && <ReportCard r={d.report!} onClose={() => setHideRep(d.month)} />}
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+      {b.national.map(x => <div key={x.id}><Stat label={x.label} value={x.value} suffix={x.suffix} tone={x.tone} delta={x.delta} />{x.note && <div className="text-[10px] text-tx2 px-1 mt-0.5">{x.note}</div>}</div>)}
+    </div>
+    {b.urgent.length > 0 && <Card title={<span className="flex items-center gap-1.5"><Zap size={16} className="text-orange-300" />דחוף</span>} className="mb-4 border-orange-400/40">
+      <ul className="space-y-1.5 text-sm">{b.urgent.map((u, i) => <li key={i} className="flex items-center justify-between gap-2"><span>{u.text}</span>{u.route && u.kind !== 'event' && <Btn size="sm" onClick={() => go(u.route!)}>לטיפול</Btn>}</li>)}</ul></Card>}
+    {pending && <div className="mb-4"><EventPanel /></div>}
+    {report && !pending && <Card title="תוצאות ההחלטה האחרונה" className="mb-4"><Report r={report} game={g} /></Card>}
+    {b.developments.length > 0 && <Card title="מה קרה בעולם" className="mb-4"><ul className="text-sm space-y-1 list-disc ps-5">{b.developments.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>}
+    {b.opportunities.length > 0 && <Card title={<span className="flex items-center gap-1.5"><Lightbulb size={16} className="text-yellow-300" />כדאי לשקול החודש</span>} className="mb-4">
+      <div className="space-y-2">{b.opportunities.map((o, i) => { const def = DIR_ACTIONS.find(x => x.id === o.act)!; return (
+        <div key={i} className="flex items-center justify-between gap-2 bg-white/5 rounded-lg p-2"><div className="text-sm min-w-0">{o.text}<div className="text-[11px] text-tx2">{def.label}</div></div><Btn size="sm" variant="primary" className="shrink-0 whitespace-nowrap" disabled={rem <= 0} onClick={() => doPick(def, o.target)}>בצע</Btn></div>) })}</div></Card>}
+    <Card title={`פעולות (${rem} נותרו)`} className="mb-4">
+      <div className="flex flex-wrap gap-1.5 mb-3">{CATS.map(c => <button key={c} onClick={() => setCat(cat === c ? null : c)} className={`px-3 py-1.5 rounded-full text-xs font-bold border min-h-[36px] ${cat === c ? 'border-accent bg-accent/15 text-accent' : 'border-line text-tx2'}`}>{CAT_LABEL[c]}</button>)}</div>
+      {cat ? <div className="grid gap-2 sm:grid-cols-2">{DIR_ACTIONS.filter(a => a.cat === cat).map(a => { const cst = costOf(a); const can = rem > 0 && n.capital >= cst; return (
+        <button key={a.id} disabled={!can} onClick={() => doPick(a)} className={`text-start p-3 rounded-xl border border-line min-h-[64px] ${can ? 'hover:border-accent' : 'opacity-50'}`}>
+          <div className="font-bold text-sm">{a.label}</div><div className="text-xs text-tx2 mt-0.5">{a.hint}</div>
+          <div className="text-[11px] mt-1 text-tx2">עלות: פעולה אחת{cst ? ` + ${cst} הון` : ''}{a.base !== undefined ? ` · סיכוי בסיס ${pct(a.base)}` : ' · ללא סיכון'}</div></button>) })}</div>
+        : <p className="text-sm text-tx2">בחרו קטגוריה כדי לראות את הפעולות הזמינות. כל פעולה עולה פעולה אחת מהתקציב החודשי, ולעיתים גם הון פוליטי.</p>}
+    </Card>
+    {d.done.length > 0 && <Card title="בוצע החודש" className="mb-4"><div className="space-y-1.5">{d.done.map((a, i) => <ActionLine key={i} a={a} />)}</div></Card>}
+    <Card className="mb-4" title={<span className="flex items-center gap-1.5"><CalendarDays size={16} />לוח זמנים</span>}>
+      <div className="text-sm text-tx2 flex flex-wrap gap-x-4 gap-y-1"><span>החודש הנוכחי: {formatDate(g.currentDate)}</span>{upcoming.map((u, i) => <span key={i}>{u}</span>)}<span>סיום החודש מקדם {DC.ticksPerMonth} שבועות</span></div>
+      <label className="flex items-center gap-2 text-xs text-tx2 mt-2"><input type="checkbox" checked={d.advanced} onChange={e => apply({ type: 'DIRECTOR_ADVANCED', on: e.target.checked })} />מצב מתקדם: הצגת בקרת זמן שבועית (עוקף את מגבלת החודש)</label>
+    </Card>
+    <div className="sticky bottom-[72px] lg:bottom-2 z-10 flex justify-center pb-1"><Btn variant="primary" className="shadow-lg min-h-[48px] px-6" onClick={() => (rem > 0 || pending ? setConfirmEnd(true) : apply({ type: 'DIRECTOR_END_MONTH' }, undefined))}>סיום חודש {d.month} והתקדמות <ArrowLeft size={16} /></Btn></div>
+
+    <Modal open={!!pick} onClose={() => setPick(null)} title={pick?.def.label ?? ''}>
+      {pick && ch && <div className="space-y-3">
+        <p className="text-sm text-tx2">{pick.def.hint}</p>
+        {pick.def.target !== 'none' && <div><label className="label" htmlFor="dt">יעד</label><select id="dt" className="input" value={pick.target} onChange={e => setPick({ ...pick, target: e.target.value })}>{targetsOf(g, pick.def).map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>}
+        <div className="text-sm"><b>עלות:</b> פעולה אחת{cost ? ` + ${cost} הון פוליטי` : ''} · <b>סיכוי הצלחה:</b> {ch.p === null ? 'ללא סיכון (השפעה הדרגתית)' : pct(ch.p)}</div>
+        {ch.factors.length > 0 && <details className="text-xs"><summary className="cursor-pointer text-accent font-bold">למה זה הסיכוי?</summary><ul className="mt-1 space-y-0.5">{ch.factors.map((f, i) => <li key={i} className="flex justify-between gap-2"><span>{f.label}</span><span className={`num font-bold ${f.d >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{f.d > 0 ? '+' : ''}{Math.round(f.d * 100)}%</span></li>)}</ul></details>}
+        {pick.def.nation && <p className="text-xs text-tx2">השפעה הדרגתית: תוצאות בחודשים הקרובים.</p>}
+        <div className="flex gap-2 justify-end"><Btn onClick={() => setPick(null)}>ביטול</Btn>
+          <Btn variant="primary" disabled={rem <= 0 || n.capital < cost || (pick.def.target !== 'none' && !pick.target)} onClick={() => { const p = pick; if (apply({ type: 'DIRECTOR_ACT', act: p.def.id, target: p.target })) setPick(null) }}>בצע</Btn></div>
+      </div>}
+    </Modal>
+    <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="לסיים את החודש?">
+      <div className="space-y-3 text-sm">
+        {rem > 0 && <p>נשארו לכם <b>{rem}</b> פעולות שלא ינוצלו. הן לא עוברות לחודש הבא.</p>}
+        {pending && <p className="text-orange-200">יש אירוע שממתין להחלטה. אם תתקדמו, הוא יישאר פתוח והמשבר ימשיך להחמיר.</p>}
+        <div className="flex gap-2 justify-end"><Btn onClick={() => setConfirmEnd(false)}>חזרה</Btn><Btn variant="primary" onClick={() => { setConfirmEnd(false); apply({ type: 'DIRECTOR_END_MONTH' }) }}>סיים חודש</Btn></div>
+      </div>
+    </Modal>
+  </>)
+}

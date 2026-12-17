@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Phase D-A — monthly director loop (done)
+**Built:** `src/engine/director.ts` (+`config/director.json`): opt-in monthly loop, 5-action budget, 15 catalog actions in 6 categories with explainable success chances and capital costs, state-derived briefing (6 national tiles, urgent matters, developments, "worth considering" suggestions from live state), month resolution diffed from snapshots (actions, indicator moves, who gained/lost, events, remembered relationship changes, what carries on). New page "החודש" (`src/pages/Director.tsx`) first in the nav; weekly controls behind "advanced mode". Actions: `DIRECTOR_START/ACT/END_MONTH/ADVANCED`; `NATION_ACT` costs an action while active; `advanceTurn` got `noEvent`.
+**Files:** engine/director.ts, engine/actions.ts, engine/turn.ts, types, config/director.json, pages/Director.tsx, App.tsx, components/nav.ts, tests/director.test.ts (11), scripts/directorA.cjs, docs/{BALANCE,DECISIONS,DIRECTOR_LOOP_AUDIT}.md.
+**Run:** `npm run dev`, open "החודש". **Tests:** tsc clean; vitest 193 pass; sim 30y seed 42: 0 violations; Playwright directorA (360/393) pass.
+**Known / not yet:** actors' own agendas and event chains (D-B/D-C), objectives & achievements (D-D), election cycle in the loop (D-E), director-action labelling (D-F), polish (D-G). Leak/pressure outcomes are simple; balance needs human playtests. Month-1 crisis is whatever the game's pending event is (a coalition event is generated only if none pending).
+**Next:** D-B after approval (61-D remains paused).
+
+
 ## Phase 61-C — Bills, public actions, judicial review (done)
 **Built**
 - **Bill wizard** ("כתיבת הצעת חוק", `src/engine/bills61.ts`, action `CAREER61_BILL`): topic → title (+ optional short content) → ideological position slider → estimated cost, with a live "סיכון עתירה לבג"ץ" preview and its factors. 1 action; MKs only. The bill uses the existing pipeline but waits for the player (`mode:'player'`): gather votes by meetings, then "העלה להצבעה" (1 action; committee → second/third reading or a plenum vote). Unhandled bills are withdrawn after 6 months.

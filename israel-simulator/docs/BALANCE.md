@@ -145,3 +145,17 @@ All values are GAME ASSUMPTIONS, not statistics.
 | `judicial.overrideKeyword / overrideDamp` | "התגברות" / 0.35 | A Basic Law text containing the keyword (an override clause) multiplies the strike probability by 0.35. Game assumption, not real law (verified: false) |
 | `judicial.rulingWeeks / strikeTrustHit` | 8 / 2 | Weeks from petition to ruling; reputation lost when the player's own bill is struck |
 | `public.post/interview/tour.*` | see file | Stat gains and seeded backfire/gaffe/mishap chances of the three public actions; `charismaWeight` scales the media trait |
+
+## Phase D-A — monthly director loop (`config/director.json`, all game-design assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| actionsPerMonth | 5 | monthly action budget (brief's suggested start) |
+| ticksPerMonth | 4 | weekly ticks per month; only the last may raise a decision event |
+| chance.min/max | 0.05/0.95 | clamp of any success chance |
+| chance.grievanceWeight | 0.012 | −chance per grievance point of the target leader (memory) |
+| chance.advisorWeight | 0.08 | + chance at advisor skill 100 (chief for influence/coalition, media for media) |
+| chance.repeatPenalty | 0.15 | per repeat of same action+target in a month |
+| chance.tensionWeight | 0.002 | −chance per point of coalition tension above 40 (tension-flagged actions) |
+| significant.* | 0.3 / 4 / 1 / 4 | thresholds for what the resolution report lists |
+| opportunity.* | 42 / 55 / 45 / 45 / 3 | thresholds that turn state into "worth considering" suggestions |
+Catalog: 15 actions in 6 categories; each effect list is in the JSON. Costs: 1 action + capital (0–3). Wrapper actions (`narrative`, `localFund`, `infra`, `cabinet`) reuse `nationAct` and its costs. Indicators that are *derived* each tick (coalition stability/tension) are never edited directly: actions change party satisfaction/loyalty/unity instead so effects persist.
