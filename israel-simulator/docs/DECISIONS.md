@@ -80,3 +80,7 @@ Keep the existing stack (React 19, TypeScript strict, Vite, Tailwind 4, Zustand,
 - The month's event is raised **after** the four weekly ticks (`advanceTurn(noEvent)`), in this order: a due consequence (chain) → possibly a quiet month → a template drawn with weights boosted by the live tensions. Every such event stores `why` (reasons) and follow-ups store `chain` (parent decision + because).
 - **Option count rule changed:** events now have 3–5 authored options plus the custom one (was exactly 3+1) so the brief's five-response coalition crisis fits. `validate.ts` and two tests were updated accordingly (last option must be `custom`).
 - Real-person rule: no new template involves criminal/sexual/racist/violent/health content; actors are named only through existing roster fields.
+
+## D14 — Objectives and achievements (Phase D-D)
+- Progress is computed live from state/counters (`progressOf`); completion and expiry are resolved once at month end (`objectivesTick`), the reward is paid once, and every result is listed in the month report. Failing an objective has no penalty besides losing the reward (no artificial difficulty).
+- "Kingmaker" is deliberately not among the ten achievements yet: it needs real government-formation outcomes, so it comes with D-E (elections). Achievement and objective text avoid any content about real people.

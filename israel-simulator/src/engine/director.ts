@@ -3,6 +3,8 @@ import { GameError } from '../types'
 import cfgRaw from '../../config/director.json'
 import { advanceTurn } from './turn'
 import { actorTick, refreshAgendas } from './actors'
+import { objectivesTick, refreshObjectives } from './objectives'
+import { bumpStat } from './dirstats'
 import { STATUS_LABEL, coalitionParties, coalitionSeats, majorityInfo, oppositionSeats } from './coalition'
 import { buildEvent, templateWeights } from './eventgen'
 import { takeDueChain } from './chains'
@@ -59,7 +61,7 @@ export function startDirector(s: GameState) {
     const rng = new Rng(s); const t = rng.weighted(templateWeights(s).filter(x => x.item.category === 'coalition'))
     if (t) { const ev = buildEvent(s, t, rng); s.events.push(ev); s.currentEventId = ev.id; s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: 'politics', severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' }) }
   }
-  refreshAgendas(s)
+  refreshAgendas(s); refreshObjectives(s)
   const first = s.events.find(e => e.id === s.currentEventId)
   if (first && !first.why) first.why = whyOf(s, TEMPLATE_BY_ID[first.templateId] ?? { id: first.templateId, category: first.category })
   s.director.snap = snapshotDirector(s)
@@ -128,8 +130,19 @@ export function directorAct(s: GameState, act: string, target?: string) {
     if (cost) { n.capital = round1(n.capital - cost); changes.push(`הון פוליטי −${cost}`) }
     rec = { act, label: def.label, cat: def.cat, target, targetLabel: tl, ok, chance: ch.p, text: (ok ? def.okText : def.failText) ?? '', month: d.month, changes }
   }
-  d.actionsLeft -= 1; d.done.push(rec)
+  d.actionsLeft -= 1; d.done.push(rec); recordStats(s, def, rec)
   logEvent(s, 'player', 'director', `${def.label}${tl ? ` – ${tl}` : ''}${rec.ok === null ? '' : rec.ok ? ' (הצליח)' : ' (נכשל)'}`)
+}
+
+function recordStats(s: GameState, def: DirActionDef, rec: DirDone) {
+  const win = rec.ok === true || rec.ok === null
+  if (def.id === 'localFund') bumpStat(s, 'localFunds')
+  if (!win) return
+  if (['meetLeader', 'mediate', 'coalitionDeal'].includes(def.id)) bumpStat(s, 'negotiationsWon')
+  if (def.id === 'coalitionDeal') bumpStat(s, 'dealsMade')
+  if (['convention', 'internalPeace'].includes(def.id)) bumpStat(s, 'partyWork')
+  if (def.cat === 'media') bumpStat(s, 'mediaWins')
+  if (def.id === 'legislate') bumpStat(s, 'legislateOk')
 }
 
 /** Any budgeted game action outside the catalog (e.g. the Nation page) also draws on the month's budget while the loop is active. */
@@ -238,7 +251,8 @@ export function endDirectorMonth(input: GameState): GameState {
   const d = s.director!
   const moves = s.phase === 'simulation' ? actorTick(s) : []
   const raised = s.phase === 'simulation' ? raiseMonthlyEvent(s, lines) : null
-  const report = buildReport(input, s, d, lines, stopped); report.moves = moves; report.quiet = raised?.quiet; report.event = raised?.event
+  const objectives = s.phase === 'simulation' ? objectivesTick(s) : undefined
+  const report = buildReport(input, s, d, lines, stopped); report.moves = moves; report.objectives = objectives; report.quiet = raised?.quiet; report.event = raised?.event
   d.reports.unshift(report); d.reports.length = Math.min(d.reports.length, DC.reportsKept)
   d.report = report; d.month += 1; d.actionsLeft = d.actionsMax; d.done = []
   refreshAgendas(s)

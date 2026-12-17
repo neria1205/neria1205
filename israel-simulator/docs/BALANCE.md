@@ -181,3 +181,13 @@ Goals: bargain, topple, consolidate, expand, survive, support, retaliate (each h
 | events.boost | coalition +0.2×/pt above 50; economy ×1.8 <40; security ×1.8 <40; society ×1.5 when support <42 | category weight multipliers on the template weights |
 | chains | 12 rules | decision (template + option number) → follow-up template after N months, with a stored reason; same follow-up never queued twice |
 New templates (data/eventsDirector.ts): coalition-crumbling (5 responses), leader-revenge, kingmaker-party, local-goes-national. Options may carry `partyFx` (satisfaction/loyalty/unity on the involved parties or the coalition).
+
+## Phase D-D — objectives and achievements (`config/objectives.json`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| slots | short 3 / medium 2 / long 2 | active objectives per tier |
+| rewardCapital | 1 / 2 / 3 | political capital on completion (once) |
+| cooldownMonths | 3 | an expired/completed short objective is not re-offered for 3 months; finished medium/long are never re-offered |
+| stableStabilityThreshold | 55 | stability that counts toward the "consecutive stable months" streak |
+| localHappyThreshold | 60 | municipal satisfaction counted as "happy" |
+Objectives (17 templates) are offered only when the live state shows the problem (`when`), carry the reason, a deadline, and recommended actions; relative ones (`+=`) measure change from the baseline at creation. Achievements (10) are computed from counters (`director.stats`: dealsMade, negotiationsWon, partyWork, mediaWins, legislateOk, localFunds, crisesResolved, noConfSurvived, monthsStable, longDone) and live state — never from opening screens or clicking.

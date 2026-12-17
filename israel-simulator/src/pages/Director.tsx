@@ -7,6 +7,7 @@ import { Report } from '../components/Report'
 import { buildBriefing, CAT_LABEL, CATS, chanceOf, costOf, DC, DIR_ACTIONS, targetsOf, type DirActionDef } from '../engine/director'
 import { ensureNation } from '../engine/nation'
 import { GOAL_LABEL } from '../engine/actors'
+import { ACHIEVEMENTS, TIER_LABEL, metricValue, progressOf } from '../engine/objectives'
 import { grievance } from '../engine/memory'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
@@ -21,6 +22,11 @@ function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) 
       {r.quiet && <div className="text-sm rounded-lg border border-emerald-400/40 bg-emerald-400/10 p-2 mb-2" data-testid="quiet-month"><b>חודש שקט.</b> לא נוצר משבר חדש וההון הפוליטי עלה. זה הזמן לחזק יחסים, לטפל בשותפים לפני שיתעוררו בעיות ולהכין מהלכים.</div>}
       {r.event && <div className="text-xs rounded-lg border border-line bg-white/5 p-2 mb-2"><b>{r.event.chained ? 'תוצאה מאוחרת: ' : 'אירוע חדש: '}</b>{r.event.title} · {r.event.why.join(' · ')}</div>}
       <p className="text-sm font-bold mb-2">{r.headline}{r.stopped && <span className="text-orange-300"> · {r.stopped}</span>}</p>
+      {r.objectives && (r.objectives.done.length + r.objectives.expired.length + r.objectives.achievements.length + r.objectives.created.length > 0) && <Sec t="יעדים והישגים">
+        <ul className="text-xs space-y-1">{r.objectives.achievements.map(a => <li key={a.id} className="text-emerald-200"><b>🏆 הישג חדש: {a.title}</b> · {a.desc}</li>)}
+          {r.objectives.done.map((o, i) => <li key={'d' + i} className="text-emerald-300">✓ יעד הושג: {o.title} (+{o.reward} הון פוליטי)</li>)}
+          {r.objectives.expired.map((o, i) => <li key={'e' + i} className="text-orange-300">✗ יעד פג: {o.title}</li>)}
+          {r.objectives.created.map((o, i) => <li key={'c' + i} className="text-tx2">+ יעד חדש ({TIER_LABEL[o.tier]}): {o.title}</li>)}</ul></Sec>}
       {r.actions.length > 0 && <Sec t="הפעולות שלכם">{r.actions.map((a, i) => <ActionLine key={i} a={a} />)}</Sec>}
       {r.indicators.length > 0 && <Sec t="מה זז במדינה">
         <div className="grid grid-cols-2 gap-1.5 text-xs">{r.indicators.map(x => <div key={x.key} className="flex justify-between gap-2 bg-white/5 rounded-lg px-2 py-1"><span>{x.label}</span><span className={`num font-bold ${x.after >= x.before ? 'text-emerald-300' : 'text-red-300'}`}>{Math.round(x.before)} → {Math.round(x.after)} ({sign(x.after - x.before)})</span></div>)}</div></Sec>}
@@ -44,6 +50,28 @@ function ActionLine({ a }: { a: DirDone }) {
       {a.changes.length > 0 && <div className="text-[11px] text-tx2 mt-0.5">{a.changes.join(' · ')}</div>}
     </div>
   )
+}
+
+function ObjectivesCard({ onHelp }: { onHelp: (act: string) => void }) {
+  const { game: g } = useGame(); const d = g.director!; const objs = d.objectives ?? []
+  const [open, setOpen] = useState(false)
+  const unlocked = Object.keys(d.achievements ?? {}).length
+  return (
+    <div data-testid="objectives"><Card title="יעדים והישגים" className="mb-4">
+      {objs.length === 0 && <p className="text-sm text-tx2">אין יעד פעיל כרגע: המצב יציב. יעדים חדשים נולדים כשמשהו משתנה.</p>}
+      <div className="space-y-2">{(['short', 'medium', 'long'] as const).flatMap(tier => objs.filter(o => o.tier === tier)).map(o => { const pr = progressOf(g, o); const left = o.deadlineMonth - d.month
+        return (
+          <div key={o.id} className="rounded-xl border border-line p-2.5" data-testid="objective">
+            <div className="flex flex-wrap items-center gap-1.5"><Badge tone={o.tier === 'short' ? 'warn' : o.tier === 'medium' ? 'info' : 'ok'}>{TIER_LABEL[o.tier]}</Badge><b className="text-sm">{o.title}</b></div>
+            <div className="text-xs text-tx2 mt-0.5">{o.why}</div>
+            <div className="h-1.5 rounded bg-white/10 mt-1.5" role="progressbar" aria-valuenow={Math.round(pr.frac * 100)} aria-valuemin={0} aria-valuemax={100}><div className="h-1.5 rounded bg-accent" style={{ width: `${Math.round(pr.frac * 100)}%` }} /></div>
+            <div className="text-[11px] text-tx2 mt-1 flex flex-wrap gap-x-3"><span>כעת {Math.round(pr.value * 10) / 10}{o.op === '+=' ? ` (מבוסס על ${Math.round(o.baseline * 10) / 10}, נדרש +${o.target})` : ` · יעד ${o.target}`}</span><span>{left > 0 ? `נותרו ${left} חודשים` : 'חודש אחרון'}</span></div>
+            {o.helpers.length > 0 && <div className="flex flex-wrap gap-1.5 mt-1.5">{o.helpers.map(h => { const def = DIR_ACTIONS.find(x => x.id === h); return def ? <button key={h} onClick={() => onHelp(h)} className="px-2 py-1 rounded-full border border-line text-[11px] min-h-[32px] hover:border-accent">{def.label}</button> : null })}</div>}
+          </div>) })}</div>
+      <button className="mt-3 text-sm font-bold text-accent min-h-[40px]" onClick={() => setOpen(!open)} aria-expanded={open}>הישגים ({unlocked}/{ACHIEVEMENTS.length}) {open ? '▲' : '▼'}</button>
+      {open && <ul className="mt-1 space-y-1.5" data-testid="achievements">{ACHIEVEMENTS.map(a => { const got = d.achievements?.[a.id]; const v = Math.min(a.target, metricValue(g, a.metric))
+        return <li key={a.id} className={`text-xs rounded-lg p-2 ${got ? 'bg-emerald-400/10 border border-emerald-400/40' : 'bg-white/5'}`}><b>{got ? '🏆 ' : '🔒 '}{a.title}</b> · {a.desc}{!got && <span className="text-tx2"> ({Math.round(v)}/{a.target})</span>}{got && <span className="text-emerald-200"> · חודש {got.month}</span>}</li> })}</ul>}
+    </Card></div>)
 }
 
 function ActorsCard() {
@@ -106,6 +134,7 @@ export default function Director() {
     {pending && <div className="mb-4"><EventPanel /></div>}
     {report && !pending && <Card title="תוצאות ההחלטה האחרונה" className="mb-4"><Report r={report} game={g} /></Card>}
     {b.developments.length > 0 && <Card title="מה קרה בעולם" className="mb-4"><ul className="text-sm space-y-1 list-disc ps-5">{b.developments.map((x, i) => <li key={i}>{x}</li>)}</ul></Card>}
+    <ObjectivesCard onHelp={h => { const def = DIR_ACTIONS.find(x => x.id === h); if (def && rem > 0) doPick(def) }} />
     {b.opportunities.length > 0 && <Card title={<span className="flex items-center gap-1.5"><Lightbulb size={16} className="text-yellow-300" />כדאי לשקול החודש</span>} className="mb-4">
       <div className="space-y-2">{b.opportunities.map((o, i) => { const def = DIR_ACTIONS.find(x => x.id === o.act)!; return (
         <div key={i} className="flex items-center justify-between gap-2 bg-white/5 rounded-lg p-2"><div className="text-sm min-w-0">{o.text}<div className="text-[11px] text-tx2">{def.label}</div></div><Btn size="sm" variant="primary" className="shrink-0 whitespace-nowrap" disabled={rem <= 0} onClick={() => doPick(def, o.target)}>בצע</Btn></div>) })}</div></Card>}

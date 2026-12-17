@@ -13,8 +13,10 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no horizontal overflow`)
     await p.screenshot({ path: `${OUT}/dirA-month1-${w}.png`, fullPage: true })
     ok(await p.getByTestId('event-why').count() === 1, `${w} crisis explains why it happened`)
+    ok(await p.getByTestId('objectives').count() === 1 && await p.getByTestId('objective').count() >= 1, `${w} objectives with progress`)
+    await p.getByRole('button', { name: /הישגים \(/ }).click(); ok(await p.getByTestId('achievements').locator('li').count() >= 10, `${w} achievements list with conditions`)
     // pick a category and an action
-        await p.getByRole('button', { name: 'השפעה על הציבור' }).click({ timeout: 4000 }); await p.getByRole('button', { name: /קמפיין לאומי/ }).click({ timeout: 4000 })
+        await p.getByRole('button', { name: 'השפעה על הציבור' }).click({ timeout: 4000 }); await p.locator('button.text-start', { hasText: 'קמפיין לאומי' }).first().click({ timeout: 4000 })
     ok(/סיכוי הצלחה/.test(await p.locator('body').innerText()), `${w} chance shown in modal`)
     await p.screenshot({ path: `${OUT}/dirA-modal-${w}.png` })
     await p.getByRole('button', { name: 'בצע', exact: true }).last().click(); await p.waitForTimeout(500)

@@ -11,6 +11,7 @@ import { Rng } from './rng'
 import { clamp, clone, round1, uid } from '../utils/misc'
 import { startCampaign } from './campaign'
 import { scheduleChain } from './chains'
+import { bumpStat } from './dirstats'
 import { intlReact, refreshProfile } from './context'
 
 export interface DecisionInput { optionId: string; customText?: string; extraInstructions?: string }
@@ -118,6 +119,7 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   const sev = SEVERITY_ORDER.indexOf(event.severity)
   const resolved = !event.persistent || rng.chance(clamp(option.resolveChance * (1 - sev * 0.07), 0.05, 0.95))
   event.status = resolved ? 'resolved' : 'ongoing'
+  if (resolved) bumpStat(s, 'crisesResolved')
   const longTerm: string[] = []
   if (!resolved) longTerm.push(`האירוע "${event.title}" נותר פתוח ויחזור להשפיע על התורות הבאים.`)
   event.history.push({ date: s.currentDate, text: `החלטה: ${option.title}. ${resolved ? 'האירוע נסגר.' : 'האירוע נמשך.'}` })
@@ -131,7 +133,7 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
     if (rng.chance(pFail)) {
       longTerm.push('הצעת האי-אמון עברה – הממשלה נפלה והכנסת פוזרה. נפתח קמפיין בחירות.')
       startCampaign(s, 'הצעת אי-אמון עברה בכנסת')
-    } else longTerm.push('הצעת האי-אמון נדחתה.')
+    } else { longTerm.push('הצעת האי-אמון נדחתה.'); bumpStat(s, 'noConfSurvived') }
   }
   capOngoing(s)
   for (const dep of departures) longTerm.push(dep)
