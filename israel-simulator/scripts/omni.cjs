@@ -8,7 +8,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   for (const vp of [{ width: 1360, height: 900 }, { width: 393, height: 873 }]) {
     const ctx = await browser.newContext({ viewport: vp, locale: 'he-IL' }); const page = await ctx.newPage(); const errors = []
     page.on('pageerror', e => errors.push(String(e)))
-    await page.goto(URL + '#/commands'); await page.waitForSelector('text=מרכז פיקוד כל-יכול')
+    await page.goto(URL + '#/commands'); await page.waitForSelector('text=פקודות במאי · מרכז פיקוד')
     const tag = `[${vp.width}] `
     const seatsOf = async name => page.evaluate(async n => { const r = await new Promise(res => { const q = indexedDB.databases ? indexedDB.databases() : Promise.resolve([]); q.then(res) }); return r.length }, name)
     void seatsOf

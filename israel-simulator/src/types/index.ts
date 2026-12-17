@@ -517,6 +517,8 @@ export interface DirectorReport {
   events: { title: string; severity: Severity; kind: 'new' | 'closed' | 'open' }[]
   relations: string[]; carry: string[]; world: string[]; stopped?: string; moves?: ActorMove[]
   quiet?: boolean; event?: { title: string; why: string[]; chained: boolean }; objectives?: ObjectiveReport
+  /** Phase D-F: editor (architect/command) operations made during the month, derived from the log */
+  directorOps?: DirectorOp[]
 }
 export interface DirectorState {
   month: number; actionsLeft: number; actionsMax: number; done: DirDone[]; snap: DirSnap
@@ -542,9 +544,10 @@ export interface DirElection {
   result?: { seats: Record<string, number>; partySeats: number; largestId: string; knesset: number }
 }
 export interface ElectionSummary { knesset: number; lines: string[]; goals: ElGoal[]; reward: number; pm: string; coalitionSeats: number }
+export interface DirectorOp { kind: 'override' | 'inject' | 'command'; text: string }
 export type ObjTier = 'short' | 'medium' | 'long'
 export interface Objective { id: string; tmpl: string; tier: ObjTier; title: string; why: string; metric: string; op: '>=' | '+='; target: number; baseline: number; startMonth: number; deadlineMonth: number; helpers: string[] }
-export interface ObjectiveReport { done: { title: string; tier: ObjTier; reward: number }[]; expired: { title: string; tier: ObjTier }[]; created: { title: string; tier: ObjTier }[]; achievements: { id: string; title: string; desc: string }[] }
+export interface ObjectiveReport { held?: string; done: { title: string; tier: ObjTier; reward: number }[]; expired: { title: string; tier: ObjTier }[]; created: { title: string; tier: ObjTier }[]; achievements: { id: string; title: string; desc: string }[] }
 export interface ChainItem { id: string; templateId: string; dueMonth: number; because: string; parentId: string; parentTitle: string }
 export type Goal = 'bargain' | 'topple' | 'consolidate' | 'expand' | 'survive' | 'support' | 'retaliate'
 export interface Agenda { personId: string; partyId: string; goal: Goal; reason: string; since: string; rivalId?: string; allyId?: string; lastMove?: { date: string; text: string; ok: boolean } ; moves: number }

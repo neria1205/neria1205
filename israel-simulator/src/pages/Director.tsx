@@ -9,6 +9,7 @@ import { ensureNation } from '../engine/nation'
 import { GOAL_LABEL } from '../engine/actors'
 import { ACHIEVEMENTS, TIER_LABEL, metricValue, progressOf } from '../engine/objectives'
 import { grievance } from '../engine/memory'
+import { directorOpsOf } from '../engine/dirstats'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
 import type { DirDone, DirectorReport } from '../types'
@@ -28,6 +29,8 @@ function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) 
           {r.objectives.done.map((o, i) => <li key={'d' + i} className="text-emerald-300">✓ יעד הושג: {o.title} (+{o.reward} הון פוליטי)</li>)}
           {r.objectives.expired.map((o, i) => <li key={'e' + i} className="text-orange-300">✗ יעד פג: {o.title}</li>)}
           {r.objectives.created.map((o, i) => <li key={'c' + i} className="text-tx2">+ יעד חדש ({TIER_LABEL[o.tier]}): {o.title}</li>)}</ul></Sec>}
+      {(r.directorOps?.length ?? 0) > 0 && <Sec t="פעולות במאי (מחוץ למשחק הרגיל)"><div data-testid="editor-ops" className="rounded-lg border border-fuchsia-400/40 bg-fuchsia-400/10 p-2"><ul className="text-xs space-y-0.5 list-disc ps-4">{r.directorOps!.map((o, i) => <li key={i}><Badge tone="mute">{o.kind === 'inject' ? 'הזרקה' : o.kind === 'command' ? 'פקודה' : 'עקיפה'}</Badge> {o.text}</li>)}</ul><p className="text-[11px] text-tx2 mt-1">פעולות כאלה אינן עולות פעולות או הון, ואינן נספרות להישגים. עקיפה ישירה מקפיאה את סגירת היעדים והישגים באותו חודש.</p></div></Sec>}
+      {r.objectives?.held && <p className="text-xs text-fuchsia-200 mt-2" data-testid="objectives-held">{r.objectives.held}</p>}
       {r.actions.length > 0 && <Sec t="הפעולות שלכם">{r.actions.map((a, i) => <ActionLine key={i} a={a} />)}</Sec>}
       {r.indicators.length > 0 && <Sec t="מה זז במדינה">
         <div className="grid grid-cols-2 gap-1.5 text-xs">{r.indicators.map(x => <div key={x.key} className="flex justify-between gap-2 bg-white/5 rounded-lg px-2 py-1"><span>{x.label}</span><span className={`num font-bold ${x.after >= x.before ? 'text-emerald-300' : 'text-red-300'}`}>{Math.round(x.before)} → {Math.round(x.after)} ({sign(x.after - x.before)})</span></div>)}</div></Sec>}
@@ -120,13 +123,14 @@ export default function Director() {
   const n = ensureNation(g); const pending = g.events.find(e => e.id === g.currentEventId)?.status === 'pending'
   const showRep = d.report && hideRep !== d.month
   const rem = d.actionsLeft
+  const edOps = directorOpsOf(g)
   const upcoming = [g.settings.electionDate ? `בחירות: ${formatDate(g.settings.electionDate)}` : null, !g.economy.budgetApproved ? 'תקציב ממתין לאישור' : null].filter(Boolean)
   const doPick = (def: DirActionDef, target?: string) => setPick({ def, target: target ?? (def.target === 'none' ? undefined : targetsOf(g, def)[0]?.id) })
   const ch = pick ? chanceOf(g, pick.def, pick.target) : null
   const cost = pick ? costOf(pick.def) : 0
   return (<>
     <PageTitle title={`חודש ${d.month}`} sub={`${formatDate(g.currentDate)} · כנסת ${g.currentKnesset}`}
-      right={<div className="flex items-center gap-2 text-sm"><Badge tone={rem > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{rem}/{d.actionsMax}</span></Badge><Badge tone={n.capital < DC.opportunity.lowCapital ? 'warn' : 'info'}>הון פוליטי: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge></div>} />
+      right={<div className="flex items-center gap-2 text-sm"><Badge tone={rem > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{rem}/{d.actionsMax}</span></Badge><Badge tone={n.capital < DC.opportunity.lowCapital ? 'warn' : 'info'}>הון פוליטי: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge>{edOps.length > 0 && <Badge tone="mute"><span data-testid="editor-badge">פעולות במאי: <span className="num">{edOps.length}</span></span></Badge>}</div>} />
     <LastElectionCard />
     {showRep && <ReportCard r={d.report!} onClose={() => setHideRep(d.month)} />}
     <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
@@ -155,7 +159,12 @@ export default function Director() {
       <div className="text-sm text-tx2 flex flex-wrap gap-x-4 gap-y-1"><span>החודש הנוכחי: {formatDate(g.currentDate)}</span>{upcoming.map((u, i) => <span key={i}>{u}</span>)}<span>סיום החודש מקדם {DC.ticksPerMonth} שבועות</span></div>
       <label className="flex items-center gap-2 text-xs text-tx2 mt-2"><input type="checkbox" checked={d.advanced} onChange={e => apply({ type: 'DIRECTOR_ADVANCED', on: e.target.checked })} />מצב מתקדם: הצגת בקרת זמן שבועית (עוקף את מגבלת החודש)</label>
     </Card>
+    <Card className="mb-4 border-fuchsia-400/30" title="כלי במאי (לא חלק מהמשחק הרגיל)">
+      <p className="text-xs text-tx2 leading-relaxed" data-testid="editor-note">הפעולות למעלה הן המשחק: הן עולות פעולות והון, תלויות בסיכוי ונספרות ליעדים ולהישגים. כלי הבמאי (ארכיטקט ופקודות) משנים את העולם ישירות או מזריקים אירועים, בלי עלות ובלי סיכון. הם מסומנים ביומן ובדוח החודשי, ועקיפה ישירה מקפיאה את סגירת היעדים והישגים באותו חודש.</p>
+      {edOps.length > 0 && <ul className="text-xs mt-2 space-y-0.5 list-disc ps-5">{edOps.slice(-4).map((o, i) => <li key={i}>{o.text}</li>)}</ul>}
+      <Btn size="sm" className="mt-2" onClick={() => go('architect')}>לכלי הבמאי</Btn></Card>
     <div className="sticky bottom-[72px] lg:bottom-2 z-10 flex justify-center pb-1"><Btn variant="primary" className="shadow-lg min-h-[48px] px-6" onClick={() => (rem > 0 || pending ? setConfirmEnd(true) : apply({ type: 'DIRECTOR_END_MONTH' }, undefined))}>סיום חודש {d.month} והתקדמות <ArrowLeft size={16} /></Btn></div>
+    <div className="h-20 lg:hidden" aria-hidden />
 
     <Modal open={!!pick} onClose={() => setPick(null)} title={pick?.def.label ?? ''}>
       {pick && ch && <div className="space-y-3">

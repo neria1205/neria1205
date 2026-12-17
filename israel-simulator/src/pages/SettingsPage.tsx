@@ -65,7 +65,7 @@ export default function SettingsPage() {
           <Field label="אחוז חסימה (%)"><input type="number" step="0.05" min={0} max={10} className="input" value={g.settings.threshold} onChange={e => set({ threshold: Math.max(0, Math.min(10, +e.target.value || 0)) })} /></Field>
           <Field label="זרע אקראי (קבוע לשחזור)"><input readOnly className="input num" value={g.seed} /></Field></div>
         <label className="flex gap-2 text-sm mt-3"><input type="checkbox" checked={g.settings.omnipotent} onChange={e => set({ omnipotent: e.target.checked })} />מצב כל-יכול (עקיפת כללים רגילים)</label>
-        <label className="flex gap-2 text-sm mt-1"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => set({ simulateOverrides: e.target.checked })} />דמה השלכות של פקודות כל-יכול</label>
+        <label className="flex gap-2 text-sm mt-1"><input type="checkbox" checked={g.settings.simulateOverrides} onChange={e => set({ simulateOverrides: e.target.checked })} />דמה השלכות של פעולות במאי</label>
       </Card>
       <AutoPauseCard />
       <NarrativeCard />

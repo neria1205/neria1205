@@ -1,0 +1,38 @@
+const { chromium } = require('playwright'); const U = 'http://127.0.0.1:4173/'; const OUT = process.env.OUT || 'test-results'
+let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++ }
+;(async () => {
+  const b = await chromium.launch()
+  for (const w of [360, 393]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
+    const T = async () => await p.locator('body').innerText()
+    await p.goto(U + '#/overview'); await p.waitForTimeout(800)
+    const quick = p.getByRole('button', { name: 'התחל עם הממשלה ה-38' }); if (await quick.count()) { await quick.click(); await p.waitForTimeout(600) }
+    await p.goto(U + '#/director'); await p.waitForTimeout(900)
+    ok(await p.getByTestId('editor-note').count() === 1 && /לא חלק מהמשחק הרגיל/.test(await T()), `${w} month page separates editor tools from play`)
+    ok(await p.getByTestId('editor-badge').count() === 0, `${w} no editor badge in a clean month`)
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no overflow (month)`)
+    await p.getByRole('button', { name: 'לכלי הבמאי' }).click(); await p.waitForTimeout(600)
+    ok(await p.getByTestId('director-explainer').count() === 1 && /פעולת במאי \(כאן\)/.test(await T()), `${w} explainer: game action vs editor action`)
+    await p.screenshot({ path: `${OUT}/dirF-architect-${w}.png`, fullPage: true })
+    await p.getByRole('button', { name: 'כניסה למצב ארכיטקט' }).click(); await p.waitForTimeout(400)
+    ok(/כלי במאי פעילים/.test(await T()), `${w} banner names editor tools`)
+    await p.getByRole('button', { name: 'מצב העולם' }).click()
+    await p.getByLabel('פעולה', { exact: true }).selectOption({ label: 'מדד לאומי' })
+    await p.getByLabel('מדד', { exact: true }).selectOption({ label: 'אמון ציבורי' }); await p.getByLabel('ערך 0–100').fill('80')
+    await p.getByRole('button', { name: 'בצע', exact: true }).click(); await p.waitForTimeout(400)
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w} no overflow (architect)`)
+    await p.getByRole('button', { name: 'צא והמשך סימולציה' }).click(); await p.waitForTimeout(500)
+    await p.goto(U + '#/director'); await p.waitForTimeout(800)
+    ok(await p.getByTestId('editor-badge').count() === 1, `${w} editor badge after an operation`)
+    await p.screenshot({ path: `${OUT}/dirF-month-${w}.png`, fullPage: true })
+    await p.getByRole('button', { name: /סיום חודש/ }).click(); const c = p.getByRole('button', { name: 'סיים חודש' }); if (await c.count()) await c.click(); await p.waitForTimeout(1500)
+    ok(await p.getByTestId('editor-ops').count() === 1 && /עקיפה/.test(await p.getByTestId('editor-ops').innerText()), `${w} report lists the editor operation`)
+    ok(await p.getByTestId('objectives-held').count() === 1, `${w} report says objectives were held`)
+    await p.screenshot({ path: `${OUT}/dirF-report-${w}.png`, fullPage: true })
+    await p.goto(U + '#/commands'); await p.waitForTimeout(600)
+    ok(await p.getByTestId('commands-note').count() === 1, `${w} commands page labelled as editor actions`)
+    ok(errs.length === 0, `${w} no page errors ${errs.join('|')}`)
+    await ctx.close()
+  }
+  await b.close(); process.exit(bad ? 1 : 0)
+})()

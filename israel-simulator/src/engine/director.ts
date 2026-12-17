@@ -4,7 +4,7 @@ import cfgRaw from '../../config/director.json'
 import { advanceTurn } from './turn'
 import { actorTick, refreshAgendas } from './actors'
 import { objectivesTick, refreshObjectives } from './objectives'
-import { bumpStat } from './dirstats'
+import { bumpStat, directorOpsOf } from './dirstats'
 import { STATUS_LABEL, coalitionParties, coalitionSeats, majorityInfo, oppositionSeats } from './coalition'
 import { buildEvent, templateWeights } from './eventgen'
 import { takeDueChain } from './chains'
@@ -234,7 +234,7 @@ function buildReport(before: GameState, s: GameState, d: DirectorState, lines: s
   const ok = d.done.filter(x => x.ok === true).length; const bad = d.done.filter(x => x.ok === false).length
   const headline = d.done.length ? `${d.done.length} פעולות: ${ok} הצליחו${bad ? `, ${bad} נכשלו` : ''}` : 'חודש בלי התערבות – העולם התקדם לבד'
   void before
-  return { month: d.month, from: snap.date, to: s.currentDate, headline, actions: [...d.done], indicators, benefited, harmed, events, relations: [...new Set(relations)].slice(0, 8), carry, world: lines.slice(0, 8), stopped }
+  return { month: d.month, from: snap.date, to: s.currentDate, headline, actions: [...d.done], indicators, benefited, harmed, events, relations: [...new Set(relations)].slice(0, 8), carry, world: lines.slice(0, 8), stopped, directorOps: directorOpsOf(s).slice(0, 12) }
 }
 
 /** Resolve the month: N weekly ticks (only the last may raise a new decision event), then diff the world against the month-start snapshot. */

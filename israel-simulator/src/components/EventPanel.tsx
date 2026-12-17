@@ -73,7 +73,7 @@ export function EventPanel() {
       <div className="mt-4 flex flex-wrap gap-2 items-center">
         {pending ? <Btn variant="primary" disabled={!sel || busy || game.settings.paused} onClick={decide}>אישור החלטה</Btn>
           : <Btn variant="primary" disabled={game.settings.paused} onClick={next}>המשך לתור הבא <ArrowLeft size={16} /></Btn>}
-        {game.settings.paused && <span className="text-xs text-orange-300">הסימולציה מושהית (בטלו בפקודות כל-יכול).</span>}
+        {game.settings.paused && <span className="text-xs text-orange-300">הסימולציה מושהית (בטלו בכלי הבמאי).</span>}
         <Btn variant="ghost" size="sm" onClick={() => setReport(null)} className={game.settings.paused ? 'hidden' : ''}>הסתר דוח</Btn>
       </div>
     </Card>

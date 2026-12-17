@@ -17,7 +17,7 @@ export const NAV: NavItem[] = [
   { id: 'nation', label: 'כלכלה וביטחון', icon: Globe2 },
   { id: 'media', label: 'מדיה', icon: Newspaper },
   { id: 'history', label: 'היסטוריה', icon: History },
-  { id: 'architect', label: 'ארכיטקט ופקודות', icon: Wrench },
+  { id: 'architect', label: 'כלי במאי (ארכיטקט ופקודות)', icon: Wrench },
   { id: 'settings', label: 'שמירות והגדרות', icon: Settings },
 ]
 export const ABOUT_ICON = Globe2

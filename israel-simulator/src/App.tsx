@@ -75,7 +75,7 @@ export default function App() {
               {saveStatus === 'unsaved' && <><span className="w-2 h-2 rounded-full bg-orange-400 !inline-block" aria-hidden /><span>שינויים ממתינים</span></>}
               {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
-            <Btn size="sm" aria-label="מצב ארכיטקט" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'ארכיטקט פעיל' : 'ארכיטקט'}</span></Btn>
+            <Btn size="sm" aria-label="כלי במאי (מצב ארכיטקט)" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'במאי פעיל' : 'כלי במאי'}</span></Btn>
             {game.phase === 'simulation' && !game.architect?.active && !c61 && !monthly && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
               if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
               act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
@@ -84,7 +84,7 @@ export default function App() {
           </div>
         </header>
         {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
-        {game.architect?.active && <div className="architect-banner" role="status">🛠 מצב ארכיטקט · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
+        {game.architect?.active && <div className="architect-banner" role="status">🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>

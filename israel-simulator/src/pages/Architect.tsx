@@ -100,6 +100,12 @@ function OpForm({ def, run }: { def: OpDef; run: (op: Record<string, unknown>, l
   )
 }
 
+export function DirectorExplainer() {
+  return <Card title="פעולות במאי ופעולות משחק" className="border-fuchsia-400/30" pad><div data-testid="director-explainer" className="grid sm:grid-cols-2 gap-3 text-xs">
+    <div className="rounded-lg bg-white/5 p-2"><b className="block mb-1">פעולת משחק (דף "החודש")</b><ul className="list-disc ps-4 space-y-0.5 text-tx2"><li>עולה פעולה מתוך 5 בחודש, ולעיתים הון פוליטי</li><li>יש סיכוי, והעולם מגיב לפי הסיבות</li><li>נספרת ליעדים ולהישגים</li></ul></div>
+    <div className="rounded-lg border border-fuchsia-400/40 bg-fuchsia-400/10 p-2"><b className="block mb-1">פעולת במאי (כאן)</b><ul className="list-disc ps-4 space-y-0.5 text-tx2"><li>ללא עלות וללא סיכון: עקיפה ישירה או הזרקה</li><li>מסומנת ביומן ובדוח החודשי כ"פעולת במאי"</li><li>לא נספרת להישגים. עקיפה ישירה מקפיאה את סגירת יעדים והישגים באותו חודש</li></ul></div></div></Card>
+}
+
 type Tab = 'direct' | 'inject' | 'auto' | 'free' | 'scen'
 export default function Architect() {
   const { game: g, architect, architectOp, enterArchitect, exitArchitect, undo, redo, toast, saveScenario, branchFrom, startFromScenario, saves } = useGame()
@@ -112,7 +118,8 @@ export default function Architect() {
   const a = g.architect
   if (!a?.active) return (
     <div className="space-y-3">
-      <PageTitle title="מצב ארכיטקט" sub="עריכה ישירה של העולם והזרקת אירועים, חוקים ודמויות" />
+      <PageTitle title="כלי במאי · ארכיטקט" sub="עריכה ישירה של העולם והזרקת אירועים, חוקים ודמויות" />
+      <DirectorExplainer />
       <Card><p className="text-sm text-tx2 mb-3">הכניסה משהה את הסימולציה. כל פעולה נרשמת ביומן כ"ארכיטקט", ואפשר לבטל ולחזור על פעולות בתוך ההפעלה.</p><Btn variant="primary" onClick={enterArchitect}>כניסה למצב ארכיטקט</Btn></Card>
     </div>
   )
@@ -127,7 +134,8 @@ export default function Architect() {
   const scenarios = saves.filter(s => s.kind === 'scenario')
   return (
     <div className="space-y-3">
-      <PageTitle title="מצב ארכיטקט" sub={`${a.ops} פעולות · ${a.overrides} עקיפות · הסימולציה מושהית`} />
+      <PageTitle title="כלי במאי · ארכיטקט" sub={`${a.ops} פעולות במאי · ${a.overrides} עקיפות · הסימולציה מושהית`} />
+      <DirectorExplainer />
       <Card pad>
         <div className="flex flex-wrap gap-2 items-center">
           <Btn size="sm" disabled={!architect.undo} onClick={undo}>↶ בטל ({architect.undo})</Btn>

@@ -2,7 +2,7 @@ import type { GameState, ObjTier, Objective, ObjectiveReport, Party } from '../t
 import cfgRaw from '../../config/objectives.json'
 import { coalitionParties, coalitionSeats } from './coalition'
 import { logEvent } from './log'
-import { bumpStat, statOf } from './dirstats'
+import { bumpStat, hasEditorOverride, statOf } from './dirstats'
 import { ncfg, ensureNation } from './nation'
 import { clamp, round1 } from '../utils/misc'
 
@@ -75,22 +75,25 @@ export function refreshObjectives(s: GameState, rep?: ObjectiveReport) {
 export function objectivesTick(s: GameState): ObjectiveReport {
   const d = s.director!; const rep: ObjectiveReport = { done: [], expired: [], created: [], achievements: [] }
   d.stats ??= {}; d.objectives ??= []; d.objDone ??= []
-  if (s.indicators.coalitionStability >= OC.stableStabilityThreshold) bumpStat(s, 'monthsStable'); else d.stats.monthsStable = 0
+  // Phase D-F: a month in which the editor rewrote the world directly closes nothing (progress is kept, nothing is paid or unlocked)
+  const held = hasEditorOverride(s)
+  if (held) rep.held = 'בחודש הזה בוצעה עקיפה ישירה של העולם (פעולת במאי), ולכן יעדים והישגים לא נסגרים החודש. ההתקדמות נשמרת.'
+  else if (s.indicators.coalitionStability >= OC.stableStabilityThreshold) bumpStat(s, 'monthsStable'); else d.stats.monthsStable = 0
   const keep: Objective[] = []
   for (const o of d.objectives) {
     const pr = progressOf(s, o)
-    if (pr.done) {
+    if (pr.done && !held) {
       const reward = OC.rewardCapital[o.tier]; const n = ensureNation(s); n.capital = Math.min(ncfg.organization.capitalMax, round1(n.capital + reward))
       d.objDone.push({ id: o.tmpl, title: o.title, tier: o.tier, month: d.month, status: 'done' }); if (o.tier === 'long') bumpStat(s, 'longDone')
       rep.done.push({ title: o.title, tier: o.tier, reward }); logEvent(s, 'system', 'objective', `יעד הושג: ${o.title}`)
-    } else if (d.month >= o.deadlineMonth) {
+    } else if (d.month >= o.deadlineMonth && !(held && pr.done)) {
       d.objDone.push({ id: o.tmpl, title: o.title, tier: o.tier, month: d.month, status: 'expired' }); rep.expired.push({ title: o.title, tier: o.tier }); logEvent(s, 'system', 'objective', `יעד פג: ${o.title}`)
-    } else keep.push(o)
+    } else { if (held && pr.done) o.deadlineMonth = d.month + 1; keep.push(o) } // a goal reached in a held month gets one more month to be closed cleanly
   }
   d.objectives = keep; d.objDone = d.objDone.slice(-60)
   d.achievements ??= {}
   for (const a of ACHIEVEMENTS) {
-    if (d.achievements[a.id]) continue
+    if (d.achievements[a.id] || held) continue
     if (metricValue(s, a.metric) >= a.target && (!a.also || metricValue(s, a.also.metric) >= a.also.target)) {
       d.achievements[a.id] = { month: d.month, date: s.currentDate }; rep.achievements.push({ id: a.id, title: a.title, desc: a.desc }); logEvent(s, 'system', 'achievement', `הישג: ${a.title}`)
     }

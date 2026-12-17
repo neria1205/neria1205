@@ -64,7 +64,8 @@ export default function Commands() {
   const diff = preview && !preview.error ? Object.keys({ ...preview.before, ...preview.after }).map(id => ({ id, a: preview.before[id] ?? 0, b: preview.after[id] ?? 0 })).filter(d => d.a !== d.b).sort((x, y) => y.b - x.b) : []
 
   return (<>
-    <PageTitle title="מרכז פיקוד כל-יכול" right={<span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/40">ארגז חול / שליטה מלאה</span>} sub="אתם האדריכלים של המציאות הפוליטית: כל פקודה מתבצעת כפי שהוגדרה, גם אם היא לא סבירה. המערכת מדמה את תגובת העולם, ולא מבטלת את הוראתכם." />
+    <PageTitle title="פקודות במאי · מרכז פיקוד" right={<span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/40">פעולות במאי</span>} sub="אתם האדריכלים של המציאות הפוליטית: כל פקודה מתבצעת כפי שהוגדרה, גם אם היא לא סבירה. המערכת מדמה את תגובת העולם, ולא מבטלת את הוראתכם." />
+    <p className="text-xs rounded-lg border border-fuchsia-400/40 bg-fuchsia-400/10 p-2 mb-3" data-testid="commands-note">כל הפקודות כאן הן <b>פעולות במאי</b>: מיידיות, ללא עלות פעולה או הון, מסומנות ביומן ובדוח החודשי, ואינן נספרות ליעדים ולהישגים. עקיפה ישירה מקפיאה את סגירת היעדים והישגים באותו חודש.</p>
     <Card title="פקודה בעברית חופשית" className="mb-4">
       <div className="grid gap-2 min-w-0">
         <textarea aria-label="פקודה בעברית" className="input" rows={3} placeholder="לדוגמה: תן ליש עתיד 25 מנדטים ותחשב מחדש את חלוקת המנדטים" value={text} onChange={e => { setText(e.target.value); setAsk(null) }} />

@@ -80,6 +80,7 @@ export function ElectionMilestone() {
         {e.courted.length > 0 && <div>אותות שנשלחו: {e.courted.map(id => g.parties.find(p => p.id === id)?.shortName).join(', ')}</div>}{e.vetoes.length > 0 && <div className="text-orange-200">נפסלו כשותפות: {e.vetoes.map(id => g.parties.find(p => p.id === id)?.shortName).join(', ')}</div>}</div></Card>}
       {disclaimer}
       <div className="sticky bottom-[72px] lg:bottom-2 z-10 flex justify-center pb-1"><Btn variant="primary" className="shadow-lg min-h-[48px] px-6" onClick={() => (e.actionsLeft > 0 ? setConfirmEnd(true) : apply({ type: 'DIRECTOR_ELECTION', op: 'month' }))}>{e.month >= e.months ? 'סיום הקמפיין ויום הבחירות' : `סיום חודש ${e.month} והתקדמות`} <ArrowLeft size={16} /></Btn></div>
+      <div className="h-20 lg:hidden" aria-hidden />
       <Modal open={!!pick} onClose={() => setPick(null)} title={def?.label ?? ''}>{def && ch && <div className="space-y-3">
         <p className="text-sm text-tx2">{def.hint}</p>
         {def.target !== 'none' && <div><label className="label" htmlFor="elt">{def.target === 'focus' ? 'סוגיה' : 'מפלגה'}</label><select id="elt" className="input" value={pick!.target} onChange={ev => setPick({ ...pick!, target: ev.target.value })}>{tg.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>}

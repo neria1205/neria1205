@@ -19,7 +19,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     await p.locator('button[aria-label="מסך הבית"]').click().catch(() => {}); await p.waitForTimeout(600)
     ok(/קריירה: שלב/.test(await p.locator('body').innerText()), `${w} home save card shows the career stage`)
     await p.goto(U + '#/overview'); await p.waitForTimeout(600); await p.getByRole('button', { name: /עוד/ }).click(); await p.waitForTimeout(300)
-    ok(!(await p.getByRole('button', { name: /פקודות כל-יכול/ }).count()), `${w} Command Center hidden during a career`)
+    ok(!(await p.getByRole('button', { name: /פקודות במאי|פקודות כל-יכול/ }).count()), `${w} Command Center hidden during a career`)
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${w} no overflow`); ok(errs.length === 0, `${w} no errors ${errs.slice(0, 1)}`)
     await ctx.close()
   }

@@ -15,7 +15,7 @@ const PAGES: Record<string, React.LazyExoticComponent<ComponentType>> = {
 export const HUBS: Record<string, { label: string; tabs: { id: string; label: string }[] }> = {
   knesset: { label: 'כנסת', tabs: [{ id: 'knesset', label: 'כנסת' }, { id: 'coalition', label: 'קואליציה' }, { id: 'opposition', label: 'אופוזיציה' }] },
   nation: { label: 'מערכות לאומיות', tabs: [{ id: 'nation', label: 'מערכות' }, { id: 'economy', label: 'כלכלה' }, { id: 'security', label: 'מצב ביטחוני' }] },
-  architect: { label: 'ארכיטקט ופקודות', tabs: [{ id: 'architect', label: 'ארכיטקט' }, { id: 'commands', label: 'פקודות כל-יכול' }] },
+  architect: { label: 'כלי במאי', tabs: [{ id: 'architect', label: 'ארכיטקט' }, { id: 'commands', label: 'פקודות במאי' }] },
   politics: { label: 'פוליטיקה ועלילות', tabs: [{ id: 'politics', label: 'פוליטיקה' }, { id: 'storylines', label: 'עלילות' }] },
 }
 /** route id → hub id */
