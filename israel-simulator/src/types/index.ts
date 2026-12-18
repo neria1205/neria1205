@@ -379,6 +379,8 @@ export interface GameState {
   career?: CareerState
   /** Phase 61-A: monthly career loop wrapped around `career` (absent in Architect / free play) */
   career61?: Career61State
+  /** AI conversations + character memory (AI-A/B). Optional: old saves have none. Never changes game mechanics. */
+  ai?: AiData
   /** Phase D-A: the monthly director loop (opt-in; absent in old saves and in careers) */
   director?: DirectorState
   /** national systems (Phase 5): security, foreign, electorate, media, local government, advisors, organization */
@@ -559,3 +561,10 @@ export interface ChainItem { id: string; templateId: string; dueMonth: number; b
 export type Goal = 'bargain' | 'topple' | 'consolidate' | 'expand' | 'survive' | 'support' | 'retaliate'
 export interface Agenda { personId: string; partyId: string; goal: Goal; reason: string; since: string; rivalId?: string; allyId?: string; lastMove?: { date: string; text: string; ok: boolean } ; moves: number }
 export interface ActorMove { personId: string; partyId: string; goal: Goal; ok: boolean; text: string }
+
+// ── AI political characters (AI-A/B) ──
+export type AiMemoryKind = 'personal' | 'political' | 'relationship' | 'strategic'
+export interface AiMemory { id: string; kind: AiMemoryKind; text: string; importance: 1 | 2 | 3 | 4 | 5; confidence: number; date: string; promiseId?: string }
+export interface AiTurn { role: 'player' | 'char'; text: string; date: string; source?: 'llm' | 'template' }
+export interface AiConversation { charId: string; turns: AiTurn[]; summary: string; lastDate: string; count: number }
+export interface AiData { v: 1; convos: Record<string, AiConversation>; memories: Record<string, AiMemory[]> }

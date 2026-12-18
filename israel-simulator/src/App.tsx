@@ -27,6 +27,7 @@ const pages: Record<string, React.ComponentType> = {
   month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
   people: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="people" /> }))),
   news: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="news" /> }))),
+  chat: lazy(() => import('./pages/Chat')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const

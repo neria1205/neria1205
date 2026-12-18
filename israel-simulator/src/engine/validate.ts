@@ -10,6 +10,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 
 /** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  11: s => {
+    // v11 → v12: optional AI conversation/memory data (AI-A/B). A malformed value is dropped – it must never block loading a save.
+    const a = s.ai as Record<string, unknown> | undefined
+    if (a !== undefined && (typeof a !== 'object' || a === null || typeof a.convos !== 'object' || typeof a.memories !== 'object')) delete s.ai
+    return s
+  },
   1: s => {
     // v1 → v2: economy gained budgetOverdueMonths, campaign gained proposal/reason
     const eco = s.economy as Record<string, unknown>

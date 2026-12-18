@@ -18,6 +18,8 @@ import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard } from './Career61End'
+import { openChat } from '../ai/selection'
+import { go } from '../utils/useRoute'
 
 export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) {
   const { game: g, apply } = useGame()
@@ -113,7 +115,7 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
     </div>)
 
   if (tab === 'people') return (
-    <div className="grid gap-3"><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`} />
+    <div className="grid gap-3"><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => go('chat')}>שיחות</Btn>} />
       <div className="flex gap-1.5 flex-wrap" role="group" aria-label="סינון">
         {([['all', 'כולם'], ['with', 'איתי'], ['mine', 'המפלגה שלי']] as const).map(([id, l]) => <Btn key={id} size="sm" variant={filter === id ? 'primary' : 'default'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{l}</Btn>)}
       </div>
@@ -123,6 +125,7 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
             <div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{m.fullName}</div><div className="text-[11px] text-tx2 truncate">{party?.hebrewName ?? '—'}</div><Bar value={t} label={`אמון ${m.fullName}`} showNum={false} semantic /></div>
             <Badge tone={t >= C61.withYouThreshold ? 'ok' : 'mute'}>{t >= C61.withYouThreshold ? 'איתך' : `אמון ${t}`}</Badge>
             <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { setMeetWith(m); setShowRes(false) }} aria-label={`פגישה עם ${m.fullName}`}>פגישה</Btn>
+            <Btn size="sm" className="min-h-[44px]" onClick={() => openChat(m.id)} aria-label={`שיחה עם ${m.fullName}`}>שיחה</Btn>
           </li>))}
       </ul>{modals}</div>)
 

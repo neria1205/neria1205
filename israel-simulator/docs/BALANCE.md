@@ -230,3 +230,6 @@ All values are fictional game tuning, not real-world data.
 | weekly.openingWeights | backbench 6 / founder 2 / activist 2 | the ISO week's seeded RNG picks the opening by these weights; background uniformly; party by seed |
 | weekly.score | stage ×1, with-you ×1, trust ×0.5, bill ×5 | score = peak-stage points (ending.stagePoints) + MKs with you (0-61) + public trust/2 + 5 per passed bill |
 | weekly.historyKept | 20 | personal runs kept on this device (localStorage); there is no global leaderboard |
+
+## Phase AI-A+B — conversation memory (`config/aichat.json`; no gameplay effect)
+Caps only: turnsKept 16 / turnsFolded 8, summaryMax 480, memoriesPerCharacter 40, memoriesPerTurn 3, retrieve 6, keepImportance 4, dedupeSimilarity 0.7, promiseMonths 6, maxCharacters 80. Memory score = importance×2 + recency(365d)×1.5 + keyword overlap + promise bonus. Assumptions (verified:false); chat does not change trust or any mechanic.

@@ -92,3 +92,6 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Weekly challenge | אתגר השבוע |
 | What do you say? | מה אתם אומרים? |
 | With friends | עם חברים |
+| AI Simulation – Fictional Conversation | שיחה מדומה ובדיונית |
+| Conversations / Memory | שיחות / זיכרון |
+| Forget / Delete conversation | שכח / מחיקת השיחה והזיכרון |

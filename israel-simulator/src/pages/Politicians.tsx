@@ -1,3 +1,4 @@
+import { openChat } from '../ai/selection'
 import { useState } from 'react'
 import { Crown, Plus } from 'lucide-react'
 import { go } from '../utils/useRoute'
@@ -31,7 +32,7 @@ export default function Politicians() {
           return <li key={x.id}><button onClick={() => setSel(x.id)} className={`w-full text-start px-3 py-2 text-sm flex items-center justify-between gap-2 border-t border-line ${x.id === p?.id ? 'bg-accent/10' : 'hover:bg-white/5'}`} style={{ borderInlineStart: `4px solid ${pa?.color ?? 'transparent'}` }}>
             <span className="truncate">{x.name}</span><span className="text-[11px] text-tx2 shrink-0">{x.position}</span></button></li> })}</ul></Card>
       <div className="lg:col-span-2 space-y-4">
-        {p ? <Card title={p.name} actions={<Btn size="sm" variant="primary" onClick={makePM} disabled={g.government.primeMinisterId === p.id}><Crown size={13} />מינוי לראשות הממשלה</Btn>}>
+        {p ? <Card title={p.name} actions={<><Btn size="sm" onClick={() => openChat(p.id)}>פתח בשיחה</Btn><Btn size="sm" variant="primary" onClick={makePM} disabled={g.government.primeMinisterId === p.id}><Crown size={13} />מינוי לראשות הממשלה</Btn></>}>
           <div className="flex flex-wrap gap-2 items-center mb-3"><PartyChip party={party} />{p.source === 'fictional' && <Badge tone="warn">דמות פיקטיבית</Badge>}{p.source === 'assumption' && <Badge tone="warn" title="לא אומת מול מקור חיצוני">הנחת משחק</Badge>}{p.source === 'player' && <Badge tone="info">נוצר ע"י שחקן</Badge>}
             {roles.map(r => <Badge key={r} tone="ok">{r}</Badge>)}{!holdsAnyPost(g, p.id) && <Badge tone="mute">ללא תפקיד ממשלתי</Badge>}</div>
           <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">

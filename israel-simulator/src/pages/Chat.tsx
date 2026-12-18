@@ -1,0 +1,82 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useGame } from '../store/gameStore'
+import { Badge, Btn, Card, Empty, PageTitle, Bar } from '../components/ui'
+import { characterCard, talkable } from '../ai/character'
+import { converse } from '../ai/converse'
+import { openChat, useChatSel } from '../ai/selection'
+import { loadNarrativeSettings } from '../narrative/store'
+import { AI } from '../engine/aichat'
+import { DISCLAIMER } from '../utils/disclaimer'
+import type { AiMemory } from '../types'
+
+const KIND: Record<AiMemory['kind'], string> = { personal: 'אישי', political: 'פוליטי', relationship: 'יחסים', strategic: 'אסטרטגי' }
+
+function Picker() {
+  const { game: g } = useGame()
+  const [q, setQ] = useState('')
+  const convos = Object.values(g.ai?.convos ?? {}).sort((a, b) => b.lastDate.localeCompare(a.lastDate))
+  const all = useMemo(() => talkable(g), [g.members, g.politicians]) // eslint-disable-line react-hooks/exhaustive-deps
+  const found = q.trim() ? all.filter(x => x.name.includes(q.trim())).slice(0, 30) : []
+  const nameOf = (id: string) => all.find(x => x.id === id)?.name ?? id
+  return (
+    <div className="grid gap-3" data-testid="chat-picker"><PageTitle title="שיחות" sub="שיחה חופשית עם דמות פוליטית בדיונית" />
+      <Card title="שיחות קודמות">
+        {convos.length === 0 && <Empty>עדיין לא שוחחתם עם אף אחד. חפשו דמות או לחצו "שיחה" ברשימת האנשים.</Empty>}
+        <ul className="grid gap-1.5">{convos.map(c => <li key={c.charId}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(c.charId)}><span className="font-semibold text-sm">{nameOf(c.charId)}</span><span className="text-[11px] text-tx2"> · {c.count} חילופים · {c.lastDate}</span></button></li>)}</ul>
+      </Card>
+      <Card title="שיחה חדשה">
+        <input className="input w-full min-h-[44px]" placeholder="חפשו שם" aria-label="חיפוש דמות" value={q} onChange={e => setQ(e.target.value)} />
+        <ul className="grid gap-1.5 mt-2">{found.map(x => <li key={x.id}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(x.id)}>{x.name} <span className="text-[11px] text-tx2">· {x.party}</span></button></li>)}</ul>
+      </Card>
+    </div>)
+}
+
+function Thread({ id }: { id: string }) {
+  const { game: g, apply } = useGame(); const sel = useChatSel
+  const card = characterCard(g, id); const convo = g.ai?.convos[id]; const mems = g.ai?.memories[id] ?? []
+  const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [showMem, setShowMem] = useState(false); const [llm, setLlm] = useState(false)
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => { void loadNarrativeSettings().then(s => setLlm(s.enabled && !!s.apiKey)) }, [])
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [convo?.turns.length, busy])
+  if (!card) return <Card><Empty>הדמות אינה קיימת במשחק הזה.</Empty><Btn onClick={() => sel.getState().set(null)}>חזרה</Btn></Card>
+  async function send() {
+    if (busy || !text.trim()) return
+    setBusy(true); setErr('')
+    const out = await converse(g, id, text)
+    if (!out.ok) { setErr(out.reason); setBusy(false); return }
+    const done = apply({ type: 'AI_CHAT', op: 'turn', charId: id, player: out.player, reply: out.reply, source: out.source, memories: out.memories, promise: out.promise })
+    if (done) setText('')
+    setBusy(false)
+  }
+  return (
+    <div className="grid gap-2" data-testid="chat-thread">
+      <PageTitle title={card.name} sub={`${card.role} · ${card.party}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => sel.getState().set(null)}>כל השיחות</Btn>} />
+      <div className="flex flex-wrap gap-1.5 items-center"><Badge tone="warn">{AI.texts.badge}</Badge><Badge tone={llm ? 'ok' : 'mute'}>{llm ? 'מודל AI פעיל' : 'מצב מקוון כבוי · תשובות תבנית'}</Badge>
+        <Btn size="sm" className="min-h-[44px]" aria-pressed={showMem} onClick={() => setShowMem(v => !v)}>זיכרון ({mems.length})</Btn></div>
+      <p className="text-[11px] text-tx2" data-testid="chat-disclaimer">{AI.texts.disclaimer}{card.real ? ` ${DISCLAIMER}` : ''}</p>
+      <Bar value={card.trust} label={`אמון ${card.name}`} />
+      {showMem && <Card title="מה הדמות זוכרת" ><div data-testid="memory-panel">
+        {convo?.summary && <p className="text-xs text-tx2 mb-2">תקציר: {convo.summary}</p>}
+        {mems.length === 0 && <Empty>אין זיכרונות עדיין.</Empty>}
+        <ul className="grid gap-1.5">{[...mems].sort((a, b) => b.importance - a.importance).map(m => <li key={m.id} className="flex items-start gap-2 text-sm"><Badge tone={m.promiseId ? 'warn' : 'mute'}>{m.promiseId ? 'הבטחה' : KIND[m.kind]}</Badge><span className="flex-1">{m.text} <span className="text-[11px] text-tx2">· {m.date} · חשיבות {m.importance}</span></span>
+          <Btn size="sm" className="min-h-[44px]" aria-label="שכח" onClick={() => apply({ type: 'AI_CHAT', op: 'forget', charId: id, memId: m.id })}>שכח</Btn></li>)}</ul>
+        {(mems.length > 0 || convo) && <Btn size="sm" variant="danger" className="mt-2 min-h-[44px]" onClick={() => { apply({ type: 'AI_CHAT', op: 'clear', charId: id }) }}>מחיקת השיחה והזיכרון</Btn>}
+      </div></Card>}
+      <div className="grid gap-1.5 min-h-[30vh]" role="log" aria-live="polite" data-testid="chat-log">
+        {(convo?.turns ?? []).length === 0 && <Empty>התחילו שיחה. מה אומרים ל{card.name}?</Empty>}
+        {(convo?.turns ?? []).map((t, i) => (
+          <div key={i} className={`max-w-[88%] rounded-xl px-3 py-2 text-sm ${t.role === 'player' ? 'bg-accent/15 me-auto' : 'bg-bg2 border border-line ms-auto'}`} data-role={t.role}>{t.text}</div>))}
+        {busy && <div className="text-xs text-tx2">הדמות חושבת…</div>}
+        <div ref={end} />
+      </div>
+      <div className="h-40 lg:hidden" aria-hidden />
+      <form className="fixed inset-x-0 bottom-[3.6rem] z-20 px-3 lg:sticky lg:inset-x-auto lg:bottom-0 lg:px-0 bg-bg border-t border-line lg:border-0 pt-1 pb-2 grid gap-1" onSubmit={e => { e.preventDefault(); void send() }}>
+        {err && <div className="text-xs text-warn" role="alert">{err}</div>}
+        <div className="flex gap-2"><textarea className="input flex-1 min-h-[48px] max-h-32" rows={2} maxLength={200} dir="auto" placeholder={`מה אומרים ל${card.name}?`} aria-label="הודעה" value={text} onChange={e => setText(e.target.value)} />
+          <Btn type="submit" variant="primary" className="min-h-[48px] px-4" disabled={busy || !text.trim()}>שלח</Btn></div>
+        <div className="text-[11px] text-tx2">הדמות אינה מבצעת פעולות. הבטחה שתכתבו ("אני מבטיח…") נרשמת בספר ההבטחות שלכם.</div>
+      </form>
+    </div>)
+}
+
+export default function Chat() { const id = useChatSel(s => s.id); return id ? <Thread id={id} /> : <Picker /> }

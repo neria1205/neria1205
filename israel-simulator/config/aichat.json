@@ -1,0 +1,20 @@
+{
+  "turnsKept": 16,
+  "turnsFolded": 8,
+  "summaryMax": 480,
+  "turnTextMax": 600,
+  "memoriesPerCharacter": 40,
+  "memoryTextMax": 160,
+  "memoriesPerTurn": 3,
+  "retrieve": 6,
+  "keepImportance": 4,
+  "dedupeSimilarity": 0.7,
+  "recentTurnsInContext": 6,
+  "maxCharacters": 80,
+  "promiseMonths": 6,
+  "scoring": { "importance": 2, "recencyDays": 365, "recencyWeight": 1.5, "keywordWeight": 3 },
+  "texts": {
+    "badge": "AI Simulation – Fictional Conversation",
+    "disclaimer": "שיחה מדומה ובדיונית. הדמות מדברת בשם הסימולציה ואינה מייצגת את האדם האמיתי."
+  }
+}

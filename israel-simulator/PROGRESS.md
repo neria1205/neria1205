@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Phase AI-A+B — AI political characters: conversation + memory (done; AI-C proposals and AI-D polish NOT built)
+**Built:** free chat with any Knesset member / politician (page `chat`, entry points "שיחה" in the people list, "פתח בשיחה" in Politicians, "שיחות" picker). Character adapter over the existing Politician/KnessetMember (voice, red lines, trust, traits), context builder with a hard budget, direct BYOK call (player key in Settings only, never in saves/exports) with Zod-validated reply, one retry, then deterministic template fallback; guards reused (injection, 200-char, real-person safety on input, reply and memories). Memory per character (`GameState.ai`, schema 12 + migration, optional): importance/confidence/date/dedupe/eviction (promises and importance>=4 are protected), relevance retrieval, old turns folded into a summary, caps in `config/aichat.json`, memory panel with "forget"/"delete conversation". A promise the PLAYER writes becomes a real career pledge (existing engine settles it). Model output never changes state; a promise can't come from the model.
+**Files:** engine/aichat.ts, engine/actions.ts (AI_CHAT), engine/{init,validate}.ts, ai/{character,context,converse,llm,template,selection}.ts, pages/Chat.tsx, prompts/chat.md, config/aichat.json, tests/aichat.test.ts (16), scripts/aichat.cjs.
+**Tests:** tsc clean; vitest all pass; sim 0 violations; Playwright aichat.cjs at 360/393 PASS.
+**Known / not yet:** real model call only tested with a fake fetch; no streaming; no proxy (BYOK only); AI-C (pending proposals with confirmation) and AI-D not built; conversation text lives in the save (size capped).
+
 ## Post-61-E — LLM safety hardening (from the external spec review)
 **Built:** prompt-injection guard and 200-char cap on the typed meeting line, context budget, deterministic voice/red-lines per character, wider real-person blocklist, stale-answer guard, privacy note, 7 golden tests. See DECISIONS D20 for what was deliberately not applied (free chat, pending proposals, proxy).
 **Tests:** tsc clean; vitest 264 pass; sim 0 violations.

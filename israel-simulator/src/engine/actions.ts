@@ -13,6 +13,8 @@ import { settleMine } from './pledges'
 import { career61Act, endMonth, startCareer61 } from './career61'
 import { architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
+import { clearConversation, forgetMemory, recordTurn } from './aichat'
+import { isSafe } from './safety'
 import { clone } from '../utils/misc'
 
 /** Every state change made through the new pipeline is a serializable, Zod-validated Action. */
@@ -31,6 +33,8 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
+  z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
+    memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().max(300), importance: z.number().min(1).max(5), confidence: z.number().min(0).max(1).optional() })).max(6).optional(), promise: z.string().max(160).optional(), memId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
   z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
@@ -63,6 +67,17 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_START': startCareer61(w, a); break
     case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
     case 'CAREER61_END_MONTH': w = endMonth(w); break
+    case 'AI_CHAT': {
+      if (a.op === 'clear') clearConversation(w, a.charId)
+      else if (a.op === 'forget') forgetMemory(w, a.charId, a.memId ?? '')
+      else {
+        if (!a.player || !a.reply) throw new GameError('שיחה ריקה', 'bad_input')
+        const all = [a.player, a.reply, ...(a.memories ?? []).map(m => m.text), a.promise ?? ''].join('\n')
+        if (!isSafe(all, w)) throw new GameError('התוכן נחסם: הוא אינו עומד בכללי הבטיחות על אנשים אמיתיים.', 'unsafe')
+        recordTurn(w, { charId: a.charId, player: a.player, reply: a.reply, source: a.source ?? 'template', memories: a.memories ?? [], promise: a.promise })
+      }
+      break
+    }
     case 'CAREER61_MEET': meet(w, a); break
     case 'CAREER61_BILL': writeBill(w, a); break
     case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
