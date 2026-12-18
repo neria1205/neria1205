@@ -134,3 +134,6 @@ Party office and government levers are gated by the player's real role (party le
 
 ## D27 — "בחוץ": fictional outside bodies
 The outside world is a fixed set of fictional bodies (config/outside.json) so no real organisation is portrayed. It is a player-side relationship layer (like meetings): it never changes the simulated world directly, only the career's own stats and funds.
+
+## D28 — Lobbies are deterministic groups
+Lobby membership comes from a per-MK hash, not the world RNG, so opening the page or projecting a vote never changes the simulation seed. Effects reach the world only through the player's own bills and meetings.

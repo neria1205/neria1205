@@ -1,0 +1,15 @@
+{
+  "_note": "Phase 63-B: cross-party lobbies (שדולות). Names are fictional topics; numbers are tuning assumptions (verified:false).",
+  "verified": false,
+  "initialSize": 12, "maxJoined": 2, "recruitNeed": 45, "recruitFailChance": 0.5, "recruitTrust": 3,
+  "flipShare": 0.65, "meetBonus": 12, "monthlyTrust": 0.5, "againstLineTrust": -2,
+  "lobbies": [
+    { "id": "l-periphery", "name": "שדולת הפריפריה", "icon": "🏘️", "topic": "society", "blurb": "תשתיות, תחבורה וביטחון לישובים רחוקים מהמרכז." },
+    { "id": "l-prices", "name": "שדולת יוקר המחיה", "icon": "🛒", "topic": "economy", "blurb": "מחירים, תחרות ועמלות." },
+    { "id": "l-housing", "name": "שדולת הדיור לצעירים", "icon": "🏠", "topic": "economy", "blurb": "דירות לצעירים, שכר דירה והיתרי בנייה." },
+    { "id": "l-reserve", "name": "שדולת המילואים והביטחון", "icon": "🛡️", "topic": "security", "blurb": "הטבות ללוחמי מילואים ומשפחותיהם." },
+    { "id": "l-rights", "name": "שדולת שלטון החוק", "icon": "⚖️", "topic": "judiciary", "blurb": "עצמאות מערכת המשפט ושקיפות." },
+    { "id": "l-heritage", "name": "שדולת המסורת והקהילה", "icon": "🕯️", "topic": "religion", "blurb": "מעמד המסורת והקהילות הדתיות בחיי היומיום." },
+    { "id": "l-elderly", "name": "שדולת הוותיקים והנגישות", "icon": "🤲", "topic": "society", "blurb": "פנסיות, קצבאות ונגישות." }
+  ]
+}

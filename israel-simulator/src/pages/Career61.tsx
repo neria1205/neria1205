@@ -1,3 +1,4 @@
+import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
 import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
 import { narrate, type Narrated } from '../narrative'
@@ -22,7 +23,7 @@ import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -194,6 +195,29 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           </Card>) })}
     </div>
   )
+  const [lobbyPick, setLobbyPick] = useState<Record<string, string>>({})
+  const isMkNow = g.members.some(m => m.id === c.personId && m.status === 'active')
+  const LOBBY = (
+    <div className="grid gap-2" data-testid="lobby-list">
+      <p className="text-xs text-tx2">שדולה היא קבוצת חברי כנסת מכמה מפלגות סביב נושא. חברי שדולה שהצטרפת אליה נוטים לתמוך בהצעה שלך באותו נושא, גם נגד קו הסיעה. אפשר להיות בעד {LOB.maxJoined} שדולות.</p>
+      {!isMkNow && <p className="text-xs text-warn">רק חבר/ת כנסת מכהן/ת מצטרף/ת לשדולה.</p>}
+      {LOB.lobbies.map(l => { const joined = isJoined(g, l.id); const mem = lobbyMembers(g, l.id); const parties = new Set(mem.map(id => g.members.find(m => m.id === id)?.currentPartyId)).size
+        const pool = g.members.filter(m => m.status === 'active' && m.id !== c.personId && !mem.includes(m.id)).slice(0, 400)
+        return (
+          <Card key={l.id} title={`${l.icon} ${l.name}`} actions={joined ? <Badge tone="ok">חברים</Badge> : undefined}>
+            <div data-testid={`lob-${l.id}`} className="grid gap-2">
+              <p className="text-xs text-tx2">{l.blurb}</p>
+              <div className="text-xs">{mem.length} חברי כנסת · {parties} מפלגות</div>
+              {joined ? (<>
+                <label className="grid gap-1 text-xs text-tx2">גיוס חבר/ת כנסת<select aria-label={`גיוס ל${l.name}`} className="input" value={lobbyPick[l.id] ?? ''} onChange={e => setLobbyPick({ ...lobbyPick, [l.id]: e.target.value })}><option value="">בחרו…</option>{pool.map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</select></label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !lobbyPick[l.id]} onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'recruit', memberId: lobbyPick[l.id] })}>גיוס (פעולה)</Btn>
+                  <Btn className="min-h-[48px]" onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'leave' })}>עזיבה</Btn>
+                </div></>) : <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !isMkNow} onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'join' })}>הצטרפות (פעולה)</Btn>}
+            </div>
+          </Card>) })}
+    </div>
+  )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const used = k.actionsMax - k.actionsLeft
   const meetDone = Object.values(k.meets).some(n => n > 0)
@@ -207,6 +231,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
   if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
   if (view === 'ach') return sub('הישגים והבטחות', <><TracksCard />{PLEDGES}</>)
@@ -228,6 +253,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, הצבעות ועדות" to="knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
+        <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
         <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
         <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, קמפיין" to="parties" />
         <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />

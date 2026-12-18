@@ -1,3 +1,4 @@
+import { lobbyMeetBonus } from './lobby'
 import type { GameState, Intent61, MeetingResult } from '../types'
 import { GameError } from '../types'
 import { C61, publicTrust, trustOf } from './career61'
@@ -54,6 +55,7 @@ export function meet(s: GameState, a: { targetId: string; intent: Intent61; bill
     { label: 'זיכרון מהאינטראקציות הקודמות', value: pol ? grievance(pol, c.personId) * W.memory : 0 },
     { label: 'אמון הציבור בך', value: (publicTrust(s) - 50) * W.publicTrust },
     { label: 'השפעתך', value: c.influence * W.influence },
+    { label: 'שדולה משותפת', value: lobbyMeetBonus(s, m.id, bill?.topic) },
     { label: 'עייפות מפגישות חוזרות החודש', value: count * W.fatigue },
   ]
   if (a.intent === 'pressure') factors.push({ label: 'מינוף', value: (c.reputation + c.influence) * (I.leverage ?? 0) })

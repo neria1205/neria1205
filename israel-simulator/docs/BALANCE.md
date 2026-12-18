@@ -245,3 +245,6 @@ Leader power = 0.4 influence + 0.4 unity + 0.2 reputation. Needs: roles 35, ideo
 
 ## Phase 63-A — outside bodies (`config/outside.json`, verified:false)
 startRel 30, meetGain 9 (scaled 0.6–1.4 by fit), askNeed 45, askRelCost 14, cooldown 2 months, decay 1.5/month (floor 20), backfire 18% × (1.4 − fit). Support payouts per kind in `gain`.
+
+## Phase 63-B — lobbies (`config/lobbies.json`, verified:false)
+initialSize 12, maxJoined 2, recruitNeed 45 (else 50% fail), flipShare 0.65, meetBonus 12, monthlyTrust 0.5.

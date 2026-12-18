@@ -445,6 +445,7 @@ export interface Career61State {
   /** number of Architect (director-mode) operations applied during this career: > 0 means the run is not a clean one */
   directed?: number
   /** Phase 63-A: relations with fictional outside bodies (optional; absent in older saves) */
+  lobby?: { joined: string[]; members: Record<string, string[]> }
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }
 }
 export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number }

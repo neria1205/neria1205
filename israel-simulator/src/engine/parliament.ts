@@ -17,6 +17,7 @@ import { remember, traitsOf, grievance } from './memory'
  */
 export const TOPIC_LABEL: Record<BillTopic, string> = { economy: 'כלכלה', security: 'ביטחון', religion: 'דת ומדינה', judiciary: 'משפט וממשל', society: 'חברה ורווחה' }
 export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה טרומית', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
+import { applyLobbyToTally } from './lobby'
 import cfg61 from '../../config/career61.json'
 const COALITION_BLOCK = (cfg61 as { bill: { coalitionBlock: number } }).bill.coalitionBlock
 const E = (key: Effect['key'], delta: number, reason: string): Effect => ({ key, delta, reason })
@@ -120,6 +121,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
   }
   if (s.career61) { // Phase 61-B/C: promises to the player (seeded = the real vote; a forecast assumes they keep their word) and the player's own declared vote
     applyPledgesToTally(s, bill.id, members, byParty, !!rng)
+    applyLobbyToTally(s, bill, members, byParty)
     applyPlayerVote(s, bill.id, members, byParty)
     f = byParty.reduce((n, x) => n + x.for, 0); a = byParty.reduce((n, x) => n + x.against, 0); ab = byParty.reduce((n, x) => n + x.abstain, 0)
   }

@@ -52,3 +52,10 @@ Build **vertical slices**. After every phase, the game must be playable end-to-e
 - Mobile layouts for every section, Playwright screenshots, performance, accessibility, animations.
 - Balance pass using `docs/BALANCE.md` and many seeded sims.
 - **Done when:** everything in the spec has a working interaction and all checks pass.
+
+## Phases 63-A … 63-E — "more of the 61-style loop" (own design, inspired by the user's screenshots)
+- **63-A (done):** "בחוץ" — fictional outside bodies (meet, request support).
+- **63-B (done):** cross-party lobbies (שדולות): join up to 2, recruit MKs, lobby members back the player's bill on the topic, meeting bonus.
+- **63-C:** tour with a chosen target group (support per group) + a fictional social feed ("בשבילך" / "שלי").
+- **63-D:** decision events with a free-text answer or a ready-made response (local template reading; LLM only if the user's key exists).
+- **63-E:** primaries method (leader picks / selection committee), buying "star" candidates for the list, merging with small parties.
