@@ -151,7 +151,7 @@ export default function Commands() {
         <Sel label="סיעת יעד" ph="סיעת יעד…" value={v('kt')} onChange={set('kt')}><PartyOpts list={allParties} /></Sel>
         <Btn disabled={!v('km') || !v('kt') || v('kt') === v('kf')} onClick={() => ex(s => { moveMember(s, v('km'), v('kt')); return 'חבר הכנסת הועבר.' })}>העבר</Btn></Box>
       <Box title="כלים מתקדמים" hint="מפת הכנסת, מורדים, סיעות פנימיות, ועדות והצבעות אי-אמון נמצאים במסכי הכנסת, המפלגות והקואליציה.">
-        <Btn onClick={() => go('knesset')}>הכנסת (120 חברים)</Btn><Btn onClick={() => go('parties')}>חדר מלחמה / ניהול מפלגות</Btn><Btn onClick={() => go('coalition')}>קואליציה, מורדים והצבעת אי-אמון</Btn></Box>
+        <Btn onClick={() => go('knesset')}>הכנסת (120 חברים)</Btn><Btn onClick={() => go('parties')}>לשכת המפלגה / ניהול מפלגות</Btn><Btn onClick={() => go('coalition')}>קואליציה, מורדים והצבעת אי-אמון</Btn></Box>
     </div>}
 
     {cat === 'society' && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">

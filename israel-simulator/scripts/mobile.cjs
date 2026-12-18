@@ -23,7 +23,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     }
     {
       await page.evaluate(() => { location.hash = '#/parties' }); await page.waitForTimeout(300)
-      await page.getByRole('button', { name: /חדר מלחמה/ }).click(); await page.waitForTimeout(300)
+      await page.getByRole('button', { name: /לשכת המפלגה/ }).click(); await page.waitForTimeout(300)
       for (const tab of ['הנהגה', 'חברים', 'אגפים', 'אסטרטגיה', 'פוליטיקה פנימית']) {
         await page.getByRole('tab', { name: tab }).click(); await page.waitForTimeout(150)
         const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

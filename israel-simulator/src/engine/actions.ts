@@ -1,6 +1,7 @@
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
-import { nationAct } from './nation'
+import { nationAct, NATION_ACTIONS } from './nation'
+import { assertGovern } from './access'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
@@ -116,7 +117,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       else finalize(w, !!a.minority)
       break
     }
-    case 'NATION_ACT': chargeDirectorAction(w); nationAct(w, a.act, a.target); break
+    case 'NATION_ACT': { const grp = NATION_ACTIONS.find(d => d.id === a.act)?.group; if (grp) assertGovern(w, grp); chargeDirectorAction(w); nationAct(w, a.act, a.target); break }
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   if (w.director || w.career61) syncElection(w)

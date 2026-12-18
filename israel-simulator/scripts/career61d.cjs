@@ -5,7 +5,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
   const b = await chromium.launch()
   for (const w of [360, 393]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
-    await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]'); await p.getByLabel('אישור תנאים').check()
+    await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]');
     await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     await p.getByTestId('grp-ach').click(); await p.getByTestId('tracks-card').waitFor({ timeout: 5000 }).catch(() => {})

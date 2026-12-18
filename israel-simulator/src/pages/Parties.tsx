@@ -1,3 +1,4 @@
+import { ACC, partyAccess } from '../engine/access'
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -22,18 +23,20 @@ export default function Parties() {
   const p = g.parties.find(x => x.id === sel) ?? g.parties[0]
   if (!p) return null
   const leader = g.politicians.find(x => x.id === p.leaderId)
+  const acc = partyAccess(g, p.id)
   const rel = g.parties.filter(o => o.id !== p.id).map(o => ({ o, d: Math.round(AXES.reduce((t, k) => t + Math.abs(o.positions[k] - p.positions[k]), 0) / 4) })).sort((a, b) => a.d - b.d)
   const hist = [...p.history].sort((a, b) => a.knesset - b.knesset).map(h => ({ name: `כנסת ${h.knesset}`, seats: h.seats }))
   return (<>
-    <PageTitle title="מפלגות • חדר מלחמה" sub="ניהול פוליטי, משמעת סיעתית וסיכוני עריקה" />
+    <PageTitle title="מפלגות • לשכת המפלגה" sub="ניהול פוליטי, משמעת סיעתית וסיכוני עריקה" />
     <div className="grid lg:grid-cols-4 gap-4">
       <div className="min-w-0 flex lg:block gap-1.5 overflow-x-auto lg:overflow-x-visible lg:space-y-1.5 lg:max-h-[75vh] lg:overflow-y-auto pb-1 [&>button]:shrink-0 max-lg:[&>button]:w-auto" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (
         <button key={x.id} role="option" aria-selected={x.id === p.id} onClick={() => setSel(x.id)} className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full border text-sm text-start ${x.id === p.id ? 'border-amber-400 bg-slate-800 shadow-[0_0_10px_rgba(245,158,11,.25)]' : 'border-line bg-slate-900/70 hover:border-slate-500'}`}><PartyChip party={x} /><span className="num text-tx2 font-bold">{x.seats}</span></button>))}</div>
       <div className="lg:col-span-3 space-y-4 min-w-0">
-        <Btn onClick={() => setRoom(!room)} aria-expanded={room}>{room ? 'חזרה לפרופיל' : '⚔ חדר מלחמה, פיצול ואיחוד'}</Btn>
-        {room && <WarRoom partyId={p.id} onSplit={() => setDlg('split')} onMerge={() => setDlg('merge')} onDissolve={() => setDlg('dissolve')} />}
+        <Btn onClick={() => setRoom(!room)} aria-expanded={room} disabled={!acc.open} title={acc.open ? undefined : ACC.texts.partyLocked}>{room ? 'חזרה לפרופיל' : (acc.open ? '🏛 לשכת המפלגה, פיצול ואיחוד' : '🔒 לשכת המפלגה')}</Btn>
+        {!acc.open && <p className="text-xs text-tx2" data-testid="office-locked">{ACC.texts.partyLocked}</p>}
+        {room && acc.open && <WarRoom partyId={p.id} onSplit={() => setDlg('split')} onMerge={() => setDlg('merge')} onDissolve={() => setDlg('dissolve')} />}
         {!room && <>
-        <Card title={p.hebrewName} actions={<div className="flex gap-2"><Btn size="sm" onClick={() => setEdit(true)}><Pencil size={13} />עריכה</Btn><Btn size="sm" variant="danger" onClick={() => setDel(true)} aria-label="הסרת מפלגה"><Trash2 size={13} /></Btn></div>}>
+        <Card title={p.hebrewName} actions={<div className="flex gap-2"><Btn size="sm" onClick={() => setEdit(true)} disabled={!acc.can.ideology} title={acc.can.ideology ? undefined : 'עריכת עמדות דורשת כוח יו"ר או מצב ארכיטקט'}><Pencil size={13} />עריכה</Btn><Btn size="sm" variant="danger" onClick={() => setDel(true)} disabled={!acc.can.structure} aria-label="הסרת מפלגה"><Trash2 size={13} /></Btn></div>}>
           <div className="flex items-start gap-4 flex-wrap">
             <div className="w-14 h-14 rounded-xl grid place-items-center text-xl font-black shrink-0 shadow-lg" style={{ background: p.color, color: '#fff' }} aria-label="סמל המפלגה (מציין מיקום, לא לוגו רשמי)">{p.shortName.slice(0, 2)}</div>
             <div className="text-sm space-y-1 min-w-[200px]"><div className="ltr text-tx2" dir="ltr">{p.name}</div><div>מנהיג/ה: <b>{leader?.name ?? '—'}</b></div><div>אידיאולוגיה: {p.ideology}</div>

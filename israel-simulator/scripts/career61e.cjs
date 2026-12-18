@@ -6,8 +6,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
   for (const w of [360, 393]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
     await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]')
-    ok(await p.getByTestId('weekly-open').isDisabled(), `${w} weekly locked until terms accepted`)
-    await p.getByLabel('אישור תנאים').check(); await p.getByTestId('weekly-open').click()
+    await p.getByTestId('weekly-open').click()
     ok(await p.getByTestId('weekly-modal').count() === 1, `${w} weekly modal`)
     ok(/W\d\d/.test(await p.getByTestId('weekly-modal').innerText()) || /W\d\d/.test(await p.locator('[role=dialog]').innerText()), `${w} shows the ISO week`)
     ok(/12 חודשים/.test(await p.getByTestId('weekly-modal').innerText()), `${w} shows length`)
@@ -25,7 +24,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     ok(/^\d+$/.test((await p.getByTestId('weekly-score').innerText()).trim()), `${w} score shown`)
     await p.screenshot({ path: `${OUT}/61e-ending-${w}.png`, fullPage: true })
     ok(await p.evaluate(() => JSON.parse(localStorage.getItem('israel-sim-weekly-history') || '[]').length === 1), `${w} personal history recorded`)
-    await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]'); await p.getByLabel('אישור תנאים').check(); await p.getByTestId('weekly-open').click()
+    await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]'); await p.getByTestId('weekly-open').click()
     ok(/השיא האישי השבוע[\s\S]*\d+/.test(await p.getByTestId('weekly-modal').innerText()), `${w} history shown on reopening`)
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${w} no horizontal overflow`)
     ok(errs.length === 0, `${w} no page errors ${errs.slice(0, 2)}`)

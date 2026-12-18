@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Phase 62-C — access rules (done)
+**Built:** (1) "חדר מלחמה" renamed "לשכת המפלגה". In a career it opens only when the player leads that party (or in Architect mode); abilities scale with leader power = 0.4·influence + 0.4·party unity + 0.2·reputation: leadership/factions need 35, ideology/strategy 55, split/merge/dissolve/delete 75. Locked parts show the reason and the player's power. (2) The confirmation checkbox on Home is gone; the satire disclaimer is plain text. (3) Economy/security/foreign nation actions work only for a minister/PM of the career person, or in Architect mode; the engine refuses `NATION_ACT` otherwise (NOT_MINISTER) and the UI shows a lock note. Outside a career nothing is locked.
+**Files:** config/access.json, src/engine/access.ts, actions.ts, WarRoom.tsx, Parties.tsx, NationActions.tsx, Home.tsx, scripts/phase62c.cjs, tests in tests/phase62a.test.ts.
+**Tests:** tsc clean; vitest 310 pass; sim 0 violations; Playwright phase62c (new) + phase62a/b, career61d/e, phase61a, home, aichat*, architect PASS.
+**Known / not yet:** thresholds are tuning assumptions (verified:false); bots that act in a career without a ministry now skip locked actions.
+
 ## Phase 62-B — Architect studio inside the career (done)
 **Built:** a "🎬 סטודיו במאי" row on the career hub (not available in the weekly challenge) enters Architect mode; the Architect page shows a simple studio when a career exists: tabs כלכלה / ביטחון / יחסי חוץ / פוליטיקה / אירועים / חדשות with sliders ("החל" per change), event injection (kind, intensity, duration), news headline injection, undo/redo, a big "חזרה למצב שחקן" (leaves Architect, resumes the simulation, returns to the career hub) and a link to the full advanced editor. New engine ops (same ARCHITECT_OP pipeline, Zod-validated, logged as architect): `setSecurity`, `setForeign`, `injectNews` (headline goes through the real-person safety filter). Any architect op inside a career increments `career61.directed`: the hub shows "קריירה מבוימת", the ending shows how many interventions, and a directed run is not recorded in the weekly history; entering Architect is refused in the weekly challenge.
 **Tests:** tsc clean; vitest all pass (+4 in phase62a.test.ts); sim 0 violations; Playwright phase62b (new) + phase62a + career61d/e + phase61a + aichat* at 360/393 PASS.

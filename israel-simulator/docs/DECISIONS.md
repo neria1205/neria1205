@@ -128,3 +128,6 @@ The month page is a hub of three tasks and six topic rows (own design, same info
 
 ## D25 — Architect as a studio inside the career, and the "directed" mark
 The Architect stays one engine pipeline (ARCHITECT_OP). Inside a career it gets a topic-based studio UI. Because it can rewrite the world, a career that used it is marked (`directed`) and is excluded from the weekly challenge (which also refuses entry), so clean and directed runs are never mixed. News injection is filtered like all text about real people.
+
+## D26 — Access by role
+Party office and government levers are gated by the player's real role (party leader; minister/PM) rather than by confirmation dialogs. Architect mode and non-career games stay fully open. Enforced in the engine (`assertGovern`), not only the UI. The home confirmation checkbox was removed by user request; the disclaimer remains visible text.

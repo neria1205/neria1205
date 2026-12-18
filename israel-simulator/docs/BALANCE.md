@@ -239,3 +239,6 @@ maxPendingTotal 3, maxPerMonthPerChar 2, keep 30; the alliance offer needs the e
 
 ## Phase 62-A — regions (`config/regions.json`, verified:false)
 sigma 16, religiousWeight 0.35; area leans north 58, haifa 42, center 50, telaviv 28, judea 78, south 64. Display only: no gameplay effect.
+
+## Phase 62-C — access (`config/access.json`, verified:false)
+Leader power = 0.4 influence + 0.4 unity + 0.2 reputation. Needs: roles 35, ideology 55, structure 75.

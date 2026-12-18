@@ -32,7 +32,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
-  const [cOpen, setCOpen] = useState(false); const [terms, setTerms] = useState(false)
+  const [cOpen, setCOpen] = useState(false)
   const [cf, setCf] = useState<{ name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId: string }>({ name: '', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: '' })
   const [wOpen, setWOpen] = useState(false); const startWeekly = useGame(s => s.startWeekly)
   const week = isoWeek(new Date()); const wsu = weeklySetup(week); const wHist = wOpen ? loadWeekly() : []
@@ -54,13 +54,12 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
         <section className="card p-4 border-amber-400/60 grid gap-3 relative overflow-hidden" aria-label="התחלת קריירה"><div aria-hidden className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-amber-400 via-sky-400 to-blue-600" />
           <Hemi61 />
           <p className="text-center text-sm text-tx2">אספו 61 ח"כים. בנו קריירה פוליטית חודש אחרי חודש.</p>
-          <button className="btn btn-primary w-full min-h-[60px] text-xl font-black" data-testid="start-career" disabled={!terms} onClick={() => setCOpen(true)}><Play size={22} />להתחיל קריירה</button>
-          <label className="flex gap-2 text-xs text-tx2 items-start"><input type="checkbox" aria-label="אישור תנאים" checked={terms} onChange={e => setTerms(e.target.checked)} className="mt-0.5" />אני מבין/ה שהמשחק סאטירי ובדיוני, ושכל מה שהדמויות עושות ואומרות בו אינו מייצג את האנשים האמיתיים.</label>
+          <button className="btn btn-primary w-full min-h-[60px] text-xl font-black" data-testid="start-career" onClick={() => setCOpen(true)}><Play size={22} />להתחיל קריירה</button>
           <p className="text-[11px] text-tx2 text-center" data-testid="disclaimer-top">{DISCLAIMER}</p>
           <div className="grid grid-cols-2 gap-2">
             <Btn variant="primary" onClick={onEnter}>{g.career61 && g.career ? `המשך קריירה · ${g.career.name}` : 'המשך משחק'}</Btn>
             <Btn onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}>קריירות שמורות</Btn>
-            <Btn disabled={!terms} onClick={() => setWOpen(true)} data-testid="weekly-open">אתגר השבוע</Btn>
+            <Btn onClick={() => setWOpen(true)} data-testid="weekly-open">אתגר השבוע</Btn>
             <Btn disabled title="דורש שרת. ממתין להחלטה נפרדת">עם חברים · בקרוב</Btn>
             <Btn className="col-span-2" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>ארכיטקט / ארגז חול</Btn>
           </div>

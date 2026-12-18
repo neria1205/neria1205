@@ -1,0 +1,12 @@
+{
+  "_note": "Who may use the party office and the government levers inside a career (phase 62-C). Game assumptions, see docs/BALANCE.md.",
+  "party": {
+    "power": { "influence": 0.4, "unity": 0.4, "reputation": 0.2 },
+    "need": { "roles": 35, "ideology": 55, "structure": 75 }
+  },
+  "governGroups": ["economy", "security", "foreign"],
+  "texts": {
+    "partyLocked": "לשכת המפלגה פתוחה רק ליו\"ר המפלגה (או במצב ארכיטקט).",
+    "governLocked": "פעולות ביטחון, כלכלה וחוץ פתוחות רק לשר או לראש ממשלה (או במצב ארכיטקט)."
+  }
+}

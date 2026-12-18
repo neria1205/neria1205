@@ -1,3 +1,4 @@
+import { governAccess, isGovernGroup } from '../engine/access'
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Bar, Btn } from './ui'
@@ -10,11 +11,13 @@ export function CapitalBadge() {
 }
 export function ActionList({ group }: { group: NationActionDef['group'] }) {
   const { game: g, apply } = useGame()
+  const lock = isGovernGroup(group) ? governAccess(g) : { ok: true, reason: '' }
   const n = nationOf(g)
   const [pick, setPick] = useState<Record<string, string>>({})
   const opts = (d: NationActionDef): { id: string; label: string }[] => d.target === 'actor' ? FOREIGN_ACTORS.map(a => ({ id: a.id, label: a.name }))
     : d.target === 'locality' ? LOCALITIES.map(l => ({ id: l.id, label: l.name })) : d.target === 'party' ? g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').map(p => ({ id: p.id, label: p.shortName }))
     : d.target === 'front' ? Object.keys(n.security.fronts).map(f => ({ id: f, label: FRONT_LABEL[f] })) : d.target === 'building' ? Object.entries(BUILDINGS).map(([id, label]) => ({ id, label })) : []
+  if (!lock.ok) return <p className="text-sm text-tx2 border border-line rounded-lg p-3" data-testid="govern-locked">🔒 {lock.reason}</p>
   return (
     <div className="space-y-2">
       {NATION_ACTIONS.filter(a => a.group === group).map(d => {
