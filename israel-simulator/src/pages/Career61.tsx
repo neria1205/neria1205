@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { narrate, type Narrated } from '../narrative'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
+import { sanitizePlayerLine, voiceProfile } from '../narrative/guard'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -77,13 +78,15 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
             <div className="grid gap-1.5" role="radiogroup" aria-label="כוונת הפגישה">{(['support', 'alliance', 'commitment', 'pressure'] as Intent61[]).map(i => <button key={i} role="radio" aria-checked={intent === i} onClick={() => { setIntent(i); setShowRes(false) }} className={`card p-2.5 text-start min-h-[52px] ${intent === i ? 'border-accent bg-accent/10' : ''}`}><b>{INTENT_LABEL[i]}</b><span className="block text-[11px] text-tx2">{INTENT_HINT[i]}</span></button>)}</div>
             {needBill && (bills.length === 0 ? <p className="text-xs text-warn">אין הצעות חוק פתוחות. הגישו הצעה בעמוד חקיקה.</p> :
               <label className="grid gap-1 text-xs text-tx2">הצעת החוק<select aria-label="הצעת החוק" className="input" value={billId} onChange={e => setBillId(e.target.value)}><option value="">בחרו…</option>{bills.map(b => { const f = projectVote(g, b); return <option key={b.id} value={b.id}>{b.title} · תחזית {f.for}–{f.against}</option> })}</select></label>)}
-            {!r && llmOn && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים? (אופציונלי, מודל שפה) <textarea aria-label="מה אתם אומרים" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="המנוע מחליט על התוצאה. המודל רק משמיע את התגובה." />{sayErr && <span className="text-warn">{sayErr}</span>}</label>}
+            {!r && llmOn && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים? (אופציונלי, מודל שפה) <textarea aria-label="מה אתם אומרים" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="המנוע מחליט על התוצאה. המודל רק משמיע את התגובה." />{sayErr && <span className="text-warn">{sayErr}</span>}<span>הטקסט נשלח לספק מודל השפה שהגדרתם. התוצאה כבר נקבעה במנוע ולא תשתנה.</span></label>}
             {!r && <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || (needBill && !billId)} onClick={() => {
-              if (llmOn && say.trim() && !isSafe(say, g)) { setSayErr('הניסוח לא מתאים לכללי המשחק (דמויות אמיתיות). נסחו מחדש או השאירו ריק.'); return }
+              const line = llmOn && say.trim() ? sanitizePlayerLine(say) : null
+              if (line && !line.ok) { setSayErr(line.reason); return }
+              if (line?.ok && !isSafe(line.text, g)) { setSayErr('הניסוח לא מתאים לכללי המשחק (דמויות אמיתיות). נסחו מחדש או השאירו ריק.'); return }
               if (apply({ type: 'CAREER61_MEET', targetId: meetWith.id, intent, billId: needBill ? billId : undefined })) {
                 setShowRes(true); setWhy(false); setVoice(null)
                 const m = useGame.getState().game.career61?.lastMeeting
-                if (llmOn && m) void narrate('meeting', { npc: m.name, intent: INTENT_LABEL[intent], outcome: { yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[m.outcome], engineLine: m.line, playerLine: say.trim() || undefined, realPerson: meetWith.dataSource === 'verified' }, useGame.getState().game).then(setVoice)
+                if (llmOn && m) void narrate('meeting', { npc: m.name, intent: INTENT_LABEL[intent], outcome: { yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[m.outcome], engineLine: m.line, playerLine: line?.ok ? line.text : undefined, ...voiceProfile(g.parties.find(p => p.id === meetWith.currentPartyId)), realPerson: meetWith.dataSource === 'verified' }, useGame.getState().game).then(v => { const now = useGame.getState().game; if (now.id === g.id && now.currentDate === g.currentDate && now.career61?.lastMeeting === m) setVoice(v) })
               } }}>קיים פגישה (פעולה אחת)</Btn>}
             {r && <div className="card p-3 grid gap-2" data-testid="meeting-result"><div className="flex items-center gap-2"><Badge tone={r.outcome === 'yes' ? 'ok' : r.outcome === 'maybe' ? 'warn' : 'bad'}>{{ yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[r.outcome]}</Badge><span className="text-xs text-tx2">אמון {r.trustBefore} ← {r.trustAfter}</span></div>
               <p className="font-semibold">{r.line}</p>

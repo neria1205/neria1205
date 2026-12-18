@@ -3,6 +3,7 @@ import { isSafe } from '../engine/safety'
 import { AnthropicProvider, type FetchLike } from './anthropic'
 import { TemplateProvider } from './template'
 import { cacheGet, cachePut, loadNarrativeSettings } from './store'
+import { capContext } from './guard'
 import { SCHEMAS, type NarrativeContext, type NarrativeKind, type NarrativeSettings } from './types'
 
 export * from './types'
@@ -23,7 +24,8 @@ export interface NarrateOpts { settings?: NarrativeSettings; fetchImpl?: FetchLi
  * Narrative text for `kind`. Template text offline / when disabled / on any failure; LLM text when enabled and valid and safe.
  * Output never changes the world. Cache key = hash(kind, context).
  */
-export async function narrate(kind: NarrativeKind, ctx: NarrativeContext, state: Pick<GameState, 'members' | 'politicians'>, o: NarrateOpts = {}): Promise<Narrated> {
+export async function narrate(kind: NarrativeKind, ctx0: NarrativeContext, state: Pick<GameState, 'members' | 'politicians'>, o: NarrateOpts = {}): Promise<Narrated> {
+  const ctx = capContext(ctx0)
   const settings = o.settings ?? await loadNarrativeSettings()
   const llm = settings.enabled && !!settings.apiKey
   const key = (llm ? 'llm:' : 'tpl:') + hashKey(kind, ctx)

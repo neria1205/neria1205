@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Post-61-E — LLM safety hardening (from the external spec review)
+**Built:** prompt-injection guard and 200-char cap on the typed meeting line, context budget, deterministic voice/red-lines per character, wider real-person blocklist, stale-answer guard, privacy note, 7 golden tests. See DECISIONS D20 for what was deliberately not applied (free chat, pending proposals, proxy).
+**Tests:** tsc clean; vitest 264 pass; sim 0 violations.
+
 ## Phase 61-E — weekly challenge, voiced meetings (done; multiplayer deliberately not built)
 **Built:** "אתגר השבוע" on the home screen: seed, opening and background derived from the ISO week (same start for everyone), 12 months, then an ending card with a score (role + MKs with you + trust + laws), a share text and a personal on-device history. Meetings: an optional "מה אתם אומרים?" box when the LLM is enabled; the engine decides the outcome and the model only voices it (new narrative kind `meeting`, safety-checked, template fallback, never changes the world). Multiplayer needs a server and your approval: recorded in DECISIONS D19, button stays "בקרוב".
 **Files:** engine/{weekly,career61,actions,sim}.ts, narrative/{types,prompts,template}.ts, prompts/meeting.md, store/gameStore.ts, pages/{Home,Career61,Career61End}.tsx, utils/weeklyHistory.ts, config/career61.json, tests/career61e.test.ts, scripts/{sim.ts,career61e.cjs}, docs.
