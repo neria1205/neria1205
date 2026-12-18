@@ -12,9 +12,22 @@
   "recentTurnsInContext": 6,
   "maxCharacters": 80,
   "promiseMonths": 6,
-  "scoring": { "importance": 2, "recencyDays": 365, "recencyWeight": 1.5, "keywordWeight": 3 },
+  "scoring": {
+    "importance": 2,
+    "recencyDays": 365,
+    "recencyWeight": 1.5,
+    "keywordWeight": 3
+  },
   "texts": {
     "badge": "AI Simulation – Fictional Conversation",
-    "disclaimer": "שיחה מדומה ובדיונית. הדמות מדברת בשם הסימולציה ואינה מייצגת את האדם האמיתי."
+    "disclaimer": "שיחה מדומה ובדיונית. הדמות מדברת בשם הסימולציה ואינה מייצגת את האדם האמיתי.",
+    "proposalNote": "ההצעה היא רק זימון לפגישה. התוצאה נקבעת במנוע המשחק ואינה מובטחת. הפגישה עולה פעולה אחת."
+  },
+  "proposals": {
+    "maxPendingTotal": 3,
+    "maxPerMonthPerChar": 2,
+    "keep": 30,
+    "allianceRe": "ברית|נשתף פעולה|לעבוד יחד|נתאגד",
+    "supportRe": "תמיכ|תצביע|תצביעו|בעד|הצעת החוק|החוק שלי|הצבעה"
   }
 }

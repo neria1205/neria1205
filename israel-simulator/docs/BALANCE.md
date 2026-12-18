@@ -233,3 +233,6 @@ All values are fictional game tuning, not real-world data.
 
 ## Phase AI-A+B — conversation memory (`config/aichat.json`; no gameplay effect)
 Caps only: turnsKept 16 / turnsFolded 8, summaryMax 480, memoriesPerCharacter 40, memoriesPerTurn 3, retrieve 6, keepImportance 4, dedupeSimilarity 0.7, promiseMonths 6, maxCharacters 80. Memory score = importance×2 + recency(365d)×1.5 + keyword overlap + promise bonus. Assumptions (verified:false); chat does not change trust or any mechanic.
+
+## Phase AI-C — proposals (`config/aichat.json` → `proposals`)
+maxPendingTotal 3, maxPerMonthPerChar 2, keep 30; the alliance offer needs the existing meeting minTrust (40). No new effects: all outcomes come from the meeting engine.

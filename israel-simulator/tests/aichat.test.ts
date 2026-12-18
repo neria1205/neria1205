@@ -7,6 +7,7 @@ import { converse } from '../src/ai/converse'
 import { buildChatContext } from '../src/ai/context'
 import { characterCard } from '../src/ai/character'
 import { DEFAULT_NARRATIVE } from '../src/narrative'
+import { proposeBill } from '../src/engine/parliament'
 import type { GameState } from '../src/types'
 
 const start = () => {
@@ -121,5 +122,54 @@ describe('AI-A: converse (guards, fallback, validation)', () => {
     const w = start(); let body = ''
     await converse(w, other(w).id, 'שלום לך', { settings: { ...DEFAULT_NARRATIVE, enabled: true, apiKey: 'SECRET-KEY-123' }, fetchImpl: async (_u, i) => { body = i.body; return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: '{"reply":"שלום גם לך.","memories":[]}' }] }) } } })
     expect(body).not.toContain('SECRET-KEY-123')
+  })
+})
+
+describe('AI-C: proposals with confirmation', () => {
+  const withBill = (w: GameState) => { if (!w.bills.some(b => ['proposed', 'committee', 'final'].includes(b.stage))) proposeBill(w, { topic: 'economy', title: 'חוק הבדיקה לדיור', sponsorId: other(w).id, kind: 'private' }); return w }
+  const ask = (w: GameState, id: string, line = 'אשמח לתמיכה שלך בחוק שלי') => turn(w, id, line)
+  it('a support request creates exactly one pending proposal; nothing is executed yet', () => {
+    let w = withBill(start()); const m = other(w); const actions = w.career61!.actionsLeft
+    w = ask(w, m.id); const ps = w.ai!.proposals!
+    expect(ps).toHaveLength(1); expect(ps[0].status).toBe('pending'); expect(ps[0].kind).toBe('support')
+    expect(w.career61!.actionsLeft).toBe(actions); expect(w.career61!.lastMeeting).toBeUndefined()
+    w = ask(w, m.id); expect(w.ai!.proposals).toHaveLength(1)
+  })
+  it('small talk creates no proposal; the model hint alone cannot bypass preconditions', () => {
+    let w = withBill(start()); const m = other(w)
+    w = turn(w, m.id, 'שלום מה נשמע'); expect(w.ai!.proposals ?? []).toHaveLength(0)
+    w = turn(w, m.id, 'שלום', { suggest: 'alliance' }); expect(w.ai!.proposals ?? []).toHaveLength(0) // trust too low for an alliance
+    w = turn(w, m.id, 'מה דעתך', { suggest: 'support' }); expect(w.ai!.proposals).toHaveLength(1)
+  })
+  it('accepting runs the real meeting (one action, result recorded); rejecting costs nothing', () => {
+    let w = withBill(start()); const m = other(w); const a0 = w.career61!.actionsLeft
+    w = ask(w, m.id); const id = w.ai!.proposals![0].id
+    const r = applyAction(w, { type: 'AI_PROPOSAL', id, op: 'accept' }).world
+    expect(r.ai!.proposals![0].status).toBe('accepted'); expect(r.career61!.actionsLeft).toBe(a0 - 1); expect(r.career61!.lastMeeting!.targetId).toBe(m.id)
+    const j = applyAction(w, { type: 'AI_PROPOSAL', id, op: 'reject' }).world
+    expect(j.ai!.proposals![0].status).toBe('rejected'); expect(j.career61!.actionsLeft).toBe(a0)
+    expect(() => applyAction(r, { type: 'AI_PROPOSAL', id, op: 'accept' })).toThrow() // cannot run twice
+  })
+  it('a stale proposal expires instead of running (stateVersion)', () => {
+    let w = withBill(start()); const m = other(w); w = ask(w, m.id); const id = w.ai!.proposals![0].id
+    w.career61!.actionsLeft -= 1 // the world moved on
+    const r = applyAction(w, { type: 'AI_PROPOSAL', id, op: 'accept' }).world
+    expect(r.ai!.proposals![0].status).toBe('expired'); expect(r.career61!.lastMeeting).toBeUndefined()
+  })
+  it('negotiate turns a support request into a commitment offer', () => {
+    let w = withBill(start()); const m = other(w); w = ask(w, m.id); const id = w.ai!.proposals![0].id
+    w = applyAction(w, { type: 'AI_PROPOSAL', id, op: 'negotiate' }).world
+    expect(w.ai!.proposals![0].kind).toBe('commitment'); expect(() => applyAction(w, { type: 'AI_PROPOSAL', id, op: 'negotiate' })).toThrow()
+  })
+  it('caps: at most 3 pending in total; proposals survive save/load and are isolated in branches', () => {
+    let w = withBill(start()); const ms = w.members.filter(x => x.status === 'active' && x.id !== w.career!.personId).slice(0, 5)
+    for (const m of ms) w = ask(w, m.id)
+    expect(w.ai!.proposals!.filter(p => p.status === 'pending').length).toBe(3)
+    const back = parseSaveFile(exportSave(w, '2026-01-01')); expect(back.ai!.proposals).toHaveLength(3)
+    const b = structuredClone(w); const id = b.ai!.proposals![0].id; const b2 = applyAction(b, { type: 'AI_PROPOSAL', id, op: 'reject' }).world
+    expect(w.ai!.proposals![0].status).toBe('pending'); expect(b2.ai!.proposals![0].status).toBe('rejected')
+  })
+  it('the model cannot create a proposal through the schema: unknown kinds are rejected', () => {
+    const w = withBill(start()); expect(() => applyAction(w, { type: 'AI_CHAT', op: 'turn', charId: other(w).id, player: 'שלום', reply: 'שלום לך', suggest: 'minister' })).toThrow()
   })
 })

@@ -116,3 +116,6 @@ Not applied (does not fit the current design, or needs a server/decision): a per
 
 ## D21 — AI characters: conversations and memory live in the save, BYOK only
 Chosen with the user: no proxy server; the player's own key (Settings, device-local IndexedDB) is used directly from the browser (D2 unchanged). Conversations and character memory are stored in `GameState.ai` (optional, schema 12) so save/load/export/undo/branching isolation come for free; cost = save size, so everything is capped (`config/aichat.json`: 16 turns kept + summary, 40 memories per character, 80 conversations). The model only voices: it never writes state. A promise is created only from the player's own line and goes through the existing pledge system. Safety: injection guard, real-person blocklist on input/reply/memories, disclaimer + "AI Simulation – Fictional Conversation" badge on every chat.
+
+## D22 — AI proposals are meeting offers, confirmed by the player
+A character's offer maps to exactly one existing action (CAREER61_MEET). The engine, not the model, decides if an offer exists; the model may only hint. Confirmation is explicit and states that the result is not guaranteed. `stateVersion` prevents running a stale offer. Ministers/coalition offers were left out on purpose (they change the government, so they need their own review).

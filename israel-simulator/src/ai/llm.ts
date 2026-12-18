@@ -10,6 +10,7 @@ import type { ChatContext } from './context'
 /** Direct browser → provider call with the player's own key (D2/D21). The reply schema is validated; anything else falls back to the template. */
 export const ChatReplySchema = z.object({
   reply: z.string().min(3).max(800),
+  suggest: z.enum(['alliance', 'support', 'none']).optional(),
   memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().min(4).max(300), importance: z.number().min(1).max(5) })).max(3).default([]),
 })
 export type ChatReply = z.infer<typeof ChatReplySchema>

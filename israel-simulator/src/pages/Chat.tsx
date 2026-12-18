@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Empty, PageTitle, Bar } from '../components/ui'
+import { Badge, Btn, Card, Confirm, Empty, PageTitle, Bar } from '../components/ui'
 import { characterCard, talkable } from '../ai/character'
 import { converse } from '../ai/converse'
 import { openChat, useChatSel } from '../ai/selection'
@@ -35,7 +35,9 @@ function Thread({ id }: { id: string }) {
   const { game: g, apply } = useGame(); const sel = useChatSel
   const card = characterCard(g, id); const convo = g.ai?.convos[id]; const mems = g.ai?.memories[id] ?? []
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [showMem, setShowMem] = useState(false); const [llm, setLlm] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null); const [ask, setAsk] = useState<string | null>(null)
+  const props = (g.ai?.proposals ?? []).filter(p => p.charId === id).slice(0, 3); const pending = props.find(p => p.status === 'pending')
+  const STAT: Record<string, string> = { accepted: 'אושרה', rejected: 'נדחתה', expired: 'פגה' }
   useEffect(() => { void loadNarrativeSettings().then(s => setLlm(s.enabled && !!s.apiKey)) }, [])
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [convo?.turns.length, busy])
   if (!card) return <Card><Empty>הדמות אינה קיימת במשחק הזה.</Empty><Btn onClick={() => sel.getState().set(null)}>חזרה</Btn></Card>
@@ -44,7 +46,7 @@ function Thread({ id }: { id: string }) {
     setBusy(true); setErr('')
     const out = await converse(g, id, text)
     if (!out.ok) { setErr(out.reason); setBusy(false); return }
-    const done = apply({ type: 'AI_CHAT', op: 'turn', charId: id, player: out.player, reply: out.reply, source: out.source, memories: out.memories, promise: out.promise })
+    const done = apply({ type: 'AI_CHAT', op: 'turn', charId: id, player: out.player, reply: out.reply, source: out.source, memories: out.memories, promise: out.promise, suggest: out.suggest })
     if (done) setText('')
     setBusy(false)
   }
@@ -69,6 +71,19 @@ function Thread({ id }: { id: string }) {
         {busy && <div className="text-xs text-tx2">הדמות חושבת…</div>}
         <div ref={end} />
       </div>
+      {props.length > 0 && <div className="grid gap-1.5" data-testid="proposals">
+        {props.map(p => <div key={p.id} className="card p-2.5 border border-accent/40">
+          <div className="text-sm font-semibold">{p.text}</div>
+          {p.status === 'pending' ? <>
+            <div className="text-[11px] text-tx2 my-1">{AI.texts.proposalNote}</div>
+            <div className="flex gap-2 flex-wrap">
+              <Btn size="sm" variant="primary" className="min-h-[44px]" onClick={() => setAsk(p.id)}>אישור ופגישה</Btn>
+              {p.kind === 'support' && <Btn size="sm" className="min-h-[44px]" onClick={() => apply({ type: 'AI_PROPOSAL', id: p.id, op: 'negotiate' })}>הצעת טובה בתמורה</Btn>}
+              <Btn size="sm" className="min-h-[44px]" onClick={() => apply({ type: 'AI_PROPOSAL', id: p.id, op: 'reject' })}>דחייה</Btn></div></> : <Badge tone={p.status === 'accepted' ? 'ok' : 'mute'}>{STAT[p.status]}</Badge>}
+        </div>)}
+        {g.career61?.lastMeeting && props.some(p => p.status === 'accepted') && g.career61.lastMeeting.targetId === id && <p className="text-xs text-tx2" data-testid="proposal-result">תוצאת הפגישה האחרונה: {g.career61.lastMeeting.line} (אמון {g.career61.lastMeeting.trustBefore}→{g.career61.lastMeeting.trustAfter})</p>}
+      </div>}
+      <Confirm open={!!ask} text={pending ? `${pending.text} ${AI.texts.proposalNote}` : ''} yes="אישור ופגישה" onYes={() => { if (ask) apply({ type: 'AI_PROPOSAL', id: ask, op: 'accept' }); setAsk(null) }} onNo={() => setAsk(null)} />
       <div className="h-40 lg:hidden" aria-hidden />
       <form className="fixed inset-x-0 bottom-[3.6rem] z-20 px-3 lg:sticky lg:inset-x-auto lg:bottom-0 lg:px-0 bg-bg border-t border-line lg:border-0 pt-1 pb-2 grid gap-1" onSubmit={e => { e.preventDefault(); void send() }}>
         {err && <div className="text-xs text-warn" role="alert">{err}</div>}

@@ -567,4 +567,7 @@ export type AiMemoryKind = 'personal' | 'political' | 'relationship' | 'strategi
 export interface AiMemory { id: string; kind: AiMemoryKind; text: string; importance: 1 | 2 | 3 | 4 | 5; confidence: number; date: string; promiseId?: string }
 export interface AiTurn { role: 'player' | 'char'; text: string; date: string; source?: 'llm' | 'template' }
 export interface AiConversation { charId: string; turns: AiTurn[]; summary: string; lastDate: string; count: number }
-export interface AiData { v: 1; convos: Record<string, AiConversation>; memories: Record<string, AiMemory[]> }
+export type AiProposalKind = 'alliance' | 'support' | 'commitment'
+/** A meeting the character is willing to hold. Executing it is the existing CAREER61_MEET action; nothing else. */
+export interface AiProposal { id: string; charId: string; kind: AiProposalKind; billId?: string; text: string; version: string; createdOn: string; status: 'pending' | 'accepted' | 'rejected' | 'expired' }
+export interface AiData { v: 1; convos: Record<string, AiConversation>; memories: Record<string, AiMemory[]>; proposals?: AiProposal[] }

@@ -8,7 +8,7 @@ import { buildChatContext } from './context'
 import { llmReply } from './llm'
 import { detectPromise, extractMemories, templateReply } from './template'
 
-export interface Converse { ok: true; reply: string; source: 'llm' | 'template'; player: string; memories: MemoryInput[]; promise?: string }
+export interface Converse { ok: true; reply: string; source: 'llm' | 'template'; player: string; memories: MemoryInput[]; promise?: string; suggest?: 'alliance' | 'support' | 'none' }
 export interface ConverseFail { ok: false; reason: string }
 
 /** One exchange. Pure with respect to the game: returns data; the UI records it with the AI_CHAT action. */
@@ -21,7 +21,7 @@ export async function converse(s: GameState, charId: string, line: string, o: { 
   const promise = detectPromise(san.text) // only the PLAYER's own words can create a promise – never the model's
   let out = await llmReply(ctx, o)
   if (out && !isSafe([out.reply, ...out.memories.map(m => m.text)].join('\n'), s)) out = null
-  if (out) return { ok: true, reply: out.reply, source: 'llm', player: san.text, memories: out.memories, promise }
+  if (out) return { ok: true, reply: out.reply, source: 'llm', player: san.text, memories: out.memories, promise, suggest: out.suggest }
   const reply = templateReply(ctx, count)
   return { ok: true, reply: isSafe(reply, s) ? reply : 'המשחק סאטירי ובדיוני.', source: 'template', player: san.text, memories: extractMemories(san.text, ctx.card.name), promise }
 }
