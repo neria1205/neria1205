@@ -143,3 +143,6 @@ The citizens' feed is a pure function of (month, seed, world mood), so it never 
 
 ## D30 — Free-text answers are read locally
 Even with an API key, free-text answers go through a local keyword reader and a safety check; the resulting style (not any text) changes state. This keeps the feature deterministic, offline and free of real-person content. An optional LLM "style suggestion" can be added later behind the same function without touching the effects table.
+
+## D31 — List tools belong to the leader
+Method, stars and mergers are leader powers, gated by `leaderParty` (and `partyAccess`), enforced in the engine. Stars are fictional list assets that move the party's poll number once; they are not added to the member roster, so no persistent characters are invented.

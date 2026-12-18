@@ -254,3 +254,6 @@ bonus 6 (×1.3→0.7 by closeness), cap 25, decay 1/month, popularityPerGroup 0.
 
 ## Phase 63-D — decisions (`config/decisions.json`, verified:false)
 chance 0.55/month, avoidRepeat 3, ignore penalty reputation −1, max text 200. Style effects in `defaults` (e.g. honest: integrity +2, reputation +1) with per-scenario `override`. Lexicon = keyword lists per style.
+
+## Phase 63-E — list (`config/partylist.json`, verified:false)
+Method: leader unity −3 / influence +3; committee unity +3 / influence −3; cooldown 3 months. Stars: max 3, price 9–16, poll +0.6…1.2, unity −1. Merge: ≤7 seats, chance 38 + (30 − spectrum gap)·0.6 + (influence − 50)·0.15, clamped 8–85, +0.5 poll on success.

@@ -1,0 +1,16 @@
+{
+  "_note": "Phase 63-E: list-building powers of a party leader. Stars are FICTIONAL. Numbers are tuning assumptions (verified:false).",
+  "verified": false,
+  "method": { "cooldownMonths": 3, "leader": { "unity": -3, "influence": 3 }, "committee": { "unity": 3, "influence": -3 }, "label": { "leader": "היו\"ר בוחר/ת", "committee": "ועדה מסדרת" },
+    "blurb": { "leader": "שליטה מלאה ברשימה, אבל מי ששוריד ירגיש פגוע ואחדות המפלגה תיפגע.", "committee": "ועדה של 3 חברים בונה את הרשימה איתך. אחדות המפלגה עולה, והשפעתך על הרשימה יורדת." } },
+  "star": { "max": 3, "unityHit": -1, "pop": 1, "reputation": 0.5 },
+  "stars": [
+    { "id": "st-general", "name": "נועה ביטון", "blurb": "אלופה במילואים עם תדמית נקייה. חסרת ניסיון פוליטי, אבל עם הרבה אנרגיה.", "price": 12, "pop": 1.0 },
+    { "id": "st-sport", "name": "עידו דהן", "blurb": "כוכב ספורט לשעבר. פופוליסט ותקשורתי מאוד.", "price": 14, "pop": 1.2 },
+    { "id": "st-anchor", "name": "מוחמד כהן", "blurb": "שדרן טלוויזיה ותיק. פופוליסט ותקשורתי מאוד.", "price": 9, "pop": 0.6 },
+    { "id": "st-doctor", "name": "ד\"ר תמר ליבנה", "blurb": "רופאה בכירה שהובילה מערך חירום. אמון ציבורי גבוה, מעט כריזמה.", "price": 11, "pop": 0.9 },
+    { "id": "st-founder", "name": "אורי שטרן", "blurb": "יזם הייטק שמכר חברה. מביא כסף ושם, פחות חיבור לשטח.", "price": 16, "pop": 0.8 },
+    { "id": "st-mayor", "name": "שירה פרץ", "blurb": "ראש עירייה לשעבר בעיר פריפריה. מוכרת, חזקה בשטח.", "price": 13, "pop": 1.1 }
+  ],
+  "merge": { "smallSeats": 7, "base": 38, "spectrumWeight": 0.6, "influenceWeight": 0.15, "min": 8, "max": 85, "popBonus": 0.5 }
+}

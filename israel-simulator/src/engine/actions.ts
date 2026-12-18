@@ -1,6 +1,7 @@
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
 import { nationAct, NATION_ACTIONS } from './nation'
+import { listAction } from './partylist'
 import { decide } from './decision'
 import { lobbyAction } from './lobby'
 import { outsideAction } from './outside'
@@ -49,6 +50,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
+  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
@@ -102,6 +104,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break
     case 'CAREER61_LOBBY': lobbyAction(w, a); break
     case 'CAREER61_DECIDE': decide(w, a); break
+    case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_PLEDGE': {
       const pl = w.career61?.pledges.find(x => x.id === a.id)
       if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')

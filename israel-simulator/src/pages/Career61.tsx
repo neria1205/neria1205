@@ -1,3 +1,4 @@
+import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { DEC, scenarioOf, type DecisionResult } from '../engine/decision'
 import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
@@ -26,7 +27,7 @@ import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -257,6 +258,37 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           </Card>) })}
     </div>
   )
+  const leadP = leaderParty(g)
+  const PARTY = (
+    <div className="grid gap-3" data-testid="party-hub">
+      {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked">🔒 בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
+      {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
+        <Card title="איך נבחרת הרשימה" id="list-method">
+          <div className="grid gap-2">
+            <p className="text-xs text-tx2">היום: <b>{PL.method.label[st.method]}</b>. {PL.method.blurb[st.method]}</p>
+            {(['leader', 'committee'] as const).map(m => <Btn key={m} variant={st.method === m ? 'primary' : 'default'} className="min-h-[48px] text-start" disabled={st.method === m || since < PL.method.cooldownMonths} data-testid={`method-${m}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'method', method: m })}>{PL.method.label[m]}{st.method === m ? ' (נוכחי)' : ''}</Btn>)}
+            {since < PL.method.cooldownMonths && <p className="text-[11px] text-tx2">אפשר לשנות שוב בעוד {PL.method.cooldownMonths - since} חודשים.</p>}
+          </div>
+        </Card>
+        <Card title={`גיוס כוכבים (${st.stars.length}/${PL.star.max})`} id="list-stars">
+          <div className="grid gap-2"><p className="text-xs text-tx2">דמויות מוכרות (בדיוניות) שמוסיפות לסקרים. עולות כסף ופוגעות מעט באחדות.</p>
+            {PL.stars.map(x => { const on = st.stars.includes(x.id); return (
+              <div key={x.id} className="border border-line rounded-lg p-2.5 grid gap-1" data-testid={`star-${x.id}`}>
+                <div className="font-bold text-sm">{x.name}</div><p className="text-xs text-tx2">{x.blurb}</p>
+                <div className="flex items-center justify-between gap-2 text-xs"><span>₪{x.price}K · +{x.pop}% בסקרים</span>
+                  <Btn variant="primary" className="min-h-[44px]" disabled={on || !canAct || k.funds < x.price || st.stars.length >= PL.star.max} onClick={() => apply({ type: 'CAREER61_LIST', act: 'star', starId: x.id })}>{on ? 'ברשימה' : 'לצרף לרשימה'}</Btn></div>
+              </div>) })}</div>
+        </Card>
+        <Card title="איחוד מפלגות" id="list-merge">
+          <div className="grid gap-2"><p className="text-xs text-tx2">הצעה לרשימה משותפת. מפלגות קטנות (עד {PL.merge.smallSeats} מנדטים) נוטות להסכים. האיחוד סופי ומשנה את המפה.</p>
+            {mergeCandidates(g).length === 0 && <Empty>אין כרגע מפלגות קטנות להצעה.</Empty>}
+            {mergeCandidates(g).map(o => <Btn key={o.id} className="min-h-[56px] text-start" disabled={!canAct} data-testid={`merge-${o.id}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'merge', partyId: o.id })}><span className="grid"><b>{o.hebrewName}</b><span className="text-xs text-tx2">{o.seats} מנדטים · סיכוי {Math.round(mergeChance(g, o.id).p)}%</span></span></Btn>)}
+            {st.merged.length > 0 && <p className="text-[11px] text-tx2">אוחדו: {st.merged.join(', ')}</p>}
+          </div>
+        </Card></>) })()}
+      <Btn className="min-h-[48px]" onClick={() => go('parties')}>לשכת המפלגה המלאה</Btn>
+    </div>
+  )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const used = k.actionsMax - k.actionsLeft
   const meetDone = Object.values(k.meets).some(n => n > 0)
@@ -270,6 +302,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
   if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
@@ -295,7 +328,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
         <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
         <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
-        <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, קמפיין" to="parties" />
+        <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, איחוד מפלגות" to="m-party" tid="grp-party" />
         <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
         <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />
         <Row icon="🏅" title="הישגים והבטחות" sub="מסלולים, הבטחות, סיפורים" to="m-ach" tid="grp-ach" />

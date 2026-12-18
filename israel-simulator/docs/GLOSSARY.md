@@ -113,3 +113,6 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Target group tour | סיור לקבוצת יעד |
 | The feed | הפיד |
 | Decision event | אירוע החלטה |
+| List selection method | שיטת בחירת הרשימה |
+| Star candidates | גיוס כוכבים |
+| Party merger / shared list | איחוד מפלגות / רשימה משותפת |
