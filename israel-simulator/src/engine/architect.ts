@@ -10,6 +10,9 @@ import { mergeParties, splitParty, moveMember, partyMembers, syncSeats, baseMemb
 import { createCustomEvent, setCharacter } from './world'
 import { proposeBill, ensureCommittees } from './parliament'
 import { Rng } from './rng'
+import { ensureNation, FOREIGN_ACTORS } from './nation'
+import { isSafe } from './safety'
+import { uid } from '../utils/misc'
 
 /** ARCHITECT MODE (docs/spec/02-architect.md). All operations are Zod-validated and tagged `architect` in the log.
  *  A = direct control (applied immediately, logged as an override). B = injection WITHOUT control: the world decides the outcome.
@@ -52,6 +55,10 @@ export const OpSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('setRelationship'), a: id, b: id, value: num.min(-100).max(100) }),
   z.object({ op: z.literal('setAutonomy'), personId: id, autonomy: z.enum(['auto', 'directed', 'player']), objective: z.string().max(100).optional(), blocked: z.array(z.enum(['bills', 'storylines'])).optional() }),
   z.object({ op: z.literal('setConsequence'), mode: z.enum(['FREE', 'CONSEQUENTIAL']) }),
+  // 62-B: security, foreign relations and news from inside a career
+  z.object({ op: z.literal('setSecurity'), key: z.enum(['threat', 'readiness', 'confidence', 'cabinetUnity']), value: num.min(0).max(100) }),
+  z.object({ op: z.literal('setForeign'), actorId: id, key: z.enum(['relation', 'trade', 'coop', 'trust', 'pressure']), value: num.min(-100).max(100) }),
+  z.object({ op: z.literal('injectNews'), headline: z.string().min(6).max(110), category: z.enum(['politics', 'security', 'economy', 'society', 'foreign']), severity: z.enum(['low', 'moderate', 'high', 'critical']) }),
   // B. injection without control
   z.object({ op: z.literal('injectBill'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(100).optional(), sponsorId: id.nullable().optional(), stage: z.enum(['proposed', 'committee', 'final']) }),
   z.object({ op: z.literal('injectEvent'), kind: z.enum(['war', 'economic_crisis', 'scandal', 'disaster', 'protest', 'diplomatic']), intensity: z.number().int().min(1).max(3), durationMonths: z.number().int().min(1).max(36), involved: z.array(id).max(6).optional(), partyIds: z.array(id).max(8).optional(), title: z.string().max(100).optional() }),
@@ -79,6 +86,7 @@ const label = (o: ArchitectOp): string => `ארכיטקט: ${o.op}`
 
 export function enterArchitect(s: GameState) {
   if (s.architect?.active) return
+  if (s.career61?.weekly) throw new GameError('באתגר השבוע אי אפשר להשתמש במצב במאי: כולם משחקים את אותו עולם.', 'WEEKLY_NO_ARCHITECT')
   s.architect = { active: true, enteredAt: s.currentDate, wasPaused: s.settings.paused, ops: 0, overrides: 0 }
   s.settings.paused = true
   logEvent(s, 'architect', 'enter', 'כניסה למצב ארכיטקט – הסימולציה מושהית')
@@ -91,7 +99,7 @@ export function exitArchitect(s: GameState, resume: boolean) {
 }
 
 /** Direct ops that rewrite the world are "overrides"; when CONSEQUENTIAL and no omni function already simulated a reaction, the world reacts. */
-const DIRECT_WITH_REACTION = new Set(['setIndicator', 'setEconomy', 'setPopularity', 'setRule', 'removeCharacter', 'moveCharacter', 'dismissMinister', 'deleteParty'])
+const DIRECT_WITH_REACTION = new Set(['setSecurity', 'setForeign', 'setIndicator', 'setEconomy', 'setPopularity', 'setRule', 'removeCharacter', 'moveCharacter', 'dismissMinister', 'deleteParty'])
 
 export function architectOp(s: GameState, input: unknown) {
   ensureActive(s)
@@ -112,6 +120,17 @@ export function architectOp(s: GameState, input: unknown) {
     case 'setElectionDate': omni.setElectionDate(s, o.date); break
     case 'setPopularity': omni.setPartyPopularity(s, o.partyId, o.pct); break
     case 'setIndicator': s.indicators[o.key] = round1(o.value); note = `${o.key} = ${o.value}`; break
+    case 'setSecurity': { const n = ensureNation(s); (n.security as unknown as Record<string, number>)[o.key] = round1(o.value); note = `${o.key} = ${o.value}`; break }
+    case 'setForeign': {
+      if (!FOREIGN_ACTORS.some(a => a.id === o.actorId)) throw new GameError('גורם חוץ לא מוכר.')
+      const n = ensureNation(s); const f = n.foreign[o.actorId]; if (!f) throw new GameError('גורם חוץ לא מוכר.'); f[o.key] = round1(o.value); note = `${o.actorId}.${o.key} = ${o.value}`; break
+    }
+    case 'injectNews': {
+      if (!isSafe(o.headline, s)) throw new GameError('הכותרת נחסמה: היא אינה עומדת בכללי הבטיחות על אנשים אמיתיים.', 'unsafe')
+      s.news.unshift({ id: uid('news'), date: s.currentDate, headline: o.headline.trim(), summary: 'כותרת שהוזרקה במצב במאי (בדיוני)', category: o.category, severity: o.severity, partyIds: [], outlet: 'במאי (בדיוני)' })
+      if (s.news.length > 1000) s.news.length = 1000
+      note = o.headline; break
+    }
     case 'setEconomy': (s.economy as unknown as Record<string, number>)[o.key] = round1(o.value); note = `${o.key} = ${o.value}`; break
     case 'createParty': omni.createPartyDirect(s, o); break
     case 'deleteParty': { const to = s.parties.filter(p => p.id !== o.partyId && p.seats > 0).sort((a, b) => b.seats - a.seats)[0]; if (!to) throw new GameError('אי אפשר למחוק את המפלגה האחרונה.'); omni.dissolvePartyDirect(s, o.partyId); break }
@@ -169,6 +188,7 @@ export function architectOp(s: GameState, input: unknown) {
     }
   }
   s.architect!.ops++
+  if (s.career61) s.career61.directed = (s.career61.directed ?? 0) + 1 // the career is marked: it is no longer a clean run
   if (!injected) s.architect!.overrides++
   logEvent(s, 'architect', injected ? 'inject' : 'override', `${label(o)}${note ? ' · ' + note : ''}${injected ? ' (הזרקה – התוצאה נקבעת על ידי העולם)' : ' (עקיפה ישירה)'}`)
   if (!injected && s.settings.simulateOverrides && DIRECT_WITH_REACTION.has(o.op) && s.phase === 'simulation') omni.react(s, label(o), [fx('publicTrust', -1.5, 'שינוי בלתי מוסבר במציאות פוגע באמון')], { strength: 0.4 })

@@ -102,3 +102,6 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Big moves | מהלכים גדולים |
 | Achievements and promises | הישגים והבטחות |
 | Map | מפה |
+| Architect studio | סטודיו במאי |
+| Back to player mode | חזרה למצב שחקן |
+| Directed career | קריירה מבוימת |

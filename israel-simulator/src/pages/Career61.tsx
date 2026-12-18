@@ -22,7 +22,7 @@ import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' }) {
-  const { game: g, apply } = useGame()
+  const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
@@ -195,6 +195,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   return (
     <div className="grid gap-3">
       <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />
+      {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       {!k.ending && <LastElectionCard />}
       <section aria-label="משימות החודש" data-testid="month-tasks">
@@ -211,6 +212,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />
         <Row icon="🏅" title="הישגים והבטחות" sub="מסלולים, הבטחות, סיפורים" to="m-ach" tid="grp-ach" />
       </section>
+      {!k.weekly && <section aria-label="מצב במאי"><Row icon="🎬" title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
       {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
       {modals}
     </div>

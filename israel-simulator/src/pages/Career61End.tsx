@@ -19,7 +19,7 @@ export function TracksCard() {
 
 export function EndingCard() {
   const { game: g } = useGame(); const k = g.career61!; const en = k.ending; const [msg, setMsg] = useState('')
-  useEffect(() => { if (en?.week && en.score !== undefined) recordWeekly({ week: en.week, score: en.score, grade: en.grade, peak: en.peakLabel, date: en.date }, C61.weekly.historyKept) }, [en])
+  useEffect(() => { if (en?.week && en.score !== undefined && !k.directed) recordWeekly({ week: en.week, score: en.score, grade: en.grade, peak: en.peakLabel, date: en.date }, C61.weekly.historyKept) }, [en])
   if (!en) return null
   const share = async () => {
     try {
@@ -30,7 +30,7 @@ export function EndingCard() {
   return (
     <div data-testid="ending-card"><Card title="סוף הקריירה" className="border-accent/50">
       <div className="text-center py-2"><div className="text-xs text-tx2">{en.reason === 'weekly' ? `אתגר ${en.week} הסתיים` : en.reason === 'lostSeat' ? 'יצאתם מהכנסת' : 'פרשתם מהחיים הפוליטיים'}</div>
-        <div className="text-2xl font-black mt-1" data-testid="ending-grade">{en.grade}</div><div className="text-sm text-tx2">שיא: {en.peakLabel} · {en.points} נקודות</div>{en.score !== undefined && <div className="text-3xl font-black num mt-1" data-testid="weekly-score">{en.score}</div>}</div>
+        <div className="text-2xl font-black mt-1" data-testid="ending-grade">{en.grade}</div>{!!k.directed && <div className="text-xs text-warn" data-testid="ending-directed">הקריירה כללה התערבות במאי ({k.directed} שינויים)</div>}<div className="text-sm text-tx2">שיא: {en.peakLabel} · {en.points} נקודות</div>{en.score !== undefined && <div className="text-3xl font-black num mt-1" data-testid="weekly-score">{en.score}</div>}</div>
       <dl className="grid grid-cols-2 gap-1.5 text-xs">{en.stats.map(x => <div key={x.label} className="bg-white/5 rounded-lg px-2 py-1.5"><dt className="text-tx2">{x.label}</dt><dd className="font-bold">{x.value}</dd></div>)}</dl>
       {en.highlights.length > 0 && <><div className="text-[11px] font-bold text-tx2 mt-3">רגעי מפתח</div><ul className="text-xs list-disc ps-4 space-y-0.5">{en.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul></>}
       <div className="flex flex-wrap gap-2 mt-3"><Btn variant="primary" className="min-h-[48px]" onClick={share}>שיתוף התוצאה</Btn><Btn className="min-h-[48px]" onClick={() => go('home')}>קריירה חדשה</Btn></div>

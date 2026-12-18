@@ -125,3 +125,6 @@ The player's own key can cost money, so model calls are capped per device per da
 
 ## D24 — Career hub structure and schematic map
 The month page is a hub of three tasks and six topic rows (own design, same information architecture the user asked for; nothing copied from another product). End-of-month moved to a fixed bar above the nav. The map is a stylised model: regional shares re-weight the national poll by distance of each party's spectrum from the area's lean (config, verified:false). It is labelled as a model on screen.
+
+## D25 — Architect as a studio inside the career, and the "directed" mark
+The Architect stays one engine pipeline (ARCHITECT_OP). Inside a career it gets a topic-based studio UI. Because it can rewrite the world, a career that used it is marked (`directed`) and is excluded from the weekly challenge (which also refuses entry), so clean and directed runs are never mixed. News injection is filtered like all text about real people.

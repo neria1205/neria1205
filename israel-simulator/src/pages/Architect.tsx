@@ -1,3 +1,4 @@
+import CareerStudio from './CareerStudio'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, PageTitle, Tabs, Field } from '../components/ui'
@@ -116,6 +117,8 @@ export default function Architect() {
   const [scName, setScName] = useState('')
   const [brName, setBrName] = useState('')
   const a = g.architect
+  const [adv, setAdv] = useState(false)
+  if (a?.active && g.career61 && !adv) return <CareerStudio onAdvanced={() => setAdv(true)} />
   if (!a?.active) return (
     <div className="space-y-3">
       <PageTitle title="כלי במאי · ארכיטקט" sub="עריכה ישירה של העולם והזרקת אירועים, חוקים ודמויות" />
