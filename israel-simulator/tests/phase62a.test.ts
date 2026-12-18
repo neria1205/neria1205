@@ -55,7 +55,7 @@ describe('phase 62-B: studio ops inside a career', () => {
 })
 
 import { NATION_ACTIONS } from '../src/engine/nation'
-import { partyAccess, governAccess, ACC } from '../src/engine/access'
+import { partyAccess, governAccess, cabinetAccess, ACC } from '../src/engine/access'
 
 describe('phase 62-C: access to the party office and to government levers', () => {
   const career = () => { const g = newDefaultGame('גישה', 9); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; return applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world }
@@ -71,7 +71,7 @@ describe('phase 62-C: access to the party office and to government levers', () =
     for (const g of defs) { const d = NATION_ACTIONS.find(a => a.group === g)!; expect(() => applyAction(w, { type: 'NATION_ACT', act: d.id, target: d.target ? 'x' : undefined })).toThrow(/שר|ראש ממשלה|ארכיטקט|יעד|פעולה/) }
   })
   it('the party leader gets abilities by power; weak leaders have fewer', () => {
-    const w = career(); const own = w.parties.find(p => p.id === w.career!.partyId)!; own.leaderId = w.career!.personId
+    const w = career(); const own = w.parties.find(p => p.id === w.career!.partyId)!; own.leaderId = (w.career!.personId ?? null)
     w.career!.influence = 0; w.career!.reputation = 0; own.unity = 40
     const weak = partyAccess(w, own.id); expect(weak.open).toBe(true); expect(weak.can.structure).toBe(false)
     w.career!.influence = 100; w.career!.reputation = 100; own.unity = 100
@@ -79,9 +79,17 @@ describe('phase 62-C: access to the party office and to government levers', () =
     expect(ACC.party.need.roles).toBeLessThan(ACC.party.need.ideology)
   })
   it('a minister or the PM may use the levers; Architect mode opens everything', () => {
-    const w = career(); const m = w.government.ministries[0]; m.ministerId = w.career!.personId
+    const w = career(); const m = w.government.ministries[0]; m.ministerId = (w.career!.personId ?? null)
     expect(governAccess(w).ok).toBe(true)
     m.ministerId = null; expect(governAccess(w).ok).toBe(false)
     const a = applyAction(w, { type: 'ARCHITECT_ENTER' }).world; expect(governAccess(a).ok).toBe(true); expect(partyAccess(a, w.career!.partyId!).free).toBe(true)
+  })
+  it('cabinet editing: only PM, a party leader, or Architect mode', () => {
+    const w = career(); expect(cabinetAccess(w).ok).toBe(false)
+    const own = w.parties.find(p => p.id === w.career!.partyId)!; own.leaderId = (w.career!.personId ?? null)
+    expect(cabinetAccess(w).ok).toBe(true)
+    own.leaderId = 'someone-else'; w.government.primeMinisterId = (w.career!.personId ?? null)
+    expect(cabinetAccess(w).ok).toBe(true)
+    w.government.primeMinisterId = 'x'; expect(cabinetAccess(applyAction(w, { type: 'ARCHITECT_ENTER' }).world).ok).toBe(true)
   })
 })

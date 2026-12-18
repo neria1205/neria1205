@@ -28,3 +28,11 @@ export function governAccess(s: GameState): { ok: boolean; reason: string } {
 }
 export const isGovernGroup = (g: string) => (ACC.governGroups as string[]).includes(g)
 export function assertGovern(s: GameState, group: string) { if (isGovernGroup(group)) { const a = governAccess(s); if (!a.ok) throw new GameError(a.reason, 'NOT_MINISTER') } }
+
+/** Phase 62-C+: editing the cabinet structure (portfolios, appointments): PM or party leader, or Architect mode. */
+export function cabinetAccess(s: GameState): { ok: boolean; reason: string } {
+  if (!s.career61 || !s.career || s.architect?.active) return { ok: true, reason: '' }
+  const id = s.career.personId
+  const ok = s.government.primeMinisterId === id || s.parties.some(p => p.leaderId === id)
+  return { ok, reason: ok ? '' : ACC.texts.cabinetLocked }
+}

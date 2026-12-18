@@ -6,6 +6,7 @@ import { abolishMinistry, addExtraPosition, appointDeputy, createMinistry, merge
 import { appointMinisterCmd, fireMinister } from '../engine/commands'
 import { eligibleForPost, ministerPerformance, ministerSatisfaction } from '../components/ministers'
 import { CabinetPanel } from '../components/CabinetPanel'
+import { cabinetAccess } from '../engine/access'
 import type { Ministry, PositionKind } from '../types'
 
 type Dlg = null | { kind: 'appoint' | 'deputy' | 'rename' | 'merge' | 'abolish' | 'fire'; m: Ministry }
@@ -16,6 +17,7 @@ export default function GovernmentPage() {
   const [pick, setPick] = useState(''); const [text, setText] = useState(''); const [pf, setPf] = useState('')
   const [newMin, setNewMin] = useState(''); const [posTitle, setPosTitle] = useState(''); const [posKind, setPosKind] = useState<PositionKind>('withoutPortfolio')
   const gov = g.government
+  const lock = cabinetAccess(g)
   const pm = g.politicians.find(p => p.id === gov.primeMinisterId)
   const polOf = (id: string | null) => g.politicians.find(p => p.id === id)
   const partyOf = (id?: string | null) => g.parties.find(p => p.id === id)
@@ -36,7 +38,9 @@ export default function GovernmentPage() {
     if (ok) close(); else if (!pick && ['appoint', 'deputy', 'merge'].includes(dlg.kind)) useGame.getState().toast('error', 'יש לבחור מהרשימה.')
   }
   return (<>
-    <PageTitle title="הממשלה" sub="מבנה ממשלתי, שרים ותיקים" right={<div className="flex gap-2 w-full sm:w-auto"><input aria-label="שם משרד חדש" className="input flex-1 sm:!w-44" placeholder="משרד חדש" value={newMin} onChange={e => setNewMin(e.target.value)} /><Btn onClick={() => { if (mutate(s => { createMinistry(s, newMin); return 'המשרד נוצר' })) setNewMin('') }}><Plus size={14} />צור</Btn></div>} />
+    <PageTitle title="הממשלה" sub="מבנה ממשלתי, שרים ותיקים" right={<div className="flex gap-2 w-full sm:w-auto"><input disabled={!lock.ok} aria-label="שם משרד חדש" className="input flex-1 sm:!w-44" placeholder="משרד חדש" value={newMin} onChange={e => setNewMin(e.target.value)} /><Btn disabled={!lock.ok} onClick={() => { if (mutate(s => { createMinistry(s, newMin); return 'המשרד נוצר' })) setNewMin('') }}><Plus size={14} />צור</Btn></div>} />
+    {!lock.ok && <p className="text-xs text-tx2 border border-line rounded-lg p-2 mb-3" data-testid="cabinet-locked">{lock.reason}</p>}
+    <fieldset disabled={!lock.ok} className="contents">
     <CabinetPanel />
     <div className="flex flex-col items-center mb-4">
       <div className="card p-4 w-full max-w-sm text-center border-accent/60" style={{ borderTop: `4px solid ${partyOf(pm?.partyId)?.color ?? '#4b9eff'}` }}>
@@ -73,6 +77,7 @@ export default function GovernmentPage() {
         <Field label="סוג"><select className="input" value={posKind} onChange={e => setPosKind(e.target.value as PositionKind)}><option value="withoutPortfolio">שר בלי תיק</option><option value="committeeChair">יו"ר ועדה</option><option value="whip">שוט</option><option value="coalitionChair">יו"ר קואליציה</option><option value="govCommittee">ועדת שרים</option></select></Field>
         <Btn onClick={() => { if (mutate(s => { addExtraPosition(s, posKind, posTitle, null); return 'התפקיד נוסף' })) setPosTitle('') }}><Plus size={14} />הוסף</Btn></div>
     </Card>
+    </fieldset>
     <Modal open={!!dlg && ['appoint', 'deputy', 'merge', 'rename'].includes(dlg.kind)} onClose={close} title={dlg ? { appoint: `מינוי שר – ${dlg.m.name}`, deputy: `מינוי סגן – ${dlg.m.name}`, merge: `איחוד ${dlg.m.name} אל…`, rename: 'שינוי שם', abolish: '', fire: '' }[dlg.kind] : ''}>
       {dlg?.kind === 'rename' && <Field label="שם חדש"><input className="input" value={text} onChange={e => setText(e.target.value)} /></Field>}
       {(dlg?.kind === 'appoint' || dlg?.kind === 'deputy') && <div className="space-y-3">

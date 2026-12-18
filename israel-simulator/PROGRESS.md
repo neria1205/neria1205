@@ -2,6 +2,7 @@
 
 ## Phase 62-C — access rules (done)
 **Built:** (1) "חדר מלחמה" renamed "לשכת המפלגה". In a career it opens only when the player leads that party (or in Architect mode); abilities scale with leader power = 0.4·influence + 0.4·party unity + 0.2·reputation: leadership/factions need 35, ideology/strategy 55, split/merge/dissolve/delete 75. Locked parts show the reason and the player's power. (2) The confirmation checkbox on Home is gone; the satire disclaimer is plain text. (3) Economy/security/foreign nation actions work only for a minister/PM of the career person, or in Architect mode; the engine refuses `NATION_ACT` otherwise (NOT_MINISTER) and the UI shows a lock note. Outside a career nothing is locked.
+**Also:** government page (cabinet structure, ministers, deputies, extra posts, drafts) is editable only by the PM, a party leader, or in Architect mode (`cabinetAccess`); otherwise it is read-only with a lock note.
 **Files:** config/access.json, src/engine/access.ts, actions.ts, WarRoom.tsx, Parties.tsx, NationActions.tsx, Home.tsx, scripts/phase62c.cjs, tests in tests/phase62a.test.ts.
 **Tests:** tsc clean; vitest 310 pass; sim 0 violations; Playwright phase62c (new) + phase62a/b, career61d/e, phase61a, home, aichat*, architect PASS.
 **Known / not yet:** thresholds are tuning assumptions (verified:false); bots that act in a career without a ministry now skip locked actions.
