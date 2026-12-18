@@ -1,3 +1,4 @@
+import { DEC, scenarioOf, type DecisionResult } from '../engine/decision'
 import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
 import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
@@ -30,6 +31,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
   const [tourOpen, setTourOpen] = useState(false); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed'>('news')
+  const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
@@ -121,6 +123,20 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
               <div className="text-[11px] text-tx2">{FEED.topics[sg.id]}</div>
             </button>) })}
         </div>
+      </Modal>
+      <Modal open={decOpen} onClose={() => { setDecOpen(false); setDecRes(null) }} title={decRes ? 'התוצאה' : scenarioOf(k.decision?.id ?? '')?.title ?? 'אירוע'}>
+        {decRes ? (<div className="grid gap-2" data-testid="decision-result"><p className="text-sm">נקרא כסגנון: <b>{DEC.styleLabel[decRes.style]}</b></p><p className="text-xs text-tx2">{decRes.lines.join(' · ')}</p><Btn variant="primary" className="min-h-[48px]" onClick={() => { setDecOpen(false); setDecRes(null) }}>סגירה</Btn></div>) : (
+          <div className="grid gap-3" data-testid="decision-modal">
+            <p className="text-sm">{scenarioOf(k.decision?.id ?? '')?.text}</p>
+            <textarea aria-label="התגובה שלך" className="input min-h-[110px]" maxLength={DEC.maxText} placeholder="מה אתה עושה או אומר? כתוב בחופשיות" value={decText} onChange={e => setDecText(e.target.value)} />
+            <div className="text-[11px] text-tx2">אין עלות בפעולה. התגובה נקראת מקומית ומתורגמת לסגנון (תקיף, מפויס, הומור…), והסגנון קובע את התוצאה. אי אפשר לכתוב על אדם אמיתי.</div>
+            <div className="grid grid-cols-2 gap-2">
+              <Btn variant="primary" className="min-h-[48px]" disabled={decText.trim().length < 2} onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', text: decText }); if (r) { setDecText(''); setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) } }}>שליחה</Btn>
+              <Btn className="min-h-[48px]" onClick={() => setDecPresets(v => !v)} aria-expanded={decPresets}>או לבחור תגובה מוכנה</Btn>
+            </div>
+            {decPresets && <div className="grid gap-2" data-testid="decision-presets">{scenarioOf(k.decision?.id ?? '')?.presets.map(([st, label]) => <Btn key={st} className="min-h-[48px] text-start" onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', presetId: st }); if (r) setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) }}>{label}</Btn>)}</div>}
+            <Btn className="min-h-[44px]" onClick={() => setDecOpen(false)}>לא עכשיו</Btn>
+          </div>)}
       </Modal>
       <Modal open={showRep} onClose={() => setShowRep(false)} title={`דוח חודש ${k.report?.month}`} full>{k.report && <ReportView r={k.report} />}</Modal>
   </>)
@@ -273,6 +289,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
         <Row icon="📱" title="פוסט" sub="בחינם. פוסט טוב מביא עוקבים ותמיכה." tid="task-post" onClick={() => canAct && apply({ type: 'CAREER61_PUBLIC', kind: 'post' })} />
       </section>
+      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיב עד סוף החודש, המוניטין יפגע מעט.</div></button>}
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, הצבעות ועדות" to="knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />

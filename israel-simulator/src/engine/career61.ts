@@ -1,4 +1,5 @@
 import { outsideMonth } from './outside'
+import { decisionMonth } from './decision'
 import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
 import type { Background61, Difficulty61, Ending61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
@@ -162,6 +163,7 @@ export function endMonth(input: GameState): GameState {
   expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
+  decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s); trackTick(s); weeklyCheck(s)
   const after = snapshot(s)

@@ -251,3 +251,6 @@ initialSize 12, maxJoined 2, recruitNeed 45 (else 50% fail), flipShare 0.65, mee
 
 ## Phase 63-C — tour groups and feed (`config/feed.json`, verified:false)
 bonus 6 (×1.3→0.7 by closeness), cap 25, decay 1/month, popularityPerGroup 0.5 × size/20, mishap 8% × (1+distance). Feed: 8 posts/month, my posts capped at 30.
+
+## Phase 63-D — decisions (`config/decisions.json`, verified:false)
+chance 0.55/month, avoidRepeat 3, ignore penalty reputation −1, max text 200. Style effects in `defaults` (e.g. honest: integrity +2, reputation +1) with per-scenario `override`. Lexicon = keyword lists per style.

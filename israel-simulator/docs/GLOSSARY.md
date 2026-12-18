@@ -112,3 +112,4 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Lobby | שדולה |
 | Target group tour | סיור לקבוצת יעד |
 | The feed | הפיד |
+| Decision event | אירוע החלטה |

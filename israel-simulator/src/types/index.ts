@@ -447,6 +447,8 @@ export interface Career61State {
   /** Phase 63-A: relations with fictional outside bodies (optional; absent in older saves) */
   /** Phase 63-C: personal support earned by touring a group, the last tour and the player's own posts */
   groupBonus?: Record<string, number>; lastTour?: { month: number; segId: string }; posts?: { month: number; text: string; likes: number }[]
+  /** Phase 63-D: a decision event waiting for an answer, and the log of past answers */
+  decision?: { id: string; month: number }; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
   lobby?: { joined: string[]; members: Record<string, string[]> }
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }
 }

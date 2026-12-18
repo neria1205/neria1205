@@ -140,3 +140,6 @@ Lobby membership comes from a per-MK hash, not the world RNG, so opening the pag
 
 ## D29 — The feed is derived, not stored
 The citizens' feed is a pure function of (month, seed, world mood), so it never changes the world RNG or the save size. Only the player's own posts are stored (capped at 30). Posts use templates, not free text, so nothing the player writes can name a real person.
+
+## D30 — Free-text answers are read locally
+Even with an API key, free-text answers go through a local keyword reader and a safety check; the resulting style (not any text) changes state. This keeps the feature deterministic, offline and free of real-person content. An optional LLM "style suggestion" can be added later behind the same function without touching the effects table.
