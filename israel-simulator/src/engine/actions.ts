@@ -14,7 +14,7 @@ import { career61Act, endMonth, startCareer61 } from './career61'
 import { architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
 import { proposalAct, proposeFromTurn } from './aiproposal'
-import { clearConversation, forgetMemory, recordTurn } from './aichat'
+import { clearConversation, forgetMemory, recordTurn, retryReply } from './aichat'
 import { isSafe } from './safety'
 import { clone } from '../utils/misc'
 
@@ -34,7 +34,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
-  z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
+  z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget', 'retry']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
     memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().max(300), importance: z.number().min(1).max(5), confidence: z.number().min(0).max(1).optional() })).max(6).optional(), promise: z.string().max(160).optional(), memId: z.string().optional(), suggest: z.enum(['alliance', 'support', 'none']).optional() }),
   z.object({ type: z.literal('AI_PROPOSAL'), id: z.string().min(1), op: z.enum(['accept', 'reject', 'negotiate']) }),
   z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
@@ -72,6 +72,11 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'AI_PROPOSAL': proposalAct(w, a.id, a.op); break
     case 'AI_CHAT': {
       if (a.op === 'clear') clearConversation(w, a.charId)
+      else if (a.op === 'retry') {
+        if (!a.reply) throw new GameError('תשובה ריקה', 'bad_input')
+        if (!isSafe(a.reply, w)) throw new GameError('התוכן נחסם: הוא אינו עומד בכללי הבטיחות על אנשים אמיתיים.', 'unsafe')
+        retryReply(w, a.charId, a.reply, a.source ?? 'template')
+      }
       else if (a.op === 'forget') forgetMemory(w, a.charId, a.memId ?? '')
       else {
         if (!a.player || !a.reply) throw new GameError('שיחה ריקה', 'bad_input')

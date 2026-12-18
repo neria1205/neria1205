@@ -119,3 +119,6 @@ Chosen with the user: no proxy server; the player's own key (Settings, device-lo
 
 ## D22 — AI proposals are meeting offers, confirmed by the player
 A character's offer maps to exactly one existing action (CAREER61_MEET). The engine, not the model, decides if an offer exists; the model may only hint. Confirmation is explicit and states that the result is not guaranteed. `stateVersion` prevents running a stale offer. Ministers/coalition offers were left out on purpose (they change the government, so they need their own review).
+
+## D23 — Usage cap and real-speaker blocklist
+The player's own key can cost money, so model calls are capped per device per day (config) with a visible counter; over the cap the game degrades to templates, never blocks. For a real-person speaker the blocklist is applied to the whole first-person reply, not only when a name is mentioned.

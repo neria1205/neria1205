@@ -1,5 +1,6 @@
 import type { GameState } from '../types'
-import { isSafe } from '../engine/safety'
+import { blocked, isSafe } from '../engine/safety'
+import { characterCard } from './character'
 import { sanitizePlayerLine } from '../narrative/guard'
 import type { FetchLike } from '../narrative/anthropic'
 import type { NarrativeSettings } from '../narrative/types'
@@ -20,6 +21,9 @@ export async function converse(s: GameState, charId: string, line: string, o: { 
   const count = s.ai?.convos[charId]?.count ?? 0
   const promise = detectPromise(san.text) // only the PLAYER's own words can create a promise – never the model's
   let out = await llmReply(ctx, o)
+  // a reply voiced by a REAL person is first-person: the blocklist applies even when the name itself isn't written
+  const realSpeaker = characterCard(s, charId)?.real ?? false
+  if (out && realSpeaker && blocked([out.reply, ...out.memories.map(m => m.text)].join('\n')).length) out = null
   if (out && !isSafe([out.reply, ...out.memories.map(m => m.text)].join('\n'), s)) out = null
   if (out) return { ok: true, reply: out.reply, source: 'llm', player: san.text, memories: out.memories, promise, suggest: out.suggest }
   const reply = templateReply(ctx, count)

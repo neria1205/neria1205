@@ -1,5 +1,6 @@
 {
   "turnsKept": 16,
+  "dailyLlmLimit": 150,
   "turnsFolded": 8,
   "summaryMax": 480,
   "turnTextMax": 600,

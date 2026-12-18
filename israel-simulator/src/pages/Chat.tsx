@@ -6,6 +6,7 @@ import { converse } from '../ai/converse'
 import { openChat, useChatSel } from '../ai/selection'
 import { loadNarrativeSettings } from '../narrative/store'
 import { AI } from '../engine/aichat'
+import { limitReached, loadUsage, recordUsage, type Usage } from '../ai/usage'
 import { DISCLAIMER } from '../utils/disclaimer'
 import type { AiMemory } from '../types'
 
@@ -17,6 +18,7 @@ function Picker() {
   const convos = Object.values(g.ai?.convos ?? {}).sort((a, b) => b.lastDate.localeCompare(a.lastDate))
   const all = useMemo(() => talkable(g), [g.members, g.politicians]) // eslint-disable-line react-hooks/exhaustive-deps
   const found = q.trim() ? all.filter(x => x.name.includes(q.trim())).slice(0, 30) : []
+  const inText = q.trim().length >= 2 ? convos.filter(c => c.turns.some(t => t.text.includes(q.trim())) || c.summary.includes(q.trim()) || (g.ai?.memories[c.charId] ?? []).some(m => m.text.includes(q.trim()))) : []
   const nameOf = (id: string) => all.find(x => x.id === id)?.name ?? id
   return (
     <div className="grid gap-3" data-testid="chat-picker"><PageTitle title="שיחות" sub="שיחה חופשית עם דמות פוליטית בדיונית" />
@@ -25,7 +27,8 @@ function Picker() {
         <ul className="grid gap-1.5">{convos.map(c => <li key={c.charId}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(c.charId)}><span className="font-semibold text-sm">{nameOf(c.charId)}</span><span className="text-[11px] text-tx2"> · {c.count} חילופים · {c.lastDate}</span></button></li>)}</ul>
       </Card>
       <Card title="שיחה חדשה">
-        <input className="input w-full min-h-[44px]" placeholder="חפשו שם" aria-label="חיפוש דמות" value={q} onChange={e => setQ(e.target.value)} />
+        <input className="input w-full min-h-[44px]" placeholder="חפשו שם או טקסט משיחה" aria-label="חיפוש דמות או שיחה" value={q} onChange={e => setQ(e.target.value)} />
+        {inText.length > 0 && <div className="mt-2" data-testid="chat-text-hits"><div className="text-[11px] text-tx2">נמצא בשיחות:</div><ul className="grid gap-1.5">{inText.map(c => <li key={c.charId}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(c.charId)}>{nameOf(c.charId)} <span className="text-[11px] text-tx2">· {c.lastDate}</span></button></li>)}</ul></div>}
         <ul className="grid gap-1.5 mt-2">{found.map(x => <li key={x.id}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(x.id)}>{x.name} <span className="text-[11px] text-tx2">· {x.party}</span></button></li>)}</ul>
       </Card>
     </div>)
@@ -35,27 +38,43 @@ function Thread({ id }: { id: string }) {
   const { game: g, apply } = useGame(); const sel = useChatSel
   const card = characterCard(g, id); const convo = g.ai?.convos[id]; const mems = g.ai?.memories[id] ?? []
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [showMem, setShowMem] = useState(false); const [llm, setLlm] = useState(false)
-  const end = useRef<HTMLDivElement>(null); const [ask, setAsk] = useState<string | null>(null)
+  const end = useRef<HTMLDivElement>(null); const [ask, setAsk] = useState<string | null>(null); const [find, setFind] = useState(''); const [usage, setUsage] = useState<Usage | null>(null)
   const props = (g.ai?.proposals ?? []).filter(p => p.charId === id).slice(0, 3); const pending = props.find(p => p.status === 'pending')
   const STAT: Record<string, string> = { accepted: 'אושרה', rejected: 'נדחתה', expired: 'פגה' }
-  useEffect(() => { void loadNarrativeSettings().then(s => setLlm(s.enabled && !!s.apiKey)) }, [])
+  useEffect(() => { void loadNarrativeSettings().then(s => setLlm(s.enabled && !!s.apiKey)); void loadUsage().then(setUsage) }, [])
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [convo?.turns.length, busy])
   if (!card) return <Card><Empty>הדמות אינה קיימת במשחק הזה.</Empty><Btn onClick={() => sel.getState().set(null)}>חזרה</Btn></Card>
   async function send() {
     if (busy || !text.trim()) return
     setBusy(true); setErr('')
-    const out = await converse(g, id, text)
-    if (!out.ok) { setErr(out.reason); setBusy(false); return }
+    const u0 = await loadUsage(); const capped = limitReached(u0)
+    const out = await converse(g, id, text, capped ? { settings: { ...(await loadNarrativeSettings()), enabled: false } } : {})
+    if (!out.ok) { setErr(out.reason); setUsage(await recordUsage('blocked')); setBusy(false); return }
+    setUsage(await recordUsage(out.source))
+    if (capped) setErr('הגעתם למכסה היומית של קריאות למודל. השיחה ממשיכה במצב תבנית עד מחר.')
     const done = apply({ type: 'AI_CHAT', op: 'turn', charId: id, player: out.player, reply: out.reply, source: out.source, memories: out.memories, promise: out.promise, suggest: out.suggest })
     if (done) setText('')
     setBusy(false)
   }
+  async function retry() {
+    const turns = convo?.turns ?? []; const lastP = [...turns].reverse().find(x => x.role === 'player'); if (busy || !lastP) return
+    setBusy(true); setErr('')
+    const capped = limitReached(await loadUsage())
+    const out = await converse(g, id, lastP.text, capped ? { settings: { ...(await loadNarrativeSettings()), enabled: false } } : {})
+    if (!out.ok) { setErr(out.reason); setBusy(false); return }
+    setUsage(await recordUsage(out.source))
+    apply({ type: 'AI_CHAT', op: 'retry', charId: id, reply: out.reply, source: out.source })
+    setBusy(false)
+  }
+  const turns = (convo?.turns ?? []).map((x, i) => ({ x, i })).filter(({ x }) => !find.trim() || x.text.includes(find.trim()))
   return (
     <div className="grid gap-2" data-testid="chat-thread">
       <PageTitle title={card.name} sub={`${card.role} · ${card.party}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => sel.getState().set(null)}>כל השיחות</Btn>} />
       <div className="flex flex-wrap gap-1.5 items-center"><Badge tone="warn">{AI.texts.badge}</Badge><Badge tone={llm ? 'ok' : 'mute'}>{llm ? 'מודל AI פעיל' : 'מצב מקוון כבוי · תשובות תבנית'}</Badge>
         <Btn size="sm" className="min-h-[44px]" aria-pressed={showMem} onClick={() => setShowMem(v => !v)}>זיכרון ({mems.length})</Btn></div>
       <p className="text-[11px] text-tx2" data-testid="chat-disclaimer">{AI.texts.disclaimer}{card.real ? ` ${DISCLAIMER}` : ''}</p>
+      {(convo?.turns.length ?? 0) > 4 && <input className="input w-full min-h-[44px]" placeholder="חיפוש בשיחה" aria-label="חיפוש בשיחה" value={find} onChange={e => setFind(e.target.value)} />}
+      {usage && <p className="text-[11px] text-tx2" data-testid="chat-usage">שימוש היום (במכשיר הזה): {usage.llm} / {AI.dailyLlmLimit} קריאות למודל · {usage.template} תשובות תבנית</p>}
       <Bar value={card.trust} label={`אמון ${card.name}`} />
       {showMem && <Card title="מה הדמות זוכרת" ><div data-testid="memory-panel">
         {convo?.summary && <p className="text-xs text-tx2 mb-2">תקציר: {convo.summary}</p>}
@@ -66,8 +85,12 @@ function Thread({ id }: { id: string }) {
       </div></Card>}
       <div className="grid gap-1.5 min-h-[30vh]" role="log" aria-live="polite" data-testid="chat-log">
         {(convo?.turns ?? []).length === 0 && <Empty>התחילו שיחה. מה אומרים ל{card.name}?</Empty>}
-        {(convo?.turns ?? []).map((t, i) => (
-          <div key={i} className={`max-w-[88%] rounded-xl px-3 py-2 text-sm ${t.role === 'player' ? 'bg-accent/15 me-auto' : 'bg-bg2 border border-line ms-auto'}`} data-role={t.role}>{t.text}</div>))}
+        {find.trim() && turns.length === 0 && <Empty>לא נמצא בשיחה.</Empty>}
+        {turns.map(({ x: t, i }) => (
+          <div key={i} className={`max-w-[88%] ${t.role === 'player' ? 'me-auto' : 'ms-auto'}`}>
+            <div className={`rounded-xl px-3 py-2 text-sm ${t.role === 'player' ? 'bg-accent/15' : 'bg-bg2 border border-line'}`} data-role={t.role}>{t.text}</div>
+            {t.role === 'char' && i === (convo?.turns.length ?? 0) - 1 && !find.trim() && <button className="text-[11px] text-tx2 underline min-h-[44px] px-1" disabled={busy} onClick={() => void retry()} data-testid="chat-retry">נסו תשובה אחרת</button>}
+          </div>))}
         {busy && <div className="text-xs text-tx2">הדמות חושבת…</div>}
         <div ref={end} />
       </div>

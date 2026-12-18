@@ -83,3 +83,10 @@ export function recordTurn(s: GameState, t: TurnInput) {
 
 export function clearConversation(s: GameState, charId: string) { if (s.ai) { delete s.ai.convos[charId]; delete s.ai.memories[charId] } }
 export function forgetMemory(s: GameState, charId: string, id: string) { const l = s.ai?.memories[charId]; if (l) s.ai!.memories[charId] = l.filter(m => m.id !== id) }
+
+/** Replace the character's LAST reply (retry). No new memory, promise or proposal: only the wording changes. */
+export function retryReply(s: GameState, charId: string, reply: string, source: 'llm' | 'template') {
+  const c = s.ai?.convos[charId]; const last = c?.turns[c.turns.length - 1]
+  if (!c || !last || last.role !== 'char') throw new GameError('אין תשובה להחלפה.', 'bad_input')
+  last.text = reply.slice(0, AI.turnTextMax); last.source = source
+}

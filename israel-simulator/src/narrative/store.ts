@@ -19,3 +19,6 @@ export async function saveNarrativeSettings(v: NarrativeSettings) { await kv('re
 export async function clearNarrativeKey() { const c = await loadNarrativeSettings(); await saveNarrativeSettings({ ...c, apiKey: '', enabled: false }) }
 export async function cacheGet(key: string): Promise<unknown | undefined> { try { return await kv('readonly', s => s.get('c:' + key)) } catch { return undefined } }
 export async function cachePut(key: string, v: unknown) { try { await kv('readwrite', s => s.put(v, 'c:' + key)) } catch { /* cache is best-effort */ } }
+
+export async function kvGet<T>(key: string): Promise<T | undefined> { try { return (await kv('readonly', s => s.get(key))) as T | undefined } catch { return undefined } }
+export async function kvPut(key: string, v: unknown) { try { await kv('readwrite', s => s.put(v, key)) } catch { /* best effort */ } }

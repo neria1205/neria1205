@@ -95,3 +95,5 @@ Use these exact terms in all UI strings. Keep them consistent.
 | AI Simulation – Fictional Conversation | שיחה מדומה ובדיונית |
 | Conversations / Memory | שיחות / זיכרון |
 | Forget / Delete conversation | שכח / מחיקת השיחה והזיכרון |
+| Try another answer | נסו תשובה אחרת |
+| Search in conversation | חיפוש בשיחה |
