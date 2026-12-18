@@ -17,9 +17,9 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     await p.mouse.wheel(0, 2000); await p.waitForTimeout(300)
     const last = await p.getByTestId('grp-ach').boundingBox(); ok(last && bar && last.y + last.height <= bar.y + 2, `${w} the last row is not hidden behind the bar`)
     await p.screenshot({ path: `${OUT}/62a-hub-bottom-${w}.png` })
-    await p.getByTestId('task-post').click(); await p.waitForTimeout(300)
+    await p.getByTestId('grp-public').click(); await p.getByTestId('pub-social').click(); await p.getByTestId('social-post').click(); await p.waitForTimeout(300); await p.getByTestId('back-month').click(); await p.waitForTimeout(200)
     ok(/2\/3/.test((await p.getByTestId('actions-left').innerText()).replace(/\s/g, '')), `${w} the post task spends one action`)
-    for (const [id, txt] of [['grp-public', 'אנשים ותקשורת'], ['grp-staff', 'צוות וסקרים'], ['grp-moves', 'מהלכים גדולים'], ['grp-ach', 'הישגים והבטחות'], ['task-bills', 'חוק או הצבעה']]) {
+    for (const [id, txt] of [['grp-public', 'אנשים ותקשורת'], ['grp-staff', 'צוות וסקרים'], ['grp-moves', 'מהלכים גדולים'], ['grp-ach', 'הישגים והבטחות'], ['grp-knesset', 'חוק או הצבעה']]) {
       await p.getByTestId(id).click(); await p.waitForTimeout(350)
       ok(new RegExp(txt).test(await p.locator('main').innerText()), `${w} opens ${txt}`)
       await p.getByTestId('back-month').click(); await p.waitForTimeout(200)

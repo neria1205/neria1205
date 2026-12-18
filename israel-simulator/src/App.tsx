@@ -26,6 +26,7 @@ const pages: Record<string, React.ComponentType> = {
   career: lazy(() => import('./pages/Career')),
   month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
   'm-bills': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="bills" /> }))),
+  'm-knesset': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="knesset" /> }))),
   'm-public': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="public" /> }))),
   'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="moves" /> }))),
   'm-outside': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="outside" /> }))),

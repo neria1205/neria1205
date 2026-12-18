@@ -29,7 +29,7 @@ import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -327,7 +327,6 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const used = k.actionsMax - k.actionsLeft
-  const meetDone = Object.values(k.meets).some(n => n > 0)
   const open2 = openBills(g)
   const Back = () => <Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('month')} data-testid="back-month">‹ החודש שלי</Btn>
   const Row = ({ icon, title, sub, to, onClick, tid }: { icon: string; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
@@ -338,6 +337,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'knesset') return sub('בכנסת', <><Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" /><Btn className="min-h-[48px]" onClick={() => go('knesset')}>עמוד הכנסת: מליאה, ועדות, חברים</Btn></>)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
@@ -354,13 +354,10 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       {!k.ending && <LastElectionCard />}
       <section aria-label="משימות החודש" data-testid="month-tasks">
         <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2"><bdi dir="ltr">{used} / {k.actionsMax}</bdi></span></div>
-        <Row icon="🤝" title="פגישה" sub={meetDone ? 'נפגשתם החודש. אפשר עוד.' : 'שיחה בונה אמון, ומי שסומך עליך יצביע איתך.'} tid="task-meet" onClick={() => canAct && setPickTalk(true)} />
-        <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
-        <Row icon="📱" title="פוסט" sub="בחינם. פוסט טוב מביא עוקבים ותמיכה." tid="task-post" onClick={() => canAct && apply({ type: 'CAREER61_PUBLIC', kind: 'post' })} />
       </section>
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיב עד סוף החודש, המוניטין יפגע מעט.</div></button>}
       <section aria-label="נושאים" data-testid="month-groups">
-        <Row icon="🏛️" title="בכנסת" sub="חוקים, הצבעות ועדות" to="knesset" />
+        <Row icon="🏛️" title="בכנסת" sub={open2.length ? `חוקים והצבעות · ${open2.length} הצעות פתוחות` : 'חוקים, הצבעות ועדות'} to="m-knesset" tid="grp-knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
         <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
         <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
