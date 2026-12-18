@@ -3,18 +3,18 @@ import type { KnessetMember } from '../types'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Modal, PageTitle, PartyChip, StatusBadge, Tabs } from '../components/ui'
 import { SeatBar } from '../components/SeatViz'
-import { MemberFilters, MemberList, MemberSeatMap, MemberSheet, MemberTiles, orderedMembers, useMemberFilter } from '../components/MemberViews'
+import { MemberFilters, MemberList, MemberSeatMap, MemberSheet, orderedMembers, useMemberFilter } from '../components/MemberViews'
 import { majorityInfo, inCoalition, isExternal } from '../engine/coalition'
 import { applyRecordedFactions, validateMembers } from '../engine/members'
 import { go } from '../utils/useRoute'
 import { colorNameHe } from '../utils/partyColors'
 
-type View = 'map' | 'tiles' | 'list'
+type View = 'map' | 'list'
 const narrow = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches
 
 export default function Knesset() {
   const { game: g, mutate } = useGame()
-  const [view, setView] = useState<View>(narrow() ? 'tiles' : 'map')
+  const [view, setView] = useState<View>(narrow() ? 'list' : 'map')
   const [sel, setSel] = useState<string | null>(null); const [member, setMember] = useState<string | null>(null)
   const [report, setReport] = useState(false); const [factions, setFactions] = useState(false)
   const flt = useMemberFilter(g)
@@ -38,10 +38,9 @@ export default function Knesset() {
     </div>}
     <div className="grid lg:grid-cols-3 gap-4">
       <Card className="lg:col-span-2 min-w-0" title="חברי הכנסת" pad>
-        <Tabs tabs={[{ id: 'map' as View, label: 'מליאה (מפה)' }, { id: 'tiles' as View, label: 'אריחים' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />
+        <Tabs tabs={[{ id: 'map' as View, label: 'מליאה (מפה)' }, { id: 'list' as View, label: 'רשימה' }]} value={view} onChange={setView} />
         <MemberFilters g={g} {...flt} />
         {view === 'map' && <MemberSeatMap g={g} members={members} selectedId={member} onSelect={setMember} />}
-        {view === 'tiles' && <MemberTiles g={g} members={members} selectedId={member} onSelect={setMember} />}
         {view === 'list' && <MemberList g={g} members={members} onSelect={setMember} />}
         {members.length === 0 && <p className="text-sm text-tx2 py-4 text-center">אין תוצאות לסינון.</p>}
         <div className="chip-scroll mt-3" aria-label="סיעות">{g.parties.filter(x => x.seats > 0).map(x => (

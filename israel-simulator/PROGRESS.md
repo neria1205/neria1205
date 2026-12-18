@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Phase 64-A follow-up 2 — Knesset system consolidated (done)
+The career hub row "בכנסת" now opens one Knesset view: **אישי (יחיד)** = חוק או הצבעה + שדולות (the lobbies row moved out of the hub, which now has 7 topic rows), **מערכת הכנסת** = קואליציה, אופוזיציה, plus a button to the full Knesset page. The "אריחים" (tiles) tab was removed from the Knesset page (map + list remain; phones default to the list). Scripts phase62a/63b updated. tsc clean, vitest 341, Playwright regression PASS.
+
 ## Phase 64-A follow-up — hub simplified (done)
 Removed the three "משימות החודש" rows (פגישה, פוסט, חוק או הצבעה) from the monthly hub: meetings and posts already live under "אנשים ותקשורת"; "חוק או הצבעה" moved under "בכנסת" (new sub-view `m-knesset`, with a button to the full Knesset page). The action counter stays in the hub header. Scripts 61a/62a/63c updated; tsc clean, vitest 341, Playwright regression PASS.
 

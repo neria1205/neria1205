@@ -337,7 +337,14 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
-  if (view === 'knesset') return sub('בכנסת', <><Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" /><Btn className="min-h-[48px]" onClick={() => go('knesset')}>עמוד הכנסת: מליאה, ועדות, חברים</Btn></>)
+  if (view === 'knesset') return sub('בכנסת', <>
+    <h3 className="text-xs font-bold text-tx2 mt-1">אישי (יחיד)</h3>
+    <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
+    <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
+    <h3 className="text-xs font-bold text-tx2 mt-2">מערכת הכנסת</h3>
+    <Row icon="🟦" title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
+    <Row icon="🟥" title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
+    <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
@@ -357,9 +364,8 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       </section>
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיב עד סוף החודש, המוניטין יפגע מעט.</div></button>}
       <section aria-label="נושאים" data-testid="month-groups">
-        <Row icon="🏛️" title="בכנסת" sub={open2.length ? `חוקים והצבעות · ${open2.length} הצעות פתוחות` : 'חוקים, הצבעות ועדות'} to="m-knesset" tid="grp-knesset" />
+        <Row icon="🏛️" title="בכנסת" sub="חוקים, שדולות, קואליציה ואופוזיציה" to="m-knesset" tid="grp-knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
-        <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
         <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
         <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, איחוד מפלגות" to="m-party" tid="grp-party" />
         <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />

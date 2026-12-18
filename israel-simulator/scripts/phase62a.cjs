@@ -10,7 +10,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(600)
     ok(await p.getByTestId('month-tasks').count() === 1, `${w} monthly tasks section`)
     ok(/0 \/ 3/.test(await p.getByTestId('month-tasks').innerText()), `${w} shows 0 / 3`)
-    ok(await p.getByTestId('month-groups').locator('button').count() === 8, `${w} eight topic groups`)
+    ok(await p.getByTestId('month-groups').locator('button').count() === 7, `${w} seven topic groups`)
     const bar = await p.getByTestId('end-month-bar').boundingBox(); const nav = await p.locator(NAV).boundingBox()
     ok(bar && nav && bar.y + bar.height <= nav.y + 1 && bar.y > 400, `${w} end-month bar sits right above the nav ${JSON.stringify([bar && bar.y + bar.height, nav && nav.y])}`)
     await p.screenshot({ path: `${OUT}/62a-hub-${w}.png` })
