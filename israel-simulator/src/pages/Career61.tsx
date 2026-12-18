@@ -24,6 +24,7 @@ import { OUTLETS } from '../data/world'
 import type { BillTopic } from '../types'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
+import Advisors from '../components/Advisors'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
@@ -351,6 +352,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
   if (view === 'ach') return sub('הישגים והבטחות', <><TracksCard />{PLEDGES}</>)
   if (view === 'staff') return sub('צוות וסקרים', <>
+    <Advisors />
     <Card title="סקרים (מנדטים)"><ul className="grid gap-1.5" data-testid="polls">{polls.map(p => <li key={p.id} className="flex items-center gap-2 text-sm"><span className="flex-1 truncate">{p.hebrewName}</span><b dir="ltr">{p.seats}</b></li>)}</ul></Card>
     {GOAL}</>)
   return (
@@ -368,7 +370,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
         <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
         <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, איחוד מפלגות" to="m-party" tid="grp-party" />
-        <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
+        <Row icon="📊" title="צוות וסקרים" sub="יועצים, סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
         <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />
         <Row icon="🏅" title="הישגים והבטחות" sub="מסלולים, הבטחות, סיפורים" to="m-ach" tid="grp-ach" />
       </section>

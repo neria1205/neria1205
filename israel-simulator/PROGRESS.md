@@ -1,5 +1,10 @@
 # PROGRESS
 
+## Phase 64-B — Advisors move to "צוות וסקרים" (done)
+**Built:** the advisors screen left the "Nation systems" page (economy/security hub) and now sits at the top of the career hub's "צוות וסקרים" view (`src/components/Advisors.tsx`). Advisors are grouped by field of expertise: **פוליטיקה** (parliamentary, chief of staff, legal, economic), **תקשורת**, **אסטרטגיה פוליטית** (strategist, campaign). Each field shows employed advisors and candidates for free roles as clear cards (name, role, three labelled stats, full-width 44px button); one advisor per role. A header shows slots used / allowed with a plain explanation. **Slots:** MK 3, minister 5 (`config/nation.json` `advisor.slotsByTier`, `slotsMinister`, `fields`; PM/leader keep 7, public figure 1). To swap: fire, then hire (hiring costs political capital 1).
+**Tests:** tsc clean; vitest 344 (+3); sim 0 violations; Playwright phase64b (new) + 62a/c, 63a, 61a, nation PASS at 360/393.
+**Known / not yet:** no direct "swap" button; the engine still uses `advisorSlots` per tier (no separate slot for deputy ministers); numbers are assumptions (verified:false).
+
 ## Phase 64-A follow-up 2 — Knesset system consolidated (done)
 The career hub row "בכנסת" now opens one Knesset view: **אישי (יחיד)** = חוק או הצבעה + שדולות (the lobbies row moved out of the hub, which now has 7 topic rows), **מערכת הכנסת** = קואליציה, אופוזיציה, plus a button to the full Knesset page. The "אריחים" (tiles) tab was removed from the Knesset page (map + list remain; phones default to the list). Scripts phase62a/63b updated. tsc clean, vitest 341, Playwright regression PASS.
 

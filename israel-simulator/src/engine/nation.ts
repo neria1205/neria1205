@@ -48,7 +48,14 @@ export function nationOf(s: GameState): NationState { return s.nation ?? default
 export function ensureNation(s: GameState): NationState { if (!s.nation) s.nation = defaultNation(s.seed, s.currentDate); return s.nation }
 
 export const PLATFORMS: Record<string, string> = { 'p-short': 'קצרצר (פלטפורמה בדיונית)', 'p-video': 'סרטוני (פלטפורמה בדיונית)', 'p-forum': 'פורום הקהילה (בדיוני)' }
-export function advisorSlots(s: GameState): number { return ncfg.advisor.slotsByTier[String(s.career?.tier ?? 3) as '1' | '2' | '3'] }
+export const FIELD_LABEL: Record<string, string> = { politics: 'פוליטיקה', media: 'תקשורת', strategy: 'אסטרטגיה פוליטית' }
+export const FIELD_OF = Object.fromEntries(Object.entries(ncfg.advisor.fields).flatMap(([f, roles]) => (roles as string[]).map(r => [r, f]))) as Record<AdvisorRole, string>
+/** A sitting MK may hold up to slotsByTier[2] advisors, a minister (not PM) slotsMinister; PM / leaders use the tier table. Director / no career: tier table. */
+export function advisorSlots(s: GameState): number {
+  const base = ncfg.advisor.slotsByTier[String(s.career?.tier ?? 3) as '1' | '2' | '3']
+  if (s.career61 && s.career && s.career.tier === 2 && s.government.ministries.some(m => m.ministerId === s.career!.personId)) return Math.max(base, ncfg.advisor.slotsMinister)
+  return base
+}
 export function capitalRegen(s: GameState): number {
   const n = ensureNation(s); const o = ncfg.organization
   const org = n.org.hq * o.hq + n.org.region * o.region + n.org.volunteers * o.volunteers + n.org.policy * o.policy

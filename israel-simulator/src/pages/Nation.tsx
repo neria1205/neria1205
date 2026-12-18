@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Empty, PageTitle, Scroll, Tabs } from '../components/ui'
+import { Badge, Btn, Card, PageTitle, Scroll, Tabs } from '../components/ui'
 import { ActionList, CapitalBadge, LBar } from '../components/NationActions'
-import { advisorSlots, BUILDINGS, capitalRegen, nationOf, FOREIGN_ACTORS, FRONT_LABEL, LOCALITIES, ncfg, PLATFORMS, ROLE_LABEL } from '../engine/nation'
+import { BUILDINGS, capitalRegen, nationOf, FOREIGN_ACTORS, FRONT_LABEL, LOCALITIES, ncfg, PLATFORMS } from '../engine/nation'
 import { AXES, AXIS_LABEL, SEGMENTS, voteModel } from '../engine/electorate'
 import { OUTLETS } from '../data/world'
 import { DISCLAIMER } from '../utils/disclaimer'
 
-type T = 'security' | 'foreign' | 'voters' | 'local' | 'advisors' | 'org'
+type T = 'security' | 'foreign' | 'voters' | 'local' | 'org'
 
 export function SecurityPanel() {
   const { game: g } = useGame(); const n = nationOf(g); const s = n.security
@@ -87,25 +87,6 @@ function ActionFund({ id }: { id: string }) {
   return <Btn size="sm" variant="primary" disabled={n.capital < cost} onClick={() => apply({ type: 'NATION_ACT', act: 'fund', target: id }, 'מענק לרשות')}>מענק לרשות (עלות {cost})</Btn>
 }
 
-function Advisors() {
-  const { game: g, apply } = useGame(); const n = nationOf(g)
-  const active = n.advisors.filter(a => a.status === 'active'); const slots = advisorSlots(g)
-  return (
-    <div className="space-y-3">
-      <Card title={`יועצים (${active.length}/${slots} משבצות)`} actions={<CapitalBadge />}>
-        {active.length === 0 ? <Empty>אין יועצים פעילים. העסיקו מהמועמדים למטה.</Empty> : <div className="space-y-2">{active.map(a => (
-          <div key={a.id} className="border border-bd rounded-lg p-2">
-            <div className="flex flex-wrap items-center gap-2"><b className="text-sm">{a.name}</b><Badge>{ROLE_LABEL[a.role]}</Badge><Badge tone="mute">כישורים {a.skill}</Badge><Badge tone={a.loyalty < 40 ? 'bad' : 'mute'}>נאמנות {Math.round(a.loyalty)}</Badge><Btn size="sm" onClick={() => apply({ type: 'NATION_ACT', act: 'fire', target: a.id }, 'פיטורין')}>פטר</Btn></div>
-            {a.advice ? <p className="text-sm mt-1">המלצה: {a.advice.text} <span className="text-xs text-tx2">(סיבה: {a.advice.reason})</span></p> : <p className="text-xs text-tx2 mt-1">אין המלצה כרגע.</p>}
-          </div>))}</div>}
-      </Card>
-      <Card title="מועמדים"><Scroll><table className="tbl"><thead><tr><th>שם</th><th>תפקיד</th><th>כישורים</th><th>יושרה</th><th>שאפתנות</th><th /></tr></thead><tbody>
-        {n.advisors.filter(a => a.status === 'candidate').map(a => <tr key={a.id}><td>{a.name}</td><td>{ROLE_LABEL[a.role]}</td><td className="num">{a.skill}</td><td className="num">{a.integrity}</td><td className="num">{a.ambition}</td><td><Btn size="sm" variant="primary" disabled={active.some(x => x.role === a.role) || active.length >= slots} onClick={() => apply({ type: 'NATION_ACT', act: 'hire', target: a.id }, 'העסקה')}>העסק</Btn></td></tr>)}
-      </tbody></table></Scroll><p className="text-xs text-tx2">כל השמות בדיוניים. יועץ יכול להתפטר או להדליף אם נאמנותו או יושרתו נמוכות. משבצות נפתחות לפי שלב הקריירה.</p></Card>
-    </div>
-  )
-}
-
 function Org() {
   const { game: g, apply } = useGame(); const n = nationOf(g)
   return (
@@ -128,8 +109,8 @@ function Org() {
 export default function Nation() {
   const [tab, setTab] = useState<T>('security')
   return (<>
-    <PageTitle title="מערכות לאומיות" sub="ביטחון, חוץ, בוחרים, רשויות מקומיות, יועצים וארגון" />
-    <Tabs tabs={[{ id: 'security', label: 'ביטחון' }, { id: 'foreign', label: 'חוץ' }, { id: 'voters', label: 'בוחרים' }, { id: 'local', label: 'רשויות ומפה' }, { id: 'advisors', label: 'יועצים' }, { id: 'org', label: 'ארגון ותקשורת' }]} value={tab} onChange={setTab} />
-    {tab === 'security' && <SecurityPanel />}{tab === 'foreign' && <Foreign />}{tab === 'voters' && <Voters />}{tab === 'local' && <Local />}{tab === 'advisors' && <Advisors />}{tab === 'org' && <Org />}
+    <PageTitle title="מערכות לאומיות" sub="ביטחון, חוץ, בוחרים, רשויות מקומיות, ארגון" />
+    <Tabs tabs={[{ id: 'security', label: 'ביטחון' }, { id: 'foreign', label: 'חוץ' }, { id: 'voters', label: 'בוחרים' }, { id: 'local', label: 'רשויות ומפה' }, { id: 'org', label: 'ארגון ותקשורת' }]} value={tab} onChange={setTab} />
+    {tab === 'security' && <SecurityPanel />}{tab === 'foreign' && <Foreign />}{tab === 'voters' && <Voters />}{tab === 'local' && <Local />}{tab === 'org' && <Org />}
   </>)
 }

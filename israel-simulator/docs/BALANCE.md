@@ -260,3 +260,6 @@ Method: leader unity −3 / influence +3; committee unity +3 / influence −3; c
 
 ## Phase 64-A — social (`config/social.json`, verified:false)
 Per network: recognition/reputation/localStanding base, `variance`, `backfire` chance and `backfireRep`, `hotBonus` (media agenda), TikTok `viralChance`, YouTube `needRecognition` 15, 3 formats (mult, risk). Interview: `bigReach` 60; tones calm/sharp/personal with recMult/gaffeMult/repBonus. Visit: cooldown 2 months, regionBonus 5 (cap 20, decay 1/month), mishap 0.1, site mishap 0.12; defence sites need 35/35.
+
+## Phase 64-B — advisors (`config/nation.json` advisor)
+slotsByTier 1/3/7 (public figure / MK / leader), slotsMinister 5, fields: politics [parliament, chief, legal, economic], media [media], strategy [strategist, campaign]. verified:false.

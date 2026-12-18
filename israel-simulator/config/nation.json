@@ -19,7 +19,7 @@
   "foreign": { "drift": 0.04, "trustDecay": 0.02, "pressureDecay": 0.05, "dealRelationGain": 8, "negotiationMonths": 4, "trade": 0.1, "intlIndicatorSpeed": 0.1, "crisisChancePerMonth": 0.04 },
   "media": { "agendaDecay": 0.1, "agendaFromEvent": 18, "agendaFromState": 0.12, "platformDrift": 0.05, "credibilityDrift": 0.02, "spinGain": 10 },
   "local": { "satisfactionDrift": 0.04, "govEffect": 0.15, "electionYears": 5, "defectionChance": 0.03, "fundGain": 6, "budgetPerCapita": 1 },
-  "advisor": { "recommendEveryMonths": 3, "quitIntegrity": 25, "leakChance": 0.04, "slotsByTier": { "1": 1, "2": 3, "3": 7 }, "skillEffect": 0.2, "salaryBase": 1 },
+  "advisor": { "recommendEveryMonths": 3, "quitIntegrity": 25, "leakChance": 0.04, "slotsByTier": { "1": 1, "2": 3, "3": 7 }, "slotsMinister": 5, "fields": { "politics": ["parliament", "chief", "legal", "economic"], "media": ["media"], "strategy": ["strategist", "campaign"] }, "skillEffect": 0.2, "salaryBase": 1 },
   "organization": { "capitalBase": 4, "capitalPerMonth": 3, "capitalMax": 12, "buildingCost": 4, "maxLevel": 3, "hq": 1, "region": 0.5, "youth": 0.7, "volunteers": 0.6, "policy": 0.8, "campaignBoost": 0.3 },
   "actions": { "costs": { "taxCut": 3, "taxRise": 2, "spend": 2, "infra": 3, "reform": 4, "subsidy": 2, "mobilize": 2, "readiness": 2, "deescalate": 3, "negotiate": 2, "pressure": 1, "fund": 2, "spin": 2, "hire": 1, "fire": 0 } }
 }
