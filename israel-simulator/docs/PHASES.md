@@ -59,3 +59,6 @@ Build **vertical slices**. After every phase, the game must be playable end-to-e
 - **63-C:** tour with a chosen target group (support per group) + a fictional social feed ("בשבילך" / "שלי").
 - **63-D:** decision events with a free-text answer or a ready-made response (local template reading; LLM only if the user's key exists).
 - **63-E:** primaries method (leader picks / selection committee), buying "star" candidates for the list, merging with small parties.
+
+## 64-A — People and media restructure (done)
+Social networks (4), big-channel interviews with tones, field tours by region / population / site.

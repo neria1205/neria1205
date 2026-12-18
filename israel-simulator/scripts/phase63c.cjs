@@ -9,7 +9,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('media')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     await p.getByTestId('grp-public').click(); await p.waitForTimeout(300)
-    await p.getByTestId('tour-open').click(); await p.waitForSelector('[data-testid=tour-groups]')
+    await p.getByTestId('tour-open').click(); await p.getByTestId('tour-tab-segment').click(); await p.waitForSelector('[data-testid=tour-groups]')
     ok(await p.locator('[data-testid^=tour-sg-]').count() === 8, `${w} eight target groups`)
     await p.screenshot({ path: `${OUT}/63c-tour-${w}.png` })
     await p.getByTestId('tour-sg-periphery').click(); await p.waitForTimeout(400)

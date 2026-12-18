@@ -5,6 +5,7 @@ import { OUTLETS } from '../data/world'
 import { traitsOf } from './memory'
 import { normalizePopularity } from './campaign'
 import { logEvent } from './log'
+import { SOC } from './social'
 import { FEED, segmentOf, groupSupport, postText } from './feed'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
@@ -14,7 +15,7 @@ const P = (cfgRaw as unknown as { public: { post: Record<string, number>; interv
 export type PublicKind = 'post' | 'interview' | 'tour'
 export const KIND_LABEL: Record<PublicKind, string> = { post: 'פוסט', interview: 'ראיון', tour: 'סיור' }
 
-export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: string; segmentId?: string }) {
+export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: string; segmentId?: string; tone?: string }) {
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
@@ -32,10 +33,11 @@ export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: str
     const inCo = !!c.partyId && s.government.coalitionPartyIds.includes(c.partyId)
     const friendly = inCo ? o.govBias > 0.1 : o.govBias < -0.1; const hostile = inCo ? o.govBias < -0.1 : o.govBias > 0.1
     const reach = o.reach / 100
-    bump('recognition', (P.interview.recognition + skill) * reach)
-    const gaffe = hostile ? P.interview.hostileGaffeChance : P.interview.friendlyGaffeChance
+    const tone = SOC.interview.tones[a.tone ?? 'calm']; if (!tone) throw new GameError('סגנון ראיון לא מוכר.', 'BAD_TONE')
+    bump('recognition', (P.interview.recognition + skill) * reach * tone.recMult)
+    const gaffe = (hostile ? P.interview.hostileGaffeChance : P.interview.friendlyGaffeChance) * tone.gaffeMult
     if (rng.chance(clamp(gaffe - skill * 0.05, 0.02, 0.8))) { bump('reputation', P.interview.gaffeReputation); bump('integrity', P.interview.gaffeIntegrity); text = `ראיון ב${o.name}: פליטת פה שהפכה לכותרת` }
-    else { bump('reputation', (P.interview.reputation + (friendly ? P.interview.friendlyBonus : 0)) * reach); text = `ראיון ב${o.name}: ${friendly ? 'שיחה ידידותית' : hostile ? 'ראיון עוין שעבר בשלום' : 'ראיון מאוזן'}` }
+    else { bump('reputation', (P.interview.reputation + (friendly ? P.interview.friendlyBonus : 0) + tone.repBonus) * reach); text = `ראיון ב${o.name}: ${friendly ? 'שיחה ידידותית' : hostile ? 'ראיון עוין שעבר בשלום' : 'ראיון מאוזן'}` }
   } else {
     const seg = a.segmentId ? segmentOf(a.segmentId) : undefined
     if (a.segmentId && !seg) throw new GameError('קבוצת יעד לא מוכרת.', 'NO_TARGET')

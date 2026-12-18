@@ -116,3 +116,4 @@ Use these exact terms in all UI strings. Keep them consistent.
 | List selection method | שיטת בחירת הרשימה |
 | Star candidates | גיוס כוכבים |
 | Party merger / shared list | איחוד מפלגות / רשימה משותפת |
+- רשת חברתית (X, טיקטוק, אינסטגרם, יוטיוב); ראיון בתקשורת; סיור בשטח (אזורים, אוכלוסיות, אתרים)

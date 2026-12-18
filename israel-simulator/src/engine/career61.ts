@@ -1,5 +1,6 @@
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
+import { socialMonth } from './social'
 import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
 import type { Background61, Difficulty61, Ending61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
@@ -160,7 +161,7 @@ export function endMonth(input: GameState): GameState {
     const d = new Date(s.currentDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 28); s.currentDate = d.toISOString().slice(0, 10); careerTick(s, 4)
   }
   const k = s.career61!; const c = s.career!
-  expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s)
+  expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   decisionMonth(s, new Rng(s))

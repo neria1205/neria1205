@@ -146,3 +146,6 @@ Even with an API key, free-text answers go through a local keyword reader and a 
 
 ## D31 — List tools belong to the leader
 Method, stars and mergers are leader powers, gated by `leaderParty` (and `partyAccess`), enforced in the engine. Stars are fictional list assets that move the party's poll number once; they are not added to the member roster, so no persistent characters are invented.
+
+## D32 — Social networks as structured actions
+Four networks, each with its own config-driven mechanism (variance, viral chance, group bonuses, formats). Posts are format x topic, never free text, so real-person rules hold and the engine stays deterministic. Site visits to defence and port bodies use generic names and no factual claims.

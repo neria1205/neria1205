@@ -257,3 +257,6 @@ chance 0.55/month, avoidRepeat 3, ignore penalty reputation −1, max text 200. 
 
 ## Phase 63-E — list (`config/partylist.json`, verified:false)
 Method: leader unity −3 / influence +3; committee unity +3 / influence −3; cooldown 3 months. Stars: max 3, price 9–16, poll +0.6…1.2, unity −1. Merge: ≤7 seats, chance 38 + (30 − spectrum gap)·0.6 + (influence − 50)·0.15, clamped 8–85, +0.5 poll on success.
+
+## Phase 64-A — social (`config/social.json`, verified:false)
+Per network: recognition/reputation/localStanding base, `variance`, `backfire` chance and `backfireRep`, `hotBonus` (media agenda), TikTok `viralChance`, YouTube `needRecognition` 15, 3 formats (mult, risk). Interview: `bigReach` 60; tones calm/sharp/personal with recMult/gaffeMult/repBonus. Visit: cooldown 2 months, regionBonus 5 (cap 20, decay 1/month), mishap 0.1, site mishap 0.12; defence sites need 35/35.
