@@ -5,6 +5,7 @@ import { OUTLETS } from '../data/world'
 import { traitsOf } from './memory'
 import { normalizePopularity } from './campaign'
 import { logEvent } from './log'
+import { FEED, segmentOf, groupSupport, postText } from './feed'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
 
@@ -13,7 +14,7 @@ const P = (cfgRaw as unknown as { public: { post: Record<string, number>; interv
 export type PublicKind = 'post' | 'interview' | 'tour'
 export const KIND_LABEL: Record<PublicKind, string> = { post: 'פוסט', interview: 'ראיון', tour: 'סיור' }
 
-export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: string }) {
+export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: string; segmentId?: string }) {
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
@@ -25,6 +26,7 @@ export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: str
     bump('recognition', P.post.recognition + skill)
     if (rng.chance(P.post.backfireChance)) { bump('reputation', P.post.backfireReputation); bump('recognition', P.post.backfireRecognition); text = 'פוסט שהתפוצץ: ביקורת בטוקבקים וירידה במוניטין' }
     else { bump('reputation', P.post.reputation); text = 'פוסט שעבר טוב ברשת' }
+    const mine = postText(s); (k.posts ??= []).unshift({ month: k.month, text: mine, likes: Math.round(10 + c.recognition * 1.5 + rng.range(0, 25)) }); if (k.posts.length > FEED.feed.myMax) k.posts.length = FEED.feed.myMax
   } else if (a.kind === 'interview') {
     const o = OUTLETS.find(x => x.id === a.outletId); if (!o) throw new GameError('בחרו כלי תקשורת לראיון.', 'NO_OUTLET')
     const inCo = !!c.partyId && s.government.coalitionPartyIds.includes(c.partyId)
@@ -35,10 +37,18 @@ export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: str
     if (rng.chance(clamp(gaffe - skill * 0.05, 0.02, 0.8))) { bump('reputation', P.interview.gaffeReputation); bump('integrity', P.interview.gaffeIntegrity); text = `ראיון ב${o.name}: פליטת פה שהפכה לכותרת` }
     else { bump('reputation', (P.interview.reputation + (friendly ? P.interview.friendlyBonus : 0)) * reach); text = `ראיון ב${o.name}: ${friendly ? 'שיחה ידידותית' : hostile ? 'ראיון עוין שעבר בשלום' : 'ראיון מאוזן'}` }
   } else {
-    bump('localStanding', P.tour.localStanding); bump('recognition', P.tour.recognition)
-    if (rng.chance(P.tour.mishapChance)) { bump('reputation', P.tour.mishapReputation); text = 'סיור שהשתבש: תקלה מביכה מול המצלמות' }
+    const seg = a.segmentId ? segmentOf(a.segmentId) : undefined
+    if (a.segmentId && !seg) throw new GameError('קבוצת יעד לא מוכרת.', 'NO_TARGET')
+    const T = FEED.tour; const near = seg ? clamp(groupSupport(s, seg.id).party / 40, 0, 1) : 1 // 1 = a group already close to the party
+    bump('localStanding', seg ? T.localStanding : P.tour.localStanding); bump('recognition', seg ? T.recognition : P.tour.recognition)
+    if (seg) {
+      const gain = round1(T.bonus * (1.3 - 0.6 * near) * rng.range(0.85, 1.15)); const gb = (k.groupBonus ??= {})
+      gb[seg.id] = round1(Math.min(T.bonusCap, (gb[seg.id] ?? 0) + gain)); k.lastTour = { month: k.month, segId: seg.id }
+      if (rng.chance(T.mishapChance * (1 + (1 - near)))) { bump('reputation', T.mishapReputation); text = `סיור אצל ${seg.name} שהשתבש: קהל קר ותקלה מביכה` }
+      else { bump('reputation', T.fitReputation * (1.2 - near * 0.4)); text = `סיור אצל ${seg.name}: התמיכה בקבוצה עלתה ב-${gain}`; const party = s.parties.find(p => p.id === c.partyId); if (party) { party.popularity = round1(party.popularity + T.popularityPerGroup * seg.size / 20); normalizePopularity(s) } }
+    } else if (rng.chance(P.tour.mishapChance)) { bump('reputation', P.tour.mishapReputation); text = 'סיור שהשתבש: תקלה מביכה מול המצלמות' }
     else { bump('reputation', P.tour.reputation); text = 'סיור בשטח שבנה אמון מקומי' }
-    const party = s.parties.find(p => p.id === c.partyId); if (party && !text.includes('השתבש')) { party.popularity = round1(party.popularity + P.tour.popularity); normalizePopularity(s) }
+    if (!seg) { const party = s.parties.find(p => p.id === c.partyId); if (party && !text.includes('השתבש')) { party.popularity = round1(party.popularity + P.tour.popularity); normalizePopularity(s) } }
   }
   k.actionsLeft -= 1
   logEvent(s, 'player', 'public', `${KIND_LABEL[a.kind]}: ${text}`)

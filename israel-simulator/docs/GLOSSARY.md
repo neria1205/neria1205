@@ -110,3 +110,5 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Outside (bodies outside politics) | בחוץ |
 | Request support | בקשת תמיכה |
 | Lobby | שדולה |
+| Target group tour | סיור לקבוצת יעד |
+| The feed | הפיד |

@@ -248,3 +248,6 @@ startRel 30, meetGain 9 (scaled 0.6–1.4 by fit), askNeed 45, askRelCost 14, co
 
 ## Phase 63-B — lobbies (`config/lobbies.json`, verified:false)
 initialSize 12, maxJoined 2, recruitNeed 45 (else 50% fail), flipShare 0.65, meetBonus 12, monthlyTrust 0.5.
+
+## Phase 63-C — tour groups and feed (`config/feed.json`, verified:false)
+bonus 6 (×1.3→0.7 by closeness), cap 25, decay 1/month, popularityPerGroup 0.5 × size/20, mishap 8% × (1+distance). Feed: 8 posts/month, my posts capped at 30.

@@ -1,3 +1,5 @@
+import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
+import { SEGMENTS } from '../engine/electorate'
 import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
 import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
@@ -27,6 +29,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed'>('news')
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
@@ -107,13 +110,33 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
         <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
       </Modal>
+      <Modal open={tourOpen} onClose={() => setTourOpen(false)} title="לאן יוצאים לסיור?" full>
+        <div className="grid gap-2" data-testid="tour-groups">
+          <p className="text-xs text-tx2">סיור מחזק את התמיכה בך בקבוצה אחת. קל יותר אצל מי שקרוב לעמדות המפלגה, אבל לפעמים כדאי לפרוץ לקהל חדש (גדול יותר, ויותר סיכון).</p>
+          <Btn className="min-h-[48px]" onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'tour' }) }}>סיור כללי (בלי קבוצה)</Btn>
+          {SEGMENTS.map(sg => { const gs = groupSupport(g, sg.id); return (
+            <button key={sg.id} data-testid={`tour-${sg.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'tour', segmentId: sg.id }) }}>
+              <div className="font-bold text-sm">{FEED.emoji[sg.id]} {sg.name}</div>
+              <div className="text-xs text-tx2">תמיכה היום: <bdi dir="ltr" className="num">{gs.total}</bdi>{gs.bonus > 0 ? ` (כולל +${gs.bonus} מסיורים)` : ''} · {sg.size}% מהציבור</div>
+              <div className="text-[11px] text-tx2">{FEED.topics[sg.id]}</div>
+            </button>) })}
+        </div>
+      </Modal>
       <Modal open={showRep} onClose={() => setShowRep(false)} title={`דוח חודש ${k.report?.month}`} full>{k.report && <ReportView r={k.report} />}</Modal>
   </>)
 
   if (tab === 'news') return (
     <div className="grid gap-3"><PageTitle title="חדשות" sub="כותרות העולם הפוליטי" />
-      {g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
-      {g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{n.outlet} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
+      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
+      {newsTab === 'feed' && (<div className="grid gap-2" data-testid="feed">
+        <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
+        <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
+        {(feedTab === 'foryou' ? makeFeed(g) : myPosts(g)).map(p => (
+          <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span>♡ {p.likes}</span><span>🔁 {p.reposts}</span><span>💬 {p.replies}</span></div></article>))}
+        {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
+      </div>)}
+      {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
+      {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{n.outlet} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
     </div>)
 
   if (tab === 'people') return (
@@ -160,7 +183,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Card title="פעולות פומביות (פעולה אחת כל אחת)">
         <div className="grid grid-cols-2 gap-2">
           <Btn className="min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'post' })}>פוסט</Btn>
-          <Btn className="min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'tour' })}>סיור</Btn>
+          <Btn className="min-h-[48px]" disabled={!canAct} data-testid="tour-open" onClick={() => setTourOpen(true)}>סיור</Btn>
           <label className="col-span-2 grid gap-1 text-xs text-tx2">כלי תקשורת לראיון<select aria-label="כלי תקשורת לראיון" className="input" value={outlet} onChange={e => setOutlet(e.target.value)}>{OUTLETS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
           <Btn className="col-span-2 min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'interview', outletId: outlet })}>ראיון</Btn>
         </div>

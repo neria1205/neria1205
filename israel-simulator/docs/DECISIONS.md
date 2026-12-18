@@ -137,3 +137,6 @@ The outside world is a fixed set of fictional bodies (config/outside.json) so no
 
 ## D28 — Lobbies are deterministic groups
 Lobby membership comes from a per-MK hash, not the world RNG, so opening the page or projecting a vote never changes the simulation seed. Effects reach the world only through the player's own bills and meetings.
+
+## D29 — The feed is derived, not stored
+The citizens' feed is a pure function of (month, seed, world mood), so it never changes the world RNG or the save size. Only the player's own posts are stored (capped at 30). Posts use templates, not free text, so nothing the player writes can name a real person.
