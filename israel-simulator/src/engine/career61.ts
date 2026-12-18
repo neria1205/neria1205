@@ -1,3 +1,4 @@
+import { outsideMonth } from './outside'
 import type { Background61, Difficulty61, Ending61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
@@ -156,7 +157,7 @@ export function endMonth(input: GameState): GameState {
     const d = new Date(s.currentDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 28); s.currentDate = d.toISOString().slice(0, 10); careerTick(s, 4)
   }
   const k = s.career61!; const c = s.career!
-  expirePledges(s); k.meets = {}
+  expirePledges(s); k.meets = {}; outsideMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
@@ -233,7 +234,7 @@ export function passCareerMonth(s: GameState, weeks: number) {
   const k = s.career61; if (!k || !s.career) return
   careerTick(s, weeks)
   if (weeks >= C61.ticksPerMonth) {
-    expirePledges(s); k.meets = {}; k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
+    expirePledges(s); k.meets = {}; outsideMonth(s); k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
     for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   }
   refresh(s); trackTick(s); weeklyCheck(s)

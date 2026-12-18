@@ -1,6 +1,7 @@
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
 import { nationAct, NATION_ACTIONS } from './nation'
+import { outsideAction } from './outside'
 import { assertGovern } from './access'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
@@ -43,6 +44,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
@@ -93,6 +95,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); break
+    case 'CAREER61_OUTSIDE': outsideAction(w, a); break
     case 'CAREER61_PLEDGE': {
       const pl = w.career61?.pledges.find(x => x.id === a.id)
       if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')

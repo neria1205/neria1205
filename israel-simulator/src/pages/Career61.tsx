@@ -1,3 +1,4 @@
+import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
 import { narrate, type Narrated } from '../narrative'
 import { loadNarrativeSettings } from '../narrative/store'
@@ -21,7 +22,7 @@ import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -174,6 +175,25 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             {p.status === 'open' && p.dir === 'mine' && <div className="flex gap-2"><Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: true })}>קיים (פעולה)</Btn><Btn size="sm" variant="danger" className="min-h-[44px]" onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: false })}>הפר</Btn></div>}</li>) })}</ul>
       </Card>
   )
+  const OUTSIDE = (
+    <div className="grid gap-2" data-testid="outside-list">
+      <p className="text-xs text-tx2">גופים בדיוניים מחוץ לפוליטיקה. פגישה בונה יחסים (פעולה אחת). כשהיחסים טובים אפשר לבקש תמיכה, אבל זה שוחק את היחסים ויש סיכון.</p>
+      {OUT.entities.map(e => { const rel = relOf(g, e.id); const ask = canAsk(g, e.id); const met = k.outside?.lastMeet[e.id] === k.month; const f = Math.round(fit(g, e.id) * 100); const gains = Object.keys(OUT.gain[e.kind] ?? {}).map(x => OUT.gainLabel[x]).join(', ')
+        return (
+          <Card key={e.id} title={e.name} actions={<Badge tone="info">{OUT.kindLabel[e.kind]}</Badge>}>
+            <div data-testid={`out-${e.id}`} className="grid gap-2">
+              <p className="text-xs text-tx2">{e.blurb}</p>
+              <div className="text-xs">יחסים <bdi dir="ltr" className="num">{rel}</bdi> · התאמה למפלגה <bdi dir="ltr" className="num">{f}%</bdi></div>
+              <Bar value={rel} label={`יחסים עם ${e.name}`} />
+              <div className="grid grid-cols-2 gap-2">
+                <Btn className="min-h-[48px]" disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_OUTSIDE', entityId: e.id, act: 'meet' })}>{met ? 'נפגשתם החודש' : 'פגישה'}</Btn>
+                <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !ask.ok} onClick={() => apply({ type: 'CAREER61_OUTSIDE', entityId: e.id, act: 'ask' })}>בקשת תמיכה</Btn>
+              </div>
+              <p className="text-[11px] text-tx2">{ask.ok ? `תמיכה מביאה: ${gains}` : ask.why}</p>
+            </div>
+          </Card>) })}
+    </div>
+  )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const used = k.actionsMax - k.actionsLeft
   const meetDone = Object.values(k.meets).some(n => n > 0)
@@ -187,6 +207,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
   if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
   if (view === 'ach') return sub('הישגים והבטחות', <><TracksCard />{PLEDGES}</>)
   if (view === 'staff') return sub('צוות וסקרים', <>
@@ -207,6 +228,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, הצבעות ועדות" to="knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
+        <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
         <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, קמפיין" to="parties" />
         <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
         <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />

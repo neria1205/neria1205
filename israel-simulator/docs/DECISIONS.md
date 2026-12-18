@@ -131,3 +131,6 @@ The Architect stays one engine pipeline (ARCHITECT_OP). Inside a career it gets 
 
 ## D26 — Access by role
 Party office and government levers are gated by the player's real role (party leader; minister/PM) rather than by confirmation dialogs. Architect mode and non-career games stay fully open. Enforced in the engine (`assertGovern`), not only the UI. The home confirmation checkbox was removed by user request; the disclaimer remains visible text.
+
+## D27 — "בחוץ": fictional outside bodies
+The outside world is a fixed set of fictional bodies (config/outside.json) so no real organisation is portrayed. It is a player-side relationship layer (like meetings): it never changes the simulated world directly, only the career's own stats and funds.

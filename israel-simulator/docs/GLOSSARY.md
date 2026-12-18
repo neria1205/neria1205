@@ -107,3 +107,5 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Directed career | קריירה מבוימת |
 | Party office | לשכת המפלגה |
 | Leader power | כוח היו"ר |
+| Outside (bodies outside politics) | בחוץ |
+| Request support | בקשת תמיכה |

@@ -242,3 +242,6 @@ sigma 16, religiousWeight 0.35; area leans north 58, haifa 42, center 50, telavi
 
 ## Phase 62-C — access (`config/access.json`, verified:false)
 Leader power = 0.4 influence + 0.4 unity + 0.2 reputation. Needs: roles 35, ideology 55, structure 75.
+
+## Phase 63-A — outside bodies (`config/outside.json`, verified:false)
+startRel 30, meetGain 9 (scaled 0.6–1.4 by fit), askNeed 45, askRelCost 14, cooldown 2 months, decay 1.5/month (floor 20), backfire 18% × (1.4 − fit). Support payouts per kind in `gain`.
