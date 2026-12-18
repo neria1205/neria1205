@@ -97,3 +97,8 @@ Use these exact terms in all UI strings. Keep them consistent.
 | Forget / Delete conversation | שכח / מחיקת השיחה והזיכרון |
 | Try another answer | נסו תשובה אחרת |
 | Search in conversation | חיפוש בשיחה |
+| Monthly tasks | משימות החודש |
+| Staff and polls | צוות וסקרים |
+| Big moves | מהלכים גדולים |
+| Achievements and promises | הישגים והבטחות |
+| Map | מפה |

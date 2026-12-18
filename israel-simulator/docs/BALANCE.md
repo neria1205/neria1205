@@ -236,3 +236,6 @@ Caps only: turnsKept 16 / turnsFolded 8, summaryMax 480, memoriesPerCharacter 40
 
 ## Phase AI-C — proposals (`config/aichat.json` → `proposals`)
 maxPendingTotal 3, maxPerMonthPerChar 2, keep 30; the alliance offer needs the existing meeting minTrust (40). No new effects: all outcomes come from the meeting engine.
+
+## Phase 62-A — regions (`config/regions.json`, verified:false)
+sigma 16, religiousWeight 0.35; area leans north 58, haifa 42, center 50, telaviv 28, judea 78, south 64. Display only: no gameplay effect.

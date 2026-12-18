@@ -4,7 +4,7 @@ import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X 
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
 import { NAV, NAV61 } from './components/nav'
-import { Hud61 } from './components/Hud61'
+import { Hud61, EndMonthBar } from './components/Hud61'
 import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
@@ -25,8 +25,14 @@ const pages: Record<string, React.ComponentType> = {
   legislation: lazy(() => import('./pages/Legislation')),
   career: lazy(() => import('./pages/Career')),
   month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
+  'm-bills': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="bills" /> }))),
+  'm-public': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="public" /> }))),
+  'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="moves" /> }))),
+  'm-ach': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="ach" /> }))),
+  'm-staff': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="staff" /> }))),
   people: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="people" /> }))),
   news: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="news" /> }))),
+  map: lazy(() => import('./pages/MapPage')),
   chat: lazy(() => import('./pages/Chat')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
@@ -45,9 +51,8 @@ export default function App() {
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
   const c61 = !!game.career61 && !!game.career && !game.architect?.active
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
-  const partyTab = c61 && (game.career!.tier >= 3 || game.parties.some(p => p.leaderId === game.career!.personId) || game.career!.subStage === '2.4' || game.career!.subStage === '2.3')
-  const NAVV = (c61 ? [...NAV61.filter(n => n.id !== 'parties'), ...NAV.filter(n => !['home', 'career', 'director'].includes(n.id) && !NAV61.some(x => x.id === n.id && x.id !== 'parties'))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
-  const primary = c61 ? NAV61.filter(n => n.id !== 'parties' || partyTab) : NAVV.filter(n => n.primary)
+  const NAVV = (c61 ? [...NAV61, ...NAV.filter(n => !['home', 'career', 'director'].includes(n.id) && !NAV61.some(x => x.id === n.id))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
+  const primary = c61 ? NAV61.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
@@ -86,7 +91,7 @@ export default function App() {
         </header>
         {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
         {game.architect?.active && <div className="architect-banner" role="status">🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main" style={c61 ? { paddingBottom: 'calc(9.5rem + env(safe-area-inset-bottom))' } : undefined}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
           </div>
@@ -96,6 +101,7 @@ export default function App() {
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>
+      {c61 && route !== 'chat' && <EndMonthBar />}
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>

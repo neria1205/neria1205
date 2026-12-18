@@ -17,14 +17,14 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(/3\/3/.test(await p.getByTestId('actions-left').innerText()), `${w} 3 actions on normal`)
     await p.screenshot({ path: `${OUT}/61a-month-${w}.png` })
     // bottom nav has the career tabs
-    for (const t of ['החודש שלי', 'אנשים', 'כנסת', 'חדשות']) ok(await p.locator('nav[aria-label="ניווט מהיר"]').getByText(t, { exact: true }).count() === 1, `${w} tab ${t}`)
+    for (const t of ['החודש שלי', 'אנשים', 'כנסת', 'חדשות', 'מפה']) ok(await p.locator('nav[aria-label="ניווט מהיר"]').getByText(t, { exact: true }).count() === 1, `${w} tab ${t}`)
     // 61-C: bill wizard, forecast, free vote, public actions
-    await p.getByRole('button', { name: 'כתיבת הצעת חוק' }).click(); await p.getByLabel('כותרת ההצעה').fill('הצעת חוק לבדיקת הממשק'); ok(await p.getByTestId('wizard-preview').count() === 1, `${w} wizard preview`)
+    await p.getByTestId('task-bills').click(); await p.getByRole('button', { name: 'כתיבת הצעת חוק' }).click(); await p.getByLabel('כותרת ההצעה').fill('הצעת חוק לבדיקת הממשק'); ok(await p.getByTestId('wizard-preview').count() === 1, `${w} wizard preview`)
     await p.screenshot({ path: `${OUT}/61c-wizard-${w}.png` }); await p.getByRole('button', { name: /הגש הצעה/ }).click(); await p.waitForTimeout(400)
     const card = p.getByTestId('bill-card').filter({ hasText: 'הצעת חוק לבדיקת הממשק' }); ok(await card.count() === 1, `${w} my bill card`)
     ok(/תחזית/.test(await card.innerText()), `${w} forecast on bill card`)
     await card.getByRole('button', { name: 'נגד' }).click(); ok(await card.getByRole('button', { name: 'נגד' }).getAttribute('aria-pressed') === 'true', `${w} free vote declared`)
-    await p.getByRole('button', { name: 'פוסט', exact: true }).click(); await p.waitForTimeout(300); ok(/פעולות: 1\/3/.test((await p.getByTestId('actions-left').locator('xpath=..').innerText()).replace(/\s/g, '')) || /1\/3/.test(await p.getByTestId('actions-left').innerText()), `${w} actions spent`)
+    await p.getByTestId('back-month').click(); await p.getByTestId('task-post').click(); await p.waitForTimeout(300); ok(/פעולות: 1\/3/.test((await p.getByTestId('actions-left').locator('xpath=..').innerText()).replace(/\s/g, '')) || /1\/3/.test(await p.getByTestId('actions-left').innerText()), `${w} actions spent`)
     await p.screenshot({ path: `${OUT}/61c-month-${w}.png`, fullPage: true })
     const before = Number((await p.getByTestId('with-you').innerText()).split('/')[0])
     // play 12 months: use actions, talk to people, end month, close report
@@ -43,7 +43,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${w} no horizontal overflow`)
     const small = await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 28) }).length); ok(small === 0, `${w} no tiny buttons (${small})`)
     // Architect still works from the same world
-    await p.getByRole('button', { name: 'מצב ארכיטקט' }).click(); await p.waitForTimeout(500)
+    await p.getByRole('button', { name: /כלי במאי/ }).first().click(); await p.waitForTimeout(500)
     ok(/ארכיטקט/.test(await p.locator('main').innerText()), `${w} architect opens`)
     ok(await p.locator('[data-testid=hud61]').count() === 0, `${w} career HUD hidden in architect`)
     ok(errs.length === 0, `${w} no page errors ${errs.slice(0, 2)}`)

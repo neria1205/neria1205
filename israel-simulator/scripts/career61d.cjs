@@ -8,7 +8,9 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]'); await p.getByLabel('אישור תנאים').check()
     await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
-    ok(await p.getByTestId('tracks-card').count() === 1, `${w} tracks card on the month page`)
+    await p.getByTestId('grp-ach').click(); await p.getByTestId('tracks-card').waitFor({ timeout: 5000 }).catch(() => {})
+    ok(await p.getByTestId('tracks-card').count() === 1, `${w} tracks card in achievements`)
+    await p.getByTestId('back-month').click()
     // play months until the world calls an election (about 16 months in this seed)
     for (let m = 0; m < 30 && await p.getByTestId('el-campaign').count() === 0; m++) {
       await p.locator(NAV).getByText('החודש שלי', { exact: true }).click().catch(() => {})
@@ -37,6 +39,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     }
     // ending
     await p.locator(NAV).getByText('החודש שלי', { exact: true }).click(); await p.waitForTimeout(300)
+    await p.getByTestId('grp-moves').click().catch(() => {}); await p.waitForTimeout(500)
     const retire = p.getByRole('button', { name: /פרישה/ }).first()
     if (await retire.count() && !(await retire.isDisabled())) {
       await retire.click(); await p.waitForTimeout(500)

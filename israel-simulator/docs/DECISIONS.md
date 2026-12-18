@@ -122,3 +122,6 @@ A character's offer maps to exactly one existing action (CAREER61_MEET). The eng
 
 ## D23 — Usage cap and real-speaker blocklist
 The player's own key can cost money, so model calls are capped per device per day (config) with a visible counter; over the cap the game degrades to templates, never blocks. For a real-person speaker the blocklist is applied to the whole first-person reply, not only when a name is mentioned.
+
+## D24 — Career hub structure and schematic map
+The month page is a hub of three tasks and six topic rows (own design, same information architecture the user asked for; nothing copied from another product). End-of-month moved to a fixed bar above the nav. The map is a stylised model: regional shares re-weight the national poll by distance of each party's spectrum from the area's lean (config, verified:false). It is labelled as a model on screen.

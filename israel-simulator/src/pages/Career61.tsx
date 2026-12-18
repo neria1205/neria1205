@@ -21,7 +21,7 @@ import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
 
-export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' }) {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -130,15 +130,11 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
       </ul>{modals}</div>)
 
   const careerActs = acts.filter(a => a.kind === 'career')
-  if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
-  return (
-    <div className="grid gap-3">
-      <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />
-      {k.ending && <EndingCard />}
-      {!k.ending && <LastElectionCard />}
+  const GOAL = (
       <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}
         {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
-      <TracksCard />
+  )
+  const ACTIONS = (
       <Card title={`פעולות (נותרו ${k.actionsLeft} מתוך ${k.actionsMax})`}>
         {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
         <div className="grid gap-2">
@@ -150,11 +146,15 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
         </div>
         {!canAct && !c.legacy && <p className="text-xs text-warn mt-2">נגמרו הפעולות. לחצו "סיום החודש".</p>}
       </Card>
+  )
+  const BILLS = (
       <Card title="חוקים והצבעות" actions={<Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct || !isMk} onClick={() => setWizard(true)}>כתיבת הצעת חוק</Btn>}>
         {!isMk && <p className="text-xs text-tx2 mb-2">רק חבר/ת כנסת מכהן/ת יכול/ה להגיש חוקים ולהצביע.</p>}
         {shown.length === 0 ? <Empty>אין הצעות פתוחות.</Empty> : <ul className="grid gap-2">{shown.map(billCard)}</ul>}
         <p className="text-[11px] text-tx2 mt-2">הצבעה במליאה חינמית. בלי הצבעה מצביעים לפי קו הסיעה. הצבעה נגד הקו פוגעת בקרבה ליו"ר.</p>
       </Card>
+  )
+  const PUB = (
       <Card title="פעולות פומביות (פעולה אחת כל אחת)">
         <div className="grid grid-cols-2 gap-2">
           <Btn className="min-h-[48px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PUBLIC', kind: 'post' })}>פוסט</Btn>
@@ -164,6 +164,8 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
         </div>
         <p className="text-[11px] text-tx2 mt-2">פוסט: זול ומסוכן. ראיון: גדול, תלוי בנטיית כלי התקשורת. סיור: איטי ויציב.</p>
       </Card>
+  )
+  const PLEDGES = (
       <Card title={`הבטחות (${k.pledges.filter(p => p.status === 'open').length} פתוחות)`}>
         {k.pledges.length === 0 && <Empty>אין הבטחות. פגישה מוצלחת יוצרת הבטחה.</Empty>}
         <ul className="grid gap-1.5">{k.pledges.slice(0, 12).map(p => { const who = g.members.find(m => m.id === p.memberId)?.fullName ?? ''; return (
@@ -171,6 +173,45 @@ export default function Career61({ tab }: { tab: 'month' | 'people' | 'news' }) 
             <div className="text-xs text-tx2">{p.text} · עד {p.dueDate}</div>
             {p.status === 'open' && p.dir === 'mine' && <div className="flex gap-2"><Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: true })}>קיים (פעולה)</Btn><Btn size="sm" variant="danger" className="min-h-[44px]" onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: false })}>הפר</Btn></div>}</li>) })}</ul>
       </Card>
+  )
+  if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
+  const used = k.actionsMax - k.actionsLeft
+  const meetDone = Object.values(k.meets).some(n => n > 0)
+  const open2 = openBills(g)
+  const Back = () => <Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('month')} data-testid="back-month">‹ החודש שלי</Btn>
+  const Row = ({ icon, title, sub, to, onClick, tid }: { icon: string; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
+    <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={() => (onClick ? onClick() : to && go(to))}>
+      <span className="text-2xl w-9 text-center" aria-hidden>{icon}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span><span className="text-tx2" aria-hidden>‹</span>
+    </button>)
+  const polls = [...g.parties].filter(p => p.kind !== 'faction').sort((a, b) => b.seats - a.seats).slice(0, 6)
+  const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
+  if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
+  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
+  if (view === 'ach') return sub('הישגים והבטחות', <><TracksCard />{PLEDGES}</>)
+  if (view === 'staff') return sub('צוות וסקרים', <>
+    <Card title="סקרים (מנדטים)"><ul className="grid gap-1.5" data-testid="polls">{polls.map(p => <li key={p.id} className="flex items-center gap-2 text-sm"><span className="flex-1 truncate">{p.hebrewName}</span><b dir="ltr">{p.seats}</b></li>)}</ul></Card>
+    {GOAL}</>)
+  return (
+    <div className="grid gap-3">
+      <PageTitle title="החודש שלי" sub={`${STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />
+      {k.ending && <EndingCard />}
+      {!k.ending && <LastElectionCard />}
+      <section aria-label="משימות החודש" data-testid="month-tasks">
+        <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2"><bdi dir="ltr">{used} / {k.actionsMax}</bdi></span></div>
+        <Row icon="🤝" title="פגישה" sub={meetDone ? 'נפגשתם החודש. אפשר עוד.' : 'שיחה בונה אמון, ומי שסומך עליך יצביע איתך.'} tid="task-meet" onClick={() => canAct && setPickTalk(true)} />
+        <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
+        <Row icon="📱" title="פוסט" sub="בחינם. פוסט טוב מביא עוקבים ותמיכה." tid="task-post" onClick={() => canAct && apply({ type: 'CAREER61_PUBLIC', kind: 'post' })} />
+      </section>
+      <section aria-label="נושאים" data-testid="month-groups">
+        <Row icon="🏛️" title="בכנסת" sub="חוקים, הצבעות ועדות" to="knesset" />
+        <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
+        <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, קמפיין" to="parties" />
+        <Row icon="📊" title="צוות וסקרים" sub="סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
+        <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />
+        <Row icon="🏅" title="הישגים והבטחות" sub="מסלולים, הבטחות, סיפורים" to="m-ach" tid="grp-ach" />
+      </section>
+      {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
       {modals}
     </div>
   )
