@@ -5,6 +5,7 @@
 **Files:** engine/{weekly,career61,actions,sim}.ts, narrative/{types,prompts,template}.ts, prompts/meeting.md, store/gameStore.ts, pages/{Home,Career61,Career61End}.tsx, utils/weeklyHistory.ts, config/career61.json, tests/career61e.test.ts, scripts/{sim.ts,career61e.cjs}, docs.
 **Tests:** tsc clean; vitest all pass (+8); sim 0 violations (prints a weekly bot line); Playwright career61e at 360/393 PASS.
 **Known / not yet:** no global leaderboard (needs a server); the real LLM call was only tested with a fake fetch; balance not playtested; not tried on a real phone.
+**Single-file export:** `npm run build:single` → `dist-single/index.html` (1.8 MB, all JS/CSS inlined; only the Google Fonts link is external and degrades to a system font offline).
 **Next:** your decision: multiplayer (needs a server choice), a balance playtest, or a new single-file export.
 
 ## Phase 61-D — career elections, tracks, endings (done)
