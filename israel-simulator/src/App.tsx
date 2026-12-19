@@ -56,7 +56,7 @@ export default function App() {
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
   const c61 = !!game.career61 && !!game.career && !game.architect?.active
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
-  const NAVV = (c61 ? [...NAV61, ...NAV.filter(n => !['home', 'career', 'director'].includes(n.id) && !NAV61.some(x => x.id === n.id))] : NAV.filter(n => n.id !== 'career' || (!!game.career && !game.career61))) // the all-powerful Command Center is hidden during a career (D7)
+  const NAVV = (c61 ? [...NAV61, ...NAV.filter(n => !['home', 'career', 'director', 'media'].includes(n.id) && !NAV61.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
   const primary = c61 ? NAV61.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
