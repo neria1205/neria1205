@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { loadNarrativeSettings } from '../narrative/store'
-import type { FetchLike } from '../narrative/anthropic'
+import { callStructured, type FetchLike } from '../narrative/api'
+import { AI } from '../engine/aichat'
+import { noteTruncated } from './usage'
 import type { NarrativeSettings } from '../narrative/types'
 import { RULES } from '../narrative/prompts'
 import { SAFE_NOTE } from '../engine/safety'
@@ -14,26 +16,12 @@ export const ChatReplySchema = z.object({
   memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().min(4).max(300), importance: z.number().min(1).max(5) })).max(3).default([]),
 })
 export type ChatReply = z.infer<typeof ChatReplySchema>
-const URL = 'https://api.anthropic.com/v1/messages'
 
 export async function llmReply(ctx: ChatContext, o: { settings?: NarrativeSettings; fetchImpl?: FetchLike } = {}): Promise<ChatReply | null> {
   const st = o.settings ?? await loadNarrativeSettings()
   if (!st.enabled || !st.apiKey) return null
-  const doFetch: FetchLike = o.fetchImpl ?? ((u, i) => fetch(u, i) as never)
   const system = `${chat}\n\n${RULES}${ctx.card.real ? `\n${SAFE_NOTE}` : ''}`
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await doFetch(URL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': st.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: st.model, max_tokens: 500, system, messages: [{ role: 'user', content: `הקשר (JSON):\n${JSON.stringify(ctx)}` }] }),
-      })
-      if (!res.ok) return null // provider errors are not retried (rate limits, bad key)
-      const j = (await res.json()) as { content?: { type: string; text?: string }[] }
-      const raw = (j.content ?? []).map(c => (c.type === 'text' ? c.text ?? '' : '')).join(''); const m = raw.match(/\{[\s\S]*\}/)
-      if (!m) continue
-      return ChatReplySchema.parse(JSON.parse(m[0]))
-    } catch { /* invalid output → one retry, then template */ }
-  }
-  return null
+  // tool use gives structured JSON; one retry only on a schema error; network / provider errors fall back to the template at once
+  const r = await callStructured({ apiKey: st.apiKey, model: st.model, system, user: `הקשר (JSON):\n${JSON.stringify(ctx)}`, maxTokens: AI.chatMaxTokens, tool: { name: 'reply', description: 'תשובת הדמות, הצעת מהלך ולכל היותר 3 זיכרונות', schema: ChatReplySchema }, schema: ChatReplySchema, fetchImpl: o.fetchImpl, onTruncated: noteTruncated })
+  return r.ok ? r.value : null
 }

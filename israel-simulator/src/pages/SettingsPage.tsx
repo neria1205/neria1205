@@ -5,24 +5,27 @@ import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle, Prompt } fro
 import { useEffect } from 'react'
 import { AUTOPAUSE_LABEL, getAutoPause, setAutoPause, type AutoPause } from '../components/TimeControls'
 import { loadNarrativeSettings, saveNarrativeSettings, clearNarrativeKey } from '../narrative/store'
-import { narrate, clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from '../narrative'
+import { clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from '../narrative'
+import { MODELS, testConnection } from '../narrative/api'
 import type { GameSettings } from '../types'
 import { getAutosave, setAutosave, type AutosaveConfig } from '../store/persistence'
 
 
 function NarrativeCard() {
-  const { game, toast } = useGame()
+  const { toast } = useGame()
   const [c, setC] = useState<NarrativeSettings>(DEFAULT_NARRATIVE); const [busy, setBusy] = useState(false); const [out, setOut] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(setC) }, [])
   const save = async (p: Partial<NarrativeSettings>) => { const n = { ...c, ...p }; setC(n); await saveNarrativeSettings(n); clearNarrativeMemory() }
-  const test = async () => { setBusy(true); const r = await narrate('headline', { topic: 'בדיקת חיבור', detail: 'הודעת בדיקה', nonce: Date.now() }, game, { settings: c }); setBusy(false); setOut(`${r.source === 'llm' ? 'מודל שפה' : 'תבנית (המודל לא הגיב)'}: ${r.text}`) }
+  const test = async () => { setBusy(true); const r = await testConnection(c); setBusy(false); setOut(`${r.ok ? '✓' : '✗'} ${r.message}`) }
+  const known = MODELS.some(m => m.id === c.model); const [other, setOther] = useState(false); const isOther = other || !known
   return (
     <Card title="שכבת סיפור (מודל שפה, אופציונלי)">
       <p className="text-sm text-tx2 mb-2">המשחק פועל במלואו ללא רשת. כשהשכבה פעילה, טקסטים סיפוריים (תיאורי אירועים) מנוסחים על ידי מודל שפה; הטקסט לעולם אינו משנה את מצב המשחק. בלי מפתח – נעשה שימוש בתבניות מקומיות.</p>
       <label className="flex gap-2 text-sm mb-2"><input type="checkbox" checked={c.enabled} onChange={e => void save({ enabled: e.target.checked })} />הפעל נוסח באמצעות מודל שפה</label>
       <div className="grid gap-2">
         <Field label="מפתח API אישי" hint="נשמר רק במכשיר זה (לא בשמירות, לא בייצוא) ונשלח ישירות לספק."><input type="password" autoComplete="off" className="input" aria-label="מפתח API" value={c.apiKey} onChange={e => void save({ apiKey: e.target.value.trim() })} /></Field>
-        <Field label="מודל"><input className="input" value={c.model} onChange={e => void save({ model: e.target.value.trim() })} /></Field>
+        <Field label="מודל"><select className="input" aria-label="מודל" data-testid="model-select" value={isOther ? '__other' : c.model} onChange={e => { if (e.target.value === '__other') setOther(true); else { setOther(false); void save({ model: e.target.value }) } }}>{MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}<option value="__other">אחר…</option></select></Field>
+        {isOther && <Field label="שם מודל (טקסט חופשי)"><input className="input" dir="ltr" aria-label="שם מודל" data-testid="model-other" value={c.model} onChange={e => void save({ model: e.target.value.trim() })} /></Field>}
         <div className="flex gap-2 flex-wrap"><Btn onClick={() => void test()} disabled={busy || !c.apiKey}>בדיקת חיבור</Btn><Btn onClick={() => { void clearNarrativeKey().then(() => { setC({ ...c, apiKey: '', enabled: false }); toast('success', 'המפתח נמחק מהמכשיר') }) }}>מחק מפתח</Btn></div>
         {out && <p className="text-xs" role="status">{out}</p>}
       </div>

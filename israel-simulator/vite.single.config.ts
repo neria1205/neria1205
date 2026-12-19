@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { cspPlugin } from './vite.csp'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { fileURLToPath } from 'node:url'
 
@@ -15,6 +16,6 @@ const standalone = (): Plugin => ({
 /** One self-contained HTML file (all JS/CSS inlined, relative base). Build: npm run build:single */
 export default defineConfig({
   base: './',
-  plugins: [standalone(), react(), tailwindcss(), viteSingleFile()],
+  plugins: [standalone(), react(), tailwindcss(), viteSingleFile(), cspPlugin()],
   build: { outDir: 'dist-single', emptyOutDir: true, chunkSizeWarningLimit: 4000 },
 })
