@@ -9,6 +9,7 @@ import { coalitionHealth } from './politics'
 import { pollPoint } from './campaign'
 import { generateEvent } from './eventgen'
 import { Rng } from './rng'
+import { pmBarredReason } from './law61'
 import { ensureIntl, refreshProfile } from './context'
 
 export interface FormationCheck { ok: boolean; errors: string[]; warnings: string[] }
@@ -19,6 +20,7 @@ export function checkFormation(s: GameState): FormationCheck {
   if (!g.primeMinisterId) errors.push('יש לבחור ראש ממשלה.')
   if (!g.coalitionPartyIds.length) errors.push('יש להכניס לפחות מפלגה אחת לקואליציה.')
   const pm = s.politicians.find(p => p.id === g.primeMinisterId)
+  const barred = pmBarredReason(s, g.primeMinisterId); if (barred) errors.push(barred)
   if (pm?.partyId && !g.coalitionPartyIds.includes(pm.partyId)) warnings.push('מפלגת ראש הממשלה אינה בקואליציה.')
   const m = majorityInfo(s)
   if (m.minority && !g.minorityAccepted && !s.settings.omnipotent) errors.push(`לקואליציה ${m.paper} מנדטים – פחות מ-61. יש לאשר במפורש ממשלת מיעוט או להרחיב את הקואליציה.`)

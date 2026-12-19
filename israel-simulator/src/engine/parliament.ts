@@ -9,6 +9,7 @@ import { judicialTick, reviewOnPass } from './judicial'
 import { runAction } from './action'
 import { partyMembers } from './members'
 import { remember, traitsOf, grievance } from './memory'
+import { afterRollCall, applyPairAndRoll, clearBillRequests, committeeForBill, enactLaw, lawTick, takeBias, coLean } from './law61'
 
 /**
  * PARLIAMENT ENGINE – bills, readings, committees. Votes are computed from party positions, coalition discipline,
@@ -16,7 +17,7 @@ import { remember, traitsOf, grievance } from './memory'
  * generic FICTIONAL game proposals – they do not claim to describe real legislation.
  */
 export const TOPIC_LABEL: Record<BillTopic, string> = { economy: 'כלכלה', security: 'ביטחון', religion: 'דת ומדינה', judiciary: 'משפט וממשל', society: 'חברה ורווחה' }
-export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה טרומית', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
+export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה ראשונה', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
 import { applyLobbyToTally } from './lobby'
 import cfg61 from '../../config/career61.json'
 const COALITION_BLOCK = (cfg61 as { bill: { coalitionBlock: number } }).bill.coalitionBlock
@@ -36,10 +37,15 @@ export const TEMPLATES: Tpl[] = [
   { title: 'הצעת חוק לפתיחת תחבורה ציבורית בשבת', topic: 'religion', stance: { religion: -55 }, effects: [E('socialCohesion', -0.8, 'מחלוקת'), E('infrastructure', 0.5, 'שירות נוסף')], cost: 0.1 },
   { title: 'הצעת חוק לשינוי הרכב ועדת המינויים', topic: 'judiciary', stance: { judiciary: 60 }, effects: [E('publicTrust', -1.5, 'מחלוקת חוקתית'), E('socialCohesion', -1, 'קיטוב')], cost: 0 },
   { title: 'הצעת חוק להרחבת השקיפות הממשלתית', topic: 'judiciary', stance: { judiciary: -30 }, effects: [E('publicTrust', 1.5, 'שקיפות')], cost: 0 },
-  { title: 'הצעת חוק להגבלת כהונת ראש הממשלה', topic: 'judiciary', stance: { judiciary: -20 }, effects: [E('publicTrust', 1, 'רפורמה שלטונית')], cost: 0 },
+  { title: 'הצעת חוק להגבלת כהונת ראש הממשלה ל-8 שנים', topic: 'judiciary', stance: { judiciary: -20 }, effects: [E('publicTrust', 1, 'רפורמה שלטונית')], cost: 0 },
   { title: 'הצעת חוק להרחבת שירותי הבריאות בפריפריה', topic: 'society', stance: { economy: -35 }, effects: [E('healthcare', 2.5, 'שירות בפריפריה'), E('deficit', 0.3, 'עלות')], cost: 0.4 },
   { title: 'הצעת חוק לחינוך חינם מגיל לידה', topic: 'society', stance: { economy: -40 }, effects: [E('education', 2.5, 'נגישות'), E('deficit', 0.4, 'עלות')], cost: 0.5 },
   { title: 'הצעת חוק לתוספת קצבאות לקשישים', topic: 'society', stance: { economy: -45 }, effects: [E('socialCohesion', 1.2, 'סיוע לקשישים'), E('deficit', 0.3, 'עלות')], cost: 0.3 },
+  { title: 'הצעת חוק להורדת אחוז החסימה ל-2%', topic: 'judiciary', stance: { judiciary: -10 }, effects: [E('socialCohesion', 0.3, 'ייצוג רחב יותר')], cost: 0 },
+  { title: 'הצעת חוק להעלאת אחוז החסימה ל-4%', topic: 'judiciary', stance: { judiciary: 15 }, effects: [E('socialCohesion', -0.3, 'פחות ייצוג למיעוטים')], cost: 0 },
+  { title: 'הצעת חוק הנאשם: מניעת הרכבת ממשלה על ידי נאשם', topic: 'judiciary', stance: { judiciary: -35 }, effects: [], cost: 0 },
+  { title: 'הצעת חוק פסקת ההתגברות', topic: 'judiciary', stance: { judiciary: 70 }, effects: [], cost: 0 },
+  { title: 'הצעת חוק להרחבת הביקורת השיפוטית', topic: 'judiciary', stance: { judiciary: -60 }, effects: [], cost: 0 },
   { title: 'הצעת חוק לשילוב החברה הערבית בכלכלה', topic: 'society', stance: { economy: -30, security: -30 }, effects: [E('socialCohesion', 1.5, 'שילוב'), E('gdpGrowth', 0.2, 'פוטנציאל צמיחה')], cost: 0.3 },
 ]
 const COMMITTEES: { name: string; topic: BillTopic | null }[] = [
@@ -110,7 +116,8 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     else if (bill.sponsorPartyId === p.id) lean = 0.9
     else if (inCo(s, bill.sponsorPartyId) && (co || ext)) lean = 0.6 + al * 0.2
     else lean = co ? al - 0.45 : al * 0.9 + (inCo(s, bill.sponsorPartyId) ? -0.3 : 0.05)
-    if (bill.author === 'player' && co && !inCo(s, bill.sponsorPartyId)) lean -= COALITION_BLOCK // the coalition blocks private bills of opposition MKs (Phase 61-C, config/career61.json → bill.coalitionBlock)
+    if (bill.author === 'player' && co && !inCo(s, bill.sponsorPartyId)) lean -= COALITION_BLOCK
+    if (bill.x?.co?.partyId === p.id) lean = Math.min(1, lean + coLean()) // Phase 75: a co-sponsor from this faction // the coalition blocks private bills of opposition MKs (Phase 61-C, config/career61.json → bill.coalitionBlock)
     const frac = clamp(0.5 + lean * 0.5, 0.03, 0.97)
     let pf = Math.round(p.seats * frac); const pab = Math.round(p.seats * (1 - Math.abs(lean)) * 0.12)
     if (co) { const rebels = partyMembers(s, p.id).filter(m => m.rebel).length; pf = lean > 0 ? Math.max(0, pf - rebels) : Math.min(p.seats - pab, pf + rebels) }
@@ -123,6 +130,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     applyPledgesToTally(s, bill.id, members, byParty, !!rng)
     applyLobbyToTally(s, bill, members, byParty)
     applyPlayerVote(s, bill.id, members, byParty)
+    applyPairAndRoll(s, bill.id, members, byParty)
     f = byParty.reduce((n, x) => n + x.for, 0); a = byParty.reduce((n, x) => n + x.against, 0); ab = byParty.reduce((n, x) => n + x.abstain, 0)
   }
   return { for: f, against: a, abstain: ab, passes: f > a, members, byParty }
@@ -130,7 +138,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
 
 function logBill(b: Bill, s: GameState, text: string) { b.history.push({ date: s.currentDate, text }); if (b.history.length > 25) b.history.shift() }
 function applyPassed(s: GameState, b: Bill) {
-  b.stage = 'passed'; logBill(b, s, 'התקבל בקריאה שלישית')
+  b.stage = 'passed'; logBill(b, s, 'התקבל בקריאה שנייה ושלישית'); enactLaw(s, b)
   const eff = b.effects.map(e => ({ ...e }))
   if (s.settings.simulateOverrides) { const r = runAction(s, { label: `חוק התקבל: ${b.title}`, kind: 'event', stance: b.stance, effects: eff, strength: 0.5, overridden: false, actors: b.sponsorPartyId ? [b.sponsorPartyId] : [] }); s.lastReport = r }
   else for (const e of eff) { if (e.key === 'deficit') s.economy.deficit = round1(s.economy.deficit + e.delta) }
@@ -151,12 +159,15 @@ export function holdVote(s: GameState, id: string, rng: Rng, forced?: boolean) {
   const t = projectVote(s, b, rng); const passed = forced ?? t.passes
   if (s.career61) { recordPlayerVote(s, b, t.members); resolveBillPledges(s, b.id, t.members) }
   const stageName = STAGE_LABEL[b.stage]
-  b.votes.push({ stage: stageName, date: s.currentDate, for: t.for, against: t.against, abstain: t.abstain, passed })
+  const me = s.career?.personId; const mv = me ? t.members.find(x => x.memberId === me) : undefined
+  const rebels = t.members.filter(x => x.breaksLine && /מורד|קיפוח/.test(x.reason)).slice(0, 6).map(x => s.members.find(y => y.id === x.memberId)?.fullName ?? '').filter(Boolean)
+  b.votes.push({ stage: stageName, date: s.currentDate, for: t.for, against: t.against, abstain: t.abstain, passed, parties: t.byParty.map(r => [r.partyId, r.for, r.against, r.abstain] as [string, number, number, number]), rebels, mine: mv?.vote, breaks: mv?.breaksLine, paired: !!s.career61?.pairs?.[b.id], roll: !!s.career61?.roll?.[b.id] })
+  if (s.career61) { afterRollCall(s, b, passed); clearBillRequests(s, b.id) }
   logBill(b, s, `${stageName}: ${t.for} בעד, ${t.against} נגד, ${t.abstain} נמנעו – ${passed ? 'אושר' : 'נדחה'}${forced !== undefined ? ' (בהכרעת השחקן)' : ''}`)
   const breakers = Math.abs(t.for - t.against) > 12 ? [] : t.members.filter(x => x.breaksLine && (x.reason === 'מורד/ת בקואליציה' || x.reason === 'תחושת קיפוח')).slice(0, 1)
   for (const x of breakers) { const mm = s.members.find(y => y.id === x.memberId); if (mm) logEvent(s, 'ai', 'vote', `${mm.fullName} הצביע/ה ${x.vote === 'for' ? 'בעד' : x.vote === 'against' ? 'נגד' : 'נמנע/ה'} בניגוד לקו המפלגה בהצבעה על "${b.title}". סיבה: ${x.reason}`) }
   if (!passed) return applyFailed(s, b, `נדחה ב${stageName}`)
-  if (b.stage === 'proposed') { b.stage = 'committee'; ensureCommittees(s); const c = committeeFor(s, b.topic); b.committeeId = c?.id ?? null; b.delayTurns = 0; logBill(b, s, `הועבר ל${c?.name ?? 'ועדה'}`) }
+  if (b.stage === 'proposed') { b.stage = 'committee'; ensureCommittees(s); const c = committeeForBill(s, b); b.committeeId = c?.id ?? null; b.delayTurns = 0; logBill(b, s, `הועבר ל${c?.name ?? 'ועדה'}`) }
   else { applyPassed(s, b); reviewOnPass(s, b, rng) }
 }
 
@@ -192,7 +203,7 @@ function pickTemplate(who: { positions: Politician['positions']; autonomy?: stri
   return pool.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.22, 0.22) })).sort((x, y) => y.a - x.a)[0].t
 }
 export function parliamentTick(s: GameState, rng: Rng): string[] {
-  const out: string[] = []; ensureCommittees(s)
+  const out: string[] = []; ensureCommittees(s); lawTick(s)
   judicialTick(s, rng)
   // 1) existing bills progress
   for (const b of openBills(s)) {
@@ -205,7 +216,9 @@ export function parliamentTick(s: GameState, rng: Rng): string[] {
       if (!b.filibuster && b.kind === 'government' && oppSeats >= 40 && rng.chance(0.25)) { b.filibuster = true; logBill(b, s, 'האופוזיציה פתחה בפיליבסטר בוועדה') ; out.push(`פיליבסטר נגד ${b.title}`) }
       if (hostile && b.delayTurns < 3 && rng.chance(0.55)) { b.delayTurns++; logBill(b, s, `יו"ר הוועדה ${chair?.name ?? ''} מעכב/ת את הדיון`); continue }
       if (b.filibuster && b.delayTurns < 4 && rng.chance(0.5)) { b.delayTurns++; continue }
-      if (rng.chance(0.6)) { b.stage = 'final'; logBill(b, s, 'הוועדה אישרה לקריאה שנייה ושלישית') }
+      const bias = takeBias(b)
+      if (b.author !== 'player' && rng.chance(Math.max(0.05, Math.min(0.95, 0.6 + bias)))) { b.stage = 'final'; logBill(b, s, 'הוועדה אישרה לקריאה שנייה ושלישית'); if (s.career61) logEvent(s, 'ai', 'bill', `הוועדה אישרה את "${b.title}" לקריאה שנייה ושלישית`) }
+      else if (b.author === 'player' && rng.chance(0.6)) { b.stage = 'final'; logBill(b, s, 'הוועדה אישרה לקריאה שנייה ושלישית') }
     } else if (b.stage === 'final') { holdVote(s, b.id, rng); out.push(`${b.title}: ${(b.stage as BillStage) === 'passed' ? 'התקבל' : 'נפל'}`) }
   }
   // 2) new proposals (bounded): independent actors act on their own interests

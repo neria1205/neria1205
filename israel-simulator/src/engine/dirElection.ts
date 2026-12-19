@@ -16,6 +16,7 @@ import { ensureNation, ncfg } from './nation'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
+import { pmBarredReason } from './law61'
 import { addDays, clamp, round1, uid } from '../utils/misc'
 
 /** Phase D-E: the election cycle as a milestone of the director loop. The stage is derived from the game phase; numbers: config/election.json. */
@@ -265,7 +266,10 @@ function leaderOf(s: GameState, p: Party): Politician {
 }
 export function setLead(s: GameState, e: DirElection, partyId: string) {
   const p = s.parties.find(x => x.id === partyId); if (!p || p.seats <= 0) throw new GameError('למפלגה אין מנדטים להקמת ממשלה.', 'BAD_TARGET')
-  s.government.primeMinisterId = null; setPrimeMinister(s, leaderOf(s, p).id)
+  s.government.primeMinisterId = null
+  let lead = leaderOf(s, p); const why = pmBarredReason(s, lead.id)
+  if (why) { const alt = s.politicians.filter(x => x.partyId === p.id && x.id !== lead.id && !pmBarredReason(s, x.id)).sort((a, b) => b.influence - a.influence)[0]; logEvent(s, 'system', 'government', `${why}. ${alt ? `${alt.name} מוביל/ה את המפלגה להקמת הממשלה` : 'אין מועמד חלופי'}`); if (alt) lead = alt }
+  setPrimeMinister(s, lead.id)
   s.government.coalitionPartyIds = [p.id]; s.government.externalSupportPartyIds = []; s.government.minorityAccepted = false; s.government.agreements = []
   for (const m of s.government.ministries) { m.ministerId = null; m.deputyIds = [] }
   e.refused = []; e.demands = []

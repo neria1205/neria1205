@@ -85,6 +85,8 @@ export interface InternalFaction { id: string; partyId: string; name: string }
 
 export interface Politician {
   id: string
+  /** Phase 75: set only by the Architect/events for FICTIONAL characters; read by the PM-eligibility rule */
+  indicted?: boolean
   name: string
   partyId: string | null
   position: string
@@ -314,7 +316,7 @@ export interface GameSettings {
   turnLength: TurnLength
   omnipotent: boolean
   /** Architect-editable world rules (override config/rules.json) */
-  rules?: { termYears?: number; campaignWeeks?: number; budgetDeadlineMonths?: number; localElectionYears?: number; norwegianLaw?: boolean; basicLaws?: string[] }
+  rules?: { termYears?: number; campaignWeeks?: number; budgetDeadlineMonths?: number; localElectionYears?: number; norwegianLaw?: boolean; basicLaws?: string[]; blockIndictedPM?: boolean; pmTermLimitYears?: number; overrideClause?: boolean; judicialReview?: boolean }
   /** player-scheduled election date (ISO); when the clock reaches it a campaign opens */
   electionDate?: string
   simulateOverrides: boolean
@@ -331,18 +333,29 @@ export interface Bill {
   filibuster: boolean; delayTurns: number
   /** 'auto' = the simulation decides votes; 'player' = the player decides the next vote */
   mode: 'auto' | 'player'
-  votes: { stage: string; date: string; for: number; against: number; abstain: number; passed: boolean }[]
+  votes: { stage: string; date: string; for: number; against: number; abstain: number; passed: boolean; /** Phase 75 roll-call data */ parties?: [string, number, number, number][]; rebels?: string[]; mine?: 'for' | 'against' | 'abstain'; breaks?: boolean; paired?: boolean; roll?: boolean }[]
   history: { date: string; text: string }[]; createdDate: string
   /** Phase 61-C: written by the player in the wizard */
   author?: 'player'; content?: string; conflict?: number; review?: BillReview
   /** Phase 69: committee ripeness of the player's own bill */
   committee?: { ripe: number; won: string[]; invited: string[]; hearings: number }
+  /** Phase 75: legislation extras (aide briefing, co-sponsor, committee tweaks, petition) */
+  x?: BillX
 }
+export interface BillX {
+  aide?: { byRole: string; fiscal: number; loophole: string; risk: number; riskLevel: 'low' | 'mid' | 'high'; rec: 'for' | 'against' | 'reserve'; recText: string }
+  co?: { id: string; name: string; partyId: string }
+  bias?: number; reserved?: number; flooded?: boolean; petition?: 'filed' | 'joined'; acted?: string[]
+}
+export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }
 /** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
 export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }
 export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
 
 export interface GameState {
+  /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
+  enactedLaws?: EnactedLaw[]
+  pmWeeks?: Record<string, number>
   architect?: ArchitectState
   aiLastRun?: string
   schemaVersion: number
@@ -472,6 +485,7 @@ export interface Career61State {
   pledges: Pledge[]; meets: Record<string, number>; allies: string[]
   lastMeeting?: MeetingResult
   /** Phase 61-C: the player's declared plenum votes and the log of how he/she actually voted */
+  /** Phase 75: pairing (קיזוז) and roll-call (הצבעה שמית) requests per bill */ pairs?: Record<string, true>; roll?: Record<string, true>
   votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
   /** Phase 66: bills the player filibustered this month (billId → previous mode), restored at month end */
   stalled?: Record<string, string>

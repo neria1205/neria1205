@@ -7,6 +7,7 @@ import { publicTrust, withYou } from '../engine/career61'
 import type { MonthlyReport } from '../types'
 import { followersOf, NETS } from '../engine/social'
 import { gnd } from '../utils/gender'
+import { viewOfEntry } from './voteView'
 import { Hemicycle, VoteOverlay, reducedMotion } from './Hemicycle'
 import { playerRealRole, realMkHistory } from '../engine/realmk'
 
@@ -98,7 +99,7 @@ export function EndMonthBar() {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
   const [warn, setWarn] = useState(false); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false)
-  const [queue, setQueue] = useState<{ title: string; for: number; against: number; abstain: number; passed: boolean; mine?: 'for' | 'against' | 'abstain'; declared?: boolean }[]>([])
+  const [queue, setQueue] = useState<(ReturnType<typeof viewOfEntry> & { declared?: boolean })[]>([])
   const end = () => {
     setWarn(false); setBusy(true)
     const prev = g.currentDate
@@ -108,7 +109,7 @@ export function EndMonthBar() {
       const ng = useGame.getState().game; const nk = ng.career61
       const q = ng.bills.flatMap(b => b.votes.filter(v => v.date > prev).map(v => {
         const lg = nk?.voteLog.find(x => x.billId === b.id && x.date === v.date)
-        return { title: b.title, for: v.for, against: v.against, abstain: v.abstain, passed: v.passed, mine: lg?.vote, declared: lg?.declared, date: v.date }
+        return { ...viewOfEntry(ng, b, v), mine: v.mine ?? lg?.vote, declared: lg?.declared, date: v.date }
       })).sort((a, b) => a.date.localeCompare(b.date)).slice(-4)
       if (q.length && !reducedMotion()) setQueue(q); else setOpen(true)
     }
@@ -121,7 +122,7 @@ export function EndMonthBar() {
         <span className="truncate">פעולות: <b className="text-tx" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b></span>
       </div>
       <Btn variant="primary" className="min-h-[48px] px-5 font-extrabold" disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
-      {queue[0] && <VoteOverlay key={queue[0].title + queue.length} title={queue[0].title} tally={queue[0]} passed={queue[0].passed} mine={queue[0].mine} declared={queue[0].declared} onDone={nextVote} />}
+      {queue[0] && <VoteOverlay key={queue[0].title + queue.length} title={queue[0].title} tally={queue[0]} passed={queue[0].passed} mine={queue[0].mine} declared={queue[0].declared} breaks={queue[0].breaks} paired={queue[0].paired} roll={queue[0].roll} breakdown={queue[0].breakdown} onDone={nextVote} />}
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <ReportView r={k.report} />}

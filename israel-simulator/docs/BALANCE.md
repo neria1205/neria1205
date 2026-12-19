@@ -278,3 +278,10 @@ startScore 55, indicatorPerScore 0.06, NPC drift weights, take-over party satisf
 
 ## Phase 69 (config/committee61.json)
 needed 60; init 8 (+10 if member, ±20·support); monthly +4; hearing base 4 + 6/invitee ± 10·alignment, max 35; persuade 4 + 0.1·trust, max 14 (×0.5 if the member is against). `verified:false` design assumptions; invitees are fictional roles.
+
+## Phase 75 — legislation pipeline (config/law61.json, all assumptions, verified:false)
+- `committeeRules`: keyword → standing committee (Finance, Economy, Draft special committee, National Security, Foreign & Defense, Constitution, Health, Education, Labor & Welfare, Interior); missing committees are created lazily (old saves).
+- `rules`: pattern → world rule (threshold, indicted-PM block, PM term limit, override clause, judicial review up/down); `thresholdMin/Max`, default step sizes, `reviewStrikeUp/Down` multiply the High Court strike probability; `lawEffects` are one-off indicator deltas.
+- `committeeAct`: support (+3 ripeness or +0.25 monthly chance), delay (−0.45 chance, +1 delay turn), reserve (effects ×0.75, cost ×0.8, stance ×0.8; with aide ×0.6/×0.65), flood (+2 delay turns, −0.5 chance, −1 reputation); `persuadeAideBonus`.
+- `aide`: roles parliament/legal; hidden fiscal cost and risk thresholds; bonus applies to reservations, support and persuasion.
+- `cosponsor`: min trust 40, +0.3 lean for the co-sponsor's faction, +2.5 initial committee ripeness. `pairing`, `rollcall` (pressure on 2 wavering rebels, +1.5 recognition), `petition` (min conflict 25, +8% strike probability).

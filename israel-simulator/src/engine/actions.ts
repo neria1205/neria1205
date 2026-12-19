@@ -15,6 +15,7 @@ import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
 import { cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
 import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
+import { analyzeBill, coSponsor, committeeAct, filePetition, requestPairing, requestRollCall } from './law61'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
 import { meet } from './meetings'
@@ -74,6 +75,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAB_LEVER'), idx: z.number().int().min(0).max(20) }),
   z.object({ type: z.literal('CAB_GOVERNOR') }),
   z.object({ type: z.literal('CAB_VISIT'), actorId: z.string().min(1) }),
+  z.object({ type: z.literal('LAW61'), act: z.enum(['aide', 'support', 'delay', 'reserve', 'flood', 'cosponsor', 'pair', 'roll', 'petition']), billId: z.string().min(1).max(60), mkId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
@@ -154,6 +156,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAB_LEVER': financeLever(w, a.idx); break
     case 'CAB_GOVERNOR': pressGovernor(w); break
     case 'CAB_VISIT': officialVisit(w, a.actorId); break
+    case 'LAW61': lawAction(w, a); break
     case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); break
@@ -192,4 +195,15 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
   }
   if (w.director || w.career61) syncElection(w)
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
+}
+
+function lawAction(w: GameState, a: { act: 'aide' | 'support' | 'delay' | 'reserve' | 'flood' | 'cosponsor' | 'pair' | 'roll' | 'petition'; billId: string; mkId?: string }) {
+  switch (a.act) {
+    case 'aide': analyzeBill(w, a.billId); break
+    case 'support': case 'delay': case 'reserve': case 'flood': committeeAct(w, a.billId, a.act); break
+    case 'cosponsor': coSponsor(w, a.billId, a.mkId ?? ''); break
+    case 'pair': requestPairing(w, a.billId); break
+    case 'roll': requestRollCall(w, a.billId); break
+    case 'petition': filePetition(w, a.billId); break
+  }
 }

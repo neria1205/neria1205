@@ -5,6 +5,7 @@ import { runAction } from './action'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
+import { strikeFactor, unenactLaw } from './law61'
 import { clamp, round1, uid } from '../utils/misc'
 
 /** Judicial review (בג"ץ) of passed bills – Phase 61-C. A WORLD event, never controlled by the player. Only runs in a monthly career (career61).
@@ -21,7 +22,7 @@ export function conflictOf(s: GameState, b: Pick<Bill, 'topic' | 'stance'>): { s
   const factors = [{ label: `רגישות הנושא × קיצוניות העמדה (${Math.round(pos)})`, value: round1(topic) }, { label: `חוקי יסוד בעולם (${laws})`, value: bonus }]
   return { score: round1(clamp(topic + bonus)), factors }
 }
-const hasOverride = (s: GameState) => worldRules(s).basicLaws.some(t => t.includes(J.overrideKeyword))
+const hasOverride = (s: GameState) => !!s.settings.rules?.overrideClause || worldRules(s).basicLaws.some(t => t.includes(J.overrideKeyword))
 
 /** Called when a bill has just passed. May file a petition; the ruling comes `rulingWeeks` later. */
 export function reviewOnPass(s: GameState, b: Bill, rng: Rng) {
@@ -30,7 +31,7 @@ export function reviewOnPass(s: GameState, b: Bill, rng: Rng) {
   const petition = clamp(c.score / 100 * J.petitionPerConflict, J.petitionMin, J.petitionMax)
   if (!rng.chance(petition)) return
   const override = hasOverride(s)
-  const strike = clamp((c.score - J.strikeFloor) / J.strikeSpan, J.strikeMin, J.strikeMax) * (override ? J.overrideDamp : 1)
+  const strike = clamp((c.score - J.strikeFloor) / J.strikeSpan, J.strikeMin, J.strikeMax) * (override ? J.overrideDamp : 1) * strikeFactor(s)
   const ruling = new Date(s.currentDate + 'T00:00:00Z'); ruling.setUTCDate(ruling.getUTCDate() + J.rulingWeeks * 7)
   const petitioner = rng.pick(J.petitioners)
   const review: BillReview = {
@@ -49,7 +50,7 @@ export function judicialTick(s: GameState, rng: Rng) {
   for (const b of s.bills) {
     const r = b.review; if (!r || r.status !== 'pending' || r.rulingOn > s.currentDate) continue
     if (rng.chance(r.probability / 100)) {
-      r.status = 'struck'; b.stage = 'failed'
+      r.status = 'struck'; b.stage = 'failed'; unenactLaw(s, b)
       b.history.push({ date: s.currentDate, text: 'בג"ץ ביטל את החוק' })
       const inverse = b.effects.map(e => ({ ...e, delta: -e.delta, reason: `ביטול בג"ץ: ${e.reason}` }))
       if (s.settings.simulateOverrides) runAction(s, { label: `בג"ץ ביטל: ${b.title}`, kind: 'event', stance: {}, effects: inverse, strength: 0.4, overridden: false, actors: [] })

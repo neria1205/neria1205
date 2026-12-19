@@ -1,5 +1,15 @@
 # PROGRESS
 
+## Phase 75 — authentic legislation pipeline (done)
+- **Pipeline:** קריאה ראשונה → ועדה → קריאה שנייה ושלישית → חוק (internal stage `passed`). Each bill goes to its matching committee by subject keywords (`config/law61.json`, incl. the special draft committee; missing committees are created lazily). Badge `חבר/ת בוועדה` / `לא בוועדה` on every card.
+- **Committee tools:** members get support / delay / targeted reservation / flood on other MKs' bills (`LAW61`); the sponsor of an own bill gets "שכנוע חברי הוועדה", support and reservation. Non-members: automatic progress (+ report line).
+- **Vote animation on every vote** with the player's seat ringed, "לפי קו הסיעה / בניגוד לקו הסיעה", and an expandable "מי הצביע מה?" (per party + rebels). Real votes now store the breakdown (`Bill.votes[].parties/rebels/mine/breaks`).
+- **Law book (ספר החוקים):** `GameState.enactedLaws`; rule laws really change the world: threshold (`settings.threshold`), indicted-PM block and PM term limit (enforced in `checkFormation` and `setLead`), override clause and judicial review (scale the High Court strike chance); a High Court strike undoes the rule. New templates for these laws.
+- **Aide briefing:** locked until a parliamentary/legal aide is hired; free once per bill; fiscal hidden cost, loophole, High Court risk, recommendation; bonus to reservations/support/persuasion.
+- **Mechanics:** co-sponsor (trust ≥ 40), pairing (קיזוז), roll-call vote, committee reservations/flooding, High Court petition (against a contested law you voted against; joins a pending one).
+- **Tests:** vitest 398 (`tests/phase75.test.ts`), sim 0 violations, `scripts/phase75.cjs` PASS at 390.
+- **Deviations / limits:** no real politician is marked indicted (the flag `Politician.indicted` is only set by Architect/events for fictional characters; the rule is enforced when it is); economic/security laws keep their existing indicator effects (shown in the law book) rather than a new baseline system; own-bill votes use the existing "bring to vote" overlay.
+
 ## Phase 74 — live vote count at month end (done)
 At "סיום החודש", every plenum vote of the month (up to 4) is replayed as a live count (`VoteOverlay`): 120 dots fill in a deterministic scrambled order (against on the left, abstain in the middle, for on the right), "סופרים קולות" pulses, counters and the 61 line climb, then the result and "הצבעתך / לפי קו הסיעה: …"; `דילוג` skips; then the monthly report opens. Reduced-motion skips straight to the report. Also removed "מה מתבשל" from the month screen (still in the government hub). Tests: vitest 390, `scripts/phase74.cjs` PASS.
 

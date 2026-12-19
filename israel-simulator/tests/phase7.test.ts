@@ -14,6 +14,7 @@ describe('time controls: auto-pause', () => {
     for (let i = 0; i < 40 && w.phase === 'simulation'; i++) {
       const pend = w.events.find(e => e.id === w.currentEventId)?.status === 'pending'
       if (pend) { w = processDecision(w, { optionId: w.events.find(e => e.id === w.currentEventId)!.availableDecisions[0].id }).state }
+      if (w.phase !== 'simulation') break
       const r = advanceTurn(w, { force: true }); const why = pauseReason(w, r.state, DEFAULT_AUTOPAUSE)
       if (why) { stopped++; expect(pauseReason(w, r.state, { event: false, severe: false, collapse: false, election: false, offer: false })).toBeNull() }
       w = r.state

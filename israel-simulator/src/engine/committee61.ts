@@ -4,6 +4,7 @@ import cfgRaw from '../../config/committee61.json'
 import cfg61 from '../../config/career61.json'
 import { committeeFor, ensureCommittees, projectVote } from './parliament'
 import { logEvent } from './log'
+import { aidePersuadeBonus, coRipe } from './law61'
 import { clamp, round1 } from '../utils/misc'
 
 /** Phase 69 — the committee stage of the player's own bill: ripeness 0..needed, hearings with fictional invitees, persuading committee members. */
@@ -33,7 +34,7 @@ export function ensureCommitteeState(s: GameState, b: Bill) {
   const c = committeeOf(s, b); const me = s.career?.personId ?? null
   const isMember = !!(c && me && c.memberIds.includes(me))
   const t = projectVote(s, b); const share = t.for / Math.max(1, t.for + t.against)
-  const ripe = round1(clamp(CM.initBase + (isMember ? CM.memberBonus : 0) + (share - 0.5) * CM.supportWeight, 0, CM.needed - 1))
+  const ripe = round1(clamp(CM.initBase + (isMember ? CM.memberBonus : 0) + (b.x?.co ? coRipe() : 0) + (share - 0.5) * CM.supportWeight, 0, CM.needed - 1))
   b.committee = { ripe, won: [], invited: [], hearings: 0 }
   return b.committee
 }
@@ -53,7 +54,7 @@ const own = (s: GameState, billId: string) => {
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   return { k, b }
 }
-const addRipe = (s: GameState, b: Bill, d: number) => { const st = ensureCommitteeState(s, b); st.ripe = round1(clamp(st.ripe + d, 0, CM.needed)) }
+export const addRipe = (s: GameState, b: Bill, d: number) => { const st = ensureCommitteeState(s, b); st.ripe = round1(clamp(st.ripe + d, 0, CM.needed)) }
 
 /** 1 action: invite up to two representatives, hear them and ask each one question. A supportive invitee ripens the bill more. */
 export function holdHearing(s: GameState, billId: string, inviteeIds: string[]) {
@@ -73,7 +74,7 @@ export function persuadeMember(s: GameState, billId: string, mkId: string) {
   if (!committeeMembers(s, b).some(m => m.id === mkId)) throw new GameError('זה לא חבר/ת הוועדה.', 'NOT_MEMBER')
   if (st.won.includes(mkId)) throw new GameError('כבר שכנעתם אותו/ה בהצעה הזו.', 'DONE')
   const f = memberForecast(s, b, mkId); const raw = Math.min(CM.persuade.max, CM.persuade.base + trust(s, mkId) * CM.persuade.trustWeight)
-  k.actionsLeft -= 1; st.won.push(mkId); addRipe(s, b, round1(f === 'against' ? raw * CM.persuade.againstFactor : raw))
+  k.actionsLeft -= 1; st.won.push(mkId); addRipe(s, b, round1((f === 'against' ? raw * CM.persuade.againstFactor : raw) + aidePersuadeBonus(b)))
   logEvent(s, 'player', 'bill', `שכנוע חבר/ת ועדה לגבי ${b.title}`)
 }
 /** Month end: committees move on their own, slowly. */
