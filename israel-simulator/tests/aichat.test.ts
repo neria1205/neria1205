@@ -208,7 +208,7 @@ describe('AI-D: retry, golden conversations, old saves', () => {
   })
   it('the daily model-call cap is a config value', async () => {
     const { limitReached } = await import('../src/ai/usage')
-    expect(limitReached({ day: 'x', llm: AI.dailyLlmLimit, template: 0, blocked: 0, total: 0 })).toBe(true)
+    expect(limitReached({ day: 'x', llm: 100000, template: 0, blocked: 0, total: 0 })).toBe(AI.dailyLlmLimit > 0) // 0 = no cap (personal use)
     expect(limitReached({ day: 'x', llm: 0, template: 9, blocked: 0, total: 9 })).toBe(false)
   })
 })

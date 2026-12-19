@@ -9,7 +9,7 @@ export async function loadUsage(day = today()): Promise<Usage> {
   const u = await kvGet<Usage>(KEY)
   return u && u.day === day ? u : { day, llm: 0, template: 0, blocked: 0, total: u?.total ?? 0 }
 }
-export const limitReached = (u: Usage) => u.llm >= AI.dailyLlmLimit
+export const limitReached = (u: Usage) => AI.dailyLlmLimit > 0 && u.llm >= AI.dailyLlmLimit
 export async function recordUsage(kind: 'llm' | 'template' | 'blocked'): Promise<Usage> {
   const u = await loadUsage(); u[kind]++; u.total++; await kvPut(KEY, u); return u
 }

@@ -1,6 +1,7 @@
 {
   "turnsKept": 16,
-  "dailyLlmLimit": 150,
+  "dailyLlmLimit": 0,
+  "dailyLlmLimitDoc": "0 = no cap (personal use). Set a number to cap model calls per day on this device.",
   "chatMaxTokens": 1200,
   "narrativeMaxTokens": 700,
   "tokensDoc": "Hebrew tokenises at ~1.5-2 chars/token: an 800-char reply + 3 memories of 300 chars is ~1000-1300 tokens, so the old 500 could truncate. Truncation (stop_reason max_tokens) is counted in device-local usage.",
