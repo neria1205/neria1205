@@ -42,7 +42,9 @@ export function declareVote(s: GameState, billId: string, vote: 'for' | 'against
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   const b = s.bills.find(x => x.id === billId); if (!b || ['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('אין הצבעה פתוחה על ההצעה הזו.', 'NO_BILL')
   if (!s.members.some(m => m.id === c.personId && m.status === 'active')) throw new GameError('רק ח"כ מכהן מצביע במליאה.', 'NOT_MK')
-  k.votes[billId] = vote; markTask(s, 'law')
+  if (k.playerVotes?.[billId]?.[b.stage]) throw new GameError('כבר הצבעתם בשלב הקריאה הזה. אפשר להצביע שוב כשההצעה תעבור לשלב הבא.', 'ALREADY_VOTED')
+  k.votes[billId] = vote; (k.playerVotes ??= {}); for (const id of Object.keys(k.playerVotes)) if (!s.bills.some(x => x.id === id && !['passed', 'failed', 'withdrawn'].includes(x.stage))) delete k.playerVotes[id]
+  k.playerVotes[billId] = { ...(k.playerVotes[billId] ?? {}), [b.stage]: vote }; markTask(s, 'law')
 }
 
 /** 1 action: bring the player's own bill to its next stage (committee → final, or a plenum vote). */

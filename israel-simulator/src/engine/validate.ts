@@ -12,6 +12,17 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 import ministries24 from '../../config/ministries24.json'
 const DOMAIN_IDS = (ministries24 as { domains: { id: string }[] }).domains.map(d => d.id)
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  15: s => {
+    // v15 → v16 (A2): per-stage vote lock. Old saves default to "not voted"; a vote already declared for a pending vote counts as cast in the bill's current stage.
+    const k = s.career61 as Record<string, unknown> | undefined
+    if (k && typeof k === 'object') {
+      const pv: Record<string, Record<string, unknown>> = isObj(k.playerVotes) ? k.playerVotes as never : {}
+      const bills = Array.isArray(s.bills) ? s.bills as { id: string; stage: string }[] : []
+      if (isObj(k.votes)) for (const [id, v] of Object.entries(k.votes as Record<string, unknown>)) { const b = bills.find(x => x.id === id); if (b) pv[id] = { ...(pv[id] ?? {}), [b.stage]: v } }
+      if (Object.keys(pv).length) k.playerVotes = pv // absent = "not voted"
+    }
+    return s
+  },
   14: s => {
     // v14 → v15 (phase 68): the 24-portfolio cabinet layer. Every domain starts at the neutral score; nothing else changes.
     if (!isObj(s.cabinet24)) s.cabinet24 = { scores: Object.fromEntries(DOMAIN_IDS.map(id => [id, 55])), month: 0, used: {}, proposals: [], size: 'full', funds: {}, fundsMonth: 0, visits: {} }

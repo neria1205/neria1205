@@ -485,7 +485,7 @@ export interface Career61State {
   pledges: Pledge[]; meets: Record<string, number>; allies: string[]
   lastMeeting?: MeetingResult
   /** Phase 61-C: the player's declared plenum votes and the log of how he/she actually voted */
-  /** Phase 75: pairing (קיזוז) and roll-call (הצבעה שמית) requests per bill */ pairs?: Record<string, true>; roll?: Record<string, true>
+  /** Phase 75: pairing (קיזוז) and roll-call (הצבעה שמית) requests per bill */ /** A2: the player's vote per bill per reading stage (locks the buttons until the bill reaches a new stage) */ playerVotes?: Record<string, Record<string, 'for' | 'against' | 'abstain'>>; pairs?: Record<string, true>; roll?: Record<string, true>
   votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
   /** Phase 66: bills the player filibustered this month (billId → previous mode), restored at month end */
   stalled?: Record<string, string>

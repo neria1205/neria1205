@@ -57,6 +57,12 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     const t = projectVote(ng, nb) // forecast with your declared vote already counted
     setVote({ ...viewOfTally(ng, nb, t), mine: v, forecast: true })
   }
+  const VOTE_HE = { for: 'בעד', against: 'נגד', abstain: 'נמנע' } as const
+  const voteButtons = (b: Bill, decl?: 'for' | 'against' | 'abstain') => {
+    const cast = k.playerVotes?.[b.id]?.[b.stage]
+    if (cast) return <div className="w-full rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 font-bold text-center py-2.5" data-testid="vote-locked">הצבעת: {VOTE_HE[cast]} ✓</div>
+    return (['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px] flex-1" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => castVote(b, v)}>{v === 'abstain' ? 'הסיעה נמנעת' : LINE[v]}</Btn>)
+  }
   const bring = (b: Bill) => {
     const before = b.votes.length
     if (!apply({ type: 'CAREER61_BILL_STEP', billId: b.id })) return
@@ -92,7 +98,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
         {t && <AideButton b={b} />}
         {t && isMk && <BillTools b={b} own={own} />}
         {t && !own && b.stage === 'committee' && (playerOnCommittee(g, b) ? <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee-npc">הוועדה: תמיכה, עיכוב או הסתייגות</Btn> : <p className="text-[11px] text-tx2" data-testid="cm-auto">אינכם חברי הוועדה. ההצעה תתקדם בוועדה לבד, וההצבעה הבאה במליאה.</p>)}
-        {t && !own && isMk && (b.stage === 'proposed' || b.stage === 'final') && <div className="flex gap-1.5 flex-wrap">{(['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px] flex-1" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => castVote(b, v)}>{v === 'abstain' ? 'הסיעה נמנעת' : LINE[v]}</Btn>)}</div>}
+        {t && !own && isMk && (b.stage === 'proposed' || b.stage === 'final') && <div className="flex gap-1.5 flex-wrap">{voteButtons(b, decl)}</div>}
       </li>)
   }
 
@@ -114,7 +120,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
             <b className="text-sm">{b.title}</b><CommitteeBadge b={b} />
             <div className="text-[11px] text-tx2">יוזם/ת: {name(b.sponsorId) || 'הממשלה'}{partyName(b.sponsorPartyId) ? ` · ${partyName(b.sponsorPartyId)}` : ''} · {TOPIC_LABEL[b.topic]}</div>
             <div className="text-xs">בעד <b className="text-emerald-300">{t.for}</b> · נגד <b className="text-red-300">{t.against}</b> · נמנעו <b>{t.abstain}</b>{line && <> · קו הסיעה: <b>{LINE[line]}</b></>}</div>
-            {isMk && <div className="flex gap-1.5 flex-wrap">{(['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px] flex-1" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => castVote(b, v)}>{v === 'abstain' ? 'הסיעה נמנעת' : LINE[v]}</Btn>)}</div>}
+            {isMk && <div className="flex gap-1.5 flex-wrap">{voteButtons(b, decl)}</div>}
             {isMk && <AideButton b={b} />}{isMk && <BillTools b={b} own={false} />}
             {isMk && b.author !== 'player' && <Btn size="sm" variant="danger" className="min-h-[44px]" disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster">פיליבסטר (פעולה)</Btn>}
           </div>) })}
