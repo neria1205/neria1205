@@ -180,7 +180,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
     </div>)
 
   if (tab === 'people') return (
-    <div className="grid gap-3"><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => go('chat')}>שיחות</Btn>} />
+    <div className="grid gap-3"><Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('m-public')} data-testid="back-public">‹ אנשים ותקשורת</Btn><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => go('chat')}>שיחות</Btn>} />
       <div className="flex gap-1.5 flex-wrap" role="group" aria-label="סינון">
         {([['all', 'כולם'], ['with', 'איתי'], ['mine', 'המפלגה שלי']] as const).map(([id, l]) => <Btn key={id} size="sm" variant={filter === id ? 'primary' : 'default'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{l}</Btn>)}
       </div>
