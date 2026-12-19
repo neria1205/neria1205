@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
 await p.goto(U+'#/home');await p.getByTestId('start-career').click()
 await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
 await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
-await p.goto(U+'#/m-party');await p.waitForSelector('[data-testid=career-moves]');await p.getByTestId('career-moves').scrollIntoViewIfNeeded();await p.waitForTimeout(300)
+await p.goto(U+'#/m-party');await p.getByTestId('ptab-moves').click();await p.waitForSelector('[data-testid=career-moves]');await p.getByTestId('career-moves').scrollIntoViewIfNeeded();await p.waitForTimeout(300)
 console.log('flagship',await p.getByTestId('bg-flagship').count(),'cards',await p.getByTestId('move-card').count(),'join',await p.getByTestId('join-party-card').count(),'left',await p.getByTestId('moves-left').innerText())
 await p.screenshot({path:'test-results/moves.png'})
 const t=await p.getByTestId('career-moves').innerText();console.log('hidden ok',!/מאמר דעה|פוסט ברשת|פרישה/.test(t))

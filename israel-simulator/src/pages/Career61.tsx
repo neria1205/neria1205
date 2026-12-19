@@ -55,7 +55,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
-  const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
@@ -273,7 +273,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
       <PartyHeader />
-      <div role="tablist" className="seg" aria-label="אזור מפלגה">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)}>{l}</button>)}</div>
+      <div role="tablist" className="seg" aria-label="אזור מפלגה">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה'], ['moves', 'מהלכים']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)}>{l}</button>)}</div>
       {partyTab === 'org' && <OrgTab />}
       {partyTab === 'camp' && <>
       <CampCard />
@@ -312,7 +312,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <SpeechCard kind="recruit" hint="גיוס מתפקדים חדשים למפלגה. בעונת הפריימריז והבחירות האפקט גדול יותר." />
       <SpeechCard kind="activists" hint="עבודה עם פעילי המפלגה בשטח. בעונת הפריימריז והבחירות האפקט גדול יותר." />
       </>}
-      {ACTIONS}
+      {partyTab === 'moves' && ACTIONS}
       <Btn className="min-h-[48px]" onClick={() => go('parties')}>לשכת המפלגה המלאה</Btn>
     </div>
   )
