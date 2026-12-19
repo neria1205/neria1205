@@ -2,6 +2,7 @@ import type { Bill, BillTopic, Effect, EffectKey, GameState } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
 import { advanceBillNow, proposeBill } from './parliament'
+import { assertRipe, seatPlayer } from './committee61'
 import { conflictOf } from './judicial'
 import { logEvent } from './log'
 import { Rng } from './rng'
@@ -50,8 +51,10 @@ export function stepBill(s: GameState, billId: string) {
   const b = s.bills.find(x => x.id === billId && x.author === 'player'); if (!b) throw new GameError('זו לא הצעה שלכם.', 'NOT_YOURS')
   if (['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('ההצעה כבר הסתיימה.', 'DONE')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
+  if (b.stage === 'committee') assertRipe(s, b)
   k.actionsLeft -= 1
   const before = b.stage; advanceBillNow(s, billId, new Rng(s))
+  if (b.stage === 'committee' && before === 'proposed') seatPlayer(s, b)
   logEvent(s, 'player', 'bill', `${b.title}: ${before === b.stage && b.stage === 'committee' ? 'עברה לקריאה שנייה' : b.stage === 'passed' ? 'התקבלה!' : b.stage === 'failed' ? 'נדחתה' : 'התקדמה'}`)
 }
 

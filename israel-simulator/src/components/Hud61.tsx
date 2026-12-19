@@ -7,7 +7,7 @@ import { publicTrust, withYou } from '../engine/career61'
 import type { MonthlyReport } from '../types'
 import { followersOf, NETS } from '../engine/social'
 import { gnd } from '../utils/gender'
-import { Hemicycle, reducedMotion, VoteOverlay } from './Hemicycle'
+import { Hemicycle, reducedMotion } from './Hemicycle'
 
 const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈' }
 
@@ -97,16 +97,11 @@ export function EndMonthBar() {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
   const [warn, setWarn] = useState(false); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false)
-  const [votes, setVotes] = useState<{ title: string; for: number; against: number; abstain: number; passed: boolean }[]>([])
   const end = () => {
     setWarn(false); setBusy(true)
-    const seen = new Map(g.bills.map(b => [b.id, b.votes.length]))
     const ok = apply({ type: 'CAREER61_END_MONTH' }); setBusy(false)
     if (ok) {
-      // month-end plenum votes held by the world: replay up to two of the closest ones with the counting overlay
-      const now = useGame.getState().game
-      const fresh = now.bills.filter(b => b.votes.length > (seen.get(b.id) ?? 0)).map(b => ({ title: b.title, ...b.votes[b.votes.length - 1] })).sort((a, z) => Math.abs(a.for - a.against) - Math.abs(z.for - z.against)).slice(0, 2)
-      setVotes(fresh); if (!fresh.length) setOpen(true)
+      setOpen(true)
     }
   }
   return (
@@ -116,7 +111,6 @@ export function EndMonthBar() {
         <span className="truncate">פעולות: <b className="text-tx" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b></span>
       </div>
       <Btn variant="primary" className="min-h-[48px] px-5 font-extrabold" disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
-      {votes.length > 0 && <VoteOverlay key={votes[0].title} title={votes[0].title} tally={votes[0]} passed={votes[0].passed} onDone={() => { const rest = votes.slice(1); setVotes(rest); if (!rest.length) setOpen(true) }} />}
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <ReportView r={k.report} />}

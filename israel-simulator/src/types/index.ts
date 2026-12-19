@@ -334,6 +334,8 @@ export interface Bill {
   history: { date: string; text: string }[]; createdDate: string
   /** Phase 61-C: written by the player in the wizard */
   author?: 'player'; content?: string; conflict?: number; review?: BillReview
+  /** Phase 69: committee ripeness of the player's own bill */
+  committee?: { ripe: number; won: string[]; invited: string[]; hearings: number }
 }
 /** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
 export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }

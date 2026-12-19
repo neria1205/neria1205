@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Empty, Modal } from './ui'
 import { VoteOverlay } from './Hemicycle'
+import { CommitteeSheet } from './CommitteeSheet'
+import { CM } from '../engine/committee61'
 import { openBills, projectVote, TOPIC_LABEL } from '../engine/parliament'
 import { evalDraftText, projectDraft, DRAFT } from '../engine/draftbill'
-import type { Bill, BillStage } from '../types'
+import type { Bill, BillStage, KnessetMember } from '../types'
 
 /** Phase 66: the legislation sheet. Two tabs, 4-step pipeline, forecast bars, deterministic drafter, monthly plenum votes panel. */
 const STEPS = ['קריאה ראשונה', 'ועדה', 'קריאה שנייה ושלישית', 'חוק']
@@ -27,11 +29,12 @@ function SplitBar({ f, a }: { f: number; a: number }) {
     </div>)
 }
 
-export function LegislationSheet() {
+export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => void }) {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
   const isMk = g.members.some(m => m.id === c.personId && m.status === 'active')
   const canAct = k.actionsLeft > 0 && !c.legacy
+  const [cm, setCm] = useState<string | null>(null)
   const [tab, setTab] = useState<'table' | 'mine'>('table')
   const [vote, setVote] = useState<{ title: string; for: number; against: number; abstain: number; passed: boolean } | null>(null)
   const [dr, setDr] = useState<{ open: boolean; id?: string; name: string; text: string }>({ open: false, name: '', text: '' })
@@ -74,7 +77,8 @@ export function LegislationSheet() {
           <div className="text-xs text-tx2" data-testid="forecast">צפי: <b className="text-emerald-300">{t.for} בעד</b> · <b className="text-red-300">{t.against} נגד</b>{line && <> · קו הסיעה: <b className="text-tx">{LINE[line]}</b></>}</div></>}
         {!t && <Badge tone={b.stage === 'passed' ? 'ok' : 'bad'}>{b.stage === 'passed' ? 'התקבל' : b.stage === 'failed' ? 'נפל' : 'נמשך'}</Badge>}
         {t && own && <div className="grid gap-1.5">
-          <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" disabled={!canAct} onClick={() => bring(b)} data-testid="bring-vote">{b.stage === 'committee' ? 'לקריאה שנייה (פעולה)' : 'להעלות להצבעה (פעולה)'}</Btn>
+          {b.stage === 'committee' ? <><div className="text-xs text-tx2" data-testid="ripe-mini">בשלות בוועדה: <b dir="ltr">{Math.round(b.committee?.ripe ?? 0)} / {CM.needed}</b></div>
+            <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee">פתיחת הוועדה</Btn></> : <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" disabled={!canAct} onClick={() => bring(b)} data-testid="bring-vote">{ 'להעלות להצבעה (פעולה)'}</Btn>}
           <Btn className="min-h-[44px]" onClick={() => setDr({ open: true, id: b.id, name: b.title, text: b.content ?? '' })} data-testid="edit-bill">עריכה ושליחה מחדש (חינם)</Btn></div>}
         {t && !own && isMk && <div className="flex gap-1.5 flex-wrap">{(['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px] flex-1" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => apply({ type: 'CAREER61_VOTE', billId: b.id, vote: v })}>{v === 'abstain' ? 'הסיעה נמנעת' : LINE[v]}</Btn>)}</div>}
       </li>)
@@ -119,6 +123,7 @@ export function LegislationSheet() {
           <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={dr.name.trim().length < 6 || (!dr.id && !canAct)} onClick={submit} data-testid="draft-submit">{dr.id ? 'שמירת הנוסח' : 'לנסח את החוק'}</Btn>
         </div>
       </Modal>
+      {cm && <CommitteeSheet billId={cm} onClose={() => setCm(null)} onMeet={m => { setCm(null); onMeet?.(m) }} />}
       {vote && <VoteOverlay title={vote.title} tally={vote} passed={vote.passed} onDone={() => setVote(null)} />}
     </div>)
 }

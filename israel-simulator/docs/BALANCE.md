@@ -275,3 +275,6 @@ camp: start 20, rally ₪30K +8..12, align trust 55, minister power 55, ultimatu
 
 ## Phase 68 (config/cabinet24.json)
 startScore 55, indicatorPerScore 0.06, NPC drift weights, take-over party satisfaction −6 / minister loyalty −5, 11 finance levers, visit cooldown, size merge list [tourism, culture, heritage, agri]. All `verified:false` design assumptions.
+
+## Phase 69 (config/committee61.json)
+needed 60; init 8 (+10 if member, ±20·support); monthly +4; hearing base 4 + 6/invitee ± 10·alignment, max 35; persuade 4 + 0.1·trust, max 14 (×0.5 if the member is against). `verified:false` design assumptions; invitees are fictional roles.
