@@ -84,14 +84,14 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
       </li>)
   }
 
-  const plenum = open.filter(b => b.stage === 'proposed' || b.stage === 'final')
+  const plenum = open.filter(b => (b.stage === 'proposed' || b.stage === 'final') && b.author !== 'player')
   return (
     <div className="grid gap-3" data-testid="legislation-sheet">
       <div className="flex gap-1.5" role="tablist" aria-label="הצעות חוק">{([['table', 'על השולחן החודש'], ['mine', 'החוקים שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={tab === id} data-testid={`leg-tab-${id}`} variant={tab === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setTab(id)}>{l}</Btn>)}</div>
       {!isMk && <p className="text-xs text-tx2">רק חבר/ת כנסת מכהן/ת יכול/ה להגיש חוקים ולהצביע.</p>}
       {tab === 'table' && (table.length === 0 ? <Empty>אין כרגע הצעות של אחרים על השולחן.</Empty> : <ul className="grid gap-2">{table.slice(0, 8).map(b => card(b, false))}</ul>)}
       {tab === 'mine' && <>
-        <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !isMk} onClick={() => setDr({ open: true, name: '', text: '' })} data-testid="draft-open">ניסוח הצעת חוק חדשה (פעולה)</Btn>
+        <Btn variant="primary" className="min-h-[48px]" disabled={!isMk} onClick={() => setDr({ open: true, name: '', text: '' })} data-testid="draft-open">ניסוח הצעת חוק חדשה (חינם)</Btn>
         {mine.length === 0 ? <Empty>עוד לא הגשתם הצעות.</Empty> : <ul className="grid gap-2">{mine.slice(0, 6).map(b => card(b, true))}</ul>}</>}
 
       <section className="card p-3 grid gap-2" aria-label="הצבעות במליאה החודש" data-testid="plenum-panel">
@@ -120,7 +120,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
             <SplitBar f={proj.tally.for} a={proj.tally.against} />
             <div className="text-xs">צפי: <b className="text-emerald-300">{proj.tally.for} בעד</b> · <b className="text-red-300">{proj.tally.against} נגד</b> · סיכון בג"ץ <b dir="ltr">{Math.round(proj.conflict)}</b></div>
             <ul className="grid gap-0.5 text-[11px]">{proj.tally.byParty.slice().sort((a, b) => b.for + b.against - (a.for + a.against)).slice(0, 8).map(r => <li key={r.partyId} className="flex justify-between gap-2"><span className="truncate">{partyName(r.partyId)}</span><b dir="ltr"><span className="text-emerald-300">{r.for}</span> / <span className="text-red-300">{r.against}</span></b></li>)}</ul></div>}
-          <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={dr.name.trim().length < 6 || (!dr.id && !canAct)} onClick={submit} data-testid="draft-submit">{dr.id ? 'שמירת הנוסח' : 'לנסח את החוק'}</Btn>
+          <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={dr.name.trim().length < 6} onClick={submit} data-testid="draft-submit">{dr.id ? 'שמירת הנוסח' : 'לנסח את החוק (חינם)'}</Btn>
         </div>
       </Modal>
       {cm && <CommitteeSheet billId={cm} onClose={() => setCm(null)} onMeet={m => { setCm(null); onMeet?.(m) }} />}

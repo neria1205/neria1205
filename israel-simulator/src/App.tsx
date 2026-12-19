@@ -1,6 +1,7 @@
 import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Users, Wrench, X } from 'lucide-react'
+import { getPlayerCabinetRole } from './engine/cabinet24'
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
 import { NAV, NAV61 } from './components/nav'
@@ -44,7 +45,7 @@ const ElectionCycle = lazy(() => import('./pages/DirElection'))
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 export default function App() {
-  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect } = useGame()
+  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
   // the home screen opens on launch (unless the URL deep-links to a page)
@@ -56,8 +57,12 @@ export default function App() {
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
   const c61 = !!game.career61 && !!game.career && !game.architect?.active
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
-  const NAVV = (c61 ? [...NAV61, ...NAV.filter(n => !['home', 'career', 'director', 'media'].includes(n.id) && !NAV61.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
-  const primary = c61 ? NAV61.filter(n => n.primary) : NAVV.filter(n => n.primary)
+  const role = c61 ? getPlayerCabinetRole(game) : null
+  const inGov = !!role && (role.isPM || role.ministries.length > 0)
+  // context-aware bottom bar: MKs get "אנשים" in the 4th slot; ministers/PM get "הממשלה"
+  const NAV61X = inGov ? NAV61 : NAV61.map(n => n.id === 'government' ? { ...n, primary: false } : n).concat([{ id: 'people', label: 'אנשים', icon: Users, primary: true }])
+  const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media'].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
+  const primary = c61 ? NAV61X.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
   const Routed = route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
@@ -96,7 +101,7 @@ export default function App() {
           </div>
         </header>
         {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
-        {game.architect?.active && <div className="architect-banner" role="status">🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
+        {game.architect?.active && <div className="architect-banner flex flex-wrap items-center gap-x-3 gap-y-1" role="status"><span>🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}</span><span className="flex items-center gap-3"><button className="underline" onClick={() => nav('architect')}>לפאנל ארכיטקט</button><button className="underline font-bold" data-testid="return-player" onClick={() => { exitArchitect(true); nav(game.career61 ? 'month' : 'home') }}>חזרה למצב שחקן</button></span></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main" style={c61 ? { paddingBottom: 'calc(9.5rem + env(safe-area-inset-bottom))' } : undefined}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Routed /></Suspense>

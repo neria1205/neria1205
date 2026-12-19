@@ -22,7 +22,6 @@ export function previewBill(s: GameState, d: BillDraft) {
 export function writeBill(s: GameState, d: BillDraft): Bill {
   const k = s.career61; const c = s.career; if (!k || !c?.personId) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (!s.members.some(m => m.id === c.personId && m.status === 'active')) throw new GameError('רק חבר/ת כנסת מכהן/ת יכול/ה להגיש הצעת חוק.', 'NOT_MK')
-  if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   const title = d.title.trim(); if (title.length < 6 || title.length > BILL.titleMaxLen) throw new GameError(`כותרת ההצעה: 6–${BILL.titleMaxLen} תווים.`, 'BAD_TITLE')
   if (s.bills.some(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && b.title === title)) throw new GameError('כבר הגשתם הצעה בשם הזה.', 'DUP_BILL')
   const cost = round1(clamp(d.cost, 0, BILL.costMax)); const { stance, conflict } = previewBill(s, d)
@@ -32,7 +31,7 @@ export function writeBill(s: GameState, d: BillDraft): Bill {
   if (cost > 0) effects.push({ key: 'deficit', delta: cost, reason: 'עלות ההצעה' })
   Object.assign(b, { stance, effects, cost, author: 'player' as const, content: d.content?.trim().slice(0, 400) || undefined, conflict: conflict.score, mode: 'player' as const })
   b.history.push({ date: s.currentDate, text: `נוסחה על ידי ${c.name}. הצבעה רק כשתחליטו להעלות אותה.` })
-  k.actionsLeft -= 1; c.activity = round1(Math.min(100, c.activity + 6)); c.recognition = round1(Math.min(100, c.recognition + 0.8))
+  c.activity = round1(Math.min(100, c.activity + 6)); c.recognition = round1(Math.min(100, c.recognition + 0.8)) // drafting is free; bringing the bill to a vote costs the action
   logEvent(s, 'player', 'bill', `הוגשה הצעת חוק: ${title}`)
   return b
 }

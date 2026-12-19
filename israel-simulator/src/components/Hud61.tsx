@@ -56,7 +56,7 @@ function Ceremony() {
   const [lit, setLit] = useState(reducedMotion() ? mine : 0)
   useEffect(() => { if (!open || lit >= mine) return; const t = setInterval(() => setLit(v => Math.min(mine, v + 1)), 40); return () => clearInterval(t) }, [open, lit, mine])
   if (!open) return null
-  const close = () => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setOpen(false) }
+  const close = () => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setOpen(false); window.dispatchEvent(new Event('ceremony-done')) }
   const colors = Array.from({ length: 120 }, (_, i) => (i < lit ? (party?.color || '#3b82f6') : '#1e293b'))
   const conf = Array.from({ length: 24 }, (_, i) => ({ left: `${(i * 37) % 100}%`, delay: `${(i % 8) * 0.18}s`, bg: i % 2 ? '#3b82f6' : '#f8fafc' }))
   return (

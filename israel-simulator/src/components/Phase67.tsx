@@ -71,7 +71,7 @@ export function BrewCard() {
         {active.length === 0 && <Empty>כרגע שקט. סיפורים חדשים מתחילים להתבשל מדי חודש.</Empty>}
         {active.map(b => { const left = Math.max(0, b.eruptMonth - k.month); const tpl = P67.brewTemplates.find(t => t.id === b.tplId); return (
           <div key={b.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="brew-item">
-            <div className="flex items-center gap-1.5 flex-wrap"><b className="text-sm">{b.title}</b><Badge tone={b.kind === 'crisis' ? 'bad' : 'ok'}>{b.kind === 'crisis' ? 'משבר' : 'הזדמנות'}</Badge><Badge tone="warn">{left === 0 ? 'מתפרץ החודש' : `${left} חודשים להתפרצות`}</Badge></div>
+            <div className="flex items-center gap-1.5 flex-wrap"><b className="text-sm">{b.title}</b><Badge tone={b.kind === 'crisis' ? 'bad' : 'ok'}>{b.kind === 'crisis' ? 'משבר' : 'הזדמנות'}</Badge><Badge tone="warn">{left === 0 ? 'מתפרץ החודש' : (left === 1 ? "חודש אחד להתפרצות" : left === 2 ? "חודשיים להתפרצות" : `${left} חודשים להתפרצות`)}</Badge></div>
             <p className="text-xs text-tx2">{b.blurb}</p>
             <Btn size="sm" className="min-h-[44px]" disabled={b.intervened || k.actionsLeft <= 0} onClick={() => apply({ type: 'CAREER61_BREW', id: b.id })}>{b.intervened ? 'התערבתם. הצוות מטפל' : `${tpl?.act ?? 'להתערב'} (פעולה)`}</Btn></div>) })}
         {recent.map(b => <div key={b.id} className="text-[11px] text-tx2">{b.done === 'defused' ? '✓ נוטרל' : b.kind === 'chance' ? '• התממש' : '✗ התפרץ'}: {b.title}</div>)}
@@ -123,7 +123,13 @@ export function PledgesTwoSided() {
 }
 
 /** Month-1 spotlight onboarding: 4 steps tied to the monthly checklist, soft cobalt ring around each target. */
+/** Waits while any other dialog (ceremony, end-month confirm, sheets) is open; never renders under one. */
 export function Spotlight({ onDone }: { onDone: () => void }) {
+  const [blocked, setBlocked] = useState(true)
+  useEffect(() => { const chk = () => setBlocked(!!document.querySelector('[role="dialog"]:not([data-testid="spotlight"])')); chk(); const t = setInterval(chk, 150); return () => clearInterval(t) }, [])
+  return blocked ? null : <SpotlightInner onDone={onDone} />
+}
+function SpotlightInner({ onDone }: { onDone: () => void }) {
   const STEPS = [
     { t: 'grp-public', h: '1. פגישה עם חבר כנסת', b: 'פתחו "אנשים ותקשורת" ובחרו עם מי להיפגש. פגישה בונה אמון ויוצרת הבטחות.' },
     { t: 'grp-knesset', h: '2. חוק או הצבעה', b: 'ב"בכנסת" אפשר לנסח הצעת חוק או להצביע על הצעות של אחרים. ההצבעה חינמית.' },

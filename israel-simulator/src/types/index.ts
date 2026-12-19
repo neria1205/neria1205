@@ -443,6 +443,8 @@ export interface Pledge {
   delegated?: string
 }
 export interface Career61State {
+  /** month index of the last free monthly social post */
+  socialFree?: number
   opening: Opening61; background: Background61; difficulty: Difficulty61
   /** completed months (0 = the first month is in progress) */
   month: number; actionsLeft: number; actionsMax: number; funds: number

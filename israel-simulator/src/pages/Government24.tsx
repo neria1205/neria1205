@@ -139,7 +139,7 @@ export default function Government24() {
           <Tile icon={<Handshake size={22} />} title="השותפות" sub={`${g.government.coalitionPartyIds.length} שותפות`} tid="tile-partners" onClick={() => setView('partners')} />
           <Tile icon={<Globe2 size={22} />} title="יחסי חוץ" sub={lowest ? `הכי נמוך: ${lowest.name} ${lowest.v}` : 'אין נתונים'} tid="tile-foreign" onClick={() => setView('foreign')} />
           <Tile icon={<Building2 size={22} />} title="הקבינט" sub="מי מחזיק כל תיק (24 משרדים)" tid="tile-cabinet" onClick={() => setView('cabinet')} />
-          <Tile icon={<CalendarClock size={22} />} title="מה מתבשל" sub={brewN ? `${brewN} סיפורים פעילים` : 'אין כרגע'} tid="tile-brew" onClick={() => setView('brew')} wide />
+          <Tile icon={<CalendarClock size={22} />} title="מה מתבשל" sub={brewN ? (brewN === 1 ? "סיפור פעיל אחד" : `${brewN} סיפורים פעילים`) : 'אין כרגע'} tid="tile-brew" onClick={() => setView('brew')} wide />
         </div>
       </>}
       {view === 'desk' && <><PageTitle title="השולחן שלך" />{mine.length ? mine.map(id => deskFor(id, 'dil')) : <Empty>לשרים ורה"מ בלבד.</Empty>}</>}

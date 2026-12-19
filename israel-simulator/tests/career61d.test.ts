@@ -8,9 +8,9 @@ import { refresh } from '../src/engine/career'
 import { checkConsistency } from '../src/engine/coalition'
 import type { GameState } from '../src/types'
 
-const start = (opening: 'backbench' | 'founder' | 'activist' = 'backbench', seed = 21) => {
+const start = (opening: 'backbench' | 'founder' | 'activist' = 'backbench', seed = 21, rank = 1) => {
   const g = newDefaultGame('t', seed)
-  const party = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)[1]
+  const party = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)[rank]
   return applyAction(g, { type: 'CAREER61_START', name: 'דנה כהן', opening, background: 'law', difficulty: 'normal', partyId: opening === 'backbench' ? party.id : undefined }).world
 }
 const op = (w: GameState, o: string, extra: Record<string, unknown> = {}) => applyAction(w, { type: 'DIRECTOR_ELECTION', op: o, ...extra } as never).world
@@ -34,7 +34,7 @@ describe('phase 61-D: the career election cycle', () => {
 
   it('the list slot decides whether the MK keeps the seat', () => {
     const run = (bonus: number) => {
-      let w = campaign(start('backbench', 5)); const e = getEl(w)!; e.slot!.bonus = bonus
+      let w = campaign(start('backbench', 5, 3)); const e = getEl(w)!; e.slot!.bonus = bonus
       w = toNight(w); w = op(w, 'confirm'); return w
     }
     const strong = run(60); const weak = run(-30)
@@ -103,7 +103,7 @@ describe('phase 61-D: the career election cycle', () => {
   })
 
   it('losing the seat in too many elections ends the career', () => {
-    let w = campaign(start('backbench', 5)); w.career61!.outStreak = C61.ending.maxOutElections - 1; getEl(w)!.slot!.bonus = -30
+    let w = campaign(start('backbench', 5, 3)); w.career61!.outStreak = C61.ending.maxOutElections - 1; getEl(w)!.slot!.bonus = -30
     w = toNight(w); w = op(w, 'confirm')
     expect(mk(w)).toBeFalsy(); expect(w.career61!.ending?.reason).toBe('lostSeat'); expect(w.career!.legacy).toBeTruthy()
   })

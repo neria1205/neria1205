@@ -16,9 +16,9 @@ const write = (w: GameState, over: Partial<{ topic: 'economy' | 'security' | 're
 const mine = (w: GameState) => w.bills.find(b => b.author === 'player')!
 
 describe('phase 61-C: bill wizard', () => {
-  it('writes a player bill: 1 action, player-controlled stage, stance/effects/conflict from the wizard', () => {
+  it('writes a player bill: free drafting, player-controlled stage, stance/effects/conflict from the wizard', () => {
     const w0 = begin(); const a0 = w0.career61!.actionsLeft; const w = write(w0, { topic: 'judiciary', position: -80, title: 'חוק לשינוי הרכב הוועדה' })
-    const b = mine(w); expect(w.career61!.actionsLeft).toBe(a0 - 1); expect(b.mode).toBe('player'); expect(b.sponsorId).toBe(w.career!.personId)
+    const b = mine(w); expect(w.career61!.actionsLeft).toBe(a0); expect(b.mode).toBe('player'); expect(b.sponsorId).toBe(w.career!.personId)
     expect(b.stance.judiciary).toBe(-80); expect(b.effects.some(e => e.key === 'deficit')).toBe(true); expect(b.conflict).toBeGreaterThan(20)
     expect(() => write(w, { title: 'קצר' })).toThrow(); expect(() => write(w0, { title: 'חוק בדיקה לתמיכה בעסקים' }) && write(write(w0), {})).toThrow(/כבר/)
     expect(() => write(begin('founder'))).toThrow(/ח"כ|חבר/)

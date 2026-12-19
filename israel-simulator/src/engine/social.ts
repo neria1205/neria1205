@@ -41,10 +41,13 @@ const bumpGroups = (s: GameState, groups: Record<string, number>, m: number) => 
 }
 const popBump = (s: GameState, v: number) => { const p = s.parties.find(x => x.id === s.career?.partyId); if (p && v) { p.popularity = round1(Math.max(0.2, p.popularity + v)); normalizePopularity(s) } }
 
+/** the first social post each month costs no action */
+export const socialFreeLeft = (s: GameState) => !!s.career61 && s.career61.socialFree !== s.career61.month
 export function socialAction(s: GameState, a: { net: string; format: string; topic: string }) {
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
-  if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
+  const free = socialFreeLeft(s)
+  if (!free && k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   const n = SOC.networks[a.net]; if (!n) throw new GameError('רשת לא מוכרת.', 'NO_TARGET')
   const f = n.formats[a.format]; if (!f) throw new GameError('פורמט לא מוכר.', 'BAD_FORMAT')
   if (!SOC.topics[a.topic]) throw new GameError('נושא לא מוכר.', 'BAD_TOPIC')
@@ -64,7 +67,7 @@ export function socialAction(s: GameState, a: { net: string; format: string; top
   const gain = Math.round(n.followers * 0.06 * m * (outcome === 'viral' ? 4 : outcome === 'backfire' ? -0.3 : 1)); st.gained[a.net] = Math.max(0, (st.gained[a.net] ?? 0) + gain); st.last[a.net] = k.month
   const text = `${f.label} על ${SOC.topics[a.topic]}`
   ;(k.posts ??= []).unshift({ month: k.month, text: `${n.label} · ${text}`, likes: Math.max(5, Math.round(followersOf(s, a.net) * 0.02 * m)) , net: a.net }); if (k.posts.length > FEED.feed.myMax) k.posts.length = FEED.feed.myMax
-  k.actionsLeft -= 1
+  if (free) k.socialFree = k.month; else k.actionsLeft -= 1
   logEvent(s, 'player', 'social', `${n.label} · ${text}: ${outcome === 'viral' ? 'הפך לויראלי! ' : outcome === 'backfire' ? 'התהפך עליך. ' : ''}${parts.join(', ')}`)
 }
 

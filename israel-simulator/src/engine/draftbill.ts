@@ -6,7 +6,7 @@ import { clamp } from '../utils/misc'
 
 /** Phase 66: deterministic evaluation of a free-text bill (name + description). Same text + same state = same result. */
 interface Cat { label: string; topic: BillTopic; sign: number; words: string[] }
-interface Cfg { categories: Record<string, Cat>; negators: string[]; ruleChangeWords: string[]; positionPerHit: number; positionMax: number; costPerHit: number; costMax: number; costWords: string[]; filibusterDelayMonths: number; voteOverlay: { dotMs: number; maxMs: number; resultHoldMs: number } }
+interface Cfg { categories: Record<string, Cat>; negators: string[]; ruleChangeWords: string[]; ruleChangeLabels: Record<string, string>; positionPerHit: number; positionMax: number; costPerHit: number; costMax: number; costWords: string[]; filibusterDelayMonths: number; voteOverlay: { dotMs: number; maxMs: number; resultHoldMs: number } }
 export const DRAFT = cfgRaw as unknown as Cfg
 
 export interface DraftEval { category: string; categoryLabel: string; topic: BillTopic; position: number; cost: number; ruleChange: string | null; hits: number }
@@ -20,7 +20,7 @@ export function evalDraftText(name: string, text: string): DraftEval {
   const costHits = DRAFT.costWords.filter(w => t.includes(w)).length
   const cost = Math.round(clamp(costHits * DRAFT.costPerHit, 0, DRAFT.costMax) * 10) / 10
   const rule = DRAFT.ruleChangeWords.find(w => t.includes(w))
-  return { category: best.id, categoryLabel: cat.label, topic: cat.topic, position, cost, ruleChange: rule ? `משנה את הכללים: ${rule}` : null, hits: best.hits }
+  return { category: best.id, categoryLabel: cat.label, topic: cat.topic, position, cost, ruleChange: rule ? `משנה את הכללים: ${DRAFT.ruleChangeLabels[rule] ?? rule}` : null, hits: best.hits }
 }
 
 /** Live projection of a not-yet-submitted draft for the player's party. */

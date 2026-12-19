@@ -7,7 +7,9 @@ import { decisionMonth } from './decision'
 import { socialMonth } from './social'
 import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
-import type { Background61, Difficulty61, Ending61, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
+import { OUTLETS } from '../data/world'
+import { TEMPLATES, proposeBill } from './parliament'
+import type { Background61, Difficulty61, Ending61, BillTopic, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
 import { advanceTurn } from './turn'
@@ -45,6 +47,39 @@ const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closenes
 
 export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f' }
 
+/** Month-1 poll starts at the seats actually won: support = seats/120 with a small deterministic jitter (±~1.5 seats), side rng only. */
+function anchorOpeningPoll(s: GameState) {
+  const rng = new Rng({ rngState: ((s.rngState ^ Math.imul(9173, 2654435761)) >>> 0) || 1 } as GameState)
+  const ps = s.parties.filter(p => p.kind !== 'faction')
+  for (const p of ps) {
+    if (p.seats > 0) p.popularity = round1(Math.max(0.5, (p.seats + rng.range(-1.2, 1.2)) / 1.2))
+    else if (p.popularity > 2) p.popularity = 1.5
+  }
+  const tot = ps.reduce((a, p) => a + p.popularity, 0) || 1
+  for (const p of ps) if (p.popularity > 0) p.popularity = round1(Math.max(0.1, (p.popularity / tot) * 100))
+}
+
+/** Month 1 is never empty: two bills on the table and opening headlines (deterministic, no world rng). */
+function seedOpening(s: GameState) {
+  anchorOpeningPoll(s)
+  const me = s.career?.personId; const gov = s.government
+  const h = (str: string) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) } return x >>> 0 }
+  const who = (excl: string[]) => s.members.filter(m => m.status === 'active' && m.id !== me && !excl.includes(m.id)).sort((a, b) => h(a.fullName) - h(b.fullName))[0]
+  const used: string[] = []; const topics: BillTopic[] = []
+  for (let i = 0; i < 2; i++) {
+    const m = who(used); if (!m) break; used.push(m.id)
+    const pool = TEMPLATES.filter(t => !topics.includes(t.topic)); const tpl = pool[h((s.career?.name ?? '') + 'tpl' + i) % pool.length]; topics.push(tpl.topic)
+    const sponsor = s.politicians.find(p => p.id === m.id); if (!sponsor) continue
+    const nb = proposeBill(s, { topic: tpl.topic, sponsorId: sponsor.id, kind: 'private', template: TEMPLATES.filter(x => x.topic === tpl.topic).indexOf(tpl) }); nb.id = `bill-open-${i}`
+  }
+  const outlet = OUTLETS[0].name; const party = s.parties.find(p => p.id === s.career?.partyId); const coSeats = gov.coalitionPartyIds.reduce((t, id) => t + (s.parties.find(p => p.id === id)?.seats ?? 0), 0)
+  const items: [string, string][] = [
+    ['הכנסת החדשה הושבעה: 120 חברי כנסת נכנסו לתפקיד', 'מסתיימת תקופת המעבר, ועבודת הכנסת מתחילה.'],
+    [coSeats >= 61 ? `הקואליציה מחזיקה ב־${coSeats} מנדטים: מבחן ראשון ליציבות` : `ממשלת מיעוט בכנסת: ${coSeats} מנדטים בלבד לקואליציה`, 'הצבעות הפתיחה יראו אם הרוב יחזיק.'],
+    [`${s.career?.name ?? 'חבר/ת כנסת חדש/ה'} נכנס/ת לכנסת מתחתית רשימת ${party?.hebrewName ?? 'המפלגה'}`, 'ח"כ חדש/ה, פעולות ראשונות ועוד הרבה להוכיח.'],
+  ]
+  let ni = items.length; for (const [headline, summary] of items.reverse()) s.news.unshift({ id: `news-open-${ni--}`, date: s.currentDate, headline, summary, category: 'politics', severity: 'low', partyIds: [], outlet })
+}
 export function startCareer61(s: GameState, o: Start61) {
   const bg = C61.backgrounds[o.background]; const df = C61.difficulty[o.difficulty]
   if (!bg) throw new GameError('רקע לא מוכר.', 'BAD_BACKGROUND'); if (!df) throw new GameError('רמת קושי לא מוכרת.', 'BAD_DIFFICULTY')
@@ -82,7 +117,7 @@ export function startCareer61(s: GameState, o: Start61) {
   }
   if (bg.perk?.groups) s.career61.groupBonus = { ...bg.perk.groups }
   if (bg.perk?.followers) s.career61.social = { gained: { x: Math.round(bg.perk.followers * 0.4), instagram: Math.round(bg.perk.followers * 0.3), tiktok: Math.round(bg.perk.followers * 0.2), youtube: Math.round(bg.perk.followers * 0.1) }, last: {}, visits: {} }
-  brewMonth(s)
+  brewMonth(s); seedOpening(s)
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
 

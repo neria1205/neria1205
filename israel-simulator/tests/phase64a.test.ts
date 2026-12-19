@@ -13,11 +13,11 @@ describe('phase 64-A: social networks, interviews, visits', () => {
     for (const n of NETS) expect(Object.keys(SOC.networks[n].formats).length).toBeGreaterThanOrEqual(3)
     expect(Object.keys(SOC.networks.tiktok.groups)).toContain('sg-young'); expect(Object.keys(SOC.networks.instagram.groups)).toContain('sg-traditional')
   })
-  it('a post costs an action, once a month per network, records the post and grows followers', () => {
+  it('the first post each month is free, later ones cost an action; once a month per network, records the post and grows followers', () => {
     let w = career(); const left = w.career61!.actionsLeft; const f0 = followersOf(w, 'x')
-    w = post(w, 'x'); expect(w.career61!.actionsLeft).toBe(left - 1); expect(w.career61!.posts![0].net).toBe('x')
+    w = post(w, 'x'); expect(w.career61!.actionsLeft).toBe(left); expect(w.career61!.posts![0].net).toBe('x')
     expect(followersOf(w, 'x')).toBeGreaterThanOrEqual(f0); expect(canPostOn(w, 'x').ok).toBe(false)
-    expect(() => post(w, 'x')).toThrow(); w = post(w, 'instagram'); expect(w.career61!.posts!.length).toBe(2)
+    expect(() => post(w, 'x')).toThrow(); w = post(w, 'instagram'); expect(w.career61!.posts!.length).toBe(2); expect(w.career61!.actionsLeft).toBe(left - 1)
   })
   it('the networks behave differently: tiktok moves the young, instagram builds local standing, x and tiktok are riskier than youtube', () => {
     const w = career(); w.career!.recognition = 60

@@ -1,4 +1,4 @@
-import { SOC, NETS, followersOf, hotness, canPostOn, siteLock, regionSupport } from '../engine/social'
+import { socialFreeLeft, SOC, NETS, followersOf, hotness, canPostOn, siteLock, regionSupport } from '../engine/social'
 import { lazy, Suspense } from 'react'
 const MediaPage = lazy(() => import('./Media'))
 import { REG } from '../engine/regions'
@@ -54,6 +54,8 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
+  const [, bump] = useState(0)
+  useEffect(() => { const f = () => bump(x => x + 1); window.addEventListener('ceremony-done', f); return () => window.removeEventListener('ceremony-done', f) }, [])
   const spotOn = (() => { try { return !spotOff && k.month === 0 && !k.ending && localStorage.getItem(`ceremony:${g.id}`) != null && localStorage.getItem(`spot:${g.id}`) == null } catch { return false } })()
   const acts = useMemo(() => availableActions61(g), [g])
   const goal = stageGoal(g)
@@ -134,7 +136,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             <div className="text-xs font-bold">פורמט</div>
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="פורמט">{Object.entries(n.formats).map(([id, f]) => <Btn key={id} role="radio" aria-checked={fmt === id} data-testid={`fmt-${id}`} variant={fmt === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setSocFmt(id)}>{f.label}</Btn>)}</div>
             <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא" className="input" value={socTopic} onChange={e => setSocTopic(e.target.value)}>{Object.entries(SOC.topics).map(([id, l]) => <option key={id} value={id}>{l}{hotness(g, id) > 0.5 ? ' 🔥 נושא חם' : ''}</option>)}</select></label>
-            <Btn variant="primary" className="min-h-[48px]" data-testid="social-post" disabled={!canAct || !can.ok} onClick={() => { setSocOpen(false); apply({ type: 'CAREER61_SOCIAL', net: socNet, format: fmt, topic: socTopic }) }}>{can.ok ? 'פרסום (פעולה אחת)' : can.why}</Btn></>) })()}
+            <Btn variant="primary" className="min-h-[48px]" data-testid="social-post" disabled={(!canAct && !socialFreeLeft(g)) || !can.ok} onClick={() => { setSocOpen(false); apply({ type: 'CAREER61_SOCIAL', net: socNet, format: fmt, topic: socTopic }) }}>{can.ok ? (socialFreeLeft(g) ? 'פרסום (חינם החודש)' : 'פרסום (פעולה אחת)') : can.why}</Btn></>) })()}
         </div>
       </Modal>
       <Modal open={ivOpen} onClose={() => setIvOpen(false)} title="ראיון בתקשורת" full>
@@ -219,7 +221,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PUB = () => (
     <div className="grid gap-2" data-testid="public-menu">
       <PubRow icon="🤝" title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => go('people')} pill={costPill()} />
-      <PubRow icon="📲" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={costPill(`${fmtF(totalFol)} עוקבים`)} />
+      <PubRow icon="📲" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)} עוקבים`) : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה · {fmtF(totalFol)} עוקבים</span>} />
       <PubRow icon="🎙️" title="ראיון בתקשורת" sub="אחד הערוצים הגדולים, בסגנון שתבחרו" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
       <PubRow icon="🚶" title="סיור בשטח" sub="אזורים, אוכלוסיות, בסיסים, נמלים ותעשיות" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
       <section aria-label="ברשת" data-testid="net-feed" className="grid gap-2 mt-2">
@@ -353,7 +355,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <section aria-label="משימות החודש" data-testid="month-tasks">
         <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2"><bdi dir="ltr">{used} / {k.actionsMax}</bdi></span></div>
       </section>
-      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיב עד סוף החודש, המוניטין יפגע מעט.</div></button>}
+      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
       {!k.ending && <BrewCard />}
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, שדולות, קואליציה ואופוזיציה" to="m-knesset" tid="grp-knesset" />
