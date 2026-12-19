@@ -15,7 +15,7 @@ export default function Advisors() {
   const asMin = !!g.career && g.government.ministries.some(m => m.ministerId === g.career!.personId)
   const who = g.career?.tier === 1 ? 'איש ציבור' : asMin ? 'שר/ה' : g.career?.tier === 2 ? 'חבר/ת כנסת' : 'ראש/ת ממשלה או מפלגה'
   const hire = (a: Advisor) => { const taken = active.some(x => x.role === a.role); const why = taken ? 'התפקיד כבר מאויש' : full ? 'אין משבצת פנויה' : ''
-    return <div key={a.id} className="rounded-xl border border-bd p-3 grid gap-2" data-testid={`adv-cand-${a.id}`}>
+    return <div key={a.id} className="rounded-xl border border-line p-3 grid gap-2" data-testid={`adv-cand-${a.id}`}>
       <div><b>{a.name}</b><div className="text-xs text-tx2">{ROLE_LABEL[a.role]}</div></div>
       <div className="grid grid-cols-3 gap-2"><Stat k="כישורים" v={a.skill} /><Stat k="יושרה" v={a.integrity} /><Stat k="שאפתנות" v={a.ambition} /></div>
       <Btn variant="primary" className="min-h-[44px] w-full" disabled={!!why} onClick={() => apply({ type: 'NATION_ACT', act: 'hire', target: a.id }, 'העסקת יועץ/ת')}>{why || 'העסק/י'}</Btn>

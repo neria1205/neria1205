@@ -30,7 +30,7 @@ export function ElectionNight() {
       {pop === 0 ? <Empty>עדיין לא נספרו קולות.</Empty> : <>
         <div className="space-y-1">{rows.map(([id, n]) => { const p = nm(id); return (
           <div key={id} className="flex items-center gap-2 text-sm"><span className="w-24 truncate">{p?.shortName ?? id}</span>
-            <div className="flex-1 h-4 bg-bd rounded overflow-hidden"><div className="h-full" style={{ width: `${(n / 40) * 100}%`, background: p?.color ?? '#888' }} /></div><span className="num w-16 text-end">{n} · {(shares[id] ?? 0).toFixed(1)}%</span></div>) })}</div>
+            <div className="flex-1 h-4 bg-white/10 rounded overflow-hidden"><div className="h-full" style={{ width: `${(n / 40) * 100}%`, background: p?.color ?? '#888' }} /></div><span className="num w-16 text-end">{n} · {(shares[id] ?? 0).toFixed(1)}%</span></div>) })}</div>
         <div className="mt-3 text-sm flex flex-wrap items-center gap-2"><b>מתמטיקת קואליציה:</b> גוש הממשלה היוצאת {bloc}/61 <Badge tone={bloc >= 61 ? 'ok' : 'warn'}>{bloc >= 61 ? 'רוב' : `חסרים ${61 - bloc}`}</Badge></div>
         <div className="mt-3"><b className="text-sm">אזורים שנספרו</b><ul className="text-xs text-tx2 mt-1 grid sm:grid-cols-2 gap-x-4">{done.map(l => { const top = Object.entries(l.shares).sort((a, b) => b[1] - a[1])[0]; return <li key={l.id}>{l.name}: {nm(top[0])?.shortName ?? top[0]} {top[1].toFixed(0)}%</li> })}</ul></div></>}
       <p className="text-xs text-tx2 mt-2">התוצאות נגזרות ממודל הבוחרים; הרשויות מייצגות אזורים בקירוב. פרשנות משחקית בדיונית.</p>

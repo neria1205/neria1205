@@ -201,7 +201,7 @@ export function formGovernmentDirect(s: GameState, d: { primeMinisterId?: string
   log(s, `הוקמה ממשלה בהוראת השחקן: ${finalPm.name} · ${m.paper} מנדטים בקואליציה`)
   if (wasPhase !== 'simulation') s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'coalition', text: 'השחקן הקים ממשלה ועקף את תהליך ההרכבה' })
   // the world responds: coalition friction scales with how unusual the composition is
-  const eff: Effect[] = [{ key: 'coalitionStability', delta: m.minority ? -8 : -2, reason: 'ממשלה שהוקמה בהוראה ישירה – שותפים נדרשים להסתגל' }, { key: 'publicTrust', delta: m.minority ? -2 : 0, reason: 'ממשלה ללא רוב מקורר את הציבור' }]
+  const eff: Effect[] = [{ key: 'coalitionStability', delta: m.minority ? -8 : -2, reason: 'ממשלה שהוקמה בהוראה ישירה – שותפים נדרשים להסתגל' }, { key: 'publicTrust', delta: m.minority ? -2 : 0, reason: 'ממשלה ללא רוב מקררת את הציבור' }]
   react(s, 'הקמת ממשלה בהוראת השחקן', eff, { actors: co, strength: 0.7 })
   return `ממשלה הוקמה: ${finalPm.name}, ${co.length} מפלגות, ${m.paper} מנדטים.`
 }

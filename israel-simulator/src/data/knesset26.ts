@@ -6,6 +6,9 @@
 // list = ORIGINAL electoral list; pos = original list position; obs = faction recorded by the source at
 // retrieval; entry = elected | replacement (entered after the election); status = active | resigned;
 // exp = unk (not stated for list heads) | new | out (served in outgoing Knesset) | ret (returning).
+// NOTE mk-30695 (סגלוביץ'): the source lists him on the raam list (pos 2). He is believed to belong to Yesh Atid, but moving him
+// breaks seat totals (beyachad 12/12 and raam 8/8 are full), his beyachad position is not stated, and the recorded-faction test
+// expects exactly 5 Yesh Atid members. Left unchanged until the source is re-checked (unverified).
 // KNOWN GAPS: the source does not name every member who resigned (e.g. Shas positions 1, 6 and 7), so only
 // the resignations it lists are recorded. No names are invented.
 export type RosterList = 'likud' | 'yashar' | 'beyachad' | 'jointlist' | 'democrats' | 'raam' | 'beiteinu' | 'utj' | 'otzma' | 'shas' | 'rzp'

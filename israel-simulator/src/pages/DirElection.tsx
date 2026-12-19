@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { fmtMoney } from '../utils/money'
 import { ArrowLeft } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Modal, PageTitle, PartyChip } from '../components/ui'
@@ -88,7 +89,7 @@ export function ElectionMilestone() {
       <div className="h-20 lg:hidden" aria-hidden />
       <Modal open={!!ldef} onClose={() => setPick(null)} title={ldef?.label ?? ''}>{ldef && ch && <div className="space-y-3">
         <p className="text-sm text-tx2">{ldef.hint}</p>
-        <div className="text-sm"><b>עלות:</b> פעולה אחת{ldef.funds ? ` + ${ldef.funds} כסף` : ''} · <b>סיכוי:</b> {pct(ch.p)}</div>
+        <div className="text-sm"><b>עלות:</b> פעולה אחת{ldef.funds ? ` + ${fmtMoney(ldef.funds)}` : ''} · <b>סיכוי:</b> {pct(ch.p)}</div>
         <details className="text-xs"><summary className="cursor-pointer text-accent font-bold">למה זה הסיכוי?</summary><ul className="mt-1 space-y-0.5">{ch.factors.map((f, i) => <li key={i} className="flex justify-between gap-2"><span>{f.label}</span><span className={`num font-bold ${f.d >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{f.d > 0 ? '+' : ''}{Math.round(f.d * 100)}%</span></li>)}</ul></details>
         <div className="flex gap-2 justify-end"><Btn onClick={() => setPick(null)}>ביטול</Btn><Btn variant="primary" disabled={e.actionsLeft <= 0 || n.capital < ldef.funds} onClick={() => { const p = pick!; if (apply({ type: 'DIRECTOR_ELECTION', op: 'act', act: p.id })) setPick(null) }}>בצע</Btn></div></div>}</Modal>
       <Modal open={!!def} onClose={() => setPick(null)} title={def?.label ?? ''}>{def && ch && <div className="space-y-3">

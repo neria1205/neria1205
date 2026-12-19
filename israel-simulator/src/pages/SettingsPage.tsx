@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, Trash2, Upload } from 'lucide-react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle } from '../components/ui'
+import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle, Prompt } from '../components/ui'
 import { useEffect } from 'react'
 import { AUTOPAUSE_LABEL, getAutoPause, setAutoPause, type AutoPause } from '../components/TimeControls'
 import { loadNarrativeSettings, saveNarrativeSettings, clearNarrativeKey } from '../narrative/store'
@@ -43,7 +43,7 @@ function AutoPauseCard() {
 
 export default function SettingsPage() {
   const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
-  const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [newOk, setNewOk] = useState(false)
+  const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [newOk, setNewOk] = useState(false)
   const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
   const { saveAs } = useGame(); const [sa, setSa] = useState('')
   const file = useRef<HTMLInputElement>(null)
@@ -82,7 +82,7 @@ export default function SettingsPage() {
       <Card title="שמירות שמורות" className="lg:col-span-2">
         {saves.length === 0 ? <Empty>אין שמירות.</Empty> : <ul className="divide-y divide-line">{saves.map(s => (
           <li key={s.id} className="py-2 flex flex-wrap items-center gap-2 text-sm"><b className="flex-1 min-w-32">{s.name}</b>{s.id === g.id && <Badge tone="ok">פעיל</Badge>}<span className="text-tx2 text-xs">{s.date} · תור {s.turn} · {new Date(s.updatedAt).toLocaleString('he-IL')}</span>
-            <Btn size="sm" onClick={() => void loadSave(s.id)}>טעינה</Btn><Btn size="sm" onClick={() => { const n = prompt('שם חדש', s.name); if (n?.trim()) void renameSave(s.id, n.trim()) }}>שינוי שם</Btn><Btn size="sm" variant="danger" aria-label="מחיקה" onClick={() => setDel(s.id)}><Trash2 size={13} /></Btn></li>))}</ul>}
+            <Btn size="sm" onClick={() => void loadSave(s.id)}>טעינה</Btn><Btn size="sm" onClick={() => setRen({ id: s.id, name: s.name })}>שינוי שם</Btn><Btn size="sm" variant="danger" aria-label="מחיקה" onClick={() => setDel(s.id)}><Trash2 size={13} /></Btn></li>))}</ul>}
       </Card>
       <Card title="על הנתונים והאינטגרציות" className="lg:col-span-2"><ul className="text-sm text-tx2 space-y-1.5 list-disc ps-5">
         <li>נתוני הפתיחה (מנדטים, מנהיגים, עמדות, מדדים) הם <b className="text-tx">הנחות משחק</b> הניתנות לעריכה – לא תוצאות בחירות מאומתות. יש לאמת מול מקורות אמינים לפני שימוש כעובדה.</li>
@@ -90,6 +90,7 @@ export default function SettingsPage() {
         <li>מדדי הסימולציה (0–100) אינם סטטיסטיקה רשמית. הסמלים הם מציינים-מיקום ולא לוגואים רשמיים.</li>
         <li>מנוע הסימולציה דטרמיניסטי ומקומי (זרע אקראי שמור). שילוב מודל שפה לטקסט ופרשנות פקודות: <Badge tone="mute">אופציונלי – ראו כרטיס "שכבת סיפור"</Badge> – נדרש שרת-צד עם מפתח API (לא בקוד הלקוח).</li></ul></Card>
     </div>
+    <Prompt open={!!ren} title="שינוי שם שמירה" label="שם חדש" initial={ren?.name} onCancel={() => setRen(null)} onSubmit={n => { const id = ren!.id; setRen(null); void renameSave(id, n) }} />
     <Confirm open={!!del} danger yes="מחיקה" text="למחוק את השמירה לצמיתות?" onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
     <Modal open={newOk} onClose={() => setNewOk(false)} title="משחק חדש">
       <p className="text-sm mb-3">המשחק הנוכחי נשמר ונשאר ברשימת השמירות. איך להתחיל?</p>

@@ -2,7 +2,7 @@
   "_note": "Phase 63-E: list-building powers of a party leader. Stars are FICTIONAL. Numbers are tuning assumptions (verified:false).",
   "verified": false,
   "method": { "cooldownMonths": 3, "leader": { "unity": -3, "influence": 3 }, "committee": { "unity": 3, "influence": -3 }, "label": { "leader": "היו\"ר בוחר/ת", "committee": "ועדה מסדרת" },
-    "blurb": { "leader": "שליטה מלאה ברשימה, אבל מי ששוריד ירגיש פגוע ואחדות המפלגה תיפגע.", "committee": "ועדה של 3 חברים בונה את הרשימה איתך. אחדות המפלגה עולה, והשפעתך על הרשימה יורדת." } },
+    "blurb": { "leader": "שליטה מלאה ברשימה, אבל מי שיירד בדירוג ירגיש פגוע ואחדות המפלגה תיפגע.", "committee": "ועדה של 3 חברים בונה את הרשימה איתך. אחדות המפלגה עולה, והשפעתך על הרשימה יורדת." } },
   "star": { "max": 3, "unityHit": -1, "pop": 1, "reputation": 0.5 },
   "stars": [
     { "id": "st-general", "name": "נועה ביטון", "blurb": "אלופה במילואים עם תדמית נקייה. חסרת ניסיון פוליטי, אבל עם הרבה אנרגיה.", "price": 12, "pop": 1.0 },

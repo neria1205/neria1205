@@ -29,6 +29,8 @@ import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard } from './Career61End'
 import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
+import { pollPoint } from '../engine/campaign'
+import { fmtMoney } from '../utils/money'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
@@ -103,7 +105,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
               } }}>קיים פגישה (פעולה אחת)</Btn>}
             {r && <div className="card p-3 grid gap-2" data-testid="meeting-result"><div className="flex items-center gap-2"><Badge tone={r.outcome === 'yes' ? 'ok' : r.outcome === 'maybe' ? 'warn' : 'bad'}>{{ yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[r.outcome]}</Badge><span className="text-xs text-tx2">אמון {r.trustBefore} ← {r.trustAfter}</span></div>
               <p className="font-semibold">{r.line}</p>
-              {voice && <p className="text-sm italic text-tx2 border-s-2 border-bd ps-2" data-testid="meeting-voice">{voice.text} <Badge tone={voice.source === 'llm' ? 'ok' : 'mute'}>{voice.source === 'llm' ? 'מודל שפה (טקסט בלבד)' : 'תבנית'}</Badge></p>}
+              {voice && <p className="text-sm italic text-tx2 border-s-2 border-line ps-2" data-testid="meeting-voice">{voice.text} <Badge tone={voice.source === 'llm' ? 'ok' : 'mute'}>{voice.source === 'llm' ? 'מודל שפה (טקסט בלבד)' : 'תבנית'}</Badge></p>}
               <Btn size="sm" onClick={() => setWhy(v => !v)} aria-expanded={why}>למה זה קרה?</Btn>
               {why && <ul className="grid gap-0.5 text-xs" data-testid="meeting-why">{r.factors.filter(f => f.value !== 0).map(f => <li key={f.label} className="flex justify-between gap-2"><span>{f.label}</span><b className={f.value > 0 ? 'text-ok' : 'text-bad'} dir="ltr">{f.value > 0 ? '+' : ''}{f.value}</b></li>)}<li className="flex justify-between border-t border-line pt-1"><span>סה"כ (נדרש {r.needed})</span><b dir="ltr">{r.total}</b></li></ul>}
               <Btn onClick={() => { setShowRes(false); setSay(''); setVoice(null) }}>עוד פגישה</Btn></div>}
@@ -312,7 +314,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             {PL.stars.map(x => { const on = st.stars.includes(x.id); return (
               <div key={x.id} className="border border-line rounded-lg p-2.5 grid gap-1" data-testid={`star-${x.id}`}>
                 <div className="font-bold text-sm">{x.name}</div><p className="text-xs text-tx2">{x.blurb}</p>
-                <div className="flex items-center justify-between gap-2 text-xs"><span>₪{x.price}K · +{x.pop}% בסקרים</span>
+                <div className="flex items-center justify-between gap-2 text-xs"><span>{fmtMoney(x.price)} · +{x.pop}% בסקרים</span>
                   <Btn variant="primary" className="min-h-[44px]" disabled={on || !canAct || k.funds < x.price || st.stars.length >= PL.star.max} onClick={() => apply({ type: 'CAREER61_LIST', act: 'star', starId: x.id })}>{on ? 'ברשימה' : 'לצרף לרשימה'}</Btn></div>
               </div>) })}</div>
         </Card>
@@ -334,7 +336,9 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
     <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={() => (onClick ? onClick() : to && go(to))}>
       <span className="text-2xl w-9 text-center" aria-hidden>{icon}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span><span className="text-tx2" aria-hidden>‹</span>
     </button>)
-  const polls = [...g.parties].filter(p => p.kind !== 'faction').sort((a, b) => b.seats - a.seats).slice(0, 6)
+  // live polling: seats projected from current popularity (not the seats won in the last election)
+  const liveSeats = pollPoint(g).seats
+  const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <>{BILLS}</>)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)

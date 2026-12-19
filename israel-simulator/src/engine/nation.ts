@@ -140,7 +140,7 @@ function mediaTick(s: GameState, months: number) {
   for (const k of Object.keys(ag)) ag[k] = clamp(round1(ag[k] + (target[k] - ag[k]) * Math.min(1, (c.agendaDecay + c.agendaFromState) * months)))
   for (const k of Object.keys(n.media.spin)) { n.media.spin[k] = round1(n.media.spin[k] * Math.pow(0.8, months)); if (Math.abs(n.media.spin[k]) < 0.1) delete n.media.spin[k] }
   for (const k of Object.keys(n.media.credibility)) n.media.credibility[k] = clamp(round1(n.media.credibility[k] + (s.indicators.publicTrust - n.media.credibility[k]) * c.credibilityDrift * months))
-  for (const k of Object.keys(n.media.platforms)) n.media.platforms[k] = clamp(round1(n.media.platforms[k] + (ag.security + ag.economy) / 2 * 0.0 + (50 - n.media.platforms[k]) * c.platformDrift * months))
+  for (const k of Object.keys(n.media.platforms)) n.media.platforms[k] = clamp(round1(n.media.platforms[k] + ((ag.security + ag.economy) / 2 - 50) * c.platformAgendaWeight * months + (50 - n.media.platforms[k]) * c.platformDrift * months))
   for (const k of Object.keys(n.campaignBoost)) { n.campaignBoost[k] = round1(n.campaignBoost[k] * Math.pow(0.9, months)); if (Math.abs(n.campaignBoost[k]) < 0.05) delete n.campaignBoost[k] }
 }
 

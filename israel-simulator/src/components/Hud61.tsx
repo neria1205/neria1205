@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fmtMoney } from '../utils/money'
 import { CalendarCheck } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Confirm, Modal } from './ui'
@@ -30,7 +31,7 @@ export function Hud61() {
       <div className="grid grid-cols-4 gap-1.5">
         {chip('אמון הציבור', publicTrust(g))}
         {chip('השפעה', Math.round(c.influence))}
-        {chip('כסף', k.funds)}
+        {chip('כסף', fmtMoney(k.funds))}
         <div className={`rounded-lg border px-2 py-1 min-w-0 ${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`}><div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div><div className="font-extrabold text-sm leading-tight" data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></div></div>
       </div>
       <div className="text-[11px] text-tx2 truncate">{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש {k.month + 1}</div>

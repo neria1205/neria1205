@@ -148,7 +148,7 @@ export const MORE_TEMPLATES: EventTemplate[] = [
   // ───────── SOCIETY ─────────
   { id: 'arab-crime', category: 'society', title: 'גל פשיעה ואלימות ביישובים ערביים', severity: 'high', persistent: true,
     background: 'ראשי רשויות מדווחים על עלייה בהרג ובפשיעה מאורגנת; הנהגות דורשות תוכנית לאומית.', development: 'המשטרה מבקשת תקציב ותגבורים.',
-    actors: ['jointlist', 'raam', 'otzma', 'democrats'], interests: 'ביטחון אישי, תקציבים וסמכויות משטרה.', publicImplications: 'פגיעה קשה בבטחון אזרחים ובאמון במוסדות.', outcomes: ['הפחתת אלימות', 'החרפה'],
+    actors: ['jointlist', 'raam', 'otzma', 'democrats'], interests: 'ביטחון אישי, תקציבים וסמכויות משטרה.', publicImplications: 'פגיעה קשה בביטחון האזרחים ובאמון במוסדות.', outcomes: ['הפחתת אלימות', 'החרפה'],
     weight: s => 0.7 + low(s, 'socialCohesion') * 0.4,
     options: [
       opt('firm', 'תגבור אכיפה וסמכויות משטרה', 'תוכנית אכיפה רחבה.', { security: 60, judiciary: 35 }, [fx('securityCondition', 1, 'אכיפה'), fx('socialCohesion', -0.5, 'חששות מפגיעה בזכויות')], { resolve: 0.4, vol: 0.5 }),

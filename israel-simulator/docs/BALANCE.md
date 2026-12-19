@@ -263,3 +263,6 @@ Per network: recognition/reputation/localStanding base, `variance`, `backfire` c
 
 ## Phase 64-B — advisors (`config/nation.json` advisor)
 slotsByTier 1/3/7 (public figure / MK / leader), slotsMinister 5, fields: politics [parliament, chief, legal, economic], media [media], strategy [strategist, campaign]. verified:false.
+
+## Polish 1 — media
+`media.platformAgendaWeight` 0.04: monthly pull of each platform toward the news agenda ((security+economy)/2 − 50) × weight, on top of drift to 50. verified:false.

@@ -153,7 +153,7 @@ export function endMonth(input: GameState): GameState {
   for (let i = 0; i < C61.ticksPerMonth; i++) {
     if (s.phase !== 'simulation' || s.settings.paused) break
     const prev = s.settings.turnLength; s.settings.turnLength = 'week'
-    try { s = advanceTurn(s, { force: true }).state } finally { s.settings.turnLength = prev }
+    try { s = advanceTurn(s, { force: true, noEvent: true }).state } finally { s.settings.turnLength = prev }
     ticks++
   }
   if (!ticks) { // outside the government simulation (elections etc.): a month still passes for the career

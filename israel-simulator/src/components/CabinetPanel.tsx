@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Bar, Btn, Card, Field, PartyChip } from './ui'
+import { Badge, Bar, Btn, Card, Confirm, Field, PartyChip } from './ui'
 import { applyPreset, distribution, loadDraft, PRESETS, reviewCabinet, saveDraft } from '../engine/cabinet'
 import { confirmGovernment } from '../engine/formation'
 import { majorityInfo } from '../engine/coalition'
@@ -15,6 +15,7 @@ export function CabinetPanel() {
   const { game: g, mutate, act } = useGame()
   const [preset, setPreset] = useState('')
   const [outsider, setOutsider] = useState('')
+  const [ask, setAsk] = useState<null | 'g38' | 'clear'>(null)
   const m = majorityInfo(g); const rev = reviewCabinet(g); const dist = distribution(g); const prof = analyzeGovernment(g)
   const forming = g.phase !== 'simulation'
   return (
@@ -37,11 +38,13 @@ export function CabinetPanel() {
         <Field label="תבנית קואליציה" hint="מחליפה את הרכב הקואליציה; שרים ממפלגות שיוצאות יוסרו. ניתן להמשיך לערוך ידנית."><select aria-label="תבנית קואליציה" className="input" value={preset} onChange={e => setPreset(e.target.value)}>
           <option value="">בחרו תבנית…</option>{PRESETS.map(p => <option key={p.id} value={p.id}>{p.name} – {p.desc}</option>)}</select></Field>
         <div className="flex gap-2 flex-wrap"><Btn disabled={!preset} onClick={() => { if (mutate(s => { applyPreset(s, preset); return 'התבנית הוחלה' })) setPreset('') }}>החלת תבנית</Btn>
-          {forming && <Btn onClick={() => { if (confirm('לטעון את הממשלה ה-38 (איזנקוט, 10.12.2026) לפי ויקיפדיה? הרכב הקואליציה, המשרדים והשרים הנוכחיים יוחלפו.')) mutate(s => { const r = applyGovernment38(s); return r.unresolved.length ? `הממשלה ה-38 נטענה (${r.unresolved.length} פריטים לא אותרו: ${r.unresolved.slice(0, 2).join('; ')})` : 'הממשלה ה-38 נטענה' }) }} title={GOV38_SOURCE}>טעינת הממשלה ה-38 (איזנקוט)</Btn>}
-          <Btn variant="danger" onClick={() => { if (confirm(forming ? 'למחוק את כל הממשלה (קואליציה, ראש ממשלה, שרים וסגנים) ולסדר מחדש?' : 'למחוק את כל המינויים (שרים, סגנים ותפקידים נוספים) ולמנות מחדש? הקואליציה וראש הממשלה נשארים.')) mutate(s => { clearGovernment(s, forming ? 'all' : 'posts'); return 'הממשלה נוקתה – אפשר לסדר מחדש' }) }}>{forming ? 'מחיקת הכול וסידור מחדש' : 'ניקוי כל המינויים'}</Btn>
+          {forming && <Btn onClick={() => setAsk('g38')} title={GOV38_SOURCE}>טעינת הממשלה ה-38 (איזנקוט)</Btn>}
+          <Btn variant="danger" onClick={() => setAsk('clear')}>{forming ? 'מחיקת הכול וסידור מחדש' : 'ניקוי כל המינויים'}</Btn>
           <Btn onClick={() => go('coalition')}>הסכמים ותפקידי מפלגות</Btn>
           {forming && <Btn variant="primary" disabled={rev.errors.length > 0} onClick={() => act(s => { confirmGovernment(s); return { state: s, message: 'הממשלה הוקמה! הסימולציה החלה.' } }) && go('overview')}>אישור הממשלה</Btn>}</div></div>
       <div className="flex gap-2 mt-4 items-end"><Field label="איש/אשת ציבור מחוץ לכנסת (למינוי כשר/ה)"><input aria-label="שם איש ציבור חיצוני" className="input" value={outsider} onChange={e => setOutsider(e.target.value)} placeholder="שם מלא (דמות שנוצרה על ידך)" /></Field>
         <Btn disabled={outsider.trim().length < 2} onClick={() => { if (mutate(s => { createPolitician(s, { name: outsider, partyId: null, position: 'מחוץ לכנסת' }); return 'הדמות נוספה וזמינה למינוי' })) setOutsider('') }}>הוספה</Btn></div>
+      <Confirm open={ask === 'g38'} text="לטעון את הממשלה ה-38 (איזנקוט, 10.12.2026) לפי ויקיפדיה? הרכב הקואליציה, המשרדים והשרים הנוכחיים יוחלפו." onNo={() => setAsk(null)} onYes={() => { setAsk(null); mutate(s => { const r = applyGovernment38(s); return r.unresolved.length ? `הממשלה ה-38 נטענה (${r.unresolved.length} פריטים לא אותרו: ${r.unresolved.slice(0, 2).join('; ')})` : 'הממשלה ה-38 נטענה' }) }} />
+      <Confirm open={ask === 'clear'} danger yes="מחיקה" text={forming ? 'למחוק את כל הממשלה (קואליציה, ראש ממשלה, שרים וסגנים) ולסדר מחדש?' : 'למחוק את כל המינויים (שרים, סגנים ותפקידים נוספים) ולמנות מחדש? הקואליציה וראש הממשלה נשארים.'} onNo={() => setAsk(null)} onYes={() => { setAsk(null); mutate(s => { clearGovernment(s, forming ? 'all' : 'posts'); return 'הממשלה נוקתה – אפשר לסדר מחדש' }) }} />
     </Card>)
 }

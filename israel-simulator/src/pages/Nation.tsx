@@ -34,7 +34,7 @@ function Foreign() {
   return (
     <div className="space-y-3">
       <Card title="יחסי חוץ"><div className="space-y-3">{FOREIGN_ACTORS.map(a => { const r = n.foreign[a.id]; return (
-        <div key={a.id} className="border border-bd rounded-lg p-2">
+        <div key={a.id} className="border border-line rounded-lg p-2">
           <div className="flex flex-wrap items-center gap-2 mb-1"><b className="text-sm">{a.name}</b>
             {r.agreement && <Badge tone="ok">הסכם בתוקף</Badge>}{r.dispute && <Badge tone="bad">סכסוך</Badge>}{r.negotiating > 0 && <Badge tone="warn">משא ומתן ({Math.ceil(r.negotiating)} חו')</Badge>}</div>
           <div className="grid sm:grid-cols-2 gap-x-6"><LBar label="יחסים" value={r.relation} semantic /><LBar label="אמון" value={r.trust} semantic /><LBar label="סחר" value={r.trade} color="#38bdf8" /><LBar label="שיתוף פעולה ביטחוני" value={r.coop} color="#a78bfa" /><LBar label="לחץ" value={r.pressure} color="#ef4444" /></div>
@@ -94,7 +94,7 @@ function Org() {
       <Card title="ארגון ומטה" actions={<CapitalBadge />}>
         <p className="text-sm text-tx2 mb-2">מוסדות ארגוניים מגדילים את ההון הפוליטי החודשי (כעת +{capitalRegen(g).toFixed(1)} לחודש) ואת כוח הקמפיין.</p>
         <div className="space-y-2">{Object.entries(BUILDINGS).map(([id, label]) => { const lvl = n.org[id]; const cost = ncfg.organization.buildingCost * (lvl + 1); return (
-          <div key={id} className="flex items-center gap-2 border border-bd rounded-lg p-2"><span className="flex-1 text-sm">{label} <Badge tone="mute">רמה {lvl}/{ncfg.organization.maxLevel}</Badge></span>
+          <div key={id} className="flex items-center gap-2 border border-line rounded-lg p-2"><span className="flex-1 text-sm">{label} <Badge tone="mute">רמה {lvl}/{ncfg.organization.maxLevel}</Badge></span>
             <Btn size="sm" variant="primary" disabled={lvl >= ncfg.organization.maxLevel || n.capital < cost} onClick={() => apply({ type: 'NATION_ACT', act: 'build', target: id }, label)}>{lvl === 0 ? 'הקם' : 'שדרג'} ({cost})</Btn></div>) })}</div>
       </Card>
       <Card title="כלי תקשורת וקהלים">

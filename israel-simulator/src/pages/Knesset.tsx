@@ -71,7 +71,7 @@ export default function Knesset() {
       <div className="mt-3 text-sm"><b>סעיפי הבדיקה: </b>120 חברי כנסת מכהנים · מזהים ושמות ייחודיים · סיעה קיימת לכל חבר · סכום המנדטים לכל מפלגה תואם את חבריה · רשום פוליטיקאי לכל חבר.</div>
     </Modal>
     <Modal open={factions} onClose={() => setFactions(false)} title="החלת הרכב הסיעות">
-      <p className="text-sm mb-3">חברי הכנסת ייעברו לסיעות כפי שנרשמו במקור. הרשימה בה נבחרו נשמרת. יווצרה סיעת "יש עתיד" (סיעה פרלמנטרית בלבד).</p>
+      <p className="text-sm mb-3">חברי הכנסת ייעברו לסיעות כפי שנרשמו במקור. הרשימה בה נבחרו נשמרת. תיווצר סיעת "יש עתיד" (סיעה פרלמנטרית בלבד).</p>
       <div className="flex justify-end gap-2"><Btn onClick={() => setFactions(false)}>ביטול</Btn><Btn variant="primary" onClick={() => { if (mutate(s => { const n = applyRecordedFactions(s); return `הוחל הרכב הסיעות (${n} מעברים)` })) setFactions(false) }}>החלה</Btn></div>
     </Modal>
   </>)

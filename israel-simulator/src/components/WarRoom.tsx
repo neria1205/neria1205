@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Bar, Btn, Card, Empty, Field, Modal, Tabs } from './ui'
+import { Badge, Bar, Btn, Card, Empty, Field, Modal, Tabs, Prompt } from './ui'
 import { MemberList, MemberSheet } from './MemberViews'
 import { assignFaction, createFaction, defectionRisk, dissolveFaction, dissolveParty, holdInternalElection, mergeParties, partyMembers, renameFaction, renameParty, setPartyColor, setPartyLeader, setPartyRole, setPartyStrategy, splitParty } from '../engine/members'
 import { onColor } from '../utils/partyColors'
@@ -17,6 +17,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
   const [mem, setMem] = useState<string | null>(null)
   const [name, setName] = useState(''); const [fname, setFname] = useState('')
   const [elect, setElect] = useState<string | null>(null)
+  const [renFac, setRenFac] = useState<{ id: string; name: string } | null>(null)
   const mine = partyMembers(g, p.id)
   const acc = partyAccess(g, p.id)
   const lockNote = (need: number, what: string) => <p className="text-xs text-warn border border-line rounded-lg p-2" data-testid="power-lock">🔒 {what} דורש כוח יו"ר {need} (כרגע {acc.power}). חזקו השפעה, אחדות מפלגתית ומוניטין.</p>
@@ -47,7 +48,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
         <div className="flex gap-2"><input aria-label="שם אגף חדש" className="input" placeholder="שם אגף חדש" value={fname} onChange={e => setFname(e.target.value)} /><Btn onClick={() => mutate(s => { createFaction(s, p.id, fname); setFname(''); return 'האגף נוצר' })}>יצירה</Btn></div>
         {g.factions.filter(f => f.partyId === p.id).map(f => (
           <div key={f.id} className="border border-line rounded-lg p-2.5"><div className="flex gap-2 items-center justify-between flex-wrap"><b>{f.name}</b><span className="text-xs text-tx2">{mine.filter(m => m.internalFactionId === f.id).length} חברים</span>
-            <div className="flex gap-1.5"><Btn size="sm" onClick={() => { const n = prompt('שם חדש לאגף', f.name); if (n) mutate(s => { renameFaction(s, f.id, n); return 'האגף שונה' }) }}>שינוי שם</Btn><Btn size="sm" variant="danger" onClick={() => mutate(s => { dissolveFaction(s, f.id); return 'האגף פורק' })}>פירוק</Btn></div></div></div>))}
+            <div className="flex gap-1.5"><Btn size="sm" onClick={() => { setRenFac({ id: f.id, name: f.name }) }}>שינוי שם</Btn><Btn size="sm" variant="danger" onClick={() => mutate(s => { dissolveFaction(s, f.id); return 'האגף פורק' })}>פירוק</Btn></div></div></div>))}
         {g.factions.every(f => f.partyId !== p.id) && <p className="text-sm text-tx2">אין אגפים פנימיים. צרו אגף ושייכו אליו חברים.</p>}
         {g.factions.some(f => f.partyId === p.id) && <div><div className="label">שיוך חברים לאגפים</div><ul className="divide-y divide-line">{mine.map(m => (
           <li key={m.id} className="flex items-center justify-between gap-2 py-1.5 text-sm"><span className="truncate">{m.fullName}</span>
@@ -66,6 +67,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
           <span className="flex items-center gap-2"><b className="flex-1 truncate">{r.member.fullName}</b><span className="text-xs font-semibold" style={{ color: lv[1] }}>{lv[0]} ●</span></span>
           <span className="flex items-center gap-2"><span className="num text-sm font-black w-10" style={{ color: lv[1] }}>{r.risk}%</span><span className="flex-1"><Bar value={r.risk} semantic="risk" showNum={false} /></span></span></button></li>) })}</ul></div>}
       <MemberSheet id={mem} onClose={() => setMem(null)} />
+      <Prompt open={!!renFac} title="שינוי שם האגף" label="שם חדש לאגף" initial={renFac?.name} onCancel={() => setRenFac(null)} onSubmit={n => { const id = renFac!.id; setRenFac(null); mutate(s => { renameFaction(s, id, n); return 'האגף שונה' }) }} />
     </Card>)
 }
 

@@ -1,4 +1,5 @@
 import type { GameState } from '../types'
+import { fmtMoney } from '../utils/money'
 import { GameError } from '../types'
 import cfgRaw from '../../config/partylist.json'
 import { partyAccess } from './access'
@@ -52,7 +53,7 @@ export function listAction(s: GameState, a: { act: 'method' | 'star' | 'merge'; 
     const star = starOf(a.starId ?? ''); if (!star) throw new GameError('כוכב לא מוכר.', 'NO_TARGET')
     if (st.stars.includes(star.id)) throw new GameError('הכוכב כבר ברשימה.', 'ALREADY')
     if (st.stars.length >= PL.star.max) throw new GameError(`אפשר עד ${PL.star.max} כוכבים ברשימה.`, 'FULL')
-    if (k.funds < star.price) throw new GameError(`אין מספיק כסף (נדרש ${star.price}).`, 'NO_FUNDS')
+    if (k.funds < star.price) throw new GameError(`אין מספיק כסף (נדרש ${fmtMoney(star.price)}).`, 'NO_FUNDS')
     k.funds = Math.max(0, k.funds - star.price); st.stars.push(star.id); k.actionsLeft -= 1
     me.popularity = round1(me.popularity + star.pop); normalizePopularity(s); me.unity = clamp(me.unity + PL.star.unityHit); c.reputation = round1(clamp(c.reputation + PL.star.reputation))
     logEvent(s, 'player', 'list', `${star.name} הצטרף/ה לרשימה של ${me.hebrewName} (+${star.pop} נק' בסקר)`); return

@@ -102,7 +102,6 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   lines.push(...aiTick(s, rng, prevDate))
   careerTick(s, Math.round((Date.parse(s.currentDate) - Date.parse(prevDate)) / (7 * 864e5)))
   recomputeDerived(s, prevInd, bag, approvalBefore)
-  s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy
   capOngoing(s)
 
   // player-scheduled elections

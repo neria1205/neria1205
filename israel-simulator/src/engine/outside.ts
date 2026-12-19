@@ -55,7 +55,7 @@ export function outsideAction(s: GameState, a: { entityId: string; act: OutsideA
     }
     st.rel[e.id] = clamp(before - OUT.askRelCost); st.lastAsk[e.id] = k.month
     let extra = ''
-    if (rng.chance(OUT.backfireChance * (1.4 - fit(s, e.id)))) { c.integrity = round1(clamp(c.integrity + OUT.backfireIntegrity)); c.reputation = round1(clamp(c.reputation + OUT.backfireReputation)); extra = ' · התגלה שיחה לא נעימה: פגיעה במוניטין וביושרה' }
+    if (rng.chance(OUT.backfireChance * (1.4 - fit(s, e.id)))) { c.integrity = round1(clamp(c.integrity + OUT.backfireIntegrity)); c.reputation = round1(clamp(c.reputation + OUT.backfireReputation)); extra = ' · התגלתה שיחה לא נעימה: פגיעה במוניטין וביושרה' }
     logEvent(s, 'player', 'outside', `בקשת תמיכה מ${e.name}: ${parts.join(', ')}${extra}`)
   }
   k.actionsLeft -= 1

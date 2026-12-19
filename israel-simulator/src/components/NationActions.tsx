@@ -1,13 +1,13 @@
 import { governAccess, isGovernGroup } from '../engine/access'
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Bar, Btn } from './ui'
+import { Badge, Bar, Btn } from './ui'
 import { nationOf, FOREIGN_ACTORS, FRONT_LABEL, LOCALITIES, NATION_ACTIONS, ncfg, BUILDINGS, type NationActionDef } from '../engine/nation'
 
 /** Generic list of national actions of one group (cost = political capital). Used by Economy, Security and the national-systems page. */
 export function CapitalBadge() {
   const { game: g } = useGame(); const n = g.nation
-  return <span className="badge badge-info" title="הון פוליטי: מתחדש כל חודש, ומתעצם עם מטה ומוסדות ארגוניים">הון פוליטי: {n ? n.capital : 0}/{ncfg.organization.capitalMax}</span>
+  return <Badge tone="info" title="הון פוליטי: מתחדש כל חודש, ומתעצם עם מטה ומוסדות ארגוניים">הון פוליטי: {n ? n.capital : 0}/{ncfg.organization.capitalMax}</Badge>
 }
 export function ActionList({ group }: { group: NationActionDef['group'] }) {
   const { game: g, apply } = useGame()
@@ -23,7 +23,7 @@ export function ActionList({ group }: { group: NationActionDef['group'] }) {
       {NATION_ACTIONS.filter(a => a.group === group).map(d => {
         const o = opts(d); const t = pick[d.id] ?? o[0]?.id
         return (
-          <div key={d.id} className="flex flex-wrap items-center gap-2 border border-bd rounded-lg p-2">
+          <div key={d.id} className="flex flex-wrap items-center gap-2 border border-line rounded-lg p-2">
             <span className="flex-1 min-w-[8rem] text-sm">{d.label} <span className="text-xs text-tx2">(עלות {d.cost})</span></span>
             {o.length > 0 && <select aria-label={`יעד ${d.label}`} className="input !min-h-[34px] !w-auto max-w-[9rem]" value={t} onChange={e => setPick({ ...pick, [d.id]: e.target.value })}>{o.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</select>}
             <Btn size="sm" variant="primary" disabled={n.capital < d.cost} onClick={() => apply({ type: 'NATION_ACT', act: d.id, target: o.length ? t : undefined }, d.label)}>בצע</Btn>

@@ -179,7 +179,7 @@ export function capOngoing(s: GameState) {
   while (list.length > 5) {
     list.sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) || a.date.localeCompare(b.date))
     const f = list.shift()!
-    f.status = 'resolved'; f.history.push({ date: s.currentDate, text: 'האירוע דעך ירדה בחשיבותו ונסגר (מגבלת 5 אירועים מתמשכים).' })
+    f.status = 'resolved'; f.history.push({ date: s.currentDate, text: 'האירוע דעך, ירד בחשיבותו ונסגר (מגבלת 5 אירועים מתמשכים).' })
   }
 }
 

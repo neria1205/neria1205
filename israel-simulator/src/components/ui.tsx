@@ -120,6 +120,19 @@ export function Confirm({ open, text, onYes, onNo, yes = 'אישור', danger }:
   return <Modal open={open} onClose={onNo} title="אישור פעולה"><p className="mb-4 text-sm leading-relaxed">{text}</p><div className="flex gap-2 justify-end"><Btn onClick={onNo}>ביטול</Btn><Btn variant={danger ? 'danger' : 'primary'} onClick={onYes}>{yes}</Btn></div></Modal>
 }
 
+/** Accessible text-input dialog (replaces window.prompt). */
+export function Prompt({ open, title, label, initial = '', yes = 'שמירה', onSubmit, onCancel }: { open: boolean; title: ReactNode; label: string; initial?: string; yes?: string; onSubmit: (v: string) => void; onCancel: () => void }) {
+  const [v, setV] = useState(initial)
+  useEffect(() => { if (open) setV(initial) }, [open, initial])
+  const ok = v.trim().length > 0
+  return <Modal open={open} onClose={onCancel} title={title}>
+    <form onSubmit={e => { e.preventDefault(); if (ok) onSubmit(v.trim()) }}>
+      <label className="block text-sm mb-1" htmlFor="prompt-input">{label}</label>
+      <input id="prompt-input" className="input mb-4" value={v} onChange={e => setV(e.target.value)} autoFocus maxLength={80} data-testid="prompt-input" />
+      <div className="flex gap-2 justify-end"><Btn type="button" onClick={onCancel}>ביטול</Btn><Btn type="submit" variant="primary" disabled={!ok} data-testid="prompt-yes">{yes}</Btn></div>
+    </form></Modal>
+}
+
 export function Empty({ children }: { children: ReactNode }) { return <div className="text-sm text-tx2 py-6 text-center">{children}</div> }
 export function PageTitle({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return <div className="flex flex-wrap items-end justify-between gap-2 mb-4"><div><h1 className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h1>{sub && <p className="text-sm text-tx2 mt-0.5">{sub}</p>}</div>{right}</div>
