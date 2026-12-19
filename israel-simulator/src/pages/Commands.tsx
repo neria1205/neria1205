@@ -29,6 +29,11 @@ function Sel({ label, value, onChange, children, ph }: { label: string; value: s
 }
 
 export default function Commands() {
+  const { game: gate } = useGame()
+  if (gate.career61 && !gate.architect?.active) return <Card title="פיקוד על העולם"><p className="text-sm" data-testid="commands-locked">🔒 פקודות ישירות על העולם (שינוי מושבים, יצירת משברים, החלפת שרים) זמינות רק במצב ארכיטקט. בקריירה משפיעים דרך תפקיד, חקיקה, שכנוע והחלטות.</p><Btn className="mt-2 min-h-[44px]" onClick={() => go('architect')}>למצב ארכיטקט</Btn></Card>
+  return <CommandsBody />
+}
+function CommandsBody() {
   const { game: g, act, mutate, report } = useGame()
   const [cat, setCat] = useState<Cat>('elections')
   const [text, setText] = useState('')

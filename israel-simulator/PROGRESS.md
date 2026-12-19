@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Raw data is read-only in player mode (done)
+Verified and made explicit: indicators and economy/security numbers change only through decisions, laws, events and the monthly engine. Direct edits (`setIndicator`, `setEconomy`, world commands) exist only through `ARCHITECT_OP`, which throws outside Architect mode (test in `tests/phaseC78.test.ts`). Economy and Security pages show a "🔒 read-only" note in a career; the "commands" page is locked in a career unless Architect mode is on.
+
 ## Player mode vs Architect mode powers (done)
 `src/engine/powers.ts` (`mayDirect`, `assertDirect`): in a career, an MK / activist can no longer set economic or security policy, approve the budget, replace committee chairs, or advance/force/kill bills with a click. Allowed: PM (economy + security), Finance/Economy minister (economy), Defence minister (security); everyone, inside Architect mode. Engine guards on `applyPolicy`, `setCommitteeChair`, `forceBillOutcome` (the headless sim and the career bill flow are untouched); the UI shows a note instead of the buttons. `tests/phase75.test.ts` now enters Architect mode where it forces outcomes; new test in `tests/phaseC78.test.ts`. Games without a career keep the old open controls. Not covered yet: the generic "economic tools" action list and other direct-edit pages — tell me if you meet more.
 

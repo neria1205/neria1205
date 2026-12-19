@@ -14,6 +14,7 @@ export default function Security() {
   const p = POLICIES.find(x => x.id === pol)
   return (<>
     <PageTitle title="ביטחון וחוץ" sub="מדדי סימולציה בדיוניים" />
+    {g.career61 && !g.architect?.active && <p className="text-[11px] text-tx2 mb-2" data-testid="readonly-note">🔒 המדדים לקריאה בלבד. הם זזים רק בעקבות החלטות, חוקים ואירועים. עריכה ישירה של נתונים אפשרית במצב ארכיטקט.</p>}
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4"><Stat label="מצב ביטחוני" value={i.securityCondition} tone={i.securityCondition < 40 ? 'bad' : undefined} /><Stat label="יחסי חוץ" value={i.intlRelations} tone={i.intlRelations < 40 ? 'bad' : undefined} /><Stat label="הוצאות ביטחון (% תוצר)" value={g.economy.defenseSpend} digits={1} /><Stat label="דירוג אשראי" value={g.economy.creditScore} digits={0} /></div>
     <div className="grid lg:grid-cols-2 gap-4">
       <Card title="אירועי ביטחון וחוץ פעילים">{evs.length === 0 ? <Empty>אין אירועים פעילים.</Empty> : <ul className="space-y-2">{evs.map(e => <li key={e.id} className="border border-line rounded-lg p-2 text-sm"><div className="flex justify-between gap-2"><b>{e.title}</b><SevBadge s={e.severity} /></div><div className="text-xs text-tx2">מאז {formatDate(e.date)} · {e.history.at(-1)?.text}</div></li>)}</ul>}</Card>

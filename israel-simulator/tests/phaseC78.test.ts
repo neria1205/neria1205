@@ -86,3 +86,15 @@ describe('player mode vs architect mode powers', () => {
     expect(mayDirect(w, 'committees')).toBe(true); expect(() => forceBillOutcome(w, b.id, false)).not.toThrow()
   })
 })
+
+import { applyAction as apply2 } from '../src/engine/actions'
+describe('raw data is read-only in player mode', () => {
+  it('setIndicator / setEconomy are refused outside Architect mode and work inside it', () => {
+    const w = clone(start()); const before = w.indicators.securityCondition
+    expect(() => apply2(w, { type: 'ARCHITECT_OP', operation: { op: 'setIndicator', key: 'securityCondition', value: 99 } })).toThrow()
+    expect(() => apply2(w, { type: 'ARCHITECT_OP', operation: { op: 'setEconomy', key: 'inflation', value: 9 } })).toThrow()
+    expect(w.indicators.securityCondition).toBe(before)
+    const a = apply2(w, { type: 'ARCHITECT_ENTER' }).world
+    expect(apply2(a, { type: 'ARCHITECT_OP', operation: { op: 'setIndicator', key: 'securityCondition', value: 77 } }).world.indicators.securityCondition).toBe(77)
+  })
+})
