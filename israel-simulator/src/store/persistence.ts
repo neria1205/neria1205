@@ -1,6 +1,7 @@
 import type { GameState, SaveMeta } from '../types'
 import { validateState } from '../engine/validate'
 import { SCHEMA_VERSION } from '../engine/init'
+import { memoryStore } from '../utils/safeStorage'
 
 /** IndexedDB persistence. Falls back to a clear error (never silent). */
 const DB = 'israel-sim'; const STORE = 'saves'
@@ -12,11 +13,15 @@ function open(): Promise<IDBDatabase> {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error ?? new Error('פתיחת מסד הנתונים נכשלה.'))
   })
 }
-const tx = <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> =>
-  open().then(db => new Promise<T>((res, rej) => {
+const mem = new Map<string, unknown>()  // used only when IndexedDB is blocked (sandboxed preview): saves live for the session
+const tx = async <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
+  let db: IDBDatabase
+  try { db = await open() } catch { return fn(memoryStore(mem, v => (v as { id?: string }).id)).result }
+  return new Promise<T>((res, rej) => {
     const t = db.transaction(STORE, mode); const req = fn(t.objectStore(STORE))
-    t.oncomplete = () => { db.close(); res(req.result) }; t.onerror = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים נכשלה.')) }; t.onabort = () => { db.close(); rej(t.error ?? new Error('הפעולה בוטלה.')) }
-  }))
+    t.oncomplete = () => { db.close(); res(req.result) }; t.onerror = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים נכשלה.')) }; t.onabort = () => { db.close(); rej(t.error ?? new Error('פעולת מסד הנתונים בוטלה.')) }
+  })
+}
 
 interface Row { id: string; name: string; updatedAt: string; date: string; turn: number; phase: GameState['phase']; state: GameState; scenario?: string; pm?: string; government?: string; career?: string; kind?: 'scenario' | 'save' | 'backup' }
 
