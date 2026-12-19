@@ -8,7 +8,7 @@ import { bumpStat, directorOpsOf } from './dirstats'
 import { STATUS_LABEL, coalitionParties, coalitionSeats, majorityInfo, oppositionSeats } from './coalition'
 import { buildEvent, templateWeights } from './eventgen'
 import { takeDueChain } from './chains'
-import { TEMPLATE_BY_ID, templateOf } from '../data/events'
+import { TEMPLATE_BY_ID } from '../data/events'
 import { catOf } from './consequences'
 import { grievance, remember } from './memory'
 import { LOCALITIES, NATION_ACTIONS, ensureNation, nationAct, ncfg } from './nation'
@@ -63,7 +63,7 @@ export function startDirector(s: GameState) {
   }
   refreshAgendas(s); refreshObjectives(s)
   const first = s.events.find(e => e.id === s.currentEventId)
-  if (first && !first.why) first.why = whyOf(s, templateOf(first.templateId) ?? { id: first.templateId, category: first.category })
+  if (first && !first.why) first.why = whyOf(s, TEMPLATE_BY_ID[first.templateId] ?? { id: first.templateId, category: first.category })
   s.director.snap = snapshotDirector(s)
   logEvent(s, 'system', 'director', 'נפתחה הלולאה החודשית')
 }
@@ -285,8 +285,8 @@ export function raiseMonthlyEvent(s: GameState, lines: string[]): { quiet?: bool
   const d = s.director!; const cur = s.events.find(e => e.id === s.currentEventId)
   if (cur?.status === 'pending') return null
   const rng = new Rng(s); const chain = takeDueChain(s)
-  if (chain && templateOf(chain.templateId)) {
-    const t = templateOf(chain.templateId)!; const ev = buildEvent(s, t, rng)
+  if (chain && TEMPLATE_BY_ID[chain.templateId]) {
+    const t = TEMPLATE_BY_ID[chain.templateId]; const ev = buildEvent(s, t, rng)
     ev.chain = { parentId: chain.parentId, parentTitle: chain.parentTitle, because: chain.because }; ev.why = [chain.because, ...(t.why?.(s) ?? [])]
     postEvent(s, ev); lines.push(`תוצאה מאוחרת של "${chain.parentTitle}": ${ev.title}`)
     return { event: { title: ev.title, why: ev.why, chained: true } }

@@ -351,10 +351,3 @@ EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4
 
 export const TEMPLATE_BY_ID: Record<string, EventTemplate> = Object.fromEntries(EVENT_TEMPLATES.map(t => [t.id, t]))
 export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה תקיפה', negotiate: 'משא ומתן ופשרה', alternative: 'אסטרטגיה חלופית', custom: 'החלטה מותאמת אישית' }
-
-/** Event templates merged into a surviving twin (templates audit, dedupe pass). Old saves/chains that still name a removed id resolve through this map. */
-export const TEMPLATE_ALIAS: Record<string, string> = {
-  'bond-downgrade': 'credit-warning', 'startup-exodus': 'tech-exodus', 'oil-price-shock': 'fuel-prices', 'state-comptroller': 'comptroller-report',
-  'kashrut-reform': 'rabbinate-reform', 'school-core': 'core-curriculum', 'northern-evacuees': 'northern-rehab', 'media-regulation': 'media-law', 'public-transport': 'rail-collapse',
-}
-export const templateOf = (id: string): EventTemplate | undefined => TEMPLATE_BY_ID[id] ?? TEMPLATE_BY_ID[TEMPLATE_ALIAS[id]]

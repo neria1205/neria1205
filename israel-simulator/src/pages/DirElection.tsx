@@ -156,17 +156,3 @@ export function LastElectionCard() {
     <ul className="text-sm space-y-0.5 list-disc ps-5">{l.lines.map((x, i) => <li key={i}>{x}</li>)}</ul>
     <div className="flex flex-wrap gap-1.5 mt-2">{l.goals.map(x => <Badge key={x.id} tone={x.state === 'done' ? 'ok' : 'mute'}>{x.state === 'done' ? '✓' : '✗'} {x.title}</Badge>)}</div></Card>
 }
-
-/** The "בחירות" tab in career and monthly-director modes: always the integrated election cycle, never the legacy elections page. */
-export default function ElectionCycle() {
-  const { game: g } = useGame()
-  if (g.phase !== 'simulation') return <ElectionMilestone />
-  return <div className="grid gap-3">
-    <PageTitle title="מחזור הבחירות" sub={`הכנסת ה-${g.currentKnesset} · ${formatDate(g.currentDate)}`} />
-    <LastElectionCard />
-    <Card title="הבחירות הבאות">
-      <p className="text-sm">{g.settings.electionDate ? `מועד הבחירות שנקבע: ${formatDate(g.settings.electionDate)}.` : 'מועד הבחירות נקבע לפי אורך הקדנציה, או מוקדם יותר אם הממשלה נופלת או הכנסת מתפזרת.'} כשהקמפיין ייפתח, המסך הזה יהפוך למסך הקמפיין וההרכבה.</p>
-      <div className="mt-3"><SeatBar parties={g.parties} /></div>
-    </Card>
-  </div>
-}

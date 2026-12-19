@@ -40,7 +40,6 @@ const pages: Record<string, React.ComponentType> = {
   chat: lazy(() => import('./pages/Chat')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
-const ElectionCycle = lazy(() => import('./pages/DirElection'))
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 export default function App() {
@@ -60,7 +59,6 @@ export default function App() {
   const primary = c61 ? NAV61.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
-  const Routed = route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
@@ -99,7 +97,7 @@ export default function App() {
         {game.architect?.active && <div className="architect-banner" role="status">🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main" style={c61 ? { paddingBottom: 'calc(9.5rem + env(safe-area-inset-bottom))' } : undefined}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
-            <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Routed /></Suspense>
+            <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
           </div>
         </main>
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
