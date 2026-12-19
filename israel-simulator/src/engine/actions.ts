@@ -12,7 +12,7 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
-import { declareVote, stepBill, writeBill } from './bills61'
+import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
 import { meet } from './meetings'
 import { settleMine } from './pledges'
@@ -46,6 +46,8 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
   z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
@@ -102,6 +104,8 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_MEET': meet(w, a); break
     case 'CAREER61_BILL': writeBill(w, a); break
     case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
+    case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
+    case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); break
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break

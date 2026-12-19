@@ -48,7 +48,7 @@ export function ElectionMilestone() {
   const last = g.polls.at(-1)
   const cur = st === 'campaign' ? sub : st ?? 'formation'
   const header = <PageTitle title={`בחירות לכנסת ה-${g.currentKnesset + (st === 'formation' ? 0 : 1)}`} sub={`${formatDate(g.currentDate)} · ${EC.stageLabels[cur]}`}
-    right={st !== 'night' ? <div className="flex items-center gap-2 text-sm"><Badge tone={e.actionsLeft > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{e.actionsLeft}/{e.actionsMax}</span></Badge><Badge tone="info">{cash}: <span className="num">{Math.round(n.capital * 10) / 10}</span></Badge></div> : undefined} />
+    right={st !== 'night' ? <div className="flex items-center gap-2 text-sm"><Badge tone={e.actionsLeft > 0 ? 'info' : 'warn'}>פעולות: <span className="num">{e.actionsLeft}/{e.actionsMax}</span></Badge><Badge tone="info">{cash}: <span className="num">{career ? fmtMoney(n.capital) : Math.round(n.capital * 10) / 10}</span></Badge></div> : undefined} />
   const disclaimer = <p className="text-[11px] text-tx2 leading-relaxed mt-2">המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
   const rep0 = e.reports[0]; const showRep = rep0 && hideRep !== `${rep0.stage}${rep0.month}${e.reports.length}`
 
@@ -80,7 +80,7 @@ export function ElectionMilestone() {
         <div className="grid gap-2 sm:grid-cols-2">{avail.map(a => { const can = e.actionsLeft > 0 && n.capital >= a.capital; return (
           <button key={a.id} disabled={!can} onClick={() => setPick({ id: a.id, target: a.target === 'none' ? undefined : elTargets(g, a)[0]?.id })} className={`text-start p-3 rounded-xl border border-line min-h-[64px] ${can ? 'hover:border-accent' : 'opacity-50'}`}>
             <div className="font-bold text-sm">{a.label}</div><div className="text-xs text-tx2 mt-0.5">{a.hint}</div>
-            <div className="text-[11px] mt-1 text-tx2">עלות: פעולה אחת{a.capital ? ` + ${a.capital} ${cash}` : ''}{a.base !== undefined ? ` · סיכוי בסיס ${pct(a.base)}` : ' · ללא סיכון'}</div></button>) })}</div></Card>
+            <div className="text-[11px] mt-1 text-tx2">עלות: פעולה אחת{a.capital ? (career ? ` + ${fmtMoney(a.capital)}` : ` + ${a.capital} ${cash}`) : ''}{a.base !== undefined ? ` · סיכוי בסיס ${pct(a.base)}` : ' · ללא סיכון'}</div></button>) })}</div></Card>
       {e.done.length > 0 && <Card title="בוצע החודש" className="mb-4"><div className="space-y-1.5">{e.done.map((a, i) => <Line key={i} a={a} />)}</div></Card>}
       {(e.vetoes.length > 0 || e.courted.length > 0) && <Card title="עמדות בקואליציה העתידית" className="mb-4"><div className="text-xs space-y-1">
         {e.courted.length > 0 && <div>אותות שנשלחו: {e.courted.map(id => g.parties.find(p => p.id === id)?.shortName).join(', ')}</div>}{e.vetoes.length > 0 && <div className="text-orange-200">נפסלו כשותפות: {e.vetoes.map(id => g.parties.find(p => p.id === id)?.shortName).join(', ')}</div>}</div></Card>}
@@ -95,7 +95,7 @@ export function ElectionMilestone() {
       <Modal open={!!def} onClose={() => setPick(null)} title={def?.label ?? ''}>{def && ch && <div className="space-y-3">
         <p className="text-sm text-tx2">{def.hint}</p>
         {def.target !== 'none' && <div><label className="label" htmlFor="elt">{def.target === 'focus' ? 'סוגיה' : 'מפלגה'}</label><select id="elt" className="input" value={pick!.target} onChange={ev => setPick({ ...pick!, target: ev.target.value })}>{tg.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>}
-        <div className="text-sm"><b>עלות:</b> פעולה אחת{def.capital ? ` + ${def.capital} ${cash}` : ''} · <b>סיכוי:</b> {ch.p === null ? 'ללא סיכון' : pct(ch.p)}</div>
+        <div className="text-sm"><b>עלות:</b> פעולה אחת{def.capital ? (career ? ` + ${fmtMoney(def.capital)}` : ` + ${def.capital} ${cash}`) : ''} · <b>סיכוי:</b> {ch.p === null ? 'ללא סיכון' : pct(ch.p)}</div>
         {ch.factors.length > 0 && <details className="text-xs"><summary className="cursor-pointer text-accent font-bold">למה זה הסיכוי?</summary><ul className="mt-1 space-y-0.5">{ch.factors.map((f, i) => <li key={i} className="flex justify-between gap-2"><span>{f.label}</span><span className={`num font-bold ${f.d >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{f.d > 0 ? '+' : ''}{Math.round(f.d * 100)}%</span></li>)}</ul></details>}
         <div className="flex gap-2 justify-end"><Btn onClick={() => setPick(null)}>ביטול</Btn><Btn variant="primary" disabled={e.actionsLeft <= 0 || n.capital < def.capital || (def.target !== 'none' && !pick!.target)} onClick={() => { const p = pick!; if (apply({ type: 'DIRECTOR_ELECTION', op: 'act', act: p.id, target: p.target })) setPick(null) }}>בצע</Btn></div></div>}</Modal>
       <Modal open={confirmEnd} onClose={() => setConfirmEnd(false)} title="לסיים את החודש?"><div className="space-y-3 text-sm"><p>נשארו לכם <b>{e.actionsLeft}</b> פעולות שלא ינוצלו. {e.month >= e.months ? 'אחרי החודש הזה מתקיימות הבחירות.' : ''}</p>

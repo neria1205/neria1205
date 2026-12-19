@@ -10,14 +10,6 @@ function opt(kind: OptionKind, title: string, description: string, stance: Stanc
 
 /** Eighth batch of fictional event templates (invented game material). */
 export const EVENT_BATCH_8: EventTemplate[] = [
-  { id: 'military-procurement', category: 'security', title: 'מכרז רכש ביטחוני שנוי במחלוקת', severity: 'moderate', persistent: false,
-    background: 'מכרז לרכש מטוסים וכלי רכב מעורר טענות לניגוד עניינים.', development: 'משרד הביטחון מתגונן.',
-    actors: ['likud', 'yashar', 'democrats'], interests: 'מוכנות מול שקיפות.', publicImplications: 'אמון בהוצאות ביטחון.', outcomes: ['אישור', 'ביטול'],
-    options: [
-      opt('firm', 'אישור המכרז כפי שהוא', 'המשך.', { security: 50 }, [fx('securityCondition', 1.5, 'יכולות'), fx('publicTrust', -0.8, 'חשש לשחיתות'), fx('deficit', 0.4, 'עלות')], { resolve: 0.65, vol: 0.3 }),
-      opt('negotiate', 'בדיקה בלתי תלויה ותיקון תנאים', 'שקיפות.', { security: 20 }, [fx('securityCondition', 0.8, 'יכולות'), fx('publicTrust', 0.6, 'שקיפות')], { resolve: 0.75, vol: 0.3 }),
-      opt('alternative', 'פיצול המכרז וקידום תעשייה מקומית', 'תעשייה.', { economy: 25 }, [fx('investment', 1, 'תעשייה מקומית'), fx('securityCondition', 0.5, 'יכולות')], { resolve: 0.6, vol: 0.3 }),
-    ] },
   { id: 'naval-incident', category: 'security', title: 'אירוע ימי בים התיכון', severity: 'high', persistent: false,
     background: 'כלי שיט זר מתקרב לשדות הגז והצי מתריע.', development: 'הקבינט מתכנס.',
     actors: ['yashar', 'likud', 'rzp'], interests: 'ריבונות ימית.', publicImplications: 'חשש לביטחון אנרגטי.', outcomes: ['הרחקה', 'הסלמה'],

@@ -96,3 +96,19 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 :where(main button) { min-height: 32px; }
 @media (pointer: coarse) { :where(main button) { min-height: 40px; } }
 main button[aria-label] { min-width: 32px; }
+
+/* Phase 66: vote overlay, ceremony, delta pills, action dots, month flip */
+@keyframes votepulse { 0% { transform: scale(.94); box-shadow: 0 0 0 0 currentColor; } 60% { transform: scale(1.03); } 100% { transform: none; box-shadow: 0 0 22px 0 transparent; } }
+.vote-pulse { animation: votepulse .7s ease-out; }
+.vote-pass { box-shadow: 0 0 18px rgba(16,185,129,.35); } .vote-fail { box-shadow: 0 0 18px rgba(239,68,68,.3); }
+@keyframes floatpill { 0% { transform: translateY(8px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.delta-pill { animation: floatpill 1.9s ease-out forwards; }
+@keyframes dotpop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+.act-dot { transition: background-color .25s, transform .25s; } .act-dot.used { transform: scale(.8); } .act-dot.just { animation: dotpop .35s ease-out; }
+@keyframes monthflip { 0% { transform: rotateX(90deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.month-flip { display: inline-block; animation: monthflip .45s ease-out; transform-origin: top; }
+@keyframes confetti { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 100% { transform: translateY(360px) rotate(540deg); opacity: 0; } }
+.confetti { position: absolute; top: 0; width: 7px; height: 11px; animation: confetti 2.8s ease-in forwards; }
+@keyframes stagger { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.stagger { opacity: 0; animation: stagger .4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .vote-pulse, .delta-pill, .act-dot, .act-dot.just, .month-flip, .confetti, .stagger { animation: none !important; transition: none !important; } .stagger { opacity: 1; } .confetti { display: none; } }

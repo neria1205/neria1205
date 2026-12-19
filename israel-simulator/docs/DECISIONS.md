@@ -149,3 +149,6 @@ Method, stars and mergers are leader powers, gated by `leaderParty` (and `partyA
 
 ## D32 — Social networks as structured actions
 Four networks, each with its own config-driven mechanism (variance, viral chance, group bonuses, formats). Posts are format x topic, never free text, so real-person rules hold and the engine stays deterministic. Site visits to defence and port bodies use generic names and no factual claims.
+
+## Phase 66
+The drafter is evaluated by keywords only (deterministic, offline); an LLM may never decide the result. Filibuster reuses the bill `mode:'player'` freeze and restores it at month end (no schema bump).

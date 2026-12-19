@@ -356,5 +356,6 @@ export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה
 export const TEMPLATE_ALIAS: Record<string, string> = {
   'bond-downgrade': 'credit-warning', 'startup-exodus': 'tech-exodus', 'oil-price-shock': 'fuel-prices', 'state-comptroller': 'comptroller-report',
   'kashrut-reform': 'rabbinate-reform', 'school-core': 'core-curriculum', 'northern-evacuees': 'northern-rehab', 'media-regulation': 'media-law', 'public-transport': 'rail-collapse',
+  'university-funding': 'higher-ed-budget', 'hospital-crisis': 'health-crisis', 'labor-union-strike': 'labor-strike', 'military-procurement': 'defense-procurement', 'coalition-agreement-breach': 'agreement-dispute',
 }
 export const templateOf = (id: string): EventTemplate | undefined => TEMPLATE_BY_ID[id] ?? TEMPLATE_BY_ID[TEMPLATE_ALIAS[id]]

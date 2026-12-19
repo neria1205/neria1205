@@ -165,7 +165,7 @@ export const MORE_TEMPLATES: EventTemplate[] = [
       opt('alternative', 'תוכנית ארוכת טווח לחוסן אנרגיה', 'השקעה בהתפלה ובאגירה.', { economy: -10 }, [fx('infrastructure', 3, 'השקעה ארוכת טווח'), fx('deficit', 0.4, 'עלות')], { resolve: 0.6 }),
     ] },
   { id: 'rail-collapse', category: 'society', title: 'תקלות רחבות ברכבת ובתחבורה הציבורית', severity: 'moderate', persistent: false,
-    background: 'תקלות חוזרות ברכבת מושבתות מאות אלפי נוסעים; עובדים מאיימים בשביתה.', development: 'שר התחבורה מתחייב לתוכנית חירום.',
+    background: 'תקלות חוזרות ברכבת משביתות מאות אלפי נוסעים; עובדים מאיימים בשביתה.', development: 'שר התחבורה מתחייב לתוכנית חירום.',
     actors: ['democrats', 'beyachad', 'shas'], interests: 'ניהול ובעלות על המערכת.', publicImplications: 'פגיעה בפריון ובאיכות החיים.', outcomes: ['שיפור', 'השבתה'],
     weight: s => 0.5 + low(s, 'infrastructure') * 0.5,
     options: [

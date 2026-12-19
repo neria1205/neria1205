@@ -266,3 +266,6 @@ slotsByTier 1/3/7 (public figure / MK / leader), slotsMinister 5, fields: politi
 
 ## Polish 1 — media
 `media.platformAgendaWeight` 0.04: monthly pull of each platform toward the news agenda ((security+economy)/2 − 50) × weight, on top of drift to 50. verified:false.
+
+## Phase 66 (config/draftbill.json)
+`positionPerHit` 18 / `positionMax` 70 (stance per keyword hit), `costPerHit` 0.12 / `costMax` 0.9 (% of GDP), `voteOverlay` dotMs 14 / maxMs 2600 / resultHoldMs 900 (animation only). Filibuster costs 1 action and freezes one bill for the current month.

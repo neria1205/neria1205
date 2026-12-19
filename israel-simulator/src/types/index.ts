@@ -439,6 +439,8 @@ export interface Career61State {
   lastMeeting?: MeetingResult
   /** Phase 61-C: the player's declared plenum votes and the log of how he/she actually voted */
   votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
+  /** Phase 66: bills the player filibustered this month (billId → previous mode), restored at month end */
+  stalled?: Record<string, string>
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
   election?: DirElection; lastElection?: ElectionSummary; tracks?: Record<string, number>; founded?: boolean; wasMk?: boolean; outStreak?: number; ending?: Ending61
