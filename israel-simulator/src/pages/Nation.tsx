@@ -52,9 +52,27 @@ function Voters() {
     <div className="space-y-3">
       <Card title="סדר היום התקשורתי"><div className="grid sm:grid-cols-2 gap-x-6">{AXES.map(a => <LBar key={a} label={AXIS_LABEL[a]} value={n.media.agenda[a] ?? 0} color="#f59e0b" />)}</div>
         <p className="text-xs text-tx2 mt-1">נושאים חמים מחזקים מפלגות שעמדותיהן קרובות לקהל. אחוז הצבעה צפוי: {m.turnout}%.</p></Card>
-      <Card title="פלחי בוחרים (נתוני תכנון, לא סקר אמיתי)"><Scroll><table className="tbl"><thead><tr><th>פלח</th><th>גודל</th><th>הצבעה</th>{parties.map(p => <th key={p.id}>{p.shortName}</th>)}</tr></thead><tbody>
-        {SEGMENTS.map(sg => <tr key={sg.id}><td>{sg.name}</td><td className="num">{sg.size}%</td><td className="num">{Math.round(sg.turnout * 100)}%</td>{parties.map(p => <td key={p.id} className="num">{m.bySegment[sg.id]?.[p.id] ?? 0}</td>)}</tr>)}
-      </tbody></table></Scroll><p className="text-xs text-tx2 mt-1">הנתונים בקובץ data/voter_segments.json הם פרשנות משחקית (verified: false).</p></Card>
+      <Card title="פלחי בוחרים (נתוני תכנון, לא סקר אמיתי)"><div data-testid="segments" className="grid gap-2.5">
+        {SEGMENTS.map(sg => {
+          const row = parties.map(p => ({ p, v: m.bySegment[sg.id]?.[p.id] ?? 0 })).sort((x, y) => y.v - x.v)
+          const rest = Math.max(0, 100 - row.reduce((a, r) => a + r.v, 0)); const top = row.filter(r => r.v > 0)
+          return (
+            <details key={sg.id} className="rounded-xl border border-line bg-white/[0.03] px-3 py-2.5" data-testid="segment">
+              <summary className="list-none cursor-pointer min-h-[44px] flex flex-col justify-center gap-1.5">
+                <div className="flex items-baseline justify-between gap-2"><b className="text-sm">{sg.name}</b><span className="text-[11px] text-tx2 shrink-0">{sg.size}% מהבוחרים · הצבעה {Math.round(sg.turnout * 100)}%</span></div>
+                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/10" role="img" aria-label={`התפלגות הצבעה: ${top.slice(0, 3).map(r => `${r.p.shortName} ${Math.round(r.v)}%`).join(', ')}`}>
+                  {top.map(r => <span key={r.p.id} style={{ width: `${r.v}%`, background: r.p.color }} />)}
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">{top.slice(0, 3).map(r => <span key={r.p.id} className="inline-flex items-center gap-1"><i className="inline-block w-2 h-2 rounded-full" style={{ background: r.p.color }} />{r.p.shortName} <b className="tabular-nums">{Math.round(r.v)}%</b></span>)}</div>
+              </summary>
+              <ul className="mt-2 pt-2 border-t border-line grid gap-1.5">
+                {top.map(r => <li key={r.p.id} className="flex items-center gap-2 text-xs"><span className="w-20 shrink-0 truncate">{r.p.shortName}</span><span className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, r.v)}%`, background: r.p.color }} /></span><b className="w-9 text-end tabular-nums">{Math.round(r.v)}%</b></li>)}
+                {rest > 0.5 && <li className="flex items-center gap-2 text-xs text-tx2"><span className="w-20 shrink-0">אחרים / לא הצביעו למובילות</span><span className="flex-1" /><b className="w-9 text-end tabular-nums">{Math.round(rest)}%</b></li>}
+              </ul>
+            </details>)
+        })}
+        <p className="text-xs text-tx2">לחצו על פלח לפירוט מלא. הנתונים בקובץ data/voter_segments.json הם פרשנות משחקית (verified: false).</p>
+      </div></Card>
     </div>
   )
 }
