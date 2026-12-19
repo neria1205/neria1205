@@ -47,7 +47,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
   const seenKey = `role:${g.id}`
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
-  const apptOpen = exec && seenRole !== role.key
+  const apptOpen = exec && (seenRole ?? k.lastCabinetKey ?? null) !== role.key
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)

@@ -425,7 +425,7 @@ export interface CareerState {
   history: { date: string; text: string }[]
   legacy?: { date: string; text: string }
 }
-export type Opening61 = 'backbench' | 'founder' | 'activist'
+export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk'
 export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
 export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats'; title: string; lines: string[] }
@@ -446,6 +446,8 @@ export interface Pledge {
   delegated?: string
 }
 export interface Career61State {
+  /** cabinet role key at career start (realMk): suppresses a false first-turn appointment popup */
+  lastCabinetKey?: string
   /** month index of the last free monthly social post */
   socialFree?: number
   opening: Opening61; background: Background61; difficulty: Difficulty61

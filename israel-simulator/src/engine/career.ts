@@ -199,6 +199,8 @@ export function refresh(s: GameState) {
     else if (gov.ministries.some(m => m.active && m.deputyIds.includes(c.personId!))) st = '2.3'
     else st = c.committeeMember ? '2.2' : '2.1'
     setStage(s, st, st.startsWith('3') ? (leader ? `יו"ר ${party.hebrewName}` : '') : 'לפי התפקידים בפועל')
+  } else if (c.tier >= 2 && s.career61?.opening === 'realMk' && s.government.ministries.some(m => m.active && m.ministerId === c.personId)) {
+    setStage(s, '2.4', 'שר/ה ללא מושב בכנסת')
   } else if (c.tier >= 2) {
     c.committeeMember = false; c.listOffer = false; c.fails++
     setStage(s, '1.4', 'לא נבחרת מחדש / איבדת את המושב. ההיסטוריה והקשרים נשמרים.')

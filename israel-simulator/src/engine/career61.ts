@@ -9,6 +9,8 @@ import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
 import { OUTLETS } from '../data/world'
 import { seedWorld1219Career } from './world1219'
+import { realMkStart, realMkHistory } from './realmk'
+import { getPlayerCabinetRole } from './cabinet24'
 import { TEMPLATES, proposeBill } from './parliament'
 import type { Background61, Difficulty61, Ending61, BillTopic, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
 import { GameError } from '../types'
@@ -41,12 +43,13 @@ export const PICKER_BACKGROUNDS = (cfgRaw as unknown as { pickerBackgrounds: Bac
 export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
   { id: 'backbench', label: 'ח"כ בתחתית הרשימה', blurb: 'מתחילים כחבר/ת כנסת חדש/ה בסוף הרשימה של מפלגה קיימת. ברירת מחדל.' },
   { id: 'founder', label: 'מקימים מפלגה חדשה', blurb: 'מתחילים כיו"ר מפלגה צעירה מחוץ לכנסת, עם הכרות נמוכה.' },
+  { id: 'realMk', label: 'לשחק ח"כ אמיתי', blurb: 'נכנסים לנעליים של חבר/ת כנסת, שר/ה או ראש הממשלה מהכנסת ה-26, עם המפלגה, התפקיד והמעמד האמיתיים.' },
   { id: 'activist', label: 'קריירה ארוכה מפעיל/ה', blurb: 'מתחילים כפעיל/ה אנונימי/ת ומטפסים בכל שלבי הדרך.' },
 ]
 const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f' }
+export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string }
 
 /** Month-1 poll starts at the seats actually won: support = seats/120 with a small deterministic jitter (±~1.5 seats), side rng only. */
 function anchorOpeningPoll(s: GameState) {
@@ -85,8 +88,15 @@ function seedOpening(s: GameState) {
 export function startCareer61(s: GameState, o: Start61) {
   const bg = C61.backgrounds[o.background]; const df = C61.difficulty[o.difficulty]
   if (!bg) throw new GameError('רקע לא מוכר.', 'BAD_BACKGROUND'); if (!df) throw new GameError('רמת קושי לא מוכרת.', 'BAD_DIFFICULTY')
+  let real: ReturnType<typeof realMkStart> | null = null
+  if (o.opening === 'realMk') {
+    const mem = s.members.find(m => m.id === o.personId && m.status === 'active'); const pol0 = s.politicians.find(p => p.id === o.personId)
+    if (!pol0 || !pol0.partyId) throw new GameError('בחרו חבר/ת כנסת מהרשימה.', 'NO_REAL_MK')
+    if (!mem && !s.government.ministries.some(m => m.active && m.ministerId === pol0.id)) throw new GameError('הדמות שנבחרה אינה חברת כנסת מכהנת או שרה.', 'NO_REAL_MK')
+    real = realMkStart(s, pol0.id, mem); o = { ...o, name: mem?.fullName ?? pol0.name }
+  }
   startCareer(s, o.name); const c = s.career!
-  const funds = df.startFunds + bg.funds
+  const funds = df.startFunds + (real ? real.funds : bg.funds)
   if (o.opening === 'backbench') {
     const party = s.parties.find(p => p.id === o.partyId && p.seats > 0 && p.kind !== 'faction')
     if (!party) throw new GameError('בחרו מפלגה פעילה שבה תיכנסו לכנסת.', 'NO_PARTY')
@@ -99,6 +109,12 @@ export function startCareer61(s: GameState, o: Start61) {
     syncSeats(s)
     c.subStage = '2.1'; c.tier = 2; c.peak = '2.1'; c.committeeMember = false; c.integrity = 80
     c.history.unshift({ date: s.currentDate, text: `${c.name} נכנס/ת לכנסת בתחתית רשימת ${party.hebrewName}.` })
+  } else if (o.opening === 'realMk' && real) {
+    // bind the existing politician/member: no duplicate person, the 120 seats are untouched
+    const pol = s.politicians.find(p => p.id === o.personId)!
+    pol.autonomy = 'player'; c.personId = pol.id; c.partyId = pol.partyId
+    c.subStage = '2.1'; c.tier = 2; c.peak = '2.1'; c.committeeMember = real.role === 'chair'; c.integrity = 80
+    Object.assign(c, real.stats)
   } else if (o.opening === 'founder') {
     const pol = createPolitician(s, { name: c.name, partyId: null, position: 'יו"ר מפלגה חדשה' })
     pol.autonomy = 'player'
@@ -108,17 +124,23 @@ export function startCareer61(s: GameState, o: Start61) {
     c.personId = pol.id; c.partyId = np.id; c.subStage = '1.4'; c.tier = 1; c.peak = '1.4'
     c.history.unshift({ date: s.currentDate, text: `${c.name} הקים/ה את ${np.hebrewName}.` })
   }
-  for (const [k, v] of Object.entries(bg.start)) { const key = k as typeof STATS[number]; c[key] = round1(clamp(c[key] + (key === 'integrity' ? v - c.integrity : v))) }
-  refresh(s)
+  if (!real) for (const [k, v] of Object.entries(bg.start)) { const key = k as typeof STATS[number]; c[key] = round1(clamp(c[key] + (key === 'integrity' ? v - c.integrity : v))) }
+  if (!real) refresh(s)
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
     funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
     ...(o.gender ? { gender: o.gender } : {}),
-    camp: { power: 20, rallies: 0, ultimatums: 0, listProgress: 0 }, crm: { rel: {}, callsMonth: 0, callsUsed: 0, lastMeet: {} }, brewing: [],
+    camp: { power: real ? real.camp : 20, rallies: 0, ultimatums: 0, listProgress: 0 }, crm: { rel: {}, callsMonth: 0, callsUsed: 0, lastMeet: {} }, brewing: [],
     ...(o.weekly ? { weekly: { week: o.weekly, months: C61.weekly.months } } : {}),
   }
   if (bg.perk?.groups) s.career61.groupBonus = { ...bg.perk.groups }
   if (bg.perk?.followers) s.career61.social = { gained: { x: Math.round(bg.perk.followers * 0.4), instagram: Math.round(bg.perk.followers * 0.3), tiktok: Math.round(bg.perk.followers * 0.2), youtube: Math.round(bg.perk.followers * 0.1) }, last: {}, visits: {} }
+  if (real) refresh(s) // after career61 exists: derives the stage (PM / minister / leader…) from the real offices
+  if (real) { // followers scale with the real standing; the cabinet key is recorded so a role you START with raises no "appointed!" popup
+    const f = real.followers; s.career61.social = { gained: { x: Math.round(f * 0.4), instagram: Math.round(f * 0.3), tiktok: Math.round(f * 0.2), youtube: Math.round(f * 0.1) }, last: {}, visits: {} }
+    s.career61.lastCabinetKey = getPlayerCabinetRole(s).key
+    c.history.unshift({ date: s.currentDate, text: realMkHistory(s, real.role, c.name, s.parties.find(p => p.id === c.partyId)?.hebrewName ?? '') })
+  }
   brewMonth(s); seedOpening(s)
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }

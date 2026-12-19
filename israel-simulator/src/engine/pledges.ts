@@ -66,8 +66,17 @@ export function expirePledges(s: GameState) {
 /** The player's own plenum vote (free, declared in the UI): overrides the party line for the player's seat. */
 export function applyPlayerVote(s: GameState, billId: string, members: { memberId: string; vote: 'for' | 'against' | 'abstain'; breaksLine: boolean; reason: string }[], byParty: { partyId: string; for: number; against: number; abstain: number }[]) {
   const k = s.career61; const c = s.career; if (!k || !c?.personId) return
-  const declared = k.votes[billId]; const mv = members.find(x => x.memberId === c.personId); if (!declared || !mv || mv.vote === declared) return
+  const declared = k.votes[billId]; const mv = members.find(x => x.memberId === c.personId); if (!declared || !mv) return
   const party = s.members.find(m => m.id === c.personId)?.currentPartyId; const bp = byParty.find(b => b.partyId === party); if (!bp) return
+  if (s.parties.find(p => p.id === party)?.leaderId === c.personId) { // party leader: the faction follows the declared line (rebels and the disloyal still break it)
+    for (const x of members) {
+      const m = s.members.find(y => y.id === x.memberId); if (!m || m.currentPartyId !== party || x.vote === declared) continue
+      if (x.memberId !== c.personId && (m.rebel || m.loyaltyToLeader < 40)) continue
+      bp[x.vote] -= 1; bp[declared] += 1; x.vote = declared; x.breaksLine = false; x.reason = x.memberId === c.personId ? 'הצבעת יו"ר הסיעה' : 'קו הסיעה לפי היו"ר'
+    }
+    return
+  }
+  if (mv.vote === declared) return
   bp[mv.vote] -= 1; bp[declared] += 1; mv.vote = declared; mv.breaksLine = true; mv.reason = 'הצבעה עצמאית של השחקן'
 }
 /** After a real vote: log how the player voted (declared or by the party line); breaking the line costs closeness to the leader. */
@@ -76,6 +85,6 @@ export function recordPlayerVote(s: GameState, bill: { id: string; title: string
   const mv = members.find(x => x.memberId === c.personId); if (!mv) return
   const declared = k.votes[bill.id] !== undefined
   k.voteLog.unshift({ date: s.currentDate, billId: bill.id, title: bill.title, vote: mv.vote, declared }); if (k.voteLog.length > 30) k.voteLog.length = 30
-  if (declared && mv.breaksLine) { c.closeness = Math.max(0, c.closeness - 2); logEvent(s, 'player', 'vote', `הצבעת בניגוד לקו הסיעה על "${bill.title}"`) }
+  if (declared && mv.breaksLine && s.parties.find(p => p.id === s.members.find(m => m.id === c.personId)?.currentPartyId)?.leaderId !== c.personId) { c.closeness = Math.max(0, c.closeness - 2); logEvent(s, 'player', 'vote', `הצבעת בניגוד לקו הסיעה על "${bill.title}"`) }
   delete k.votes[bill.id]
 }
