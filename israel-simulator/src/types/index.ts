@@ -292,6 +292,7 @@ export interface ScheduledEffect { id: string; dueDate: string; effects: Effect[
 export interface GroupDef { id: string; name: string; positions: Positions; sensitivity: Partial<Record<EffectKey, number>>; coalitionAffinity: number }
 export interface PublicOpinion { groups: Record<string, number> }
 
+export interface Fiscal26 { interestRate: number; defenseBudgetBn: number; ratings: { fitch: string; sp: string; moodys: string }; budgetMode: string; submitBy: string; approveBy: string; dissolveOn: string }
 export interface NewsItem {
   id: string; date: string; headline: string; summary: string
   category: 'politics' | 'security' | 'economy' | 'society' | 'foreign'
@@ -365,6 +366,8 @@ export interface GameState {
   publicOpinion: PublicOpinion
   scheduled: ScheduledEffect[]
   news: NewsItem[]
+  /** opening fiscal context (scenario 19.12.2026); additive, optional */
+  fiscal?: Fiscal26
   polls: PollPoint[]
   indicatorHistory: IndicatorPoint[]
   historicalDecisions: Decision[]
@@ -465,7 +468,7 @@ export interface Career61State {
   /** Phase 67: intra-party camp, contacts CRM, simmering storylines */
   camp?: { power: number; rallies: number; ultimatums: number; listProgress?: number; listMethod?: 'primaries' | 'committee'; listTarget?: 'primaries' | 'committee' }
   crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number> }
-  brewing?: { id: string; tplId: string; title: string; blurb: string; kind: 'crisis' | 'chance'; startMonth: number; eruptMonth: number; intervened: boolean; done?: 'erupted' | 'defused' }[]
+  brewing?: { id: string; tplId: string; title: string; blurb: string; kind: 'crisis' | 'chance'; startMonth: number; eruptMonth: number; intervened: boolean; done?: 'erupted' | 'defused'; live?: boolean }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
   election?: DirElection; lastElection?: ElectionSummary; tracks?: Record<string, number>; founded?: boolean; wasMk?: boolean; outStreak?: number; ending?: Ending61

@@ -8,6 +8,7 @@ import { socialMonth } from './social'
 import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
 import { OUTLETS } from '../data/world'
+import { seedWorld1219Career } from './world1219'
 import { TEMPLATES, proposeBill } from './parliament'
 import type { Background61, Difficulty61, Ending61, BillTopic, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
 import { GameError } from '../types'
@@ -79,6 +80,7 @@ function seedOpening(s: GameState) {
     [`${s.career?.name ?? 'חבר/ת כנסת חדש/ה'} נכנס/ת לכנסת מתחתית רשימת ${party?.hebrewName ?? 'המפלגה'}`, 'ח"כ חדש/ה, פעולות ראשונות ועוד הרבה להוכיח.'],
   ]
   let ni = items.length; for (const [headline, summary] of items.reverse()) s.news.unshift({ id: `news-open-${ni--}`, date: s.currentDate, headline, summary, category: 'politics', severity: 'low', partyIds: [], outlet })
+  seedWorld1219Career(s, outlet) // real-world opening headlines + live storylines (only when the 19.12.2026 scenario is loaded)
 }
 export function startCareer61(s: GameState, o: Start61) {
   const bg = C61.backgrounds[o.background]; const df = C61.difficulty[o.difficulty]

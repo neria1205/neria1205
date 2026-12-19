@@ -37,7 +37,7 @@ describe('phase 67', () => {
   })
   it('brewing: a storyline appears at month end, can be intervened on, and erupts/defuses on schedule', () => {
     let w = begin(); w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world
-    const b = w.career61!.brewing!.find(x => !x.done)!; expect(b).toBeTruthy(); expect(b.eruptMonth - b.startMonth).toBeGreaterThanOrEqual(P67.brewing.durMin)
+    const b = w.career61!.brewing!.find(x => !x.done && !x.live)!; expect(b).toBeTruthy(); expect(b.eruptMonth - b.startMonth).toBeGreaterThanOrEqual(P67.brewing.durMin)
     w = applyAction(w, { type: 'CAREER61_BREW', id: b.id }).world; expect(w.career61!.brewing!.find(x => x.id === b.id)!.intervened).toBe(true)
     for (let i = 0; i < 5; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world
     expect(w.career61!.brewing!.find(x => x.id === b.id)!.done).toBe('defused')

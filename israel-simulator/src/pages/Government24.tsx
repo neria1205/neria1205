@@ -6,6 +6,7 @@ import { FOREIGN_ACTORS } from '../engine/nation'
 import { eligibleForPost } from '../components/ministers'
 import { go } from '../utils/useRoute'
 import { BrewCard } from '../components/Phase67'
+import { ForeignPosture, InstitutionsCard } from '../components/Phase71'
 import { Building2, CalendarClock, FolderOpen, Globe2, Handshake, Landmark, Mic, PenLine } from 'lucide-react'
 
 const OldGovernment = lazy(() => import('./GovernmentPage'))
@@ -147,6 +148,7 @@ export default function Government24() {
       {view === 'actions' && <><PageTitle title="פעולות המשרד" />{mine.length ? mine.map(id => deskFor(id, 'act')) : <Empty>דורש תיק בממשלה.</Empty>}</>}
       {view === 'partners' && <><PageTitle title="השותפות בקואליציה" />{pmTab.partners}</>}
       {view === 'foreign' && <><PageTitle title="יחסי חוץ" /><Card><ForeignDesk /></Card></>}
+      {view === 'cabinet' && <InstitutionsCard />}
       {view === 'brew' && <><PageTitle title="מה מתבשל" /><BrewCard /></>}
       {view === 'cabinet' && <>
         <PageTitle title="הקבינט" sub="24 משרדים · ציון ביצועים 0-100" />
@@ -186,7 +188,7 @@ function FinanceDesk() {
 function ForeignDesk() {
   const { game: g, apply } = useGame(); const cab = cabOf(g); const allowed = isPM(g) || playerDomains(g).includes('foreign'); const can = (g.career61?.actionsLeft ?? 0) > 0 && allowed
   return (
-    <div className="grid gap-2" data-testid="foreign-desk"><h4 className="font-bold text-sm">יחסי חוץ</h4>{!allowed && <p className="text-[11px] text-tx2">ביקורים רשמיים: לשר/ת החוץ ולראש הממשלה בלבד.</p>}
+    <div className="grid gap-2" data-testid="foreign-desk"><h4 className="font-bold text-sm">יחסי חוץ</h4><ForeignPosture />{!allowed && <p className="text-[11px] text-tx2">ביקורים רשמיים: לשר/ת החוץ ולראש הממשלה בלבד.</p>}
       {FOREIGN_ACTORS.map(a => { const r = g.nation?.foreign[a.id]; const last = cab.visits[a.id]; const wait = last !== undefined && cab.month - last < T24.visit.cooldownMonths; return (
         <div key={a.id} className="flex items-center gap-2 border-b border-line/60 pb-1.5"><span className="flex-1 min-w-0 text-sm truncate">{a.name}</span><b dir="ltr" className="text-sm">{Math.round(r?.relation ?? 0)}</b>
           <Btn size="sm" className="min-h-[44px] min-w-[44px]" aria-label={`ביקור רשמי: ${a.name}`} disabled={!can || wait} onClick={() => apply({ type: 'CAB_VISIT', actorId: a.id })} data-testid="visit">✈</Btn></div>) })}

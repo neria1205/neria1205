@@ -36,13 +36,14 @@ import { talk } from '../ai/talk'
 import { MeetChat } from '../components/MeetChat'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
+import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false); const [tourTab, setTourTab] = useState<'region' | 'segment' | 'site'>('region'); const [socOpen, setSocOpen] = useState(false); const [socNet, setSocNet] = useState('x'); const [socFmt, setSocFmt] = useState(''); const [socTopic, setSocTopic] = useState('economy'); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [ivTone, setIvTone] = useState('calm'); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media'>('news')
+  const [tourOpen, setTourOpen] = useState(false); const [tourTab, setTourTab] = useState<'region' | 'segment' | 'site'>('region'); const [socOpen, setSocOpen] = useState(false); const [socNet, setSocNet] = useState('x'); const [socFmt, setSocFmt] = useState(''); const [socTopic, setSocTopic] = useState('economy'); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [ivTone, setIvTone] = useState('calm'); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
   const seenKey = `role:${g.id}`
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
@@ -167,7 +168,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
 
   if (tab === 'news') return (
     <div className="grid gap-3"><PageTitle title="חדשות" sub="כותרות העולם הפוליטי" />
-      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד'], ['media', 'סקרים ותקשורת']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
+      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד'], ['media', 'סקרים ותקשורת'], ['chron', 'כרוניקה']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
       {newsTab === 'feed' && (<div className="grid gap-2" data-testid="feed">
         <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
         <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
@@ -175,6 +176,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span>♡ {p.likes}</span><span>🔁 {p.reposts}</span><span>💬 {p.replies}</span></div></article>))}
         {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
       </div>)}
+      {newsTab === 'chron' && <><FiscalCard /><ChronicleCard /></>}
       {newsTab === 'media' && <Suspense fallback={<div className="py-10 text-center text-tx2">טוען…</div>}><MediaPage /></Suspense>}
       {newsTab === 'news' && <Newspaper g={g} />}
       {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
@@ -330,6 +332,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     <h3 className="text-xs font-bold text-tx2 mt-2">מערכת הכנסת</h3>
     <Row icon="🟦" title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
     <Row icon="🟥" title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
+    <InstitutionsCard />
     <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)

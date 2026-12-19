@@ -27,3 +27,27 @@ describe('phase 70: playtest fixes', () => {
     expect(r.ruleChange).toContain('הגבלת כהונה')
   })
 })
+
+import { W1219 } from '../src/data/world1219'
+describe('phase 71: world as of 19.12.2026', () => {
+  it('opens on 19.12.2026 with the briefing macro baseline', () => {
+    const w = begin()
+    expect(w.currentDate).toBe('2026-12-19')
+    expect(w.economy.inflation).toBe(1.1); expect(w.economy.unemployment).toBe(3.3); expect(w.economy.deficit).toBe(3.3)
+    expect(w.fiscal!.interestRate).toBe(3.25); expect(w.fiscal!.defenseBudgetBn).toBe(185); expect(w.fiscal!.dissolveOn).toBe('2027-05-10')
+  })
+  it('month 1 has the five real headlines on top and six live storylines that tick with the months', () => {
+    const w = begin()
+    expect(w.news.slice(0, 5).map(n => n.headline)).toEqual(W1219.openingNews.map(n => n.headline))
+    const live = w.career61!.brewing!.filter(b => b.live && !b.done)
+    expect(live.length).toBe(6)
+    let x = w; for (let i = 0; i < 6; i++) x = applyAction(x, { type: 'CAREER61_END_MONTH' }).world
+    const left = x.career61!.brewing!.filter(b => b.live && !b.done).map(b => b.tplId)
+    expect(left.length).toBeLessThanOrEqual(3) // budget, appointments, hamas and draft deadlines have passed
+    expect(left).toContain('live-oct7') // the 12-month commission ticker is still running
+  })
+  it('chronicle is dated within 27.10–19.12.2026 and omits criminal-case items about real people', () => {
+    for (const c of W1219.chronicle) { expect(c.date >= '2026-10-27' && c.date <= '2026-12-19').toBe(true); expect(/שוחד|כתב אישום|תיק 4000|פסק דין/.test(c.text)).toBe(false) }
+    expect(W1219.institutions.securityCabinet.length).toBe(8)
+  })
+})

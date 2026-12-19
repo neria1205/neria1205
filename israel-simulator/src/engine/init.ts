@@ -8,7 +8,7 @@ import { initMembers } from './members'
 import { ensureIntl } from './context'
 
 export const SCHEMA_VERSION = 15
-export const START_DATE = '2026-12-15'
+export const START_DATE = '2026-12-19'
 
 export function newGame(name: string, seed: number): GameState {
   const parties = defaultParties()

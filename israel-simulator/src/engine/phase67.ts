@@ -5,6 +5,7 @@ import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1, uid } from '../utils/misc'
 import { trustOf } from './career61'
+import { W1219 } from '../data/world1219'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
 export interface Contact { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string }
@@ -22,7 +23,7 @@ function applyFx(s: GameState, fx: Record<string, number>) {
   const c = s.career!; const k = s.career61!
   for (const [key, v] of Object.entries(fx)) {
     if (key === 'funds') k.funds = Math.max(0, k.funds + Math.round(v))
-    else if (key === 'publicTrust' || key === 'coalitionStability') (s.indicators as unknown as Record<string, number>)[key] = clamp((s.indicators as unknown as Record<string, number>)[key] + v)
+    else if (key in s.indicators) (s.indicators as unknown as Record<string, number>)[key] = clamp((s.indicators as unknown as Record<string, number>)[key] + v)
     else { const kk = key as 'network' | 'recognition' | 'reputation' | 'localStanding' | 'integrity' | 'influence'; c[kk] = round1(clamp(c[kk] + v)) }
   }
 }
@@ -103,7 +104,7 @@ export function delegatePledge(s: GameState, id: string) {
 
 /* ── brewing storylines ── */
 export function brewOf(s: GameState) { const k = s.career61!; return k.brewing ?? (k.brewing = []) }
-export const brewTpl = (id: string) => P67.brewTemplates.find(x => x.id === id)
+export const brewTpl = (id: string): BrewTpl | undefined => P67.brewTemplates.find(x => x.id === id) ?? W1219.liveBrews.find(x => x.id === id)
 export function brewAction(s: GameState, id: string) {
   const { k } = need(s); const b = brewOf(s).find(x => x.id === id); if (!b || b.done) throw new GameError('אין סיפור פתוח כזה.', 'NO_BREW')
   if (b.intervened) throw new GameError('כבר התערבתם.', 'ALREADY')
@@ -118,9 +119,9 @@ export function brewMonth(s: GameState) {
     if (t) { applyFx(s, b.intervened ? t.defuse : t.erupt); s.news.unshift({ id: uid('news'), date: s.currentDate, headline: b.intervened ? `${b.title}: ההתערבות הועילה` : t.kind === 'crisis' ? `${b.title}: פרצה לכותרות` : `${b.title}: ההזדמנות התממשה`, summary: 'סיפור מתבשל (בדיוני).', category: 'politics', severity: 'moderate', partyIds: [], outlet: 'המשחק' }) }
     logEvent(s, 'ai', 'brewing', `${b.title}: ${b.done === 'defused' ? 'נוטרל/ה' : 'התפרצה'}`)
   }
-  const active = list.filter(b => !b.done)
+  const active = list.filter(b => !b.done && !b.live) // the scripted "live" storylines never block random ones
   if (active.length < P67.brewing.max && (active.length === 0 || rng.chance(P67.brewing.spawnChance))) {
-    const free = P67.brewTemplates.filter(t => !active.some(b => b.tplId === t.id)); const t = rng.pick(free)
+    const free = P67.brewTemplates.filter(t => !list.some(b => !b.done && b.tplId === t.id)); const t = rng.pick(free)
     list.push({ id: `brew-${k.month}-${t.id}`, tplId: t.id, title: t.title, blurb: t.blurb, kind: t.kind, startMonth: k.month, eruptMonth: k.month + rng.int(P67.brewing.durMin, P67.brewing.durMax), intervened: false })
   }
   while (list.length > P67.brewing.keep + P67.brewing.max) { const i = list.findIndex(b => b.done); if (i < 0) break; list.splice(i, 1) }

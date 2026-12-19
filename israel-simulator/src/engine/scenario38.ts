@@ -7,6 +7,7 @@ import { uid } from '../utils/misc'
 import { ensureIntl, refreshProfile } from './context'
 import { confirmGovernment } from './formation'
 import { newGame } from './init'
+import { applyWorld1219 } from './world1219'
 
 /**
  * Reference scenario: Israel's 38th government (PM Gadi Eisenkot), sworn in 10 Dec 2026.
@@ -130,6 +131,6 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
 /** Default new game: the 38th government is formed and the simulation is running (can be cleared and re-arranged). */
 export function newDefaultGame(name = 'משחק חדש', seed = 2026): GameState {
   const s = newGame(name, seed)
-  applyGovernment38(s); confirmGovernment(s); s.scenario = 'הממשלה ה-38'
+  applyGovernment38(s); confirmGovernment(s); s.scenario = 'הממשלה ה-38'; applyWorld1219(s)
   return s
 }

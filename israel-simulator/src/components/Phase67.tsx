@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty } from './ui'
 import { factionChat } from '../engine/factionchat'
-import { P67, alignedMks, brewOf, callsLeft, campOf, crmRel, delegatablePledge } from '../engine/phase67'
+import { P67, alignedMks, brewOf, brewTpl, callsLeft, campOf, crmRel, delegatablePledge } from '../engine/phase67'
 import { fmtMoney } from '../utils/money'
 import { trustOf } from '../engine/career61'
 
@@ -69,7 +69,7 @@ export function BrewCard() {
     <Card title="מה מתבשל" id="brewing">
       <div className="grid gap-2" data-testid="brewing">
         {active.length === 0 && <Empty>כרגע שקט. סיפורים חדשים מתחילים להתבשל מדי חודש.</Empty>}
-        {active.map(b => { const left = Math.max(0, b.eruptMonth - k.month); const tpl = P67.brewTemplates.find(t => t.id === b.tplId); return (
+        {active.map(b => { const left = Math.max(0, b.eruptMonth - k.month); const tpl = brewTpl(b.tplId); return (
           <div key={b.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="brew-item">
             <div className="flex items-center gap-1.5 flex-wrap"><b className="text-sm">{b.title}</b><Badge tone={b.kind === 'crisis' ? 'bad' : 'ok'}>{b.kind === 'crisis' ? 'משבר' : 'הזדמנות'}</Badge><Badge tone="warn">{left === 0 ? 'מתפרץ החודש' : (left === 1 ? "חודש אחד להתפרצות" : left === 2 ? "חודשיים להתפרצות" : `${left} חודשים להתפרצות`)}</Badge></div>
             <p className="text-xs text-tx2">{b.blurb}</p>
