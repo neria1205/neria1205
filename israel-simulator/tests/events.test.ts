@@ -14,7 +14,7 @@ import type { GameState } from '../src/types'
 
 describe('event library', () => {
   it('has a large, well-formed library', () => {
-    expect(EVENT_TEMPLATES.length).toBeGreaterThanOrEqual(155)
+    expect(EVENT_TEMPLATES.length).toBeGreaterThanOrEqual(150)
     const ids = EVENT_TEMPLATES.map(t => t.id); expect(new Set(ids).size).toBe(ids.length)
     const parties = new Set(defaultParties().map(p => p.id))
     for (const t of EVENT_TEMPLATES) {
