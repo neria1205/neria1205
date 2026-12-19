@@ -18,7 +18,7 @@ import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
 import { Newspaper } from '../components/Newspaper'
-import { BrewCard, CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
+import { CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
 import { MeetPicker } from '../components/MeetPicker'
 import { netFeed } from '../engine/netfeed'
@@ -376,7 +376,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
         return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="text-2xl" aria-hidden>🤝</span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
-      {!k.ending && <BrewCard />}
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
