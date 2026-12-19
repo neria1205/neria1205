@@ -10,3 +10,10 @@ export function gnd(text: string, g?: Gender): string {
 }
 export const RANDOM_FIRST: Record<Gender, string[]> = { m: ['איתן', 'יובל', 'נדב', 'עומר', 'אורי', 'דוד', 'אסף', 'רועי', 'גיל', 'עידו'], f: ['נועה', 'מיכל', 'תמר', 'שירה', 'הילה', 'ענבר', 'רונית', 'דנה', 'יעל', 'ליאור'] }
 export const RANDOM_LAST = ['אלון', 'שרון', 'ברק', 'גולן', 'כרמל', 'מזרחי', 'לביא', 'סער', 'רגב', 'נחום']
+
+/** Gender only the words that follow the player's own name ("דנה כהן עמד/ה בהבטחה"), never other people's. */
+export function selfGnd(text: string, name: string | undefined, g?: Gender): string {
+  if (!g || !name || !text.includes(name)) return text
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.replace(new RegExp(`(${esc}\\s+)([֐-׿"']+/[֐-׿]+(?:\\s+[֐-׿"']+/[֐-׿]+)?)`, 'g'), (_m, pre: string, w: string) => pre + gnd(w, g))
+}

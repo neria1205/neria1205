@@ -43,3 +43,23 @@ describe('phase 67', () => {
     expect(w.career61!.brewing!.find(x => x.id === b.id)!.done).toBe('defused')
   })
 })
+
+import { careerAfterGovernment } from '../src/engine/career61'
+describe('phase 67 follow-up: camp guarantees a ministerial demand', () => {
+  it('power >= 55 gets the offer even below the usual gates; weak camp does not', () => {
+    const mk = () => { const w = begin(); w.career!.reputation = 0; w.career!.closeness = 0; const c = w.career!; if (!w.government.coalitionPartyIds.includes(c.partyId!)) w.government.coalitionPartyIds.push(c.partyId!); return w }
+    const weak = mk(); weak.career61!.camp!.power = 20; careerAfterGovernment(weak, weak.career!.partyId!)
+    expect(weak.government.ministries.some(m => m.ministerId === weak.career!.personId)).toBe(false)
+    const strong = mk(); strong.career61!.camp!.power = 60; const lines = careerAfterGovernment(strong, strong.career!.partyId!)
+    expect(lines.some(l => l.includes('דרישה לתיק'))).toBe(true); expect(strong.government.ministries.some(m => m.ministerId === strong.career!.personId)).toBe(true)
+  })
+})
+
+import { selfGnd } from '../src/utils/gender'
+describe('phase 67 follow-up: gender in log lines', () => {
+  it('genders only the player\'s own verbs', () => {
+    expect(selfGnd('דנה כהן עמד/ה בהבטחה. משה הפר/ה הבטחה', 'דנה כהן', 'f')).toBe('דנה כהן עמדה בהבטחה. משה הפר/ה הבטחה')
+    expect(selfGnd('דנה כהן מתחיל/ה קריירה', 'דנה כהן', 'm')).toBe('דנה כהן מתחיל קריירה')
+    expect(selfGnd('דנה כהן מתחיל/ה', 'דנה כהן', undefined)).toBe('דנה כהן מתחיל/ה')
+  })
+})

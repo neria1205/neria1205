@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DRAFT } from '../engine/draftbill'
 import { Btn } from './ui'
+import { createPortal } from 'react-dom'
 import { Check, Gavel, X } from 'lucide-react'
 
 /** Phase 66: 120-seat hemicycle as a dot grid. Deterministic geometry (rows of an arc). */
@@ -39,7 +40,7 @@ export function VoteOverlay({ title, tally, passed, onDone }: { title: string; t
   }, [done, total])
   const shown = order.slice(0, n); const f = shown.filter(x => x === 'for').length, a = shown.filter(x => x === 'against').length, ab = shown.filter(x => x === 'abstain').length
   const colors = Array.from({ length: 120 }, (_, i) => (i < n ? C[order[i]] : C.off))
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] bg-bg/95 backdrop-blur grid place-items-center p-4 fade-in" role="dialog" aria-modal="true" aria-label="ספירת קולות במליאה" data-testid="vote-overlay">
       <div className="card p-4 w-full max-w-md grid gap-3 border-line">
         <div className="text-center"><div className="text-[11px] text-tx2">הצבעה במליאה</div><h2 className="font-extrabold text-base">{title}</h2></div>
@@ -61,5 +62,5 @@ export function VoteOverlay({ title, tally, passed, onDone }: { title: string; t
           </div>) : null}
         <Btn variant="primary" className="min-h-[48px]" onClick={() => (done ? onDone() : setN(total))} data-testid="vo-skip">{done ? 'המשך' : 'דילוג'}</Btn>
       </div>
-    </div>)
+    </div>, document.body)
 }

@@ -1,5 +1,5 @@
 import { releaseStalled } from './bills61'
-import { brewMonth, phase67Month } from './phase67'
+import { brewMonth, P67, phase67Month } from './phase67'
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -295,8 +295,11 @@ export function careerAfterGovernment(s: GameState, partyId: string): string[] {
   if (c.partyId) lines.push(inCo ? C61.election.texts.coalitionIn : C61.election.texts.coalitionOut)
   const me = mkNow(s); const party = s.parties.find(p => p.id === c.partyId)
   const g = prog.gates.minister
-  if (me && inCo && party && party.leaderId !== c.personId && !gov.ministries.some(m => m.ministerId === c.personId) && c.reputation >= g.reputation && c.closeness >= g.closeness) {
-    const own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && s.politicians.find(p => p.id === m.ministerId)?.partyId === party.id && m.ministerId !== party.leaderId)
+  const camp = (s.career61?.camp?.power ?? 0) >= P67.camp.ministerPower // Phase 67: a strong camp guarantees the demand, regardless of the usual gates
+  if (me && inCo && party && party.leaderId !== c.personId && !gov.ministries.some(m => m.ministerId === c.personId) && (camp || (c.reputation >= g.reputation && c.closeness >= g.closeness))) {
+    let own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && s.politicians.find(p => p.id === m.ministerId)?.partyId === party.id && m.ministerId !== party.leaderId)
+    if (!own.length && camp) own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && m.ministerId !== gov.primeMinisterId)
+    if (camp) lines.push('המחנה שלך הציב דרישה לתיק שרים, וההנהגה נענתה.')
     if (own.length) {
       const m = new Rng(s).pick(own)
       try { dismissMinister(s, m.id); m.deputyIds = m.deputyIds.filter(d => d !== c.personId); appointMinister(s, m.id, c.personId!); lines.push(C61.election.texts.ministryOffer.replace('{ministry}', m.name)); logEvent(s, 'player', 'career', lines.at(-1)!) } catch { /* ineligible: stays a plain MK */ }

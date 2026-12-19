@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase 67 follow-up — closing the gaps (done)
+**Camp → coalition:** `careerAfterGovernment` now treats camp power ≥ 55 as a guaranteed ministerial demand: the usual reputation/closeness gates are bypassed, a ministry of the own party is offered (any non-PM ministry if the party has none) and a line says the camp's demand was met. Weak camp keeps the old rule. Test added.
+**Month-end vote overlay:** plenum votes held by the world during "סיום החודש" replay (up to the 2 closest) with the counting overlay before the monthly report; `VoteOverlay` now renders through a portal (a fixed child inside the blurred end-month bar was clipped).
+**Gender:** `selfGnd` genders only the verbs right after the player's own name in every log line (`logEvent`), never other people's; legacy saves without gender stay unchanged. Test added.
+**Tests:** tsc clean; vitest 362; sim 0 violations; build OK; Playwright phase66/67/67b PASS (phase66 script now dismisses the spotlight).
+**Still open:** gender is applied to log lines, setup and ceremony, not to every static UI string; the camp demand takes effect at government formation only.
+
 ## Phase 67 — character depth, camp & faction chat, contacts CRM, simmering storylines, newspaper, 7-region map (done)
 **Schema 13 → 14** (`MIGRATIONS[13]`): `career61` gains optional `camp`, `crm`, `brewing` (+ `gender`, `Pledge.delegated` added without migration). Test: `tests/phase67.test.ts` (v13 save migrates clean; new careers already carry the fields so migration is idempotent).
 **Character:** gender selector (`זכר`/`נקבה`, `gnd()` applies Hebrew forms in the setup picker and the ceremony), 🎲 random name, six backgrounds (אלוף/ה במילואים, כלכלן/ית [new], עיתונאי/ת [starting followers], פעיל/ה חברתי/ת, עורך/ת דין, יזם/ית הייטק [young + hi-tech voter bonus]); `local`/`academia` stay valid for old saves but are hidden from the picker. 4-step spotlight onboarding on month 1 (meeting, bill/vote, free post, end month) with a cobalt ring.

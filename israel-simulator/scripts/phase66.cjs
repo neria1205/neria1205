@@ -10,6 +10,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(await p.getByTestId('hemicycle').count() >= 1, `${w} ceremony hemicycle`); await p.screenshot({ path: `${OUT}/66-ceremony-${w}.png` })
     await p.getByTestId('ceremony-skip').click(); if (await p.getByTestId('ceremony').count()) await p.getByTestId('ceremony-skip').click()
     ok(await p.getByTestId('ceremony').count() === 0, `${w} ceremony skipped`)
+    await p.waitForSelector('[data-testid=spotlight]'); await p.getByTestId('spot-dismiss').click()
     // legislation
     await p.getByTestId('grp-knesset').click(); await p.getByTestId('task-bills').click(); await p.waitForSelector('[data-testid=legislation-sheet]')
     ok(await p.getByTestId('leg-tab-table').isVisible() && await p.getByTestId('leg-tab-mine').isVisible(), `${w} two tabs`)
