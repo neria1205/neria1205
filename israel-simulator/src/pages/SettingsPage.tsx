@@ -26,7 +26,6 @@ function NarrativeCard() {
         <div className="flex gap-2 flex-wrap"><Btn onClick={() => void test()} disabled={busy || !c.apiKey}>בדיקת חיבור</Btn><Btn onClick={() => { void clearNarrativeKey().then(() => { setC({ ...c, apiKey: '', enabled: false }); toast('success', 'המפתח נמחק מהמכשיר') }) }}>מחק מפתח</Btn></div>
         {out && <p className="text-xs" role="status">{out}</p>}
       </div>
-      <p className="text-xs text-warn border border-warn/40 rounded-lg p-2 mt-2" role="note" data-testid="byok-warning">⚠ אבטחה: המפתח נשמר בדפדפן במכשיר זה בלבד (IndexedDB, לא בשמירות ולא בייצוא) ונשלח ישירות מהדפדפן אל Anthropic, בלי שרת ביניים. כל קוד שרץ בדף הזה, או תוסף דפדפן, יכול לקרוא אותו. השתמשו במפתח ייעודי עם מגבלת הוצאה, לא במכשיר משותף, ומחקו אותו כשסיימתם. בלי מפתח המשחק פועל במלואו עם טקסט מובנה.</p>
       <p className="text-[11px] text-tx2 mt-2">פלט מודל השפה עובר אימות סכמה (פעם שנייה אם נכשל), סינון בטיחות לאנשים אמיתיים, ומטמון מקומי. בכל כשל – חוזרים לתבנית.</p>
     </Card>
   )
@@ -89,7 +88,7 @@ export default function SettingsPage() {
         <li>נתוני הפתיחה (מנדטים, מנהיגים, עמדות, מדדים) הם <b className="text-tx">הנחות משחק</b> הניתנות לעריכה – לא תוצאות בחירות מאומתות. יש לאמת מול מקורות אמינים לפני שימוש כעובדה.</li>
         <li>אירועים, כותרות, כלי תקשורת ודמויות "פיקטיביות" הם בדיוניים ואינם חדשות או עובדות אמיתיות.</li>
         <li>מדדי הסימולציה (0–100) אינם סטטיסטיקה רשמית. הסמלים הם מציינים-מיקום ולא לוגואים רשמיים.</li>
-        <li>מנוע הסימולציה דטרמיניסטי ומקומי (זרע אקראי שמור). שילוב מודל שפה לטקסט ופרשנות פקודות: <Badge tone="mute">אופציונלי – ראו כרטיס "שכבת סיפור"</Badge> – עובד עם מפתח אישי שמוזן בהגדרות (ראו האזהרה בכרטיס).</li></ul></Card>
+        <li>מנוע הסימולציה דטרמיניסטי ומקומי (זרע אקראי שמור). שילוב מודל שפה לטקסט ופרשנות פקודות: <Badge tone="mute">אופציונלי – ראו כרטיס "שכבת סיפור"</Badge> – נדרש שרת-צד עם מפתח API (לא בקוד הלקוח).</li></ul></Card>
     </div>
     <Prompt open={!!ren} title="שינוי שם שמירה" label="שם חדש" initial={ren?.name} onCancel={() => setRen(null)} onSubmit={n => { const id = ren!.id; setRen(null); void renameSave(id, n) }} />
     <Confirm open={!!del} danger yes="מחיקה" text="למחוק את השמירה לצמיתות?" onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
