@@ -12,6 +12,7 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
 import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
@@ -52,6 +53,20 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
   z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_DILEMMA'), domain: z.string().min(1), idx: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(2) }),
+  z.object({ type: z.literal('CAB_ACT'), domain: z.string().min(1), idx: z.number().int().min(0).max(9) }),
+  z.object({ type: z.literal('CAB_CUSTOM'), domain: z.string().min(1), text: z.string().max(200) }),
+  z.object({ type: z.literal('CAB_PROPOSE'), domain: z.string().min(1), title: z.string().max(100) }),
+  z.object({ type: z.literal('CAB_VOTE'), id: z.string().min(1), approve: z.boolean() }),
+  z.object({ type: z.literal('CAB_TAKEOVER'), domain: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_REPLACE'), ministryId: z.string().min(1), politicianId: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_SIZE'), mode: z.enum(['full', 'merged']) }),
+  z.object({ type: z.literal('CAB_RECONCILE') }),
+  z.object({ type: z.literal('CAB_FUNDS'), partyId: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_RESIGN') }),
+  z.object({ type: z.literal('CAB_LEVER'), idx: z.number().int().min(0).max(20) }),
+  z.object({ type: z.literal('CAB_GOVERNOR') }),
+  z.object({ type: z.literal('CAB_VISIT'), actorId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
@@ -114,6 +129,20 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_CRM': crmAction(w, a); break
     case 'CAREER61_BREW': brewAction(w, a.id); break
     case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
+    case 'CAB_DILEMMA': dilemmaChoice(w, a.domain, a.idx, a.choice); break
+    case 'CAB_ACT': domainAction(w, a.domain, a.idx); break
+    case 'CAB_CUSTOM': customDecision(w, a.domain, a.text); break
+    case 'CAB_PROPOSE': submitProposal(w, a.domain, a.title); break
+    case 'CAB_VOTE': cabinetVote(w, a.id, a.approve); break
+    case 'CAB_TAKEOVER': takeOver(w, a.domain); break
+    case 'CAB_REPLACE': replaceMinister(w, a.ministryId, a.politicianId); break
+    case 'CAB_SIZE': setSize(w, a.mode); break
+    case 'CAB_RECONCILE': reconcile(w); break
+    case 'CAB_FUNDS': coalitionFunds(w, a.partyId); break
+    case 'CAB_RESIGN': resignPM(w); break
+    case 'CAB_LEVER': financeLever(w, a.idx); break
+    case 'CAB_GOVERNOR': pressGovernor(w); break
+    case 'CAB_VISIT': officialVisit(w, a.actorId); break
     case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); break

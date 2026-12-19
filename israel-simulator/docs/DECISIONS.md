@@ -155,3 +155,6 @@ The drafter is evaluated by keywords only (deterministic, offline); an LLM may n
 
 ## Phase 67
 Schema 14 holds camp/crm/brewing. Faction chat and the newspaper are derived views (no stored state). Brewing uses a side rng stream. Contacts, channels and storylines are fictional to respect the real-person and no-invented-facts rules.
+
+## Phase 68
+A 24-domain layer maps the dynamic ministry list (aliases) instead of replacing it, so merges/events/saves keep working. Foreign visits use the 7 fictional actors. Cabinet month uses a side rng stream. Desk reads are non-mutating (`deskView`).

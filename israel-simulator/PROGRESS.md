@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase 68 — 24-ministry cabinet & ministers system (done)
+**Schema 14 → 15** (`MIGRATIONS[14]`): `GameState.cabinet24` (scores per domain, monthly usage flags, proposals, size, funds, visits). Test: `tests/phase68.test.ts`.
+**Engine** (`src/engine/cabinet24.ts`, `config/ministries24.json`, `config/cabinet24.json`): 24 canonical domains with exact Hebrew names/roles; existing dynamic ministries map to them via aliases. Per domain: 3 ministry actions, 3 dilemmas (2 per month on the player's desk, 3 trade-off choices), keyword-evaluated custom decision, proposal to the cabinet meeting. PM: portfolio #1, situation room (4 lowest), monthly take-over, replace minister (1 action, party satisfaction effects), cabinet size (full / merged), reconciliation meeting, coalition funds 💰, resign (ends career). Finance: macro panel + 11 levers + pressure on the governor. Foreign: relations panel + ✈ visits. NPC scores drift monthly and feed the national indicators; headlines go to News / ברשת. All through `applyAction` (`CAB_*` actions), side rng.
+**UI** (`src/pages/Government24.tsx`, route `government`): tabs הקבינט (category chips, search, avatar, party pill, colour bars) / השולחן שלך / ממשלה ושותפות (PM only; the old structure page stays under "ניהול מבנה הממשלה"). Without a career the old page is shown.
+**Deviations:** 3 dilemmas per ministry (spec: 3–4); the game has 7 abstract foreign actors, not 11 countries; merged size is a policy flag, not a roster restructure; custom decisions are deterministic only (no LLM); protest level is derived, no new indicator; floating indicator pills not added to DeltaPills.
+**Tests:** tsc clean; vitest +6; sim 30y 0 violations; Playwright `scripts/phase68.cjs` (MK flows, 360/393) PASS. PM/minister UI is covered by engine tests, not browser-driven.
+
 ## Phase 67 follow-up — closing the gaps (done)
 **Camp → coalition:** `careerAfterGovernment` now treats camp power ≥ 55 as a guaranteed ministerial demand: the usual reputation/closeness gates are bypassed, a ministry of the own party is offered (any non-PM ministry if the party has none) and a line says the camp's demand was met. Weak camp keeps the old rule. Test added.
 **Month-end vote overlay:** plenum votes held by the world during "סיום החודש" replay (up to the 2 closest) with the counting overlay before the monthly report; `VoteOverlay` now renders through a portal (a fixed child inside the blurred end-month bar was clipped).

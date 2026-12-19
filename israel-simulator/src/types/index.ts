@@ -130,6 +130,15 @@ export interface Storyline {
   log: { date: string; text: string }[]; interventions: string[]
 }
 
+/** Phase 68: the 24-portfolio cabinet layer (domain scores, desk, proposals, PM tools) */
+export interface CabProposal { id: string; domain: string; title: string; by: string; month: number; status: 'pending' | 'approved' | 'rejected' }
+export interface Cabinet24 {
+  scores: Record<string, number>; month: number
+  desk?: { month: number; items: { domain: string; idx: number; picked?: number }[] }
+  used: Record<string, number>; proposals: CabProposal[]; size: 'full' | 'merged'; sizeMonth?: number
+  take?: { domain: string; month: number }; takeUsed?: number; reconUsed?: number; lever?: number; governorUsed?: number
+  funds: Record<string, number>; fundsMonth: number; visits: Record<string, number>
+}
 export interface Ministry { id: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
 export type PositionKind = 'withoutPortfolio' | 'committeeChair' | 'whip' | 'coalitionChair' | 'govCommittee'
 export interface ExtraPosition { id: string; kind: PositionKind; title: string; holderId: string | null }
@@ -379,6 +388,8 @@ export interface GameState {
   career?: CareerState
   /** Phase 61-A: monthly career loop wrapped around `career` (absent in Architect / free play) */
   career61?: Career61State
+  /** Phase 68: 24-portfolio cabinet layer */
+  cabinet24?: Cabinet24
   /** AI conversations + character memory (AI-A/B). Optional: old saves have none. Never changes game mechanics. */
   ai?: AiData
   /** Phase D-A: the monthly director loop (opt-in; absent in old saves and in careers) */

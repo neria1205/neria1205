@@ -7,7 +7,7 @@ import { uid } from '../utils/misc'
 import { initMembers } from './members'
 import { ensureIntl } from './context'
 
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 export const START_DATE = '2026-12-15'
 
 export function newGame(name: string, seed: number): GameState {

@@ -9,7 +9,14 @@ export class SaveError extends Error {}
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
+import ministries24 from '../../config/ministries24.json'
+const DOMAIN_IDS = (ministries24 as { domains: { id: string }[] }).domains.map(d => d.id)
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  14: s => {
+    // v14 → v15 (phase 68): the 24-portfolio cabinet layer. Every domain starts at the neutral score; nothing else changes.
+    if (!isObj(s.cabinet24)) s.cabinet24 = { scores: Object.fromEntries(DOMAIN_IDS.map(id => [id, 55])), month: 0, used: {}, proposals: [], size: 'full', funds: {}, fundsMonth: 0, visits: {} }
+    return s
+  },
   13: s => {
     // v13 → v14 (phase 67): career61 gains the intra-party camp, the contacts CRM and simmering storylines (all optional; existing fields untouched)
     const k = s.career61 as Record<string, unknown> | undefined
