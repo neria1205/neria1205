@@ -39,6 +39,19 @@ export const holdersOf = (s: GameState, d: Domain): Ministry[] => s.government.m
 export function ministerOf(s: GameState, d: Domain): Politician | null { for (const m of holdersOf(s, d)) { const p = pol(s, m.ministerId); if (p) return p } return null }
 export const isPM = (s: GameState) => !!s.career?.personId && s.government.primeMinisterId === s.career.personId
 /** domains the player may act in: the ones he/she holds a portfolio of, the PM's own office, and the one taken over this month */
+/** Single source of truth for the player's executive role (derived, so dismissal/resignation revert automatically). */
+export function getPlayerCabinetRole(s: GameState): { isPM: boolean; ministries: Ministry[]; roleTitle: string; key: string } {
+  const id = s.career?.personId; const f = s.career61?.gender === 'f'
+  if (!id || !s.career61) return { isPM: false, ministries: [], roleTitle: 'ח"כ מן השורה', key: '' }
+  const pm = s.government.primeMinisterId === id
+  const ministries = s.government.ministries.filter(m => m.active && m.ministerId === id)
+  const nm = (m: Ministry) => { const n = m.name; if (n.startsWith('המשרד ')) return (f ? 'השרה ' : 'השר ') + n.slice(6); if (n.startsWith('משרד ')) return (f ? 'שרת ' : 'שר ') + n.slice(5); return (f ? 'שרת ' : 'שר ') + n }
+  const roleTitle = pm ? (f ? 'ראשת הממשלה' : 'ראש הממשלה') : ministries.length ? ministries.map((m, i) => (i ? nm(m).replace(/^(השרה|השר|שרת|שר) /, 'ו') : nm(m))).join('') : s.career?.subStage === '2.3' ? 'סגן/ית שר' : 'ח"כ מן השורה'
+  return { isPM: pm, ministries, roleTitle, key: `${pm ? 'pm' : ''}|${ministries.map(m => m.id).join(',')}` }
+}
+/** Open dilemmas on the player's desk this month. */
+export const pendingDesk = (s: GameState) => playerDomains(s).length ? deskView(s).items.filter(i => i.picked === undefined).length : 0
+
 export function playerDomains(s: GameState): string[] {
   const id = s.career?.personId; if (!id || !s.career61) return []
   const out = C24.domains.filter(d => holdersOf(s, d).some(m => m.ministerId === id) || (d.id === 'pm' && isPM(s))).map(d => d.id)
@@ -73,7 +86,7 @@ export function deskOf(s: GameState) {
 }
 function buildDesk(s: GameState, c: Cabinet24) {
   const items: { domain: string; idx: number; picked?: number }[] = []
-  for (const id of playerDomains(s)) { const d = domainById(id)!; const base = hash(`${s.id}|${id}|${c.month}`) % d.dilemmas.length; items.push({ domain: id, idx: base }, { domain: id, idx: (base + 1) % d.dilemmas.length }) }
+  for (const id of playerDomains(s)) { const d = domainById(id)!; const base = hash(`${s.id}|${id}|${c.month}`) % d.dilemmas.length; const n = id === 'pm' ? Math.min(3, d.dilemmas.length) : Math.min(2, d.dilemmas.length); for (let i = 0; i < n; i++) items.push({ domain: id, idx: (base + i) % d.dilemmas.length }) }
   return { month: c.month, items }
 }
 export function dilemmaChoice(s: GameState, domain: string, idx: number, choice: number) {
@@ -149,7 +162,7 @@ export function reconcile(s: GameState) {
   fx(s, 'coalitionStability', T24.reconcile.coal, 'ישיבת פיוס'); fx(s, 'publicTrust', T24.reconcile.trust, 'ישיבת פיוס'); logEvent(s, 'player', 'cabinet', 'ישיבה מיוחדת לפיוס השותפות')
 }
 export function coalitionFunds(s: GameState, partyId: string) {
-  assertPM(s); if (!s.government.coalitionPartyIds.includes(partyId)) throw new GameError('רק שותפה בקואליציה.', 'NOT_PARTNER'); const c = cabOf(s)
+  if (!isPM(s) && !playerDomains(s).includes('fin')) throw new GameError('כספים קואליציוניים שמורים לראש הממשלה ולשר האוצר.', 'NOT_YOURS'); if (!s.government.coalitionPartyIds.includes(partyId)) throw new GameError('רק שותפה בקואליציה.', 'NOT_PARTNER'); const c = cabOf(s)
   if (c.fundsMonth !== c.month) { c.fundsMonth = c.month; c.funds = {} }
   const used = Object.values(c.funds).reduce((a, b) => a + b, 0); const p = s.parties.find(x => x.id === partyId)!
   p.satisfaction = clamp(p.satisfaction + T24.funds.sat); fx(s, 'deficit', T24.funds.def, 'כספים קואליציוניים'); fx(s, 'publicTrust', T24.funds.trust + (used >= T24.funds.overuseFrom ? T24.funds.overuseTrust : 0), 'כספים קואליציוניים')
@@ -196,6 +209,7 @@ export function cabinetMonth(s: GameState) {
     const m = ministerOf(s, domainById(p.domain)!); const party = s.parties.find(x => x.id === m?.partyId)
     decideProposal(s, p, rng.chance(clamp(T24.proposal.approveBase + s.indicators.coalitionStability * T24.proposal.approveCoal + (party ? party.satisfaction / 400 : 0), 0.1, 0.9)))
   }
+  if (playerDomains(s).length) deskOf(s) // fresh desk items waiting at the start of every month
   if (c.proposals.length > 30) c.proposals = c.proposals.filter(p => p.status === 'pending').concat(c.proposals.filter(p => p.status !== 'pending').slice(-15))
 }
 /** the four most struggling domains, for the PM's situation room */

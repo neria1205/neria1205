@@ -3,7 +3,7 @@ import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { migrate } from '../src/engine/validate'
 import { SCHEMA_VERSION } from '../src/engine/init'
-import { C24, T24, cabOf, domainOfMinistry, playerDomains, scoreOf, situationRoom, deskView, isPM, holdersOf, domainById } from '../src/engine/cabinet24'
+import { C24, T24, cabOf, domainOfMinistry, playerDomains, scoreOf, situationRoom, deskView, isPM, holdersOf, domainById, getPlayerCabinetRole, pendingDesk } from '../src/engine/cabinet24'
 import type { GameState } from '../src/types'
 
 const begin = (): GameState => {
@@ -58,4 +58,19 @@ describe('phase 68: 24-ministry cabinet', () => {
     w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'setCabinetSize', mode: 'merged' } }).world; expect(cabOf(w).size).toBe('merged')
     expect(() => applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'setDomainScore', domain: 'nope', value: 5 } })).toThrow()
   })
+  it('player appointed minister gets a live title, desk items and unlocked desk; dismissal reverts', () => {
+    let w = applyAction(begin(), { type: 'ARCHITECT_ENTER' }).world
+    expect(getPlayerCabinetRole(w).roleTitle).toBe('ח"כ מן השורה'); expect(pendingDesk(w)).toBe(0)
+    const m = w.government.ministries.find(x => x.active && x.name === 'משרד המשפטים')!
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'appointMinister', ministryId: m.id, personId: w.career!.personId! } }).world
+    const r = getPlayerCabinetRole(w); expect(r.isPM).toBe(false); expect(r.ministries.map(x => x.id)).toEqual([m.id]); expect(r.roleTitle).toBe('שר המשפטים')
+    expect(playerDomains(w)).toContain('justice'); expect(pendingDesk(w)).toBe(2)
+    w = applyAction(w, { type: 'ARCHITECT_EXIT', resume: true }).world; w.career61!.actionsLeft = 3
+    w = applyAction(w, { type: 'CAB_ACT', domain: 'justice', idx: 0 }).world
+    w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world; expect(deskView(w).month).toBe(cabOf(w).month); expect(pendingDesk(w)).toBe(2)
+    w = applyAction(w, { type: 'ARCHITECT_ENTER' }).world
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'dismissMinister', ministryId: m.id } }).world
+    expect(getPlayerCabinetRole(w).ministries).toHaveLength(0); expect(playerDomains(w)).toEqual([])
+  })
+  it('PM gets 3 national dilemmas', () => { expect(pendingDesk(asPM(begin()))).toBe(3) })
 })
