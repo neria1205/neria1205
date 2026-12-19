@@ -71,3 +71,18 @@ describe('C8 visible progress', () => {
     expect(w.parties.reduce((a, p) => a + p.seats, 0)).toBe(120)
   })
 })
+
+import { applyPolicy } from '../src/engine/policy'
+import { setCommitteeChair, forceBillOutcome, ensureCommittees, proposeBill } from '../src/engine/parliament'
+import { mayDirect } from '../src/engine/powers'
+describe('player mode vs architect mode powers', () => {
+  it('an MK cannot set policy, replace chairs or force bills; architect mode can', () => {
+    const w = clone(start()); w.phase = 'simulation'; ensureCommittees(w)
+    expect(mayDirect(w, 'economy')).toBe(false)
+    expect(() => applyPolicy(w, 'infra')).toThrow(); expect(() => applyPolicy(w, 'defense-up')).toThrow()
+    const c = w.committees[0]; expect(() => setCommitteeChair(w, c.id, c.chairId)).toThrow()
+    const b = proposeBill(w, { topic: 'society', title: 'הצעה' }); expect(() => forceBillOutcome(w, b.id, false)).toThrow()
+    w.architect = { active: true, enteredAt: w.currentDate, wasPaused: false, ops: 0, overrides: 0 }
+    expect(mayDirect(w, 'committees')).toBe(true); expect(() => forceBillOutcome(w, b.id, false)).not.toThrow()
+  })
+})

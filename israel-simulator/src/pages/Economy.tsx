@@ -4,6 +4,7 @@ import { ActionList, CapitalBadge } from '../components/NationActions'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, PageTitle, Stat } from '../components/ui'
 import { Report } from '../components/Report'
+import { mayDirect, POWER_NOTE } from '../engine/powers'
 import { POLICIES, applyPolicy, approveBudget } from '../engine/policy'
 import { ratingLetter, INDICATOR_LABEL } from '../engine/economy'
 import { formatDate } from '../utils/misc'
@@ -12,7 +13,7 @@ export default function Economy() {
   const { game: g, act, report } = useGame()
   const e = g.economy
   const [pol, setPol] = useState<string | null>(null)
-  const sim = g.phase === 'simulation'
+  const sim = g.phase === 'simulation'; const may = mayDirect(g, 'economy')
   const data = g.indicatorHistory.slice(-24).map(h => ({ d: h.date.slice(0, 7), 'צמיחה': h.econ.gdpGrowth, 'אינפלציה': h.econ.inflation, 'אבטלה': h.econ.unemployment, 'גירעון': h.econ.deficit, 'מצב כלכלי': h.values.economyCondition }))
   const budget = [{ name: 'הכנסות', value: e.taxRevenue }, { name: 'הוצאות', value: e.expenditure }, { name: 'ביטחון', value: e.defenseSpend }, { name: 'גירעון', value: e.deficit }]
   const p = POLICIES.find(x => x.id === pol)
@@ -31,14 +32,15 @@ export default function Economy() {
         <Line dataKey="צמיחה" stroke="#34d399" dot={false} strokeWidth={2} /><Line dataKey="אינפלציה" stroke="#fb923c" dot={false} strokeWidth={2} /><Line dataKey="אבטלה" stroke="#60a5fa" dot={false} strokeWidth={2} /><Line dataKey="גירעון" stroke="#f87171" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div>}</Card>
       <Card title="תקציב (% תוצר)"><div style={{ direction: 'ltr' }}><ResponsiveContainer width="100%" height={260}><BarChart data={budget}><CartesianGrid stroke="#334155" strokeDasharray="3 3" /><XAxis dataKey="name" stroke="#a8b3c2" fontSize={11} /><YAxis stroke="#a8b3c2" fontSize={11} /><Tooltip contentStyle={{ background: '#1c2939', border: '1px solid #334155' }} /><RBar dataKey="value" name="%" fill="#4b9eff" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
         <div className="flex items-center gap-2 mt-2 text-sm">תקציב השנה: <Badge tone={e.budgetApproved ? 'ok' : 'warn'}>{e.budgetApproved ? 'אושר' : `ממתין (באיחור ${e.budgetOverdueMonths} חודשים)`}</Badge>
-          {!e.budgetApproved && sim && <Btn size="sm" variant="primary" onClick={() => act(s => approveBudget(s))}>אישור תקציב</Btn>}</div></Card>
+          {!e.budgetApproved && sim && may && <Btn size="sm" variant="primary" onClick={() => act(s => approveBudget(s))}>אישור תקציב</Btn>}</div></Card>
     </div>
     <Card title="מדיניות כלכלית" className="mt-4">
       {!sim && <p className="text-sm text-tx2 mb-2">מדיניות כלכלית זמינה בשלב סימולציית הממשלה.</p>}
+      {sim && !may && <p className="text-sm text-warn mb-2" data-testid="power-note">{POWER_NOTE.economy}</p>}
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3">{POLICIES.map(x => (
         <div key={x.id} className="border border-line rounded-xl p-3 flex flex-col gap-1 text-xs"><h4 className="font-bold text-sm">{x.label}</h4>
           <p><b className="text-emerald-300">יתרונות:</b> {x.benefits}</p><p><b className="text-orange-300">עלויות:</b> {x.costs}</p><p><b className="text-sky-300">מחיר פוליטי:</b> {x.politicalCost}</p><p><b className="text-red-300">סיכונים:</b> {x.risks}</p>
-          <p><b>טווח קצר:</b> {x.shortTerm}</p><p><b>טווח ארוך:</b> {x.longTerm}</p><Btn size="sm" className="mt-auto" disabled={!sim} onClick={() => setPol(x.id)}>יישום</Btn></div>))}</div>
+          <p><b>טווח קצר:</b> {x.shortTerm}</p><p><b>טווח ארוך:</b> {x.longTerm}</p><Btn size="sm" className="mt-auto" disabled={!sim || !may} onClick={() => setPol(x.id)}>יישום</Btn></div>))}</div>
     </Card>
     <Card title="כלים כלכליים (הון פוליטי)" className="mt-4" actions={<CapitalBadge />}><ActionList group="economy" /><p className="text-xs text-tx2 mt-2">השפעות מגיעות בהשהיה ובאי-ודאות (יועץ כלכלי מקטין אותה).</p></Card>
     {g.scheduled.length > 0 && <Card title="השפעות עתידיות מתוזמנות" className="mt-4"><ul className="text-sm space-y-1">{g.scheduled.map(s => <li key={s.id}><span className="num text-tx2">{formatDate(s.dueDate)}</span> – {s.label}: {s.effects.map(x => `${INDICATOR_LABEL[x.key]} ${x.delta > 0 ? '+' : ''}${x.delta}`).join(', ')}</li>)}</ul></Card>}

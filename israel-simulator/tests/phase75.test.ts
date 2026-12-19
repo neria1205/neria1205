@@ -8,7 +8,9 @@ import type { GameState } from '../src/types'
 
 const begin = (): GameState => {
   const g = newDefaultGame('t', 41); const party = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)[2]
-  return applyAction(g, { type: 'CAREER61_START', name: 'דנה כהן', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: party.id }).world
+  const w = applyAction(g, { type: 'CAREER61_START', name: 'דנה כהן', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: party.id }).world
+  w.architect = { active: true, enteredAt: w.currentDate, wasPaused: false, ops: 0, overrides: 0 } // forcing outcomes is an Architect-mode tool
+  return w
 }
 const mkBill = (w: GameState, title: string, topic: 'economy' | 'security' | 'religion' | 'judiciary' | 'society' = 'judiciary') => { const b = proposeBill(w, { topic, title }); return b }
 

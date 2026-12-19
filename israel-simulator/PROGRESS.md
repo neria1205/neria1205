@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Player mode vs Architect mode powers (done)
+`src/engine/powers.ts` (`mayDirect`, `assertDirect`): in a career, an MK / activist can no longer set economic or security policy, approve the budget, replace committee chairs, or advance/force/kill bills with a click. Allowed: PM (economy + security), Finance/Economy minister (economy), Defence minister (security); everyone, inside Architect mode. Engine guards on `applyPolicy`, `setCommitteeChair`, `forceBillOutcome` (the headless sim and the career bill flow are untouched); the UI shows a note instead of the buttons. `tests/phase75.test.ts` now enters Architect mode where it forces outcomes; new test in `tests/phaseC78.test.ts`. Games without a career keep the old open controls. Not covered yet: the generic "economic tools" action list and other direct-edit pages — tell me if you meet more.
+
 ## Balance & playability check — fun-checks table (done)
 `tests/funChecks.test.ts`: 8 bot careers (4 backgrounds × 2 seeds) × 18 months = 144 months. Results: months with nothing to decide **0%** (target 0); meaningful decisions per month **avg 6.94** (6 in 8 months, 7 in 136; target 4–7; counts the paid actions used, the monthly decision, and the 3 free month-screen tasks — so it sits at the top of the range); choices that print cost/timing **100%** (target ≥ 80%); seats always **120**, no negative stats; overdue delayed effects **0**. No engine changes; not an exhaustive play-test (bot is simple: it takes every available action).
 

@@ -1,5 +1,6 @@
 import type { Effect, GameState, Stance } from '../types'
 import { GameError } from '../types'
+import { assertDirect } from './powers'
 import { clone } from '../utils/misc'
 import { runAction } from './action'
 
@@ -39,6 +40,7 @@ export const POLICIES: PolicyDef[] = [
 export function applyPolicy(input: GameState, id: string) {
   if (input.phase !== 'simulation') throw new GameError('מדיניות כלכלית ניתנת ליישום בשלב סימולציית הממשלה.', 'WRONG_PHASE')
   const p = POLICIES.find(x => x.id === id); if (!p) throw new GameError('המדיניות לא נמצאה.')
+  assertDirect(input, id.startsWith('defense') ? 'security' : 'economy')
   const s = clone(input)
   const report = runAction(s, { label: p.label, kind: 'economy', stance: p.stance, effects: p.effects, delayed: p.delayed, strength: 0.7 })
   s.lastReport = report

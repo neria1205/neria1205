@@ -2,6 +2,7 @@ import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Politici
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
+import { assertDirect } from './powers'
 import { logEvent } from './log'
 import { alignment } from './politics'
 import { applyPledgesToTally, applyPlayerVote, recordPlayerVote, resolveBillPledges } from './pledges'
@@ -78,6 +79,7 @@ export function ensureCommittees(s: GameState) {
   }
 }
 export function setCommitteeChair(s: GameState, committeeId: string, personId: string | null) {
+  assertDirect(s, 'committees')
   const c = s.committees.find(x => x.id === committeeId); if (!c) throw new GameError('הוועדה לא נמצאה.')
   if (personId && !pol(s, personId)) throw new GameError('הפוליטיקאי לא נמצא.')
   const old = c.chairId; c.chairId = personId
@@ -182,6 +184,7 @@ export function proposeBill(s: GameState, d: { title?: string; topic: BillTopic;
   return b
 }
 export function forceBillOutcome(s: GameState, id: string, pass: boolean) {
+  assertDirect(s, 'bills')
   const b = s.bills.find(x => x.id === id); if (!b || ['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('ההצעה כבר הסתיימה.')
   if (!pass) return applyFailed(s, b, 'נדחתה בהכרעת השחקן')
   logBill(b, s, 'הוכרעה בהוראת השחקן'); applyPassed(s, b)

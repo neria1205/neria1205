@@ -1,3 +1,4 @@
+import { mayDirect } from '../engine/powers'
 import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, Tabs } from '../components/ui'
@@ -29,9 +30,11 @@ export default function Legislation() {
           <div className="text-xs">תחזית הצבעה: <b className="num">{t.for}</b> בעד · <b className="num">{t.against}</b> נגד · <span className="num">{t.abstain}</span> נמנעים <Badge tone={t.passes ? 'ok' : 'bad'}>{t.passes ? 'יעבור' : 'ייפול'}</Badge></div>
           {b.mode === 'player' && <Badge tone="warn">ממתין להכרעתכם</Badge>}
           <div className="flex flex-wrap gap-1.5">
+            {mayDirect(g, 'bills') ? <>
             <Btn size="sm" onClick={() => run((s, r) => advanceBillNow(s, b.id, r), 'ההצעה קודמה.')}>{b.stage === 'committee' ? 'סיים בוועדה' : 'קדם להצבעה'}</Btn>
             <Btn size="sm" onClick={() => run((s) => forceBillOutcome(s, b.id, true), 'החוק התקבל.')}>העבר</Btn>
             <Btn size="sm" variant="danger" onClick={() => run((s) => forceBillOutcome(s, b.id, false), 'ההצעה נדחתה.')}>הפל</Btn>
+            </> : <span className="text-[11px] text-tx2" data-testid="power-note">קידום, העברה והפלה בלחיצה – רק במצב ארכיטקט</span>}
             <Btn size="sm" onClick={() => run((s) => setBillMode(s, b.id, b.mode === 'auto' ? 'player' : 'auto'), b.mode === 'auto' ? 'ההצבעה בידיכם.' : 'הסימולציה מצביעה.')}>{b.mode === 'auto' ? 'שליטה בהצבעה' : 'החזר לסימולציה'}</Btn>
             <Btn size="sm" onClick={() => setSel(b.id)}>פרטים</Btn><Btn size="sm" onClick={() => run((s) => withdrawBill(s, b.id), 'ההצעה נמשכה.')}>משוך</Btn></div>
         </div></Card> })}</div>)}
@@ -40,7 +43,7 @@ export default function Legislation() {
       {g.committees.map(c => { const chp = g.politicians.find(p => p.id === c.chairId)?.partyId ?? null; const co = !!chp && g.government.coalitionPartyIds.includes(chp)
         return <Card key={c.id} title={c.name} actions={<Badge tone={co ? 'info' : 'warn'}>{co ? 'יו"ר קואליציה' : 'יו"ר אופוזיציה'}</Badge>}>
           <div className="text-sm grid gap-1.5"><div>יו"ר: <b>{name(c.chairId)}</b> {pn(chp) && <span className="text-tx2">({pn(chp)})</span>}</div><div className="text-xs text-tx2">{c.memberIds.length} חברים{c.topic ? ` · תחום: ${TOPIC_LABEL[c.topic]}` : ' · פיקוח'} · {g.bills.filter(b => b.committeeId === c.id && b.stage === 'committee').length} הצעות בדיון</div>
-            <div><Btn size="sm" onClick={() => setChair(c.id)}>החלפת יו"ר</Btn></div></div></Card> })}</div>}
+            <div>{mayDirect(g, 'committees') ? <Btn size="sm" onClick={() => setChair(c.id)}>החלפת יו"ר</Btn> : <span className="text-[11px] text-tx2" data-testid="power-note">החלפת יו"ר: רק במצב ארכיטקט</span>}</div></div></Card> })}</div>}
     {tab === 'history' && <Card>{closed.length === 0 ? <Empty>אין עדיין.</Empty> : <ul className="text-sm space-y-1.5">{closed.slice(0, 40).map(b => <li key={b.id}><button className="text-start w-full" onClick={() => setSel(b.id)}><Badge tone={tone(b.stage)}>{STAGE_LABEL[b.stage]}</Badge> <b>{b.title}</b> <span className="text-xs text-tx2">· {name(b.sponsorId)}</span></button></li>)}</ul>}</Card>}
 
     <Modal open={!!bill} onClose={() => setSel(null)} title={bill?.title ?? ''} wide>
