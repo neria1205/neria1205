@@ -429,8 +429,6 @@ export interface Career61State {
   opening: Opening61; background: Background61; difficulty: Difficulty61
   /** completed months (0 = the first month is in progress) */
   month: number; actionsLeft: number; actionsMax: number; funds: number
-  /** Schema 13: set when a legacy weekly career was converted on load */
-  migratedFromWeekly?: boolean
   /** explicit trust of other MKs toward the player (0-100); unset = config default */
   trust: Record<string, number>
   startDate: string

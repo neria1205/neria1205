@@ -21,5 +21,3 @@ Only step 3–4 (schema 13 migration). Both are additive, covered by a migration
 
 ## Order of work
 (a) migration + tests, (b) route aliases + nav, (c) remove legacy career page, (d) merge media/news, (e) regression (sim 30y, Playwright). Please confirm, or tell me which steps to skip.
-
-**Status:** steps (a)-(d) done in phase 65-A except the free-play/Director merge (skipped on purpose, see PROGRESS.md).

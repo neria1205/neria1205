@@ -1,4 +1,3 @@
-import { SCHEMA_VERSION } from '../src/engine/init'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -23,7 +22,7 @@ const fakeLlm = (body: unknown, ok = true) => ({ settings: { ...DEFAULT_NARRATIV
 describe('AI-A/B: conversations and memory', () => {
   it('old saves load: v11 without ai migrates; a malformed ai is dropped, not fatal', () => {
     const w = start(); const raw = JSON.parse(JSON.stringify(w)); raw.schemaVersion = 11; delete raw.ai
-    expect(validateState(raw).schemaVersion).toBe(SCHEMA_VERSION)
+    expect(validateState(raw).schemaVersion).toBe(12)
     const bad = JSON.parse(JSON.stringify(w)); bad.schemaVersion = 11; bad.ai = 'junk'
     expect(validateState(bad).ai).toBeUndefined()
   })

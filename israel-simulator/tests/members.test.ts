@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import 'fake-indexeddb/auto'
-import { newGame, SCHEMA_VERSION } from '../src/engine/init'
+import { newGame } from '../src/engine/init'
 import { ROSTER_26 } from '../src/data/knesset26'
 import { activeMembers, partyMembers, validateMembers, moveMember, splitParty, mergeParties, dissolveParty, createFaction, assignFaction, mergeFactions, dissolveFaction, setPartyLeader, applyRecordedFactions } from '../src/engine/members'
 import { confirmElection } from '../src/engine/campaign'
@@ -110,15 +110,15 @@ describe('persistence & migration of member data', () => {
   it('migrates a v2 save (no members) and backs the old one up', async () => {
     const s = clone(fresh()) as unknown as Record<string, unknown>
     delete s.members; delete s.factions; delete s.govDraft; delete s.govProfile; delete s.intl; s.schemaVersion = 2; s.id = 'oldsave'
-    const migrated = validateState(clone(s)); expect(migrated.schemaVersion).toBe(SCHEMA_VERSION); expect(migrated.members.length).toBeGreaterThanOrEqual(120)
+    const migrated = validateState(clone(s)); expect(migrated.schemaVersion).toBe(12); expect(migrated.members.length).toBeGreaterThanOrEqual(120)
     expect(validateMembers(migrated).errors).toEqual([])
     // raw v2 row in IndexedDB → load makes a backup
     const idb = await import('../src/store/persistence')
     const req = indexedDB.open('israel-sim', 1)
     await new Promise<void>((res, rej) => { req.onsuccess = () => { const db = req.result; const t = db.transaction('saves', 'readwrite'); t.objectStore('saves').put({ id: 'oldsave', name: 'old', updatedAt: new Date().toISOString(), date: '2026-12-15', turn: 0, phase: 'election', state: s }); t.oncomplete = () => { db.close(); res() }; t.onerror = () => rej(t.error) }; req.onerror = () => rej(req.error) })
-    const loaded = await idb.loadGame('oldsave'); expect(loaded.schemaVersion).toBe(SCHEMA_VERSION)
+    const loaded = await idb.loadGame('oldsave'); expect(loaded.schemaVersion).toBe(12)
     expect((await listSaves()).some(m => m.id === 'oldsave-backup-v2')).toBe(true)
-    expect(migrate({ schemaVersion: 2, economy: {}, campaign: null } as never).schemaVersion).toBe(SCHEMA_VERSION)
+    expect(migrate({ schemaVersion: 2, economy: {}, campaign: null } as never).schemaVersion).toBe(12)
   })
 })
 

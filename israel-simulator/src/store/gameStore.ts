@@ -180,7 +180,7 @@ export const useGame = create<Store>((set, get) => {
       if (o.rosterMode && o.rosterMode !== 'real') applyRosterMode(g, o.rosterMode)
       if (o.consequential !== undefined) g.settings.simulateOverrides = o.consequential
       let g2 = g
-      if (o.mode === 'career') g2 = applyAction(g, { type: 'CAREER61_START', name: o.characterName?.trim() || 'השחקן', opening: 'activist', background: 'activism', difficulty: 'normal' }).world
+      if (o.mode === 'career') g2 = applyAction(g, { type: 'CAREER_START', name: o.characterName?.trim() || 'השחקן' }).world
       if (o.mode === 'architect') g2 = applyAction(g, { type: 'ARCHITECT_ENTER' }).world
       Object.assign(g, g2)
       if (o.llm !== undefined) { const c = await loadNarrativeSettings(); await saveNarrativeSettings({ ...c, enabled: o.llm && !!c.apiKey }); if (o.llm && !c.apiKey) get().toast('info', 'שכבת הסיפור תופעל לאחר הזנת מפתח בהגדרות') }

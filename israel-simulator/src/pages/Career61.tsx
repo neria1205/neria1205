@@ -1,6 +1,4 @@
 import { SOC, NETS, followersOf, hotness, canPostOn, siteLock, regionSupport } from '../engine/social'
-import { lazy, Suspense } from 'react'
-const MediaPage = lazy(() => import('./Media'))
 import { REG } from '../engine/regions'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { DEC, scenarioOf, type DecisionResult } from '../engine/decision'
@@ -38,7 +36,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false); const [tourTab, setTourTab] = useState<'region' | 'segment' | 'site'>('region'); const [socOpen, setSocOpen] = useState(false); const [socNet, setSocNet] = useState('x'); const [socFmt, setSocFmt] = useState(''); const [socTopic, setSocTopic] = useState('economy'); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [ivTone, setIvTone] = useState('calm'); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media'>('news')
+  const [tourOpen, setTourOpen] = useState(false); const [tourTab, setTourTab] = useState<'region' | 'segment' | 'site'>('region'); const [socOpen, setSocOpen] = useState(false); const [socNet, setSocNet] = useState('x'); const [socFmt, setSocFmt] = useState(''); const [socTopic, setSocTopic] = useState('economy'); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [ivTone, setIvTone] = useState('calm'); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed'>('news')
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
@@ -188,7 +186,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
 
   if (tab === 'news') return (
     <div className="grid gap-3"><PageTitle title="חדשות" sub="כותרות העולם הפוליטי" />
-      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד'], ['media', 'סקרים ותקשורת']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
+      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
       {newsTab === 'feed' && (<div className="grid gap-2" data-testid="feed">
         <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
         <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
@@ -196,7 +194,6 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span>♡ {p.likes}</span><span>🔁 {p.reposts}</span><span>💬 {p.replies}</span></div></article>))}
         {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
       </div>)}
-      {newsTab === 'media' && <Suspense fallback={<div className="py-10 text-center text-tx2">טוען…</div>}><MediaPage /></Suspense>}
       {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
       {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{n.outlet} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
     </div>)

@@ -10,20 +10,6 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 
 /** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
-  12: s => {
-    // v12 → v13: two-track consolidation. The legacy weekly career (a `career` block without `career61`) becomes a monthly career:
-    // a default `career61` block is added next to the untouched `career` (nothing is deleted; persistence keeps a -backup-v12 copy).
-    const c = s.career as Record<string, unknown> | undefined
-    if (isObj(c) && !isObj(s.career61)) {
-      const tier = typeof c.tier === 'number' ? c.tier : 1
-      const start = typeof s.currentDate === 'string' ? s.currentDate : '2026-01-01'
-      s.career61 = {
-        opening: tier >= 2 ? 'backbench' : 'activist', background: 'activism', difficulty: 'normal', month: 0, actionsLeft: 3, actionsMax: 3,
-        funds: 40, trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: start, report: null, reports: [], founded: false, migratedFromWeekly: true,
-      }
-    }
-    return s
-  },
   11: s => {
     // v11 → v12: optional AI conversation/memory data (AI-A/B). A malformed value is dropped – it must never block loading a save.
     const a = s.ai as Record<string, unknown> | undefined

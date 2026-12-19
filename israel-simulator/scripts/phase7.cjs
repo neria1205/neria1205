@@ -15,7 +15,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     // new world as career
     await p.goto(U + '#/home'); await p.getByRole('button', { name: 'משחק חדש' }).click(); await p.getByPlaceholder('לדוגמה: ישראל נשיאותית').fill('עולם קריירה')
     await p.getByLabel('אופן משחק').selectOption('career'); await p.getByLabel('שם הדמות').fill('נועה'); await p.getByRole('button', { name: 'התחל עולם חדש' }).click(); await p.waitForTimeout(1500)
-    await p.goto(U + '#/month'); await p.waitForTimeout(800); ok(/נועה/.test(await p.locator('main').innerText()), `${w} career world starts with the character`)
+    await p.goto(U + '#/career'); await p.waitForTimeout(800); ok(/נועה/.test(await p.locator('main').innerText()), `${w} career world starts with the character`)
     await p.locator('button[aria-label="מסך הבית"]').click().catch(() => {}); await p.waitForTimeout(600)
     ok(/קריירה: שלב/.test(await p.locator('body').innerText()), `${w} home save card shows the career stage`)
     await p.goto(U + '#/overview'); await p.waitForTimeout(600); await p.getByRole('button', { name: /עוד/ }).click(); await p.waitForTimeout(300)
