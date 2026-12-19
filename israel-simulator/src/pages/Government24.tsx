@@ -6,6 +6,7 @@ import { FOREIGN_ACTORS } from '../engine/nation'
 import { eligibleForPost } from '../components/ministers'
 import { go } from '../utils/useRoute'
 import { BrewCard } from '../components/Phase67'
+import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import { ForeignPosture, InstitutionsCard } from '../components/Phase71'
 import { Building2, CalendarClock, FolderOpen, Globe2, Handshake, Landmark, Mic, PenLine } from 'lucide-react'
 
@@ -21,7 +22,7 @@ function Gauge({ v, label }: { v: number; label: string }) {
 
 export default function Government24() {
   const { game: g, apply } = useGame()
-  const [view, setView] = useState<'hub' | 'desk' | 'custom' | 'actions' | 'partners' | 'foreign' | 'brew' | 'cabinet'>('hub'); const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
+  const [view, setView] = useState<'hub' | 'desk' | 'custom' | 'actions' | 'partners' | 'foreign' | 'brew' | 'cabinet' | 'policy'>('hub'); const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
   const [adv, setAdv] = useState(false); const [resign, setResign] = useState(false)
   const [rep, setRep] = useState<string | null>(null); const [custom, setCustom] = useState<Record<string, string>>({}); const [prop, setProp] = useState<Record<string, string>>({})
   if (!g.career61 || !g.career) return <Suspense fallback={null}><OldGovernment /></Suspense>
@@ -140,6 +141,7 @@ export default function Government24() {
           <Tile icon={<Mic size={22} />} title="מסיבת עיתונאים" sub="פעולה אחת" tid="tile-press" onClick={() => go('m-public')} />
           <Tile icon={<PenLine size={22} />} title="החלטה משלך" sub={mine.length ? 'פעולה אחת' : 'לשרים ורה"מ בלבד'} locked={!mine.length} tid="tile-custom" onClick={() => setView('custom')} />
           <Tile icon={<Landmark size={22} />} title="פעולות המשרד" sub={mainDom ? `תפקוד המשרד: ${scoreOf(g, mainDom)}` : 'דורש תיק בממשלה'} locked={!mine.length} tid="tile-actions" onClick={() => setView('actions')} />
+          {(() => { const pa = policyAccess(g); const t = pa.economy && pa.security ? 'מדיניות כלכלית וביטחונית' : pa.economy ? 'מדיניות כלכלית' : pa.security ? 'מדיניות ביטחון' : ''; return t ? <Tile icon={<Landmark size={22} />} title={t} sub="הכרעות מדיניות גדולות" tid="tile-policy" onClick={() => setView('policy')} wide /> : null })()}
           <Tile icon={<Handshake size={22} />} title="השותפות" sub={`${g.government.coalitionPartyIds.length} שותפות`} tid="tile-partners" onClick={() => setView('partners')} />
           <Tile icon={<Globe2 size={22} />} title="יחסי חוץ" sub={lowest ? `הכי נמוך: ${lowest.name} ${lowest.v}` : 'אין נתונים'} tid="tile-foreign" onClick={() => setView('foreign')} />
           <Tile icon={<Building2 size={22} />} title="הקבינט" sub="מי מחזיק כל תיק (24 משרדים)" tid="tile-cabinet" onClick={() => setView('cabinet')} />
@@ -149,6 +151,7 @@ export default function Government24() {
       {view === 'desk' && <><PageTitle title="השולחן שלך" />{mine.length ? mine.map(id => deskFor(id, 'dil')) : <Empty>לשרים ורה"מ בלבד.</Empty>}</>}
       {view === 'custom' && <><PageTitle title="החלטה משלך" />{mine.length ? mine.map(id => deskFor(id, 'custom')) : <Empty>לשרים ורה"מ בלבד.</Empty>}</>}
       {view === 'actions' && <><PageTitle title="פעולות המשרד" />{mine.length ? mine.map(id => deskFor(id, 'act')) : <Empty>דורש תיק בממשלה.</Empty>}</>}
+      {view === 'policy' && <><PageTitle title="מדיניות" /><PolicyDesk /></>}
       {view === 'partners' && <><PageTitle title="השותפות בקואליציה" />{pmTab.partners}</>}
       {view === 'foreign' && <><PageTitle title="יחסי חוץ" /><Card><ForeignDesk /></Card></>}
       {view === 'cabinet' && <InstitutionsCard />}

@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Policy moved to the Government area (done)
+In a career, economic and security policy are no longer on the Economy / Security pages. They sit in the Government hub as a "מדיניות" tile (`src/components/PolicyDesk.tsx`) that appears only for the PM (both), the Finance/Economy minister (economic policy + budget approval) or the Defence minister (security policy). Games without a career keep the old cards.
+
 ## Raw data is read-only in player mode (done)
 Verified and made explicit: indicators and economy/security numbers change only through decisions, laws, events and the monthly engine. Direct edits (`setIndicator`, `setEconomy`, world commands) exist only through `ARCHITECT_OP`, which throws outside Architect mode (test in `tests/phaseC78.test.ts`). Economy and Security pages show a "🔒 read-only" note in a career; the "commands" page is locked in a career unless Architect mode is on.
 

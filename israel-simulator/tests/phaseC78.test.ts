@@ -98,3 +98,15 @@ describe('raw data is read-only in player mode', () => {
     expect(apply2(a, { type: 'ARCHITECT_OP', operation: { op: 'setIndicator', key: 'securityCondition', value: 77 } }).world.indicators.securityCondition).toBe(77)
   })
 })
+
+describe('policy desk access', () => {
+  it('finance minister gets economic policy only; defence minister security only; PM both', () => {
+    const w = clone(start()); const id = w.career!.personId!
+    const mi = (d: string) => w.government.ministries.find(m => m.domainId === d)!
+    for (const m of w.government.ministries) if (m.ministerId === id) m.ministerId = null
+    expect(mayDirect(w, 'economy')).toBe(false)
+    mi('fin').ministerId = id; expect(mayDirect(w, 'economy')).toBe(true); expect(mayDirect(w, 'security')).toBe(false)
+    mi('fin').ministerId = null; mi('defense').ministerId = id; expect(mayDirect(w, 'security')).toBe(true); expect(mayDirect(w, 'economy')).toBe(false)
+    mi('defense').ministerId = null; w.government.primeMinisterId = id; expect(mayDirect(w, 'economy') && mayDirect(w, 'security')).toBe(true)
+  })
+})
