@@ -51,7 +51,7 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
   { id: 'realMk', label: 'לשחק ח"כ אמיתי', blurb: 'נכנסים לנעליים של חבר/ת כנסת, שר/ה או ראש הממשלה מהכנסת ה-26, עם המפלגה, התפקיד והמעמד האמיתיים.' },
   { id: 'activist', label: 'קריירה ארוכה מפעיל/ה', blurb: 'מתחילים כפעיל/ה אנונימי/ת ומטפסים בכל שלבי הדרך.' },
 ]
-const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
+export const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
 export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string } }

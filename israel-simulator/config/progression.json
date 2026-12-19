@@ -129,6 +129,7 @@
     "joinParty": {
       "ap": 1,
       "stages": [
+        "1.1",
         "1.2"
       ],
       "special": "joinParty",

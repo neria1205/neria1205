@@ -59,3 +59,15 @@ export function EndingCard() {
       <p className="text-[11px] text-tx2 leading-relaxed mt-1">המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
     </Card></div>)
 }
+
+/** Retirement lives here (not among the monthly moves): a deliberate, confirmed decision. */
+export function RetireCard({ canAct, onRetire }: { canAct: boolean; onRetire: () => void }) {
+  const [ask, setAsk] = useState(false)
+  if (!canAct) return null
+  return (
+    <div data-testid="retire-card"><Card title="פרישה מהחיים הפוליטיים">
+      <p className="text-sm text-tx2 mb-2">מסיימת את הקריירה ומציגה הערכה היסטורית ומורשת. אי אפשר לבטל.</p>
+      {!ask ? <Btn className="min-h-[48px]" onClick={() => setAsk(true)} data-testid="retire-open">לפרוש</Btn>
+        : <div className="flex gap-2"><Btn variant="danger" className="min-h-[48px] flex-1" onClick={onRetire} data-testid="retire-confirm">כן, לפרוש</Btn><Btn className="min-h-[48px] flex-1" onClick={() => setAsk(false)}>ביטול</Btn></div>}
+    </Card></div>)
+}

@@ -30,7 +30,7 @@ import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
-import { EndingCard, TracksCard, ProgressCard, AchievementsCard } from './Career61End'
+import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
 import { talk } from '../ai/talk'
 import { MeetChat } from '../components/MeetChat'
@@ -38,6 +38,7 @@ import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
+import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 import { taskDone } from '../engine/tasks61'
@@ -200,24 +201,11 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           </li>))}
       </ul>{modals}</div>)
 
-  const careerActs = acts.filter(a => a.kind === 'career')
   const GOAL = (
       <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}
         {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
   )
-  const ACTIONS = (
-      <Card title={`מהלכי קריירה והפעולה הייחודית לרקע (נותרו ${k.actionsLeft} מתוך ${k.actionsMax})`} id="career-moves">
-        {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
-        <div className="grid gap-2">
-          {acts.filter(a => a.kind !== 'career' && a.kind !== 'talk').map(a => (
-            <Btn key={a.id} variant="primary" className="min-h-[48px] justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'talk' ? setPickTalk(true) : run(a.id))}><span className="grid text-start"><span>{a.label}</span><span className="text-[11px] font-normal opacity-80" data-testid="act-when">{a.when}</span></span></Btn>))}
-          {careerActs.map(a => (
-            <div key={a.id}><Btn className="min-h-[48px] w-full justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'joinParty' ? setPickParty(true) : run(a.id))}><span className="grid text-start"><span>{a.label}</span><span className="text-[11px] font-normal opacity-80" data-testid="act-when">{a.when}</span></span></Btn>
-              {a.blocked && <div className="text-[11px] text-tx2 px-1">{a.blocked}</div>}</div>))}
-        </div>
-        {!canAct && !c.legacy && <p className="text-xs text-warn mt-2">נגמרו הפעולות. לחצו "סיום החודש".</p>}
-      </Card>
-  )
+  const ACTIONS = <CareerMoves g={g} acts={acts} canAct={canAct} run={id => run(id)} onPickParty={() => setPickParty(true)} onPickTalk={() => setPickTalk(true)} />
 const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
   const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
   const costPill = (free?: string) => free ? <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
@@ -355,7 +343,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
-  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard /><AchievementsCard />{PLEDGES}</>)
+  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard /><AchievementsCard />{PLEDGES}<RetireCard canAct={!c.legacy} onRetire={() => apply({ type: 'CAREER61_ACT', act: 'retire' })} /></>)
   if (view === 'staff') return sub('צוות וסקרים', <>
     <Advisors />
     <PopularityCard />

@@ -28,7 +28,7 @@ describe('career state machine', () => {
   it('actions are limited by stage, AP and preconditions', () => {
     const w = start()
     expect(blockedReason(w, 'runCouncil')).toContain('לא זמינה')
-    expect(availableActions(w).every(a => ['post', 'demo', 'ngo', 'oped', 'joinMovement', 'retire'].includes(a.id))).toBe(true)
+    expect(availableActions(w).every(a => ['post', 'demo', 'ngo', 'oped', 'joinMovement', 'joinParty', 'retire'].includes(a.id))).toBe(true)
     expect(() => applyAction(w, { type: 'CAREER_ACT', act: 'speech' })).toThrow()
   })
   it('a candidate whose list slot is outside the seats falls back to 1.4 (and can fail)', () => {
