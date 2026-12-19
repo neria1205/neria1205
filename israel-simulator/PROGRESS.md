@@ -1,5 +1,16 @@
 # PROGRESS
 
+## Phase 73 — personal MK month (done)
+
+- Central government event ("אירוע מרכזי") shown only to PM; regular MKs see "משימות החודש" 0–3/3 (meet / law or vote / post) + "הפגישות וההבטחות שלי".
+- Fixed 5-tab bar: החודש שלי | בחוץ | חדשות (unread badge) | מפה | עוד (government, knesset, people, parties under "עוד").
+- Menu rows: בכנסת (plenum speech with topic + tone ממלכתי/תקיף/ויראלי), אנשים ותקשורת (meet MKs or fictional party activists, posts, interviews, tours), המפלגה (convention speech, primaries card, מפקד מתפקדים, activists), צוות וסקרים (popularity trend + regions), הישגים ורקע אישי (living biography). "מהלכים גדולים" removed from menu.
+- Setup modal: age, city, short background (custom MK); 🎲 randomises. History auto-appends speeches, bills, stage changes.
+- Files: src/engine/{tasks61,speech61,activists61}.ts, config/{speech61,activists61}.json, src/components/Phase73.tsx, MeetPicker.tsx, nav.ts, App.tsx, pages/Career61.tsx, Home.tsx; tests/phase73.test.ts; scripts/phase73.cjs.
+- Tests: tsc clean, vitest 390/390, sim 30y seed 42: 0 invariant violations, Playwright 360/390 PASS, no console errors.
+- Deviations: real-MK biography uses roster data only (no invented birth year/education, shown as "לא צוין"); activists are fictional; "moves" view still exists but is unreachable from the menu.
+- Next: awaiting approval.
+
 ## Phase 72 — play as a real MK (done)
 4th opening `realMk` ("לשחק ח"כ אמיתי"): the picker (`components/RealMkPicker.tsx`, `data-testid=real-mk-picker`) lists the 120 MKs plus the 5 seatless ministers with party pills, search and role badges (PM / שר/ת <משרד> / ראש האופוזיציה / יו"ר הכנסת / יו"ר מפלגה / יו"ר ועדה / ח"כ · מקום X); name/background/party fields are hidden, the gender toggle stays (default guessed from the first name, `config/realmk.json`). **Binding:** `career.personId` = the existing politician/member id (`CAREER61_START.personId`), no new person, seats stay 120; every NPC list already excluded `personId` and a test asserts it for faction chat, camp and people. **Starting standing:** `engine/realmk.ts` + `config/realmk.json` (assumptions, verified:false) scale recognition/influence/network/closeness/reputation/camp power/funds/followers by role (PM 85+, minister 65–80, leader/opposition leader 75–95, speaker, chair, MK by list position and experience); the stage (2.1…3.4) is derived from the real offices by `refresh`, and a seatless minister keeps 2.4. **No false popup:** `Career61State.lastCabinetKey` = the cabinet key at start. **Ceremony:** role-aware line (PM / minister / opposition leader / MK). **Leader authority:** when the player heads a party their declared plenum vote moves the whole faction (rebels and the disloyal still break the line, no closeness penalty). Weekly challenge untouched.
 **Tests:** vitest 386 (`tests/phase72.test.ts`), sim 0 violations, `scripts/phase72.cjs` PASS at 360/390 (PM, Finance minister, opposition leader).

@@ -448,6 +448,16 @@ export interface Pledge {
 export interface Career61State {
   /** cabinet role key at career start (realMk): suppresses a false first-turn appointment popup */
   lastCabinetKey?: string
+  /** monthly personal popularity snapshots for the trend chart */
+  popHistory?: { month: number; recognition: number; trust: number }[]
+  /** relation (0-100) with fictional party activists, by id */
+  activists?: Record<string, number>
+  /** month index in which each of the 3 monthly checklist tasks was last done (meeting / law-or-vote / post) */
+  tasks?: Partial<Record<'meet' | 'law' | 'post', number>>
+  /** month index of the last speech of each kind (phase 73) */
+  speeches?: Partial<Record<'plenum' | 'convention' | 'activists' | 'recruit', number>>
+  /** the player's own biography (fictional characters; free text, local only) */
+  bio?: { age?: string; city?: string; family?: string; education?: string; job?: string; why?: string }
   /** month index of the last free monthly social post */
   socialFree?: number
   opening: Opening61; background: Background61; difficulty: Difficulty61

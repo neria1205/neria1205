@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { GameState, KnessetMember, Party } from '../types'
 import { Badge, Btn, Empty } from './ui'
+import { useGame } from '../store/gameStore'
+import { activistsOf } from '../engine/activists61'
 
 /** Phase 66: "עם מי להיפגש?" — segmented פגישה / רקע, live search, party-colored initials avatars, dossier in רקע mode. */
 const AXES: [keyof Party['positions'], string, string, string][] = [['security', 'ביטחון', 'מתון', 'נוקשה'], ['economy', 'כלכלה', 'חברתית', 'שוק חופשי'], ['religion', 'דת', 'חילונית', 'דתית'], ['judiciary', 'משפט', 'בית משפט חזק', 'מרסנת בג"ץ']]
@@ -9,6 +11,7 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w
 export interface MkRow { m: KnessetMember; t: number; party?: Party }
 
 export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; onMeet: (m: KnessetMember) => void }) {
+  const { apply } = useGame(); const [who, setWho] = useState<'mk' | 'act'>('mk'); const acts = useMemo(() => activistsOf(g), [g])
   const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [dos, setDos] = useState<MkRow | null>(null)
   const mine = g.parties.find(p => p.id === g.career?.partyId)
   const list = useMemo(() => rows.filter(r => !q.trim() || r.m.fullName.includes(q.trim()) || (r.party?.hebrewName ?? '').includes(q.trim())).slice(0, 130), [rows, q])
@@ -33,12 +36,17 @@ export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; o
   }
   return (
     <div className="grid gap-2.5" data-testid="meet-picker">
+      <div className="flex gap-1.5" role="tablist" aria-label="עם מי">{([['mk', 'חברי כנסת'], ['act', 'פעילי מפלגה']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={who === id} data-testid={`mp-who-${id}`} variant={who === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setWho(id)}>{l}</Btn>)}</div>
+      {who === 'act' ? (acts.length === 0 ? <Empty>אין פעילים. דורש חברות במפלגה.</Empty> : <ul className="grid gap-1.5" data-testid="activists">{acts.map(a => (
+        <li key={a.id} className="card p-2.5 grid gap-1.5"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><b className="text-sm block">{a.name}</b><span className="text-[11px] text-tx2">{a.role} · {a.city} (דמות בדיונית)</span></div><Badge tone={a.rel >= 50 ? 'ok' : 'info'}><bdi dir="ltr">{a.rel}</bdi></Badge></div>
+          <div className="text-xs"><span className="text-tx2">רוצה: </span>{a.want}</div>
+          <Btn variant="primary" className="min-h-[44px]" data-testid="activist-meet" onClick={() => apply({ type: 'CAREER61_ACTIVIST', id: a.id })}>פגישה (פעולה)</Btn></li>))}</ul>) : <>
       <div className="flex gap-1.5" role="tablist" aria-label="מצב">{([['meet', 'פגישה'], ['bg', 'רקע']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={mode === id} data-testid={`mp-${id}`} variant={mode === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setMode(id)}>{l}</Btn>)}</div>
       <input className="input" type="search" aria-label="חיפוש לפי שם או מפלגה" placeholder="חיפוש לפי שם או מפלגה" value={q} onChange={e => setQ(e.target.value)} data-testid="mp-search" />
       {list.length === 0 ? <Empty>לא נמצאו חברי כנסת.</Empty> : <ul className="grid gap-1.5">{list.map(r => (
         <li key={r.m.id}><button className="card w-full p-2.5 text-start flex items-center gap-2.5 min-h-[56px]" onClick={() => (mode === 'bg' ? setDos(r) : onMeet(r.m))}>
           <span className="w-10 h-10 rounded-full grid place-items-center font-extrabold text-white text-sm shrink-0" style={{ background: r.party?.color || '#475569' }} aria-hidden>{initials(r.m.fullName)}</span>
           <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span></span>
-          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul>}
+          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul>}</>}
     </div>)
 }

@@ -1,6 +1,6 @@
 import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Users, Wrench, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
 import { getPlayerCabinetRole } from './engine/cabinet24'
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
@@ -48,6 +48,8 @@ export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
+  const newsKey = `newsSeen:${game.id}`; const [seenTick, setSeenTick] = useState(0)
+  useEffect(() => { if (route === 'news' && game.news[0]) { try { localStorage.setItem(newsKey, game.news[0].id) } catch { /* ignore */ } setSeenTick(t => t + 1) } }, [route, game.news, newsKey])
   // the home screen opens on launch (unless the URL deep-links to a page)
   const [launched, setLaunched] = useState(() => location.hash.replace(/^#\/?/, '') !== '')
   useEffect(() => { void init() }, [init])
@@ -59,13 +61,15 @@ export default function App() {
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
   const role = c61 ? getPlayerCabinetRole(game) : null
   const inGov = !!role && (role.isPM || role.ministries.length > 0)
-  // context-aware bottom bar: MKs get "אנשים" in the 4th slot; ministers/PM get "הממשלה"
-  const NAV61X = inGov ? NAV61 : NAV61.map(n => n.id === 'government' ? { ...n, primary: false } : n).concat([{ id: 'people', label: 'אנשים', icon: Users, primary: true }])
-  const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media'].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
+  // bottom bar (fixed 5): החודש שלי · בחוץ · חדשות · מפה · עוד. The cabinet hub lives under "עוד" and as a featured card on the month screen
+  const NAV61X = NAV61
+  const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media', ...(inGov ? [] : ['overview'])].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
+  const seenNews = (() => { void seenTick; try { return localStorage.getItem(newsKey) } catch { return null } })()
+  const unread = game.news.length === 0 ? 0 : seenNews === null ? Math.min(game.news.length, 99) : Math.max(0, game.news.findIndex(n => n.id === seenNews)) || (game.news.some(n => n.id === seenNews) ? 0 : Math.min(game.news.length, 99))
   const primary = c61 ? NAV61X.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
-  const Routed = route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
+  const Routed = c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
@@ -108,7 +112,7 @@ export default function App() {
           </div>
         </main>
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
-          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${cur === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${cur === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}{c61 && n.id === 'news' && unread > 0 && cur !== 'news' && <i data-testid="news-badge" className="absolute top-1 end-[22%] min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold grid place-items-center not-italic">{unread}</i>}</button>)}
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>

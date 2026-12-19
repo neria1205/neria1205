@@ -38,6 +38,8 @@ import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
+import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
+import { taskDone } from '../engine/tasks61'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
@@ -222,7 +224,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={onClick}><span className="text-2xl w-9 text-center" aria-hidden>{icon}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span>{pill}</button>)
   const PUB = () => (
     <div className="grid gap-2" data-testid="public-menu">
-      <PubRow icon="🤝" title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => go('people')} pill={costPill()} />
+      <PubRow icon="🤝" title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
       <PubRow icon="📲" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)} עוקבים`) : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה · {fmtF(totalFol)} עוקבים</span>} />
       <PubRow icon="🎙️" title="ראיון בתקשורת" sub="אחד הערוצים הגדולים, בסגנון שתבחרו" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
       <PubRow icon="🚶" title="סיור בשטח" sub="אזורים, אוכלוסיות, בסיסים, נמלים ותעשיות" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
@@ -282,6 +284,12 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
       <CampCard />
+      <SpeechCard kind="convention" hint="נאום בכנס מפלגה: מחזק קרבה ליו&quot;ר ואת המחנה שלכם. פעם בחודש." />
+      <Card title="פריימריז ופעילים"><div className="grid gap-2 text-sm" data-testid="primaries-info">
+        <p>{(() => { const m = listState(g).method; return m === 'committee' ? 'הרשימה במפלגה נקבעת בוועדה מסדרת. כדי להשפיע צריך קשרים עם ההנהגה: פגישות עם יו"ר המפלגה וחברי הוועדה, ושכנוע לעבור לפריימריז.' : m === 'leader' ? 'הרשימה נקבעת על ידי היו"ר. אפשר לצבור כוח במחנה ובין הפעילים כדי להשפיע על המקום שלכם.' : 'הרשימה נקבעת בפריימריז: כל מתפקד/ת משפיע/ה. מפקד מתפקדים, פגישות עם פעילים ונאום בכנס מקדמים את המקום שלכם.' })()}</p>
+        <Btn className="min-h-[48px]" data-testid="meet-activists" onClick={() => setPickTalk(true)}>פגישה עם פעילי המפלגה</Btn></div></Card>
+      <SpeechCard kind="recruit" hint="גיוס מתפקדים חדשים למפלגה. בעונת הפריימריז והבחירות האפקט גדול יותר." />
+      <SpeechCard kind="activists" hint="עבודה עם פעילי המפלגה בשטח. בעונת הפריימריז והבחירות האפקט גדול יותר." />
       <FactionChat />
       {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked">🔒 בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
       {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
@@ -312,7 +320,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     </div>
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
-  const used = k.actionsMax - k.actionsLeft
   const open2 = openBills(g)
   const Back = () => <Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('month')} data-testid="back-month">‹ החודש שלי</Btn>
   const Row = ({ icon, title, sub, to, onClick, tid }: { icon: string; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
@@ -329,6 +336,8 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     <h3 className="text-xs font-bold text-tx2 mt-1">אישי (יחיד)</h3>
     <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
     <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
+    <Row icon="🗂️" title="ועדות" sub="הועדה של ההצעה שלכם, דיונים ושכנוע חברי ועדה" to="m-bills" tid="grp-committees" />
+    <SpeechCard kind="plenum" hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
     <h3 className="text-xs font-bold text-tx2 mt-2">מערכת הכנסת</h3>
     <Row icon="🟦" title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
     <Row icon="🟥" title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
@@ -338,9 +347,10 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
   if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
-  if (view === 'ach') return sub('הישגים והבטחות', <><TracksCard />{PLEDGES}</>)
+  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard />{PLEDGES}</>)
   if (view === 'staff') return sub('צוות וסקרים', <>
     <Advisors />
+    <PopularityCard />
     <Card title="סקרים (מנדטים)"><ul className="grid gap-1.5" data-testid="polls">{polls.map(p => <li key={p.id} className="flex items-center gap-2 text-sm"><span className="flex-1 truncate">{p.hebrewName}</span><b dir="ltr">{p.seats}</b></li>)}</ul></Card>
     {GOAL}</>)
   return (
@@ -355,19 +365,24 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       {!k.ending && <LastElectionCard />}
-      <section aria-label="משימות החודש" data-testid="month-tasks">
-        <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2"><bdi dir="ltr">{used} / {k.actionsMax}</bdi></span></div>
+      <section aria-label="משימות החודש" data-testid="month-tasks" className="grid gap-0">
+        <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2" data-testid="tasks-count"><bdi dir="ltr">{(['meet', 'law', 'post'] as const).filter(t => taskDone(g, t)).length} מתוך 3</bdi></span></div>
+        {([['meet', 'פגישה', 'm-public', 'task-meet'], ['law', 'חוק או הצבעה', 'm-bills', 'task-law'], ['post', 'פוסט', 'm-public', 'task-post']] as const).map(([t, label, to, tid]) => { const done = taskDone(g, t); return (
+          <button key={t} className="flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} data-done={done} onClick={() => go(to)}>
+            <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 border ${done ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-line text-tx2'}`} aria-hidden>{done ? '✓' : '○'}</span>
+            <span className="flex-1 min-w-0"><b className={`block text-[15px] ${done ? 'text-tx2' : ''}`}>{label}</b><span className="block text-xs text-tx2">{done ? '✓ בוצע החודש' : t === 'post' ? (socialFreeLeft(g) ? 'חינם החודש. פוסט טוב מביא עוקבים ותמיכה' : 'פוסט נוסף עולה פעולה') : t === 'law' ? 'הצעה, ניסוח או הצבעה (ניסוח חינם)' : 'ח"כ או פעיל/ת מפלגה (פעולה אחת)'}</span></span>
+            <span className="text-tx2" aria-hidden>‹</span></button>) })}
       </section>
+      {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
+        return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="text-2xl" aria-hidden>🤝</span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
       {!k.ending && <BrewCard />}
       <section aria-label="נושאים" data-testid="month-groups">
-        <Row icon="🏛️" title="בכנסת" sub="חוקים, שדולות, קואליציה ואופוזיציה" to="m-knesset" tid="grp-knesset" />
-        <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
-        <Row icon="🌍" title="בחוץ" sub="עסקים, תקשורת, ארגונים וקהילות" to="m-outside" tid="grp-outside" />
-        <Row icon="🚩" title="המפלגה" sub="רשימה, כוכבים, איחוד מפלגות" to="m-party" tid="grp-party" />
-        <Row icon="📊" title="צוות וסקרים" sub="יועצים, סקרים, יעדים, דוח חודשי" to="m-staff" tid="grp-staff" />
-        <Row icon="♟️" title="מהלכים גדולים" sub="הצטרפות, הקמה, מהלכי קריירה" to="m-moves" tid="grp-moves" />
-        <Row icon="🏅" title="הישגים והבטחות" sub="מסלולים, הבטחות, סיפורים" to="m-ach" tid="grp-ach" />
+        <Row icon="🏛️" title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
+        <Row icon="👥" title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
+        <Row icon="🚩" title="המפלגה" sub="מחנה פנימי, כנס מפלגה ועבודה עם פעילים בפריימריז" to="m-party" tid="grp-party" />
+        <Row icon="📊" title="צוות וסקרים" sub="שכירת עוזרים, פופולריות בארץ וסקרים אישיים" to="m-staff" tid="grp-staff" />
+        <Row icon="🏅" title="הישגים ורקע אישי" sub={k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה של הדמות שלכם' : 'ביוגרפיה מתעדכנת, פרטים אישיים והישגים'} to="m-ach" tid="grp-ach" />
       </section>
       {!k.weekly && <section aria-label="מצב במאי"><Row icon="🎬" title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
       {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}

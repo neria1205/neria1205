@@ -24,9 +24,11 @@ export const ABOUT_ICON = Globe2
 /** Career-mode shell (spec 16 Part C): a short bottom bar; everything else lives behind "עוד". */
 export const NAV61: NavItem[] = [
   { id: 'month', label: 'החודש שלי', icon: CalendarDays, primary: true },
-  { id: 'knesset', label: 'כנסת', icon: Building2, primary: true },
+  { id: 'm-outside', label: 'בחוץ', icon: Briefcase, primary: true },
   { id: 'news', label: 'חדשות', icon: News61, primary: true },
-  { id: 'government', label: 'הממשלה', icon: Briefcase, primary: true },
-  { id: 'map', label: 'מפה', icon: MapIcon },
-  { id: 'parties', label: 'מפלגה', icon: Flag },
+  { id: 'map', label: 'מפה', icon: MapIcon, primary: true },
+  { id: 'government', label: 'הממשלה', icon: Gavel },
+  { id: 'knesset', label: 'הכנסת (מליאה ורשימה)', icon: Building2 },
+  { id: 'people', label: 'אנשים ופגישות', icon: Users },
+  { id: 'parties', label: 'מפלגות', icon: Flag },
 ]

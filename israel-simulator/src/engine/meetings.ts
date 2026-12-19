@@ -1,3 +1,4 @@
+import { markTask } from './tasks61'
 import { lobbyMeetBonus } from './lobby'
 import type { GameState, Intent61, MeetingResult } from '../types'
 import { GameError } from '../types'
@@ -67,7 +68,7 @@ export function meet(s: GameState, a: { targetId: string; intent: Intent61; bill
   const dTrust = outcome === 'yes' ? I.trustYes : outcome === 'maybe' ? I.trustMaybe : I.trustNo
   const gain = dTrust > 0 ? Math.round(dTrust * Math.pow(cfg.diminish, count)) : dTrust
   const before = trust; const after = clamp(trust + gain)
-  k.trust[m.id] = after; k.meets[m.id] = count + 1; k.actionsLeft -= 1
+  k.trust[m.id] = after; k.meets[m.id] = count + 1; k.actionsLeft -= 1; markTask(s, 'meet')
   const due = new Date(s.currentDate + 'T00:00:00Z'); due.setUTCMonth(due.getUTCMonth() + cfg.pledgeMonths); const dueDate = due.toISOString().slice(0, 10)
   if (outcome === 'yes') {
     if (a.intent === 'alliance') { if (!k.allies.includes(m.id)) k.allies.push(m.id); k.trust[m.id] = Math.max(k.trust[m.id], C61.withYouThreshold + 5) }

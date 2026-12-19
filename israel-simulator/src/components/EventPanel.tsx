@@ -6,6 +6,7 @@ import { eventContext } from '../narrative'
 import { Badge, Btn, Card, PartyChip, SevBadge } from './ui'
 import { CATEGORY_LABEL } from '../data/world'
 import { formatDate } from '../utils/misc'
+import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { processDecision } from '../engine/consequences'
 import { advanceTurn } from '../engine/turn'
 import { CUSTOM_OPTION_SUFFIX } from '../engine/eventgen'
@@ -35,7 +36,13 @@ export function EventHeader({ ev }: { ev: GameEvent }) {
   )
 }
 
+/** Government-level central events are for the PM (and the architect / sandbox); a regular MK or minister never sees them. */
 export function EventPanel() {
+  const { game } = useGame()
+  if (game.career61 && !game.architect?.active && !getPlayerCabinetRole(game).isPM) return null
+  return <EventPanelInner />
+}
+function EventPanelInner() {
   const { game, act, setReport, toast } = useGame()
   const ev = game.events.find(e => e.id === game.currentEventId)
   const [sel, setSel] = useState<string | null>(null)

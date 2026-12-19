@@ -68,6 +68,7 @@ export function socialAction(s: GameState, a: { net: string; format: string; top
   const text = `${f.label} על ${SOC.topics[a.topic]}`
   ;(k.posts ??= []).unshift({ month: k.month, text: `${n.label} · ${text}`, likes: Math.max(5, Math.round(followersOf(s, a.net) * 0.02 * m)) , net: a.net }); if (k.posts.length > FEED.feed.myMax) k.posts.length = FEED.feed.myMax
   if (free) k.socialFree = k.month; else k.actionsLeft -= 1
+  k.tasks = { ...(k.tasks ?? {}), post: k.month }
   logEvent(s, 'player', 'social', `${n.label} · ${text}: ${outcome === 'viral' ? 'הפך לויראלי! ' : outcome === 'backfire' ? 'התהפך עליך. ' : ''}${parts.join(', ')}`)
 }
 

@@ -49,7 +49,7 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
 const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string }
+export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string } }
 
 /** Month-1 poll starts at the seats actually won: support = seats/120 with a small deterministic jitter (±~1.5 seats), side rng only. */
 function anchorOpeningPoll(s: GameState) {
@@ -130,6 +130,7 @@ export function startCareer61(s: GameState, o: Start61) {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
     funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
     ...(o.gender ? { gender: o.gender } : {}),
+    ...(o.bio && o.opening !== 'realMk' && Object.values(o.bio).some(Boolean) ? { bio: { ...o.bio } } : {}),
     camp: { power: real ? real.camp : 20, rallies: 0, ultimatums: 0, listProgress: 0 }, crm: { rel: {}, callsMonth: 0, callsUsed: 0, lastMeet: {} }, brewing: [],
     ...(o.weekly ? { weekly: { week: o.weekly, months: C61.weekly.months } } : {}),
   }
@@ -234,6 +235,7 @@ export function endMonth(input: GameState): GameState {
   expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
+  ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s); trackTick(s); weeklyCheck(s)

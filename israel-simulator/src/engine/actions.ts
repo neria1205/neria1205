@@ -18,6 +18,8 @@ import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
 import { meet } from './meetings'
+import { giveSpeech } from './speech61'
+import { meetActivist } from './activists61'
 import { settleMine } from './pledges'
 import { career61Act, endMonth, startCareer61 } from './career61'
 import { architectOp, enterArchitect, exitArchitect } from './architect'
@@ -40,7 +42,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
   z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
+  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
   z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget', 'retry']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
@@ -54,6 +56,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
   z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
   z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_SPEECH'), kind: z.enum(['plenum', 'convention', 'activists', 'recruit']), topic: z.string().max(20).optional(), tone: z.enum(['state', 'firm', 'viral']).optional() }),
+  z.object({ type: z.literal('CAREER61_ACTIVIST'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_BIO'), bio: z.object({ age: z.string().max(12), city: z.string().max(40), family: z.string().max(60), education: z.string().max(80), job: z.string().max(80), why: z.string().max(400) }).partial() }),
   z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAB_DILEMMA'), domain: z.string().min(1), idx: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(2) }),
   z.object({ type: z.literal('CAB_ACT'), domain: z.string().min(1), idx: z.number().int().min(0).max(9) }),
@@ -131,6 +136,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_CAMP': campAction(w, a); break
     case 'CAREER61_CRM': crmAction(w, a); break
     case 'CAREER61_BREW': brewAction(w, a.id); break
+    case 'CAREER61_SPEECH': giveSpeech(w, a.kind, a.topic, a.tone); break
+    case 'CAREER61_ACTIVIST': meetActivist(w, a.id); break
+    case 'CAREER61_BIO': { if (!w.career61) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (!Object.values(a.bio).every(v => !v || isSafe(v, w))) throw new GameError('הטקסט כולל תוכן שאינו מתאים למשחק.', 'UNSAFE'); w.career61.bio = { ...w.career61.bio, ...a.bio }; break }
     case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
     case 'CAB_DILEMMA': dilemmaChoice(w, a.domain, a.idx, a.choice); break
     case 'CAB_ACT': domainAction(w, a.domain, a.idx); break

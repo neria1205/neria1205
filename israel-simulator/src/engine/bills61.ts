@@ -1,3 +1,4 @@
+import { markTask, bioNote } from './tasks61'
 import type { Bill, BillTopic, Effect, EffectKey, GameState } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
@@ -25,7 +26,7 @@ export function writeBill(s: GameState, d: BillDraft): Bill {
   const title = d.title.trim(); if (title.length < 6 || title.length > BILL.titleMaxLen) throw new GameError(`כותרת ההצעה: 6–${BILL.titleMaxLen} תווים.`, 'BAD_TITLE')
   if (s.bills.some(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && b.title === title)) throw new GameError('כבר הגשתם הצעה בשם הזה.', 'DUP_BILL')
   const cost = round1(clamp(d.cost, 0, BILL.costMax)); const { stance, conflict } = previewBill(s, d)
-  const b = proposeBill(s, { topic: d.topic, title, sponsorId: c.personId, kind: 'private' })
+  const b = proposeBill(s, { topic: d.topic, title, sponsorId: c.personId, kind: 'private' }); markTask(s, 'law'); bioNote(s, `הגשת הצעת חוק: ${title}.`)
   const mag = Math.min(3, Math.abs(d.position) * BILL.effectPerPosition)
   const effects: Effect[] = [{ key: BILL.topicEffect[d.topic] as EffectKey, delta: round1(mag), reason: 'מטרת ההצעה' }]
   if (cost > 0) effects.push({ key: 'deficit', delta: cost, reason: 'עלות ההצעה' })
@@ -41,7 +42,7 @@ export function declareVote(s: GameState, billId: string, vote: 'for' | 'against
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   const b = s.bills.find(x => x.id === billId); if (!b || ['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('אין הצבעה פתוחה על ההצעה הזו.', 'NO_BILL')
   if (!s.members.some(m => m.id === c.personId && m.status === 'active')) throw new GameError('רק ח"כ מכהן מצביע במליאה.', 'NOT_MK')
-  k.votes[billId] = vote
+  k.votes[billId] = vote; markTask(s, 'law')
 }
 
 /** 1 action: bring the player's own bill to its next stage (committee → final, or a plenum vote). */
@@ -51,9 +52,10 @@ export function stepBill(s: GameState, billId: string) {
   if (['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('ההצעה כבר הסתיימה.', 'DONE')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   if (b.stage === 'committee') assertRipe(s, b)
-  k.actionsLeft -= 1
+  k.actionsLeft -= 1; markTask(s, 'law')
   const before = b.stage; advanceBillNow(s, billId, new Rng(s))
   if (b.stage === 'committee' && before === 'proposed') seatPlayer(s, b)
+  if (b.stage === 'passed') bioNote(s, `החוק שלכם "${b.title}" התקבל בכנסת.`)
   logEvent(s, 'player', 'bill', `${b.title}: ${before === b.stage && b.stage === 'committee' ? 'עברה לקריאה שנייה' : b.stage === 'passed' ? 'התקבלה!' : b.stage === 'failed' ? 'נדחתה' : 'התקדמה'}`)
 }
 
