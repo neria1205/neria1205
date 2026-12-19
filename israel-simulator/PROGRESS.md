@@ -1,5 +1,10 @@
 # PROGRESS
 
+## Phase B7–B8 — template replies and Hebrew plural (done)
+- **B7** `src/ai/template.ts`: precedence `promise → support/alliance → threat → topic → greeting → fallback` (a greeting + topic message now gets the topic reply). 20 topics in `TOPIC_LIST` (7 existing + foreign, settlements, draft/equal burden split from religion, crime, transport, environment, hi-tech, aliyah, Diaspora, corruption, media, culture & sport, periphery, youth, elderly), each with 3 phrasings using the party, and a tail by trust (cold → red line, warm → `wants[0]`, mid → ideology). Wide keyword lists; Hebrew prefixes ו/ב/ה/ל/מ/ש/כ handled; keys of ≤3 letters match whole words only ("דת" ≠ "דתה", "הי" ≠ "היום"). Topic order = precedence (specific first, economy/social last). `extractMemories` uses the same `detectTopic`. Selection stays a deterministic hash of character + message + counter.
+- **B8** `src/utils/plural.ts` `hePlural` + `TEMPLATE_REPLIES`/`MODEL_CALLS`: "תשובת תבנית אחת" / "שתי תשובות תבנית" / "n תשובות תבנית"; used in the chat usage line.
+- Tests: `tests/phaseB78.test.ts` (≥3 messages per topic, prefixes, precedence, determinism, plural), `scripts/phaseB78.cjs`. No schema change.
+
 ## Phase A3–A6 — legal chain, 24 ministries, seniority, backgrounds
 - **A3** `config/scandal.json` + `scandalTick`: investigation → recommended → indicted → acquittal/conviction chain, labelled "(סימולציה בדיונית)". **Deviation:** applies only to `source==='fictional'` politicians (PM/minister/party leader, not the player); real-roster people never enter it (CLAUDE.md real-person rule). President's `setLead` skips a leader barred by `pmBarredReason` (same party alternate, else next party).
 - **A4** `defaultMinistries()` builds the 24 canonical ministries (`domainId`); `legacyAliases` in `config/ministries24.json`; migration 16→17 maps old saves. "שיתוף פעולה אזורי" stays unmapped. `assignDomain` keeps `domainId` in sync.

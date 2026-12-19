@@ -6,6 +6,7 @@ import { converse } from '../ai/converse'
 import { openChat, useChatSel } from '../ai/selection'
 import { loadNarrativeSettings } from '../narrative/store'
 import { AI } from '../engine/aichat'
+import { hePlural, TEMPLATE_REPLIES } from '../utils/plural'
 import { limitReached, loadUsage, recordUsage, type Usage } from '../ai/usage'
 import { DISCLAIMER } from '../utils/disclaimer'
 import type { AiMemory } from '../types'
@@ -74,7 +75,7 @@ function Thread({ id }: { id: string }) {
         <Btn size="sm" className="min-h-[44px]" aria-pressed={showMem} onClick={() => setShowMem(v => !v)}>זיכרון ({mems.length})</Btn></div>
       <p className="text-[11px] text-tx2" data-testid="chat-disclaimer">{AI.texts.disclaimer}{card.real ? ` ${DISCLAIMER}` : ''}</p>
       {(convo?.turns.length ?? 0) > 4 && <input className="input w-full min-h-[44px]" placeholder="חיפוש בשיחה" aria-label="חיפוש בשיחה" value={find} onChange={e => setFind(e.target.value)} />}
-      {usage && <p className="text-[11px] text-tx2" data-testid="chat-usage">שימוש היום (במכשיר הזה): {usage.llm} / {AI.dailyLlmLimit} קריאות למודל · {usage.template} תשובות תבנית</p>}
+      {usage && <p className="text-[11px] text-tx2" data-testid="chat-usage">שימוש היום (במכשיר הזה): {usage.llm} / {AI.dailyLlmLimit} קריאות למודל · {hePlural(usage.template, TEMPLATE_REPLIES)}</p>}
       <Bar value={card.trust} label={`אמון ${card.name}`} />
       {showMem && <Card title="מה הדמות זוכרת" ><div data-testid="memory-panel">
         {convo?.summary && <p className="text-xs text-tx2 mb-2">תקציר: {convo.summary}</p>}
