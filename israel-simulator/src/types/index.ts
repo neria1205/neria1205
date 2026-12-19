@@ -445,8 +445,10 @@ export interface CareerState {
 export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk'
 export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
-export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats'; title: string; lines: string[] }
-export interface MonthlyReport { month: number; date: string; cards: ReportCard[] }
+export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed'; title: string; lines: string[] }
+/** C1: the short end-of-month summary shown first: 3 headlines, the poll change and what is coming next month */
+export interface MonthlySummary { headlines: string[]; poll: string; next: string[] }
+export interface MonthlyReport { month: number; date: string; cards: ReportCard[]; summary?: MonthlySummary }
 export type Intent61 = 'support' | 'alliance' | 'commitment' | 'pressure'
 export interface MeetingResult {
   targetId: string; name: string; intent: Intent61; billTitle?: string; outcome: 'yes' | 'maybe' | 'no'; line: string
@@ -516,6 +518,8 @@ export interface Career61State {
   /** Phase 63-E: how the player's list is chosen, bought stars and merged parties */
   list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
   lobby?: { joined: string[]; members: Record<string, string[]> }
+  /** Phase C2: effects that land in a later month (additive; absent in older saves) */
+  delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }
 }
 export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number }

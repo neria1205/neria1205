@@ -288,3 +288,6 @@ needed 60; init 8 (+10 if member, ±20·support); monthly +4; hearing base 4 + 6
 
 ## Phase A3 — scandal chain (config/scandal.json)
 Weekly start chance 0.0012 for eligible fictional office-holders; stage durations and conviction/acquittal odds in config. Real-roster people are excluded by design.
+
+## Phase C2 — delayed effects (config/delayed.json)
+`decision.<style>.share/months`: share of each stat effect delayed (honest/generous 0.5 × 3 months, firm/conciliatory 0.5 × 2, humor 0.4 × 1, attack/evasive 0). `background`: 0.4 × 2 months. Totals unchanged; all values are tuning assumptions (verified:false).

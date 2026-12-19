@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react'
 const MediaPage = lazy(() => import('./Media'))
 import { REG } from '../engine/regions'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
-import { DEC, scenarioOf, type DecisionResult } from '../engine/decision'
+import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
 import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
 import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
@@ -161,7 +161,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
               <Btn variant="primary" className="min-h-[48px]" disabled={decText.trim().length < 2} onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', text: decText }); if (r) { setDecText(''); setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) } }}>שליחה</Btn>
               <Btn className="min-h-[48px]" onClick={() => setDecPresets(v => !v)} aria-expanded={decPresets}>או לבחור תגובה מוכנה</Btn>
             </div>
-            {decPresets && <div className="grid gap-2" data-testid="decision-presets">{scenarioOf(k.decision?.id ?? '')?.presets.map(([st, label]) => <Btn key={st} className="min-h-[48px] text-start" onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', presetId: st }); if (r) setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) }}>{label}</Btn>)}</div>}
+            {decPresets && <div className="grid gap-2" data-testid="decision-presets">{scenarioOf(k.decision?.id ?? '')?.presets.map(([st, label]) => <Btn key={st} className="min-h-[48px] text-start" data-testid="preset" onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', presetId: st }); if (r) setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) }}><span className="grid text-start"><span>{label}</span><span className="text-[11px] font-normal opacity-80" data-testid="preset-when">{previewOf(scenarioOf(k.decision?.id ?? '') ?? {}, st)}</span></span></Btn>)}</div>}
             <Btn className="min-h-[44px]" onClick={() => setDecOpen(false)}>לא עכשיו</Btn>
           </div>)}
       </Modal>
@@ -209,9 +209,9 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
         <div className="grid gap-2">
           {acts.filter(a => a.kind !== 'career' && a.kind !== 'talk').map(a => (
-            <Btn key={a.id} variant="primary" className="min-h-[48px] justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'talk' ? setPickTalk(true) : run(a.id))}>{a.label}</Btn>))}
+            <Btn key={a.id} variant="primary" className="min-h-[48px] justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'talk' ? setPickTalk(true) : run(a.id))}><span className="grid text-start"><span>{a.label}</span><span className="text-[11px] font-normal opacity-80" data-testid="act-when">{a.when}</span></span></Btn>))}
           {careerActs.map(a => (
-            <div key={a.id}><Btn className="min-h-[48px] w-full justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'joinParty' ? setPickParty(true) : run(a.id))}>{a.label}</Btn>
+            <div key={a.id}><Btn className="min-h-[48px] w-full justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'joinParty' ? setPickParty(true) : run(a.id))}><span className="grid text-start"><span>{a.label}</span><span className="text-[11px] font-normal opacity-80" data-testid="act-when">{a.when}</span></span></Btn>
               {a.blocked && <div className="text-[11px] text-tx2 px-1">{a.blocked}</div>}</div>))}
         </div>
         {!canAct && !c.legacy && <p className="text-xs text-warn mt-2">נגמרו הפעולות. לחצו "סיום החודש".</p>}

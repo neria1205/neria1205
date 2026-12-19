@@ -25,6 +25,9 @@ import { expirePledges } from './pledges'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
+import { scenarioOf } from './decision'
+import { DLY, applyFx, delayedMonth, fxText, monthsWord, pendingDelayed, queueDelayed, splitFx, whenLine } from './delayed'
+import { CAREER_ACTIONS } from './career'
 
 /** Phase 61-A (docs/spec/16-61-style-career.md): the monthly career loop. All numbers live in config/career61.json. */
 export const C61 = cfgRaw as unknown as {
@@ -170,15 +173,20 @@ export function withYou(s: GameState): { count: number; missing: number; own: nu
 export const publicTrust = (s: GameState) => { const c = s.career; return c ? Math.round(clamp(c.reputation * 0.35 + c.integrity * 0.4 + c.recognition * 0.25)) : 0 }
 
 /* ───────── actions (budget: actions per month, not AP per week) ───────── */
-export interface Act61 { id: string; label: string; blocked: string; kind: 'career' | 'background' | 'talk' }
+export interface Act61 { id: string; label: string; blocked: string; kind: 'career' | 'background' | 'talk'; /** C2: what it does and when (printed on the card) */ when: string }
+/** C2: the background action's printed line: what it does and when */
+export function bgWhen(bgId: Background61): string {
+  const bg = C61.backgrounds[bgId]; const { now, later } = splitFx(bg.action.stats as Record<string, number>, DLY.background.share)
+  return whenLine({ ...now, ...(bg.action.funds ? { funds: bg.action.funds } : {}) }, later, DLY.background.months)
+}
 export function availableActions61(s: GameState): Act61[] {
   const k = s.career61; if (!k || !s.career) return []
   const out: Act61[] = []
   const bg = C61.backgrounds[k.background]
-  out.push({ id: bg.action.id, label: bg.action.label + ' (ייחודי לרקע)', blocked: '', kind: 'background' })
-  out.push({ id: 'talk', label: 'פגישה עם חבר/ת כנסת', blocked: s.members.some(m => m.status === 'active' && m.id !== s.career!.personId) ? '' : 'אין ח"כים', kind: 'talk' })
+  out.push({ id: bg.action.id, label: bg.action.label + ' (ייחודי לרקע)', blocked: '', kind: 'background', when: bgWhen(k.background) })
+  out.push({ id: 'talk', label: 'פגישה עם חבר/ת כנסת', blocked: s.members.some(m => m.status === 'active' && m.id !== s.career!.personId) ? '' : 'אין ח"כים', kind: 'talk', when: `אמון +${C61.talk.trust}, קשרים +${C61.talk.network}. ${DLY.actionTiming.talk}` })
   const saved = s.career.apLeft; s.career.apLeft = 99
-  try { for (const a of availableActions(s).filter(x => x.id !== 'privateBill')) out.push({ id: a.id, label: a.label, blocked: a.blocked, kind: 'career' }) } finally { s.career.apLeft = saved }
+  try { for (const a of availableActions(s).filter(x => x.id !== 'privateBill')) out.push({ id: a.id, label: a.label, blocked: a.blocked, kind: 'career', when: `${CAREER_ACTIONS.find(x => x.id === a.id)?.hint ?? ''}. ${DLY.actionTiming[a.id] ?? DLY.actionTiming.default}`.replace(/^\. /, '') }) } finally { s.career.apLeft = saved }
   return out
 }
 export function career61Act(s: GameState, act: string, params: { partyId?: string; targetId?: string } = {}) {
@@ -188,8 +196,12 @@ export function career61Act(s: GameState, act: string, params: { partyId?: strin
   const bg = C61.backgrounds[k.background]; const rng = new Rng(s)
   if (act === bg.action.id) {
     const parts: string[] = []
-    for (const [key, v] of Object.entries(bg.action.stats)) { const kk = key as typeof STATS[number]; const d = round1(v * rng.range(0.85, 1.15)); c[kk] = round1(clamp(c[kk] + d)); parts.push(`${STAT_HE[key]} +${d}`) }
+    const total: Record<string, number> = {}
+    for (const [key, v] of Object.entries(bg.action.stats)) total[key] = round1(v * rng.range(0.85, 1.15))
+    const { now, later } = splitFx(total, DLY.background.share); applyFx(s, now)
+    for (const [key, d] of Object.entries(now)) parts.push(`${STAT_HE[key]} +${d}`)
     if (bg.action.funds) k.funds = Math.max(0, k.funds + bg.action.funds)
+    if (Object.keys(later).length) { queueDelayed(s, bg.action.label, DLY.background.months, later); parts.push(`${monthsWord(DLY.background.months)}: ${fxText(later)}`) }
     logEvent(s, 'player', 'career', `${bg.action.label}: ${parts.join(', ')}`)
   } else if (act === 'talk') {
     const m = s.members.find(x => x.id === params.targetId && x.status === 'active' && x.id !== c.personId)
@@ -235,6 +247,7 @@ export function endMonth(input: GameState): GameState {
   expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
+  const landed = delayedMonth(s)
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
@@ -283,7 +296,18 @@ export function endMonth(input: GameState): GameState {
   for (const key of STATS) { const d = round1(c[key] - before.stats[key]); if (Math.abs(d) >= 0.1) ch.push(`${STAT_HE[key]} ${sgn(d)}`) }
   if (after.funds !== before.funds) ch.push(`כסף ${sgn(after.funds - before.funds)}`)
   cards.push({ kind: 'stats', title: 'שינויים בנתונים', lines: ch.length ? ch : ['ללא שינוי משמעותי'] })
-  const rep: MonthlyReport = { month: k.month, date: s.currentDate, cards }
+  if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
+  // C1: the short summary: 3 headlines, the poll change, what is coming next month
+  const next: string[] = []
+  if (k.decision) next.push(`ממתינה לך החלטה: ${scenarioOf(k.decision.id)?.title ?? 'אירוע'}`)
+  for (const d of pendingDelayed(s, 1)) next.push(`צפוי החודש: ${d.label} (${fxText(d.fx)})`)
+  for (const d of (k.delayed ?? []).filter(x => x.dueMonth > k.month && x.dueMonth <= k.month + 2)) next.push(`${monthsWord(d.dueMonth - k.month)}: ${d.label}`)
+  const soon = k.pledges.filter(pl => pl.status === 'open' && pl.dir === 'mine' && pl.dueDate <= new Date(Date.parse(s.currentDate) + 31 * 864e5).toISOString().slice(0, 10)).length
+  if (soon) next.push(`${soon} הבטחות שלך עומדות לפוג`)
+  const openBills = s.bills.filter(b => !['passed', 'failed', 'withdrawn'].includes(b.stage)).length; if (openBills) next.push(`${openBills} הצעות חוק פתוחות בכנסת`)
+  const sumHl = (hl.length ? hl : ['חודש שקט בכנסת']).slice(0, 3)
+  const partyPoll = party ? `${party.hebrewName}: ${round1(party.popularity)}% (${sgn(round1(party.popularity - (before.pop[party.id] ?? party.popularity)))})` : polls[0]
+  const rep: MonthlyReport = { month: k.month, date: s.currentDate, cards, summary: { headlines: sumHl, poll: `${partyPoll} · אמון הציבור בך ${after.trust} (${sgn(after.trust - before.trust)})`, next: next.slice(0, 4) } }
   k.report = rep; k.reports.unshift(rep); k.reports.length = Math.min(k.reports.length, C61.reportsKept)
   logEvent(s, 'system', 'tick', `סיום חודש ${k.month}`)
   return s
@@ -311,7 +335,7 @@ export function passCareerMonth(s: GameState, weeks: number) {
   const k = s.career61; if (!k || !s.career) return
   careerTick(s, weeks)
   if (weeks >= C61.ticksPerMonth) {
-    expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
+    expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); k.month += 1; delayedMonth(s); k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
     for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   }
   refresh(s); trackTick(s); weeklyCheck(s)

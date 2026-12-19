@@ -10,11 +10,19 @@ import { gnd } from '../utils/gender'
 import { Hemicycle, reducedMotion } from './Hemicycle'
 import { playerRealRole, realMkHistory } from '../engine/realmk'
 
-const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈' }
+const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈', delayed: '⏳' }
 
 export function ReportView({ r }: { r: MonthlyReport }) {
   return (
     <div className="grid gap-2.5" data-testid="monthly-report">
+      {r.summary && (
+        <section className="card p-3 grid gap-1.5 border-cobalt/50" data-testid="month-summary" aria-label="סיכום קצר">
+          <h3 className="font-bold text-sm">בקצרה · חודש {r.month}</h3>
+          <ul className="grid gap-1 text-sm list-disc ps-5" data-testid="summary-headlines">{r.summary.headlines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          <div className="text-sm text-tx2" data-testid="summary-poll">📊 {r.summary.poll}</div>
+          {r.summary.next.length > 0 && <div className="text-sm" data-testid="summary-next"><b>בחודש הבא:</b><ul className="grid gap-0.5 text-tx2 list-disc ps-5">{r.summary.next.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
+          <div className="text-[11px] text-tx2">הפירוט המלא מתחת.</div>
+        </section>)}
       {r.cards.map((c, i) => (
         <section key={i} className="card p-3 grid gap-1.5">
           <h3 className="font-bold text-sm flex items-center gap-1.5"><span aria-hidden>{ICON[c.kind]}</span>{c.title}</h3>
@@ -24,23 +32,29 @@ export function ReportView({ r }: { r: MonthlyReport }) {
   )
 }
 
+const PILL_STATS: [string, string][] = [['influence', 'השפעה'], ['recognition', 'הכרות'], ['network', 'קשרים'], ['reputation', 'מוניטין'], ['integrity', 'יושרה'], ['localStanding', 'מעמד מקומי'], ['closeness', 'קרבה ליו"ר']]
 const fmtFollowers = (n: number) => Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`
 
 /** Floating "+3 אמון" / "-₪15K" / "+1.2K עוקבים" pills after every state change. */
 function DeltaPills() {
   const { game: g } = useGame()
-  const snap = () => ({ trust: publicTrust(g), funds: g.career61?.funds ?? 0, fol: NETS.reduce((t, n) => t + followersOf(g, n), 0), id: g.id })
+  const c = g.career
+  const snap = () => ({ trust: publicTrust(g), funds: g.career61?.funds ?? 0, fol: NETS.reduce((t, n) => t + followersOf(g, n), 0), id: g.id, wy: g.career61 ? withYou(g).count : 0, st: Object.fromEntries(PILL_STATS.map(([k]) => [k, (c as unknown as Record<string, number> | null)?.[k] ?? 0])) as Record<string, number> })
   const prev = useRef(snap()); const [pills, setPills] = useState<{ id: number; text: string; tone: string }[]>([]); const seq = useRef(0)
   const cur = snap()
   useEffect(() => {
     const p = prev.current; prev.current = cur; if (p.id !== cur.id) return
-    const add: { text: string; tone: string }[] = []
-    const dt = Math.round(cur.trust - p.trust); if (dt) add.push({ text: `${dt > 0 ? '+' : ''}${dt} אמון`, tone: dt > 0 ? 'ok' : 'bad' })
-    const df = cur.funds - p.funds; if (Math.abs(df) >= 1) add.push({ text: `${df > 0 ? '+' : '-'}${fmtMoney(Math.abs(df))}`, tone: df > 0 ? 'ok' : 'bad' })
-    const dl = cur.fol - p.fol; if (Math.abs(dl) >= 50) add.push({ text: `${dl > 0 ? '+' : '-'}${fmtFollowers(Math.abs(dl))} עוקבים`, tone: dl > 0 ? 'ok' : 'bad' })
+    // C1: "what changed" after every action: at most 3 changes, biggest first, with arrows
+    const add: { text: string; tone: string; w: number }[] = []
+    const arrow = (d: number) => (d > 0 ? '↑' : '↓')
+    const dt = Math.round(cur.trust - p.trust); if (dt) add.push({ text: `${arrow(dt)} אמון ${dt > 0 ? '+' : ''}${dt}`, tone: dt > 0 ? 'ok' : 'bad', w: Math.abs(dt) / 3 })
+    const df = cur.funds - p.funds; if (Math.abs(df) >= 1) add.push({ text: `${arrow(df)} ${df > 0 ? '+' : '-'}${fmtMoney(Math.abs(df))}`, tone: df > 0 ? 'ok' : 'bad', w: Math.abs(df) / 5 })
+    const dl = cur.fol - p.fol; if (Math.abs(dl) >= 50) add.push({ text: `${arrow(dl)} ${dl > 0 ? '+' : '-'}${fmtFollowers(Math.abs(dl))} עוקבים`, tone: dl > 0 ? 'ok' : 'bad', w: Math.abs(dl) / 500 })
+    const dw = cur.wy - p.wy; if (dw) add.push({ text: `${arrow(dw)} ח"כים איתך ${dw > 0 ? '+' : ''}${dw}`, tone: dw > 0 ? 'ok' : 'bad', w: Math.abs(dw) })
+    for (const [k, label] of PILL_STATS) { const d = Math.round((cur.st[k] - p.st[k]) * 10) / 10; if (Math.abs(d) >= 0.5) add.push({ text: `${arrow(d)} ${label} ${d > 0 ? '+' : ''}${d}`, tone: d > 0 ? 'ok' : 'bad', w: Math.abs(d) / 2 }) }
     if (!add.length) return
-    const items = add.map(a => ({ ...a, id: ++seq.current })); setPills(x => [...x, ...items].slice(-5))
-    const t = setTimeout(() => setPills(x => x.filter(y => !items.some(i => i.id === y.id))), 2000); return () => clearTimeout(t)
+    const items = add.sort((x, y) => y.w - x.w).slice(0, 3).map(a => ({ text: a.text, tone: a.tone, id: ++seq.current })); setPills(x => [...x, ...items].slice(-5))
+    const t = setTimeout(() => setPills(x => x.filter(y => !items.some(i => i.id === y.id))), 2600); return () => clearTimeout(t)
   })
   if (!pills.length) return null
   return <div className="fixed z-[60] inset-x-0 top-24 flex flex-wrap justify-center gap-1.5 pointer-events-none" aria-hidden data-testid="delta-pills">{pills.map(p => <span key={p.id} className={`delta-pill px-2.5 py-1 rounded-full text-xs font-extrabold border ${p.tone === 'ok' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-red-500/20 text-red-300 border-red-500/50'}`}>{p.text}</span>)}</div>
