@@ -109,12 +109,12 @@ function Org() {
   const { game: g, apply } = useGame(); const n = nationOf(g)
   return (
     <div className="space-y-3">
-      <Card title="ארגון ומטה" actions={<CapitalBadge />}>
+      {!g.career61 && <Card title="ארגון ומטה" actions={<CapitalBadge />}>
         <p className="text-sm text-tx2 mb-2">מוסדות ארגוניים מגדילים את ההון הפוליטי החודשי (כעת +{capitalRegen(g).toFixed(1)} לחודש) ואת כוח הקמפיין.</p>
         <div className="space-y-2">{Object.entries(BUILDINGS).map(([id, label]) => { const lvl = n.org[id]; const cost = ncfg.organization.buildingCost * (lvl + 1); return (
           <div key={id} className="flex items-center gap-2 border border-line rounded-lg p-2"><span className="flex-1 text-sm">{label} <Badge tone="mute">רמה {lvl}/{ncfg.organization.maxLevel}</Badge></span>
             <Btn size="sm" variant="primary" disabled={lvl >= ncfg.organization.maxLevel || n.capital < cost} onClick={() => apply({ type: 'NATION_ACT', act: 'build', target: id }, label)}>{lvl === 0 ? 'הקם' : 'שדרג'} ({cost})</Btn></div>) })}</div>
-      </Card>
+      </Card>}
       <Card title="כלי תקשורת וקהלים">
         <Scroll><table className="tbl"><thead><tr><th>כלי</th><th>הגעה</th><th>אמינות</th></tr></thead><tbody>{OUTLETS.map(o => <tr key={o.id}><td>{o.name}</td><td className="num">{o.reach}</td><td className="num">{n.media.credibility[o.id]}</td></tr>)}</tbody></table></Scroll>
         <div className="mt-2">{Object.entries(PLATFORMS).map(([id, name]) => <LBar key={id} label={name} value={n.media.platforms[id] ?? 0} color="#22d3ee" />)}</div>

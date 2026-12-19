@@ -38,6 +38,7 @@ import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
+import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 import { taskDone } from '../engine/tasks61'
 
@@ -53,7 +54,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
-  const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
@@ -283,14 +284,14 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const leadP = leaderParty(g)
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
+      <PartyHeader />
+      <div role="tablist" className="seg" aria-label="אזור מפלגה">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)}>{l}</button>)}</div>
+      {partyTab === 'org' && <OrgTab />}
+      {partyTab === 'camp' && <>
       <CampCard />
-      {ACTIONS}
-      <SpeechCard kind="convention" hint="נאום בכנס מפלגה: מחזק קרבה ליו&quot;ר ואת המחנה שלכם. פעם בחודש." />
       <Card title="פריימריז ופעילים"><div className="grid gap-2 text-sm" data-testid="primaries-info">
         <p>{(() => { const m = listState(g).method; return m === 'committee' ? 'הרשימה במפלגה נקבעת בוועדה מסדרת. כדי להשפיע צריך קשרים עם ההנהגה: פגישות עם יו"ר המפלגה וחברי הוועדה, ושכנוע לעבור לפריימריז.' : m === 'leader' ? 'הרשימה נקבעת על ידי היו"ר. אפשר לצבור כוח במחנה ובין הפעילים כדי להשפיע על המקום שלכם.' : 'הרשימה נקבעת בפריימריז: כל מתפקד/ת משפיע/ה. מפקד מתפקדים, פגישות עם פעילים ונאום בכנס מקדמים את המקום שלכם.' })()}</p>
         <Btn className="min-h-[48px]" data-testid="meet-activists" onClick={() => setPickTalk(true)}>פגישה עם פעילי המפלגה</Btn></div></Card>
-      <SpeechCard kind="recruit" hint="גיוס מתפקדים חדשים למפלגה. בעונת הפריימריז והבחירות האפקט גדול יותר." />
-      <SpeechCard kind="activists" hint="עבודה עם פעילי המפלגה בשטח. בעונת הפריימריז והבחירות האפקט גדול יותר." />
       <FactionChat />
       {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked">🔒 בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
       {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
@@ -317,6 +318,13 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
             {st.merged.length > 0 && <p className="text-[11px] text-tx2">אוחדו: {st.merged.join(', ')}</p>}
           </div>
         </Card></>) })()}
+      </>}
+      {partyTab === 'voice' && <>
+      <SpeechCard kind="convention" hint="נאום בכנס מפלגה: מחזק קרבה ליו&quot;ר ואת המחנה שלכם. פעם בחודש." />
+      <SpeechCard kind="recruit" hint="גיוס מתפקדים חדשים למפלגה. בעונת הפריימריז והבחירות האפקט גדול יותר." />
+      <SpeechCard kind="activists" hint="עבודה עם פעילי המפלגה בשטח. בעונת הפריימריז והבחירות האפקט גדול יותר." />
+      </>}
+      {ACTIONS}
       <Btn className="min-h-[48px]" onClick={() => go('parties')}>לשכת המפלגה המלאה</Btn>
     </div>
   )

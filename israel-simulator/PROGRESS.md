@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Party area redesign: "ארגון ומטה" moved into the party (done)
+`src/components/PartyOrg.tsx`: the party area (`m-party`) now opens with a header card (party, seats, political capital bar with monthly gain, active institutions, organisational campaign power) and three tabs: **ארגון ומטה** (5 institution cards with icon, level badge, 3-step bar, what the next level gives, "חסרים X הון" in amber, build/upgrade button), **מחנה ופריימריז** (camp, primaries, faction chat, list tools) and **הסברה** (convention, recruit and activists speeches). The career moves list stays below the tabs. The old "ארגון ומטה" card is gone from the national-systems page in a career (kept in games without a career). Per-level gains shown are the real config values (`config/nation.json organization`); "campaign power" is the party's current campaign boost, not a made-up percentage.
+
 ## Policy moved to the Government area (done)
 In a career, economic and security policy are no longer on the Economy / Security pages. They sit in the Government hub as a "מדיניות" tile (`src/components/PolicyDesk.tsx`) that appears only for the PM (both), the Finance/Economy minister (economic policy + budget approval) or the Defence minister (security policy). Games without a career keep the old cards.
 
