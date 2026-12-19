@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Phase 74 — live vote count at month end (done)
+At "סיום החודש", every plenum vote of the month (up to 4) is replayed as a live count (`VoteOverlay`): 120 dots fill in a deterministic scrambled order (against on the left, abstain in the middle, for on the right), "סופרים קולות" pulses, counters and the 61 line climb, then the result and "הצבעתך / לפי קו הסיעה: …"; `דילוג` skips; then the monthly report opens. Reduced-motion skips straight to the report. Also removed "מה מתבשל" from the month screen (still in the government hub). Tests: vitest 390, `scripts/phase74.cjs` PASS.
+
 ## Phase 73 — personal MK month (done)
 
 - Central government event ("אירוע מרכזי") shown only to PM; regular MKs see "משימות החודש" 0–3/3 (meet / law or vote / post) + "הפגישות וההבטחות שלי".

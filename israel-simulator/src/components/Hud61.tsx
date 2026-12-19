@@ -7,7 +7,7 @@ import { publicTrust, withYou } from '../engine/career61'
 import type { MonthlyReport } from '../types'
 import { followersOf, NETS } from '../engine/social'
 import { gnd } from '../utils/gender'
-import { Hemicycle, reducedMotion } from './Hemicycle'
+import { Hemicycle, VoteOverlay, reducedMotion } from './Hemicycle'
 import { playerRealRole, realMkHistory } from '../engine/realmk'
 
 const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈' }
@@ -98,13 +98,22 @@ export function EndMonthBar() {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
   const [warn, setWarn] = useState(false); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false)
+  const [queue, setQueue] = useState<{ title: string; for: number; against: number; abstain: number; passed: boolean; mine?: 'for' | 'against' | 'abstain'; declared?: boolean }[]>([])
   const end = () => {
     setWarn(false); setBusy(true)
+    const prev = g.currentDate
     const ok = apply({ type: 'CAREER61_END_MONTH' }); setBusy(false)
     if (ok) {
-      setOpen(true)
+      // every plenum vote that happened this month is replayed as a live count, then the report opens
+      const ng = useGame.getState().game; const nk = ng.career61
+      const q = ng.bills.flatMap(b => b.votes.filter(v => v.date > prev).map(v => {
+        const lg = nk?.voteLog.find(x => x.billId === b.id && x.date === v.date)
+        return { title: b.title, for: v.for, against: v.against, abstain: v.abstain, passed: v.passed, mine: lg?.vote, declared: lg?.declared, date: v.date }
+      })).sort((a, b) => a.date.localeCompare(b.date)).slice(-4)
+      if (q.length && !reducedMotion()) setQueue(q); else setOpen(true)
     }
   }
+  const nextVote = () => { const rest = queue.slice(1); setQueue(rest); if (!rest.length) setOpen(true) }
   return (
     <div className="fixed inset-x-0 z-30 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] lg:bottom-0 lg:right-60 px-3 py-2 bg-bg2/95 backdrop-blur-lg border-t border-line flex items-center gap-3" data-testid="end-month-bar">
       <div className="text-[12px] text-tx2 flex items-center gap-2 min-w-0 flex-1">
@@ -112,6 +121,7 @@ export function EndMonthBar() {
         <span className="truncate">פעולות: <b className="text-tx" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b></span>
       </div>
       <Btn variant="primary" className="min-h-[48px] px-5 font-extrabold" disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
+      {queue[0] && <VoteOverlay key={queue[0].title + queue.length} title={queue[0].title} tally={queue[0]} passed={queue[0].passed} mine={queue[0].mine} declared={queue[0].declared} onDone={nextVote} />}
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <ReportView r={k.report} />}
