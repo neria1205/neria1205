@@ -108,9 +108,11 @@ export function removeExtraPosition(s: GameState, id: string) {
   s.government.extraPositions = s.government.extraPositions.filter(e => e.id !== id)
 }
 
+import { dueFor } from './commitments'
 export function addAgreement(s: GameState, a: { category: AgreementCategory; text: string; partyId: string | null; tag?: string }): Agreement {
   if (!a.text.trim()) throw new GameError('יש להזין נוסח להסכם.')
   const ag: Agreement = { id: uid('agr'), category: a.category, text: a.text.trim(), partyId: a.partyId, tag: a.tag ?? a.category, fulfilled: null, signedDate: s.currentDate }
+  const due = dueFor({ category: a.category, tag: a.tag }, s.currentDate); if (due) ag.dueDate = due
   s.government.agreements.push(ag); return ag
 }
 export function removeAgreement(s: GameState, id: string) { s.government.agreements = s.government.agreements.filter(a => a.id !== id) }

@@ -4,6 +4,25 @@ import { Badge, Btn, Card } from '../components/ui'
 import { useGame } from '../store/gameStore'
 import { C61, currentTracks } from '../engine/career61'
 import { go } from '../utils/useRoute'
+import { goalsOf, stageBar, PRG } from '../engine/progress61'
+
+/** Phase C8: where you are on the career ladder, and the 2–3 nearest goals. */
+export function ProgressCard() {
+  const { game: g } = useGame(); const b = stageBar(g); const goals = goalsOf(g)
+  return (
+    <div data-testid="progress-card" className="card p-3">
+      <div className="flex items-center justify-between text-xs"><b data-testid="stage-label">{b.label}</b><span className="text-tx2">{b.next ? `הבא: ${b.next}` : 'פסגת הסולם'}</span></div>
+      <div className="h-2 rounded-full bg-white/10 mt-1.5 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} aria-label="התקדמות בסולם הקריירה"><div className="h-full bg-accent" style={{ width: `${Math.max(4, b.pct)}%` }} data-testid="stage-fill" /></div>
+      {goals.length > 0 && <ul className="mt-2 space-y-1 text-xs" data-testid="goals">{goals.map(x => <li key={x.id} className="flex gap-1.5"><span aria-hidden>🎯</span><span>{x.text}</span></li>)}</ul>}
+    </div>)
+}
+export function AchievementsCard() {
+  const { game: g } = useGame(); const have = g.career61?.achievements ?? {}
+  return (
+    <div data-testid="achievements-card"><Card title={`הישגים (${Object.keys(have).length}/${PRG.achievements.length})`}>
+      <ul className="grid gap-1.5 text-xs">{PRG.achievements.map(a => <li key={a.id} className={`flex gap-2 items-center rounded-lg px-2 py-1.5 ${have[a.id] !== undefined ? 'bg-emerald-500/10' : 'bg-white/5 text-tx2'}`} data-done={have[a.id] !== undefined}><span aria-hidden>{have[a.id] !== undefined ? '🏅' : '🔒'}</span><span><b>{a.label}</b> · {a.text}</span></li>)}</ul>
+    </Card></div>)
+}
 
 /** Phase 61-D: the tracks the world has put the player on, and the ending screen with a share text. */
 export function TracksCard() {
@@ -32,6 +51,7 @@ export function EndingCard() {
       <div className="text-center py-2"><div className="text-xs text-tx2">{en.reason === 'weekly' ? `אתגר ${en.week} הסתיים` : en.reason === 'lostSeat' ? 'יצאתם מהכנסת' : 'פרשתם מהחיים הפוליטיים'}</div>
         <div className="text-2xl font-black mt-1" data-testid="ending-grade">{en.grade}</div>{!!k.directed && <div className="text-xs text-warn" data-testid="ending-directed">הקריירה כללה התערבות במאי ({k.directed} שינויים)</div>}<div className="text-sm text-tx2">שיא: {en.peakLabel} · {en.points} נקודות</div>{en.score !== undefined && <div className="text-3xl font-black num mt-1" data-testid="weekly-score">{en.score}</div>}</div>
       <dl className="grid grid-cols-2 gap-1.5 text-xs">{en.stats.map(x => <div key={x.label} className="bg-white/5 rounded-lg px-2 py-1.5"><dt className="text-tx2">{x.label}</dt><dd className="font-bold">{x.value}</dd></div>)}</dl>
+      {en.legacy && <div data-testid="legacy-card" className="mt-3 rounded-xl border border-accent/40 p-3"><div className="text-[11px] text-tx2">המורשת שלכם</div><div className="font-black text-lg" data-testid="legacy-title">{en.legacy.title}</div><ul className="text-xs mt-1 space-y-0.5">{en.legacy.lines.map(l => <li key={l}>{l}</li>)}</ul>{en.legacy.achievements.length > 0 && <div className="text-xs mt-2">🏅 {en.legacy.achievements.join(' · ')}</div>}</div>}
       {en.highlights.length > 0 && <><div className="text-[11px] font-bold text-tx2 mt-3">רגעי מפתח</div><ul className="text-xs list-disc ps-4 space-y-0.5">{en.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul></>}
       <div className="flex flex-wrap gap-2 mt-3"><Btn variant="primary" className="min-h-[48px]" onClick={share}>שיתוף התוצאה</Btn><Btn className="min-h-[48px]" onClick={() => go('home')}>קריירה חדשה</Btn></div>
       {msg && <p className="text-xs text-tx2 mt-1" role="status">{msg}</p>}

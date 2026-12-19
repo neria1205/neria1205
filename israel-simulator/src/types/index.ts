@@ -163,6 +163,8 @@ export interface Agreement {
   tag: string
   fulfilled: boolean | null // null = pending
   signedDate: string
+  /** C7: deadline for promise-type deals (additive, optional) */
+  dueDate?: string
 }
 
 export interface Government {
@@ -465,6 +467,8 @@ export interface Pledge {
   delegated?: string
 }
 export interface Career61State {
+  /** C8: unlocked achievements (id -> career month) */
+  achievements?: Record<string, number>
   /** cabinet role key at career start (realMk): suppresses a false first-turn appointment popup */
   lastCabinetKey?: string
   /** monthly personal popularity snapshots for the trend chart */
@@ -522,7 +526,7 @@ export interface Career61State {
   delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }
 }
-export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number }
+export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number; legacy?: { title: string; lines: string[]; achievements: string[] } }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {
   date: string

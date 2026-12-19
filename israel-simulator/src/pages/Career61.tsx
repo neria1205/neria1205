@@ -30,7 +30,7 @@ import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
-import { EndingCard, TracksCard } from './Career61End'
+import { EndingCard, TracksCard, ProgressCard, AchievementsCard } from './Career61End'
 import { go } from '../utils/useRoute'
 import { talk } from '../ai/talk'
 import { MeetChat } from '../components/MeetChat'
@@ -347,7 +347,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
-  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard />{PLEDGES}</>)
+  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard /><AchievementsCard />{PLEDGES}</>)
   if (view === 'staff') return sub('צוות וסקרים', <>
     <Advisors />
     <PopularityCard />
@@ -365,6 +365,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       {!k.ending && <LastElectionCard />}
+      {!k.ending && <ProgressCard />}
       <section aria-label="משימות החודש" data-testid="month-tasks" className="grid gap-0">
         <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2" data-testid="tasks-count"><bdi dir="ltr">{(['meet', 'law', 'post'] as const).filter(t => taskDone(g, t)).length} מתוך 3</bdi></span></div>
         {([['meet', 'פגישה', 'm-public', 'task-meet'], ['law', 'חוק או הצבעה', 'm-bills', 'task-law'], ['post', 'פוסט', 'm-public', 'task-post']] as const).map(([t, label, to, tid]) => { const done = taskDone(g, t); return (

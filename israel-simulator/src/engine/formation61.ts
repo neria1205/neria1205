@@ -64,10 +64,10 @@ function sign(s: GameState, partyId: string, o: FormationOffer): string[] {
     const mi = g.ministries.find(x => x.id === mid && x.active); if (!mi) continue
     const cand = s.politicians.filter(x => x.partyId === partyId && !holdsAnyPost(s, x.id)).sort((a, b) => b.influence - a.influence || a.id.localeCompare(b.id))[0]
     if (cand && !mi.ministerId) { try { appointMinister(s, mi.id, cand.id); changes.push(`${mi.name}: ${cand.name}`) } catch { /* ineligible: stays vacant */ } }
-    addAgreement(s, { category: 'authority', text: `${short(party)}: ${mi.name}`, partyId })
+    addAgreement(s, { category: 'authority', text: `${short(party)}: ${mi.name}`, partyId }).fulfilled = !!mi.ministerId || null
   }
-  if (o.rotation) { addAgreement(s, { category: 'promise', text: `${short(party)}: רוטציה בראשות הממשלה`, partyId }); changes.push('נחתמה רוטציה') }
-  for (const id of o.commitments) { const c = OFFER.commitments.find(x => x.id === id)!; addAgreement(s, { category: 'promise', text: `${short(party)}: ${c.text}`, partyId }); changes.push(`התחייבות: ${c.label}`) }
+  if (o.rotation) { addAgreement(s, { category: 'promise', text: `${short(party)}: רוטציה בראשות הממשלה`, partyId, tag: 'rotation' }); changes.push('נחתמה רוטציה') }
+  for (const id of o.commitments) { const c = OFFER.commitments.find(x => x.id === id)!; addAgreement(s, { category: 'promise', text: `${short(party)}: ${c.text}`, partyId, tag: `c-${id}` }); changes.push(`התחייבות: ${c.label}`) }
   return changes
 }
 /** One formation offer to one party (costs 1 action; a speech also costs capital). */

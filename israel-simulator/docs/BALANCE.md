@@ -294,3 +294,6 @@ Weekly start chance 0.0012 for eligible fictional office-holders; stage duration
 
 ## Phase C4/C6 (config/cabinet24.json `meeting`, config/election.json `formation.offer`)
 Meeting: 1–2 AI proposals/month, whip thresholds forAbove 0.05 / againstBelow −0.05, support +2 / pull −1 party satisfaction. Formation: 10 rounds × 4 days; portfolio +6%, rotation +8%, commitment +3% (max 4), speech +4% (1 capital); levels at 0/30/55/80%. All tuning assumptions (verified:false).
+
+## Phase C7/C8 (config/promises.json, config/progress.json)
+Coalition deals: deadline 12 months (rotation 18); kept +6 satisfaction; broken −14 satisfaction, −6 loyalty, −2 integrity. Commitment→bill-topic map is a design assumption, not fact. Progress: law ladder 1/3/5/10, pledge ladder 1/3/5, trust target 70, ≤3 goals; achievements thresholds in the file (veteran 36 months, clean 10 months).

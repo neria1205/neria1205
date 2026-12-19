@@ -1,5 +1,7 @@
 import { committeeMonth } from './committee61'
 import { releaseStalled } from './bills61'
+import { progressMonth, legacyOf } from './progress61'
+import { agreementsMonth } from './commitments'
 import { cabinetMonth } from './cabinet24'
 import { brewMonth, P67, phase67Month } from './phase67'
 import { outsideMonth } from './outside'
@@ -244,14 +246,14 @@ export function endMonth(input: GameState): GameState {
   }
   const k = s.career61!; const c = s.career!
   releaseStalled(s); committeeMonth(s); phase67Month(s); cabinetMonth(s)
-  expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
+  expirePledges(s); agreementsMonth(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   const landed = delayedMonth(s)
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
-  refresh(s); trackTick(s); weeklyCheck(s)
+  refresh(s); trackTick(s); const unlocked = progressMonth(s); weeklyCheck(s)
   const after = snapshot(s)
   const cards: ReportCard[] = []
   // headlines about you / big events
@@ -296,6 +298,7 @@ export function endMonth(input: GameState): GameState {
   for (const key of STATS) { const d = round1(c[key] - before.stats[key]); if (Math.abs(d) >= 0.1) ch.push(`${STAT_HE[key]} ${sgn(d)}`) }
   if (after.funds !== before.funds) ch.push(`כסף ${sgn(after.funds - before.funds)}`)
   cards.push({ kind: 'stats', title: 'שינויים בנתונים', lines: ch.length ? ch : ['ללא שינוי משמעותי'] })
+  if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => `🏅 ${x}`) })
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []
@@ -426,7 +429,7 @@ export function makeEnding(s: GameState, reason: Ending61['reason']) {
   const wk = reason === 'weekly' && k.weekly ? weeklyScore(s) : undefined
   if (wk) for (const p of wk.parts) stats.push({ label: p.label, value: String(p.value) })
   const share = wk ? `ישראל: הסימולטור הפוליטי · אתגר ${k.weekly!.week} · ${wk.score} נק' · ${grade} · שיא: ${peakLabel} · seed ${seed}` : `ישראל: הסימולטור הפוליטי · ${c.name} · ${grade} · שיא: ${peakLabel} · ${years} שנים · seed ${seed}`
-  k.ending = { date: s.currentDate, reason, grade, points, peak: c.peak, peakLabel, months: k.month, years, highlights, stats, seed, share, ...(wk ? { week: k.weekly!.week, score: wk.score } : {}) }
+  k.ending = { date: s.currentDate, reason, grade, points, peak: c.peak, peakLabel, months: k.month, years, highlights, stats, seed, share, ...(wk ? { week: k.weekly!.week, score: wk.score } : {}), ...(reason !== 'weekly' ? { legacy: legacyOf(s) } : {}) }
   if (!c.legacy) { c.legacy = { date: s.currentDate, text: reason === 'weekly' ? `${c.name}: אתגר ${k.weekly!.week} הסתיים. שיא: ${peakLabel}.` : reason === 'lostSeat' ? `${c.name} לא חזר/ה לכנסת אחרי ${E.maxOutElections} מערכות בחירות. שיא: ${peakLabel}.` : `${c.name}: שיא הקריירה – ${peakLabel}.` }; c.apLeft = 0 }
   logEvent(s, 'player', 'career', `סוף הקריירה (${grade}): ${share}`)
 }
