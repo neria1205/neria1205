@@ -24,7 +24,9 @@ export const T24 = tune as unknown as {
   levers: { id: string; label: string; fx: Record<string, number>; free?: boolean }[]
 }
 export const domainById = (id: string) => C24.domains.find(d => d.id === id)
-export const domainOfMinistry = (name: string) => C24.domains.find(d => d.aliases.includes(name))
+const LEGACY = (C24 as unknown as { legacyAliases: Record<string, string> }).legacyAliases
+/** Name → domain: full names (aliases) or the legacy short names; used only for old saves/imports and free-text ministries. Matching in play goes by Ministry.domainId. */
+export const domainOfMinistry = (name: string) => C24.domains.find(d => d.aliases.includes(name)) ?? C24.domains.find(d => d.id === LEGACY[name])
 
 export function cabOf(s: GameState): Cabinet24 {
   return s.cabinet24 ?? (s.cabinet24 = { scores: Object.fromEntries(C24.domains.map(d => [d.id, T24.startScore])), month: 0, used: {}, proposals: [], size: 'full', funds: {}, fundsMonth: 0, visits: {} })
@@ -34,7 +36,7 @@ const spend = (s: GameState) => { const { k } = need(s); if (k.actionsLeft <= 0)
 const pol = (s: GameState, id: string | null) => s.politicians.find(p => p.id === id) ?? null
 const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 
-export const domainOfMin = (s: GameState, m: Ministry) => { const o = s.cabinet24?.map?.[m.id]; return o ? domainById(o) : domainOfMinistry(m.name) }
+export const domainOfMin = (s: GameState, m: Ministry) => { const o = m.domainId ?? s.cabinet24?.map?.[m.id]; return o ? domainById(o) : domainOfMinistry(m.name) }
 export const holdersOf = (s: GameState, d: Domain): Ministry[] => s.government.ministries.filter(m => m.active && domainOfMin(s, m)?.id === d.id)
 export function ministerOf(s: GameState, d: Domain): Politician | null { for (const m of holdersOf(s, d)) { const p = pol(s, m.ministerId); if (p) return p } return null }
 export const isPM = (s: GameState) => !!s.career?.personId && s.government.primeMinisterId === s.career.personId

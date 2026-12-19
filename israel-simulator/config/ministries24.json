@@ -2393,5 +2393,28 @@
     }
    ]
   }
- ]
+ ],
+ "legacyAliases": {
+  "ביטחון": "defense",
+  "אוצר": "fin",
+  "משפטים": "justice",
+  "חוץ": "foreign",
+  "ביטחון לאומי": "police",
+  "פנים": "interior",
+  "חינוך": "edu",
+  "בריאות": "health",
+  "תחבורה": "transport",
+  "כלכלה": "economy",
+  "תקשורת": "comms",
+  "אנרגיה": "energy",
+  "חקלאות": "agri",
+  "הגנת הסביבה": "env",
+  "רווחה": "labor",
+  "שירותי דת": "religion",
+  "עלייה וקליטה": "aliyah",
+  "תרבות וספורט": "culture",
+  "תיירות": "tourism",
+  "מדע וטכנולוגיה": "innov"
+ },
+ "legacyAliasesDoc": "A4: old short ministry names (pre-phase A4 default list and old saves/imports) → stable domain ids. 'שיתוף פעולה אזורי' has no 24-domain equivalent and stays unmapped."
 }

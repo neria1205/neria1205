@@ -41,7 +41,7 @@ import { fmtMoney } from '../utils/money'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 import { taskDone } from '../engine/tasks61'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'moves' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -205,10 +205,10 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
   )
   const ACTIONS = (
-      <Card title={`פעולות (נותרו ${k.actionsLeft} מתוך ${k.actionsMax})`}>
+      <Card title={`מהלכי קריירה והפעולה הייחודית לרקע (נותרו ${k.actionsLeft} מתוך ${k.actionsMax})`} id="career-moves">
         {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
         <div className="grid gap-2">
-          {acts.filter(a => a.kind !== 'career').map(a => (
+          {acts.filter(a => a.kind !== 'career' && a.kind !== 'talk').map(a => (
             <Btn key={a.id} variant="primary" className="min-h-[48px] justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'talk' ? setPickTalk(true) : run(a.id))}>{a.label}</Btn>))}
           {careerActs.map(a => (
             <div key={a.id}><Btn className="min-h-[48px] w-full justify-start text-start" disabled={!canAct || !!a.blocked} onClick={() => (a.id === 'joinParty' ? setPickParty(true) : run(a.id))}>{a.label}</Btn>
@@ -284,6 +284,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
       <CampCard />
+      {ACTIONS}
       <SpeechCard kind="convention" hint="נאום בכנס מפלגה: מחזק קרבה ליו&quot;ר ואת המחנה שלכם. פעם בחודש." />
       <Card title="פריימריז ופעילים"><div className="grid gap-2 text-sm" data-testid="primaries-info">
         <p>{(() => { const m = listState(g).method; return m === 'committee' ? 'הרשימה במפלגה נקבעת בוועדה מסדרת. כדי להשפיע צריך קשרים עם ההנהגה: פגישות עם יו"ר המפלגה וחברי הוועדה, ושכנוע לעבור לפריימריז.' : m === 'leader' ? 'הרשימה נקבעת על ידי היו"ר. אפשר לצבור כוח במחנה ובין הפעילים כדי להשפיע על המקום שלכם.' : 'הרשימה נקבעת בפריימריז: כל מתפקד/ת משפיע/ה. מפקד מתפקדים, פגישות עם פעילים ונאום בכנס מקדמים את המקום שלכם.' })()}</p>
@@ -346,7 +347,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
-  if (view === 'moves') return sub('מהלכים גדולים', <>{ACTIONS}</>)
   if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard />{PLEDGES}</>)
   if (view === 'staff') return sub('צוות וסקרים', <>
     <Advisors />

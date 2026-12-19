@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase A3–A6 — legal chain, 24 ministries, seniority, backgrounds
+- **A3** `config/scandal.json` + `scandalTick`: investigation → recommended → indicted → acquittal/conviction chain, labelled "(סימולציה בדיונית)". **Deviation:** applies only to `source==='fictional'` politicians (PM/minister/party leader, not the player); real-roster people never enter it (CLAUDE.md real-person rule). President's `setLead` skips a leader barred by `pmBarredReason` (same party alternate, else next party).
+- **A4** `defaultMinistries()` builds the 24 canonical ministries (`domainId`); `legacyAliases` in `config/ministries24.json`; migration 16→17 maps old saves. "שיתוף פעולה אזורי" stays unmapped. `assignDomain` keeps `domainId` in sync.
+- **A5** `KnessetMember.seniority` (new/out/ret/unk) from roster; migration 17→18; real-MK bio card hides unverified age/city/gender rows.
+- **A6** 8 picker backgrounds (+ רשות מקומית, אקדמיה); `#/m-moves` redirects to החודש שלי; career-moves card (regression since phase 73) restored in the party hub.
+- Schema 18. Tests: `tests/phaseA3456.test.ts`, `scripts/phaseA3456.cjs`.
+
 ## Phase A1–A2 (v2 fix pass) — vote animation only on click, one vote per reading stage (done)
 - **A1:** "סיום החודש" no longer queues the plenum vote overlay. Bills resolved at month end appear in the monthly report ("הצבעות החודש"), the news and the bills list. The overlay plays only right after pressing בעד/נגד/הסיעה נמנעת (forecast) or "להעלות להצבעה" (own bill). This reverses the month-end overlay of phases 69/74 at the owner's request.
 - **A2:** `Career61State.playerVotes[billId][stage]`; `declareVote` throws `ALREADY_VOTED` (state unchanged) for a second vote in the same stage; the UI shows a "הצבעת: בעד ✓" badge instead of the buttons; a new reading stage unlocks it. Pairing clears the stage entry. **Migration:** SCHEMA_VERSION 15 → 16; old saves default to "not voted" (field absent), and a pending declared vote counts as cast in the bill's current stage.

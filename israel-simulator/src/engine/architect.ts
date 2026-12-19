@@ -148,7 +148,7 @@ export function architectOp(s: GameState, input: unknown) {
     case 'dismissMinister': dismissMinister(s, o.ministryId); break
     case 'createMinistry': createMinistry(s, o.name); break
     case 'renameMinistry': { const m = s.government.ministries.find(x => x.id === o.ministryId); const d = m && domainOfMin(s, m); renameMinistry(s, o.ministryId, o.name); if (d) cabOf(s).map = { ...cabOf(s).map, [o.ministryId]: d.id }; break }
-    case 'assignDomain': { if (!s.government.ministries.some(x => x.id === o.ministryId)) throw new GameError('המשרד לא נמצא.'); const c = cabOf(s); const map = { ...c.map }; if (!o.domain) delete map[o.ministryId]; else { if (!domainById(o.domain)) throw new GameError('תחום לא מוכר.'); map[o.ministryId] = o.domain } c.map = map; break }
+    case 'assignDomain': { const mm = s.government.ministries.find(x => x.id === o.ministryId); if (!mm) throw new GameError('המשרד לא נמצא.'); const c = cabOf(s); const map = { ...c.map }; if (!o.domain) delete map[o.ministryId]; else { if (!domainById(o.domain)) throw new GameError('תחום לא מוכר.'); map[o.ministryId] = o.domain; mm.domainId = o.domain } if (!o.domain) mm.domainId = undefined; c.map = map; break }
     case 'setDomainScore': { if (!domainById(o.domain)) throw new GameError('תחום לא מוכר.'); cabOf(s).scores[o.domain] = o.value; break }
     case 'setCabinetSize': cabOf(s).size = o.mode; break
     case 'mergeMinistries': mergeMinistries(s, o.fromId, o.intoId, o.name); break

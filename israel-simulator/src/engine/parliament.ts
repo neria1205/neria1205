@@ -9,6 +9,7 @@ import { judicialTick, reviewOnPass } from './judicial'
 import { runAction } from './action'
 import { partyMembers } from './members'
 import { remember, traitsOf, grievance } from './memory'
+import { scandalTick } from './scandal'
 import { afterRollCall, applyPairAndRoll, clearBillRequests, committeeForBill, enactLaw, lawTick, takeBias, coLean } from './law61'
 
 /**
@@ -203,7 +204,7 @@ function pickTemplate(who: { positions: Politician['positions']; autonomy?: stri
   return pool.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.22, 0.22) })).sort((x, y) => y.a - x.a)[0].t
 }
 export function parliamentTick(s: GameState, rng: Rng): string[] {
-  const out: string[] = []; ensureCommittees(s); lawTick(s)
+  const out: string[] = []; ensureCommittees(s); lawTick(s); scandalTick(s, rng)
   judicialTick(s, rng)
   // 1) existing bills progress
   for (const b of openBills(s)) {

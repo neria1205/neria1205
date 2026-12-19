@@ -67,6 +67,8 @@ export interface KnessetMember {
   committeeAssignments: string[]
   biography?: string
   politicalExperience?: number // years, only when verified
+  /** A5: roster seniority enum (new = first term, out = served in the outgoing Knesset, ret = returning after a break, unk = not stated by the source) */
+  seniority?: 'new' | 'out' | 'ret' | 'unk'
   // fictional simulation attributes (NOT facts about the real person)
   politicalInfluence: number
   leadershipAmbition: number
@@ -87,6 +89,8 @@ export interface Politician {
   id: string
   /** Phase 75: set only by the Architect/events for FICTIONAL characters; read by the PM-eligibility rule */
   indicted?: boolean
+  /** A3: legal-trouble chain state (fictional characters only) */
+  legal?: { stage: 'investigation' | 'recommended' | 'indicted' | 'cleared'; until: string }
   name: string
   partyId: string | null
   position: string
@@ -143,7 +147,7 @@ export interface Cabinet24 {
   take?: { domain: string; month: number }; takeUsed?: number; reconUsed?: number; lever?: number; governorUsed?: number
   funds: Record<string, number>; fundsMonth: number; visits: Record<string, number>
 }
-export interface Ministry { id: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
+export interface Ministry { id: string; /** A4: stable portfolio id (config/ministries24.json domain); names are display only */ domainId?: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
 export type PositionKind = 'withoutPortfolio' | 'committeeChair' | 'whip' | 'coalitionChair' | 'govCommittee'
 export interface ExtraPosition { id: string; kind: PositionKind; title: string; holderId: string | null }
 

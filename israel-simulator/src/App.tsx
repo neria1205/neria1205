@@ -29,7 +29,7 @@ const pages: Record<string, React.ComponentType> = {
   'm-bills': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="bills" /> }))),
   'm-knesset': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="knesset" /> }))),
   'm-public': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="public" /> }))),
-  'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="moves" /> }))),
+  'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))), // A6: the old "big moves" screen is gone; old links land on "החודש שלי"
   'm-outside': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="outside" /> }))),
   'm-lobby': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="lobby" /> }))),
   'm-party': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="party" /> }))),

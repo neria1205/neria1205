@@ -9,9 +9,25 @@ export class SaveError extends Error {}
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
+import { ROSTER_26 } from '../data/knesset26'
 import ministries24 from '../../config/ministries24.json'
 const DOMAIN_IDS = (ministries24 as { domains: { id: string }[] }).domains.map(d => d.id)
+const LEGACY_MIN = (ministries24 as unknown as { legacyAliases: Record<string, string> }).legacyAliases
+const MIN_ALIAS = new Map<string, string>([...Object.entries(LEGACY_MIN), ...(ministries24 as unknown as { domains: { id: string; aliases: string[] }[] }).domains.flatMap(d => d.aliases.map(a => [a, d.id] as [string, string]))])
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  17: s => {
+    // v17 → v18 (A5): roster members get their seniority enum from the roster data (matched by id); everyone else stays 'unk'/absent
+    const ex = new Map(ROSTER_26.map(r => [r.id, r.exp] as const))
+    if (Array.isArray(s.members)) for (const m of s.members as { id: string; seniority?: string }[]) if (!m.seniority && ex.has(m.id)) m.seniority = ex.get(m.id)
+    return s
+  },
+  16: s => {
+    // v16 → v17 (A4): every ministry gets its stable portfolio id (domainId). Source order: the Architect's explicit map, then the alias table (full and legacy short names). Unmatched ministries keep working by name.
+    const g = s.government as { ministries?: { id: string; name: string; domainId?: string }[] } | undefined
+    const map = (isObj(s.cabinet24) ? (s.cabinet24 as { map?: Record<string, string> }).map : undefined) ?? {}
+    if (g && Array.isArray(g.ministries)) for (const m of g.ministries) { if (m.domainId) continue; const id = map[m.id] ?? MIN_ALIAS.get(m.name); if (id && DOMAIN_IDS.includes(id)) m.domainId = id }
+    return s
+  },
   15: s => {
     // v15 → v16 (A2): per-stage vote lock. Old saves default to "not voted"; a vote already declared for a pending vote counts as cast in the bill's current stage.
     const k = s.career61 as Record<string, unknown> | undefined

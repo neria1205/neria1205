@@ -1,5 +1,6 @@
 import type { GameState, Ministry, Politician } from '../types'
 import { GameError } from '../types'
+import { domainOfMinistry } from './cabinet24'
 import { confirmElection } from './campaign'
 import { applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, setRebel, syncSeats } from './members'
 import { createPolitician, setPrimeMinister } from './government'
@@ -101,7 +102,7 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
   g.minorityAccepted = true
 
   // ministries
-  const mk = (name: string, active = true): Ministry => ({ id: uid('min'), name, ministerId: null, deputyIds: [], active })
+  const mk = (name: string, active = true): Ministry => ({ id: uid('min'), domainId: domainOfMinistry(name)?.id, name, ministerId: null, deputyIds: [], active })
   const list: Ministry[] = []
   const get = (name: string) => { let m = list.find(x => x.name === name); if (!m) { m = mk(name); list.push(m) } return m }
   for (const n of PM_HELD) get(n).ministerId = 'p-eisenkot'

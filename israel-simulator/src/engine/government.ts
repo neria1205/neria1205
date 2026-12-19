@@ -1,6 +1,7 @@
 import type { GameState, Ministry, Politician, ExtraPosition, PositionKind, Agreement, AgreementCategory } from '../types'
 import { remember } from './memory'
 import { GameError } from '../types'
+import { domainOfMinistry } from './cabinet24'
 import { uid } from '../utils/misc'
 import { inCoalition } from './coalition'
 
@@ -69,7 +70,7 @@ export function createMinistry(s: GameState, name: string): Ministry {
   const n = name.trim()
   if (!n) throw new GameError('יש להזין שם למשרד.')
   if (s.government.ministries.some(m => m.active && m.name === n)) throw new GameError('כבר קיים משרד בשם זה.')
-  const m: Ministry = { id: uid('min'), name: n, ministerId: null, deputyIds: [], active: true }
+  const m: Ministry = { id: uid('min'), domainId: domainOfMinistry(n)?.id, name: n, ministerId: null, deputyIds: [], active: true }
   s.government.ministries.push(m); return m
 }
 export function renameMinistry(s: GameState, id: string, name: string) {

@@ -1,12 +1,9 @@
+import m24 from '../../config/ministries24.json'
 import type { GroupDef, Ministry, Positions, EventCategory } from '../types'
 
-export const DEFAULT_MINISTRY_NAMES: string[] = [
-  'ביטחון', 'אוצר', 'משפטים', 'חוץ', 'ביטחון לאומי', 'פנים', 'חינוך', 'בריאות', 'תחבורה', 'כלכלה',
-  'תקשורת', 'אנרגיה', 'חקלאות', 'הגנת הסביבה', 'רווחה', 'שירותי דת', 'עלייה וקליטה', 'תרבות וספורט',
-  'תיירות', 'מדע וטכנולוגיה', 'שיתוף פעולה אזורי',
-]
+/** A4: the one canonical list of 24 portfolios (config/ministries24.json). Formation and cabinet24 both go by Ministry.domainId. */
 export function defaultMinistries(): Ministry[] {
-  return DEFAULT_MINISTRY_NAMES.map((name, i) => ({ id: `min-${i + 1}`, name, ministerId: null, deputyIds: [], active: true }))
+  return (m24 as unknown as { domains: { id: string; name: string }[] }).domains.map((d, i) => ({ id: `min-${i + 1}`, domainId: d.id, name: d.name, ministerId: null, deputyIds: [], active: true }))
 }
 
 const P = (security: number, economy: number, religion: number, judiciary: number): Positions => ({ security, economy, religion, judiciary })

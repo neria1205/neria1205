@@ -43,9 +43,9 @@ export function BioCard() {
         <section aria-label="פרטים אישיים" data-testid="bio-personal"><h4 className="font-bold text-sm mb-1">פרטים אישיים</h4>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
             <div><dt className="text-[11px] text-tx2">שם</dt><dd>{c.name}</dd></div>
-            <div><dt className="text-[11px] text-tx2">גיל</dt><dd data-testid="bio-age">{!real && k.bio?.age && Number(k.bio.age) > 0 ? Number(k.bio.age) + Math.floor(k.month / 12) : 'לא צוין'}</dd></div>
-            <div><dt className="text-[11px] text-tx2">עיר / אזור</dt><dd>{(!real && k.bio?.city) || 'לא צוין'}</dd></div>
-            <div><dt className="text-[11px] text-tx2">מגדר</dt><dd>{k.gender === 'f' ? 'נקבה' : k.gender === 'm' ? 'זכר' : 'לא צוין'}</dd></div>
+            {!real && <><div><dt className="text-[11px] text-tx2">גיל</dt><dd data-testid="bio-age">{k.bio?.age && Number(k.bio.age) > 0 ? Number(k.bio.age) + Math.floor(k.month / 12) : 'לא צוין'}</dd></div>
+            <div><dt className="text-[11px] text-tx2">עיר / אזור</dt><dd>{k.bio?.city || 'לא צוין'}</dd></div>
+            <div><dt className="text-[11px] text-tx2">מגדר</dt><dd>{k.gender === 'f' ? 'נקבה' : k.gender === 'm' ? 'זכר' : 'לא צוין'}</dd></div></>}
             <div><dt className="text-[11px] text-tx2">מפלגה</dt><dd>{party?.hebrewName ?? 'ללא מפלגה'}</dd></div>
             <div><dt className="text-[11px] text-tx2">תפקיד נוכחי</dt><dd>{getPlayerCabinetRole(g).roleTitle}</dd></div></dl></section>
         <h4 className="font-bold text-sm -mb-1">רקע וניסיון קודם</h4>
@@ -54,7 +54,7 @@ export function BioCard() {
             <div><b>{c.name}</b> · {party?.hebrewName}</div>
             <div className="flex flex-wrap gap-1.5"><Badge tone="info">{({ pm: 'ראש הממשלה', minister: 'שר/ת בממשלה ה-38', oppLeader: 'ראש/ת האופוזיציה', speaker: 'יו"ר הכנסת', leader: 'יו"ר מפלגה', chair: 'יו"ר ועדה', mk: 'חבר/ת כנסת' } as Record<string, string>)[playerRealRole(g)]}</Badge>{m && <Badge tone="mute">מקום {m.originalListPosition} ברשימה</Badge>}</div>
             {m && <ul className="grid gap-0.5 text-[13px]"><li>כניסה לכנסת: {m.entry === 'elected' ? 'נבחר/ה ברשימה' : 'נכנס/ה במקום חבר/ת כנסת אחר/ת'}</li>
-              <li>ותק: {ENTRY[(m.politicalExperience ? 'out' : 'unk')]}</li></ul>}
+              <li>ותק: {ENTRY[m.seniority ?? 'unk']}</li></ul>}
             <p className="text-[11px] text-tx2">נתוני הפתיחה מבוססים על מאגר חברי הכנסת שבמשחק ולא אומתו מול המקור הרשמי. גיל, השכלה וקורות חיים אינם מופיעים כי אין להם נתון מאומת. המשחק סאטירי ובדיוני.</p>
           </div>
         ) : (

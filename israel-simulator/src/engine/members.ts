@@ -32,7 +32,7 @@ export function baseMember(id: string, fullName: string, list: string, pos: numb
 }
 const fromRoster = (r: RosterEntry): KnessetMember => ({
   ...baseMember(r.id, r.name, r.list, r.pos, r.entry, true),
-  status: r.status === 'resigned' ? 'resigned' : 'active', recordedRole: r.role, recordedFaction: r.obs,
+  status: r.status === 'resigned' ? 'resigned' : 'active', recordedRole: r.role, recordedFaction: r.obs, seniority: r.exp,
 })
 
 function politicianFor(m: KnessetMember, p: Party): Politician {

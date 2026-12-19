@@ -285,3 +285,6 @@ needed 60; init 8 (+10 if member, ±20·support); monthly +4; hearing base 4 + 6
 - `committeeAct`: support (+3 ripeness or +0.25 monthly chance), delay (−0.45 chance, +1 delay turn), reserve (effects ×0.75, cost ×0.8, stance ×0.8; with aide ×0.6/×0.65), flood (+2 delay turns, −0.5 chance, −1 reputation); `persuadeAideBonus`.
 - `aide`: roles parliament/legal; hidden fiscal cost and risk thresholds; bonus applies to reservations, support and persuasion.
 - `cosponsor`: min trust 40, +0.3 lean for the co-sponsor's faction, +2.5 initial committee ripeness. `pairing`, `rollcall` (pressure on 2 wavering rebels, +1.5 recognition), `petition` (min conflict 25, +8% strike probability).
+
+## Phase A3 — scandal chain (config/scandal.json)
+Weekly start chance 0.0012 for eligible fictional office-holders; stage durations and conviction/acquittal odds in config. Real-roster people are excluded by design.

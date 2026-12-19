@@ -265,10 +265,15 @@ function leaderOf(s: GameState, p: Party): Politician {
   return s.politicians.find(x => x.id === p.leaderId) ?? s.politicians.find(x => x.partyId === p.id) ?? createPolitician(s, { name: `יו"ר ${short(p)}`, partyId: p.id, position: 'יושב ראש המפלגה' })
 }
 export function setLead(s: GameState, e: DirElection, partyId: string) {
-  const p = s.parties.find(x => x.id === partyId); if (!p || p.seats <= 0) throw new GameError('למפלגה אין מנדטים להקמת ממשלה.', 'BAD_TARGET')
+  const found = s.parties.find(x => x.id === partyId); if (!found || found.seats <= 0) throw new GameError('למפלגה אין מנדטים להקמת ממשלה.', 'BAD_TARGET')
+  let p: Party = found
   s.government.primeMinisterId = null
   let lead = leaderOf(s, p); const why = pmBarredReason(s, lead.id)
-  if (why) { const alt = s.politicians.filter(x => x.partyId === p.id && x.id !== lead.id && !pmBarredReason(s, x.id)).sort((a, b) => b.influence - a.influence)[0]; logEvent(s, 'system', 'government', `${why}. ${alt ? `${alt.name} מוביל/ה את המפלגה להקמת הממשלה` : 'אין מועמד חלופי'}`); if (alt) lead = alt }
+  if (why) { // the President skips a barred candidate: first another figure of the same party, then the next-largest party
+    const alt = s.politicians.filter(x => x.partyId === p.id && x.id !== lead.id && !pmBarredReason(s, x.id)).sort((a, b) => b.influence - a.influence)[0]
+    if (alt) { lead = alt; logEvent(s, 'system', 'government', `${why}. הנשיא מטיל את המנדט על ${alt.name} מאותה מפלגה`) }
+    else { const next = s.parties.filter(x => x.seats > 0 && x.id !== p.id).sort((a, b) => b.seats - a.seats).find(x => !pmBarredReason(s, leaderOf(s, x).id)); if (next) { p = next; lead = leaderOf(s, next); logEvent(s, 'system', 'government', `${why}. הנשיא מטיל את המנדט על ${short(next)}`) } }
+  }
   setPrimeMinister(s, lead.id)
   s.government.coalitionPartyIds = [p.id]; s.government.externalSupportPartyIds = []; s.government.minorityAccepted = false; s.government.agreements = []
   for (const m of s.government.ministries) { m.ministerId = null; m.deputyIds = [] }
