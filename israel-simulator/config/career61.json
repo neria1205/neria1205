@@ -1,503 +1,552 @@
 {
-  "_doc": "Phase 61-A: monthly career loop (spec 16). Every number here is documented in docs/BALANCE.md.",
-  "ticksPerMonth": 4,
-  "reportsKept": 24,
-  "withYouThreshold": 60,
-  "ownPartyBaseTrust": 66,
-  "otherBaseTrust": 25,
-  "trustDecayPerMonth": 1,
-  "talk": {
-    "trust": 9,
-    "network": 1.5,
-    "ownPartyBonus": 3
+ "_doc": "Phase 61-A: monthly career loop (spec 16). Every number here is documented in docs/BALANCE.md.",
+ "ticksPerMonth": 4,
+ "reportsKept": 24,
+ "withYouThreshold": 60,
+ "ownPartyBaseTrust": 66,
+ "otherBaseTrust": 25,
+ "trustDecayPerMonth": 1,
+ "talk": {
+  "trust": 9,
+  "network": 1.5,
+  "ownPartyBonus": 3
+ },
+ "difficulty": {
+  "easy": {
+   "actionsPerMonth": 4,
+   "startFunds": 60,
+   "monthlyIncome": 6,
+   "harshness": 0.7,
+   "forgiveness": 1.3,
+   "aiAggression": 0.7
   },
-  "difficulty": {
-    "easy": {
-      "actionsPerMonth": 4,
-      "startFunds": 60,
-      "monthlyIncome": 6,
-      "harshness": 0.7,
-      "forgiveness": 1.3,
-      "aiAggression": 0.7
-    },
-    "normal": {
-      "actionsPerMonth": 3,
-      "startFunds": 40,
-      "monthlyIncome": 4,
-      "harshness": 1.0,
-      "forgiveness": 1.0,
-      "aiAggression": 1.0
-    },
-    "hard": {
-      "actionsPerMonth": 3,
-      "startFunds": 25,
-      "monthlyIncome": 3,
-      "harshness": 1.4,
-      "forgiveness": 0.7,
-      "aiAggression": 1.3
-    }
+  "normal": {
+   "actionsPerMonth": 3,
+   "startFunds": 40,
+   "monthlyIncome": 4,
+   "harshness": 1.0,
+   "forgiveness": 1.0,
+   "aiAggression": 1.0
   },
-  "backgrounds": {
-    "military": {
-      "label": "צבא וביטחון",
-      "blurb": "מוניטין ביטחוני גבוה, קשרים בצמרת המערכת.",
-      "start": {
-        "recognition": 18,
-        "network": 14,
-        "integrity": 78,
-        "influence": 12,
-        "reputation": 10
-      },
-      "funds": 0,
-      "action": {
-        "id": "bgSecurityBriefing",
-        "label": "תדריך ביטחוני לתקשורת",
-        "stats": {
-          "recognition": 3,
-          "reputation": 2.5,
-          "influence": 1
-        },
-        "funds": 0
-      }
-    },
-    "local": {
-      "label": "שלטון מקומי",
-      "blurb": "בסיס מקומי חזק ומכונת בחירות.",
-      "start": {
-        "recognition": 12,
-        "network": 12,
-        "integrity": 74,
-        "influence": 10,
-        "localStanding": 30
-      },
-      "funds": 6,
-      "action": {
-        "id": "bgLocalTour",
-        "label": "סיור ברשויות ובקהילות",
-        "stats": {
-          "localStanding": 4,
-          "recognition": 1.5,
-          "network": 1
-        },
-        "funds": 1
-      }
-    },
-    "media": {
-      "label": "תקשורת",
-      "blurb": "שם מוכר ויכולת להשפיע על הסדר היום.",
-      "start": {
-        "recognition": 28,
-        "network": 10,
-        "integrity": 70,
-        "influence": 6,
-        "reputation": 8
-      },
-      "funds": 2,
-      "action": {
-        "id": "bgColumn",
-        "label": "טור דעה בולט",
-        "stats": {
-          "recognition": 4,
-          "reputation": 1.5
-        },
-        "funds": 0
-      }
-    },
-    "academia": {
-      "label": "אקדמיה",
-      "blurb": "אמינות ומומחיות, קהל מצומצם.",
-      "start": {
-        "recognition": 10,
-        "network": 8,
-        "integrity": 88,
-        "influence": 8,
-        "reputation": 14
-      },
-      "funds": 0,
-      "action": {
-        "id": "bgPolicyPaper",
-        "label": "נייר מדיניות",
-        "stats": {
-          "reputation": 3,
-          "influence": 2,
-          "recognition": 1
-        },
-        "funds": 0
-      }
-    },
-    "business": {
-      "label": "עסקים",
-      "blurb": "משאבים כספיים, פחות אמון ציבורי.",
-      "start": {
-        "recognition": 14,
-        "network": 12,
-        "integrity": 66,
-        "influence": 8
-      },
-      "funds": 25,
-      "action": {
-        "id": "bgFundraiser",
-        "label": "ערב תרומות",
-        "stats": {
-          "network": 2,
-          "recognition": 1
-        },
-        "funds": 7
-      }
-    },
-    "activism": {
-      "label": "אקטיביזם חברתי",
-      "blurb": "אמון ציבורי וקהילות, פחות כסף וקשרים.",
-      "start": {
-        "recognition": 16,
-        "network": 6,
-        "integrity": 90,
-        "influence": 6,
-        "reputation": 12
-      },
-      "funds": -10,
-      "action": {
-        "id": "bgCampaign",
-        "label": "קמפיין ציבורי",
-        "stats": {
-          "recognition": 3.5,
-          "reputation": 2,
-          "network": 1
-        },
-        "funds": -1
-      }
-    },
-    "law": {
-      "label": "משפט",
-      "blurb": "מומחיות חקיקה, מוניטין מקצועי.",
-      "start": {
-        "recognition": 12,
-        "network": 10,
-        "integrity": 82,
-        "influence": 10,
-        "reputation": 8
-      },
-      "funds": 3,
-      "action": {
-        "id": "bgLegalOpinion",
-        "label": "חוות דעת משפטית",
-        "stats": {
-          "influence": 3,
-          "reputation": 2,
-          "recognition": 1
-        },
-        "funds": 0
-      }
-    }
-  },
-  "backbenchStart": {
-    "stage": "2.1"
-  },
-  "hud": {
-    "trustFrom": "reputation"
-  },
-  "meeting": {
-    "weights": {
-      "trust": 0.5,
-      "ideology": 22,
-      "sameParty": 10,
-      "campDivide": -8,
-      "loyaltyPull": 0.15,
-      "ambition": 0.1,
-      "memory": -8,
-      "publicTrust": 0.15,
-      "influence": 0.2,
-      "fatigue": -9,
-      "jitter": 6,
-      "maybeBand": 12
-    },
-    "intents": {
-      "support": {
-        "threshold": 16,
-        "trustYes": 4,
-        "trustMaybe": 2,
-        "trustNo": -1
-      },
-      "alliance": {
-        "threshold": 24,
-        "minTrust": 40,
-        "trustYes": 14,
-        "trustMaybe": 4,
-        "trustNo": -3
-      },
-      "commitment": {
-        "threshold": 8,
-        "trustYes": 6,
-        "trustMaybe": 2,
-        "trustNo": -1
-      },
-      "pressure": {
-        "threshold": 22,
-        "trustYes": -8,
-        "trustMaybe": -5,
-        "trustNo": -12,
-        "leverage": 0.25
-      }
-    },
-    "diminish": 0.6,
-    "pledgeMonths": 3,
-    "reliableBase": 0.5,
-    "reliablePerTrust": 0.004,
-    "reliablePressurePenalty": 0.25
-  },
-  "bill": {
-    "topicAxis": {
-      "economy": "economy",
-      "security": "security",
-      "religion": "religion",
-      "judiciary": "judiciary",
-      "society": "economy"
-    },
-    "topicEffect": {
-      "economy": "investment",
-      "security": "securityCondition",
-      "religion": "socialCohesion",
-      "judiciary": "publicTrust",
-      "society": "socialCohesion"
-    },
-    "effectPerPosition": 0.03,
-    "costMax": 1.0,
-    "withdrawAfterMonths": 6,
-    "titleMaxLen": 80,
-    "coalitionBlock": 0.55
-  },
-  "judicial": {
-    "topicWeight": {
-      "judiciary": 0.55,
-      "religion": 0.35,
-      "security": 0.2,
-      "society": 0.15,
-      "economy": 0.1
-    },
-    "positionBase": 0.3,
-    "basicLawBonus": 4,
-    "basicLawBonusMax": 12,
-    "petitionPerConflict": 1.2,
-    "petitionMin": 0.05,
-    "petitionMax": 0.9,
-    "strikeFloor": 25,
-    "strikeSpan": 60,
-    "strikeMin": 0.02,
-    "strikeMax": 0.85,
-    "overrideKeyword": "התגברות",
-    "overrideDamp": 0.35,
-    "rulingWeeks": 8,
-    "strikeTrustHit": 2,
-    "petitioners": [
-      "עמותה ציבורית (בדיונית)",
-      "קבוצת ח\"כים מהאופוזיציה",
-      "ארגון זכויות (בדיוני)"
-    ]
-  },
-  "public": {
-    "post": {
-      "recognition": 2.2,
-      "reputation": 0.6,
-      "backfireChance": 0.22,
-      "backfireReputation": -3,
-      "backfireRecognition": 0.5
-    },
-    "interview": {
-      "recognition": 4,
-      "reputation": 1.5,
-      "friendlyBonus": 1.5,
-      "hostileGaffeChance": 0.35,
-      "friendlyGaffeChance": 0.1,
-      "gaffeReputation": -4,
-      "gaffeIntegrity": -1
-    },
-    "tour": {
-      "localStanding": 3,
-      "recognition": 1.5,
-      "reputation": 1,
-      "popularity": 0.15,
-      "mishapChance": 0.08,
-      "mishapReputation": -2
-    },
-    "charismaWeight": 0.02
-  },
-  "election": {
-    "_doc": "Phase 61-D: the player's election cycle (campaign in months, list slot, formation). Documented in docs/BALANCE.md.",
-    "fundsPerCapital": 1,
-    "mandateRatio": 0.8,
-    "slotSpread": 1.4,
-    "qualityDivisor": 250,
-    "listActions": [
-      {
-        "id": "listFight",
-        "label": "מאבק על מקום ברשימה",
-        "hint": "משא ומתן מול היו\"ר וצוות הרשימה על מקום ריאלי.",
-        "stages": [
-          "prep",
-          "campaign",
-          "final"
-        ],
-        "funds": 0,
-        "base": 0.55,
-        "ok": {
-          "slot": 10,
-          "influence": 1.5
-        },
-        "fail": {
-          "slot": -3,
-          "closeness": -3
-        },
-        "okText": "הצלחתם לשריין קדימות ברשימה.",
-        "failText": "היו\"ר דחה את הדרישה והיחסים התקררו."
-      },
-      {
-        "id": "personalCampaign",
-        "label": "קמפיין אישי",
-        "hint": "סיבוב ראיונות ואירועי שטח שמעלים את ההכרות שלכם.",
-        "stages": [
-          "prep",
-          "campaign",
-          "final"
-        ],
-        "funds": 2,
-        "base": 0.7,
-        "ok": {
-          "slot": 6,
-          "recognition": 3
-        },
-        "fail": {
-          "slot": 1,
-          "recognition": 1
-        },
-        "okText": "הקמפיין האישי תפס והשם שלכם מוכר יותר.",
-        "failText": "הקמפיין האישי עבר כמעט בלי הד."
-      },
-      {
-        "id": "partyRally",
-        "label": "כנס מטעם הסיעה",
-        "hint": "עוזרים לסיעה כולה ומרוויחים נקודות אצל היו\"ר.",
-        "stages": [
-          "campaign",
-          "final"
-        ],
-        "funds": 1,
-        "base": 0.75,
-        "ok": {
-          "slot": 3,
-          "partyPop": 0.4,
-          "closeness": 1
-        },
-        "fail": {
-          "slot": 0,
-          "partyPop": 0.1
-        },
-        "okText": "הכנס חיזק את הסיעה בסקרים.",
-        "failText": "הכנס היה דליל."
-      },
-      {
-        "id": "leaderPledge",
-        "label": "הצהרת נאמנות ליו\"ר",
-        "hint": "מקרבת אתכם ליו\"ר, במחיר חופש הפעולה.",
-        "stages": [
-          "prep",
-          "campaign"
-        ],
-        "funds": 0,
-        "base": 0.6,
-        "ok": {
-          "slot": 7,
-          "closeness": 3
-        },
-        "fail": {
-          "closeness": -2
-        },
-        "okText": "היו\"ר העריך את ההצהרה.",
-        "failText": "ההצהרה נתפסה כניסיון מתחנף."
-      }
-    ],
-    "texts": {
-      "slotLine": "מקום צפוי ברשימה: {slot} (הסיעה צפויה לקבל {seats} מנדטים).",
-      "inLine": "נבחרתם לכנסת מהמקום {slot} ברשימה.",
-      "outLine": "מקום {slot} ברשימה לא הספיק ({seats} מנדטים) – יצאתם מהכנסת.",
-      "coalitionIn": "הסיעה שלכם בקואליציה.",
-      "coalitionOut": "הסיעה שלכם באופוזיציה.",
-      "mandateNo": "הסיעה קטנה מדי לקבל את המנדט, והממשלה הוקמה בלעדיכם.",
-      "ministryOffer": "הוצע לכם תיק שר/ה: {ministry}."
-    }
-  },
-  "tracks": {
-    "_doc": "Phase 61-D: career tracks derived from the world state (first month reached is recorded).",
-    "labels": {
-      "pm": "ראש/ת ממשלה",
-      "minister": "שר/ה בממשלה",
-      "coalitionLeader": "יו\"ר מפלגה בקואליציה",
-      "oppLeader": "ראש/ת האופוזיציה",
-      "partyLeader": "יו\"ר מפלגה",
-      "founder": "מקים/ת מפלגה חדשה",
-      "mk": "חבר/ת כנסת"
-    }
-  },
-  "ending": {
-    "_doc": "Phase 61-D: ending screen. Points = stage + bills + integrity + tracks; grade by threshold.",
-    "maxOutElections": 2,
-    "stagePoints": {
-      "1.1": 2,
-      "1.2": 5,
-      "1.3": 8,
-      "1.4": 12,
-      "1.5": 16,
-      "2.1": 25,
-      "2.2": 30,
-      "2.3": 35,
-      "2.4": 42,
-      "3.1": 50,
-      "3.2": 58,
-      "3.3": 66,
-      "3.4": 80
-    },
-    "billPoints": 2,
-    "billCap": 5,
-    "integrityMin": 70,
-    "integrityBonus": 5,
-    "trackPoints": 3,
-    "grades": [
-      {
-        "min": 85,
-        "label": "אגדה פוליטית"
-      },
-      {
-        "min": 65,
-        "label": "מנהיג/ה היסטורי/ת"
-      },
-      {
-        "min": 45,
-        "label": "פוליטיקאי/ת מוערך/ת"
-      },
-      {
-        "min": 25,
-        "label": "שחקן/ית בכנסת"
-      },
-      {
-        "min": 0,
-        "label": "פעיל/ת בשוליים"
-      }
-    ],
-    "highlights": 6
-  },
-  "weekly": {
-    "_doc": "Phase 61-E: the weekly challenge (fixed seed + opening from the ISO week). Documented in docs/BALANCE.md.",
-    "months": 12,
-    "openingWeights": {
-      "backbench": 6,
-      "founder": 2,
-      "activist": 2
-    },
-    "score": {
-      "stageWeight": 1,
-      "withYouWeight": 1,
-      "trustWeight": 0.5,
-      "billWeight": 5
-    },
-    "historyKept": 20
+  "hard": {
+   "actionsPerMonth": 3,
+   "startFunds": 25,
+   "monthlyIncome": 3,
+   "harshness": 1.4,
+   "forgiveness": 0.7,
+   "aiAggression": 1.3
   }
+ },
+ "backgrounds": {
+  "military": {
+   "label": "אלוף/ה במילואים",
+   "blurb": "מוניטין ביטחוני גבוה ואמון ציבורי, קשרים בצמרת המערכת.",
+   "start": {
+    "recognition": 18,
+    "network": 14,
+    "integrity": 78,
+    "influence": 12,
+    "reputation": 10
+   },
+   "funds": 0,
+   "action": {
+    "id": "bgSecurityBriefing",
+    "label": "תדריך ביטחוני לתקשורת",
+    "stats": {
+     "recognition": 3,
+     "reputation": 2.5,
+     "influence": 1
+    },
+    "funds": 0
+   }
+  },
+  "local": {
+   "label": "שלטון מקומי",
+   "blurb": "בסיס מקומי חזק ומכונת בחירות.",
+   "start": {
+    "recognition": 12,
+    "network": 12,
+    "integrity": 74,
+    "influence": 10,
+    "localStanding": 30
+   },
+   "funds": 6,
+   "action": {
+    "id": "bgLocalTour",
+    "label": "סיור ברשויות ובקהילות",
+    "stats": {
+     "localStanding": 4,
+     "recognition": 1.5,
+     "network": 1
+    },
+    "funds": 1
+   }
+  },
+  "media": {
+   "label": "עיתונאי/ת",
+   "blurb": "מוכרות גבוהה ועוקבים ברשתות מהיום הראשון.",
+   "start": {
+    "recognition": 28,
+    "network": 10,
+    "integrity": 70,
+    "influence": 6,
+    "reputation": 8
+   },
+   "funds": 2,
+   "action": {
+    "id": "bgColumn",
+    "label": "טור דעה בולט",
+    "stats": {
+     "recognition": 4,
+     "reputation": 1.5
+    },
+    "funds": 0
+   },
+   "perk": {
+    "followers": 3000
+   }
+  },
+  "academia": {
+   "label": "אקדמיה",
+   "blurb": "אמינות ומומחיות, קהל מצומצם.",
+   "start": {
+    "recognition": 10,
+    "network": 8,
+    "integrity": 88,
+    "influence": 8,
+    "reputation": 14
+   },
+   "funds": 0,
+   "action": {
+    "id": "bgPolicyPaper",
+    "label": "נייר מדיניות",
+    "stats": {
+     "reputation": 3,
+     "influence": 2,
+     "recognition": 1
+    },
+    "funds": 0
+   }
+  },
+  "business": {
+   "label": "יזם/ית הייטק",
+   "blurb": "כסף ופופולריות בקרב צעירים והייטק, פחות אמון ציבורי.",
+   "start": {
+    "recognition": 14,
+    "network": 12,
+    "integrity": 66,
+    "influence": 8
+   },
+   "funds": 25,
+   "action": {
+    "id": "bgFundraiser",
+    "label": "ערב תרומות",
+    "stats": {
+     "network": 2,
+     "recognition": 1
+    },
+    "funds": 7
+   },
+   "perk": {
+    "groups": {
+     "sg-young": 6,
+     "sg-hightech": 6
+    }
+   }
+  },
+  "activism": {
+   "label": "פעיל/ה חברתי/ת",
+   "blurb": "בסיס שטח, קשרים בקהילות ועוקבים ראשונים.",
+   "start": {
+    "recognition": 16,
+    "network": 6,
+    "integrity": 90,
+    "influence": 6,
+    "reputation": 12
+   },
+   "funds": -10,
+   "action": {
+    "id": "bgCampaign",
+    "label": "קמפיין ציבורי",
+    "stats": {
+     "recognition": 3.5,
+     "reputation": 2,
+     "network": 1
+    },
+    "funds": -1
+   },
+   "perk": {
+    "followers": 1200,
+    "groups": {
+     "sg-periphery": 5
+    }
+   }
+  },
+  "law": {
+   "label": "עורך/ת דין",
+   "blurb": "יושרה גבוהה ושליטה בניסוח חוקים; פחות בשטח.",
+   "start": {
+    "recognition": 12,
+    "network": 10,
+    "integrity": 82,
+    "influence": 10,
+    "reputation": 8
+   },
+   "funds": 3,
+   "action": {
+    "id": "bgLegalOpinion",
+    "label": "חוות דעת משפטית",
+    "stats": {
+     "influence": 3,
+     "reputation": 2,
+     "recognition": 1
+    },
+    "funds": 0
+   }
+  },
+  "economist": {
+   "label": "כלכלן/ית",
+   "blurb": "אמינות בנושאי תקציב וכסף פתוח לקמפיין.",
+   "start": {
+    "recognition": 12,
+    "network": 10,
+    "integrity": 72,
+    "influence": 8,
+    "reputation": 8
+   },
+   "funds": 18,
+   "action": {
+    "id": "bgEconBrief",
+    "label": "ניתוח תקציב לתקשורת",
+    "stats": {
+     "reputation": 2.5,
+     "recognition": 1.5
+    },
+    "funds": 3
+   },
+   "perk": {
+    "groups": {
+     "sg-hightech": 3
+    }
+   }
+  }
+ },
+ "backbenchStart": {
+  "stage": "2.1"
+ },
+ "hud": {
+  "trustFrom": "reputation"
+ },
+ "meeting": {
+  "weights": {
+   "trust": 0.5,
+   "ideology": 22,
+   "sameParty": 10,
+   "campDivide": -8,
+   "loyaltyPull": 0.15,
+   "ambition": 0.1,
+   "memory": -8,
+   "publicTrust": 0.15,
+   "influence": 0.2,
+   "fatigue": -9,
+   "jitter": 6,
+   "maybeBand": 12
+  },
+  "intents": {
+   "support": {
+    "threshold": 16,
+    "trustYes": 4,
+    "trustMaybe": 2,
+    "trustNo": -1
+   },
+   "alliance": {
+    "threshold": 24,
+    "minTrust": 40,
+    "trustYes": 14,
+    "trustMaybe": 4,
+    "trustNo": -3
+   },
+   "commitment": {
+    "threshold": 8,
+    "trustYes": 6,
+    "trustMaybe": 2,
+    "trustNo": -1
+   },
+   "pressure": {
+    "threshold": 22,
+    "trustYes": -8,
+    "trustMaybe": -5,
+    "trustNo": -12,
+    "leverage": 0.25
+   }
+  },
+  "diminish": 0.6,
+  "pledgeMonths": 3,
+  "reliableBase": 0.5,
+  "reliablePerTrust": 0.004,
+  "reliablePressurePenalty": 0.25
+ },
+ "bill": {
+  "topicAxis": {
+   "economy": "economy",
+   "security": "security",
+   "religion": "religion",
+   "judiciary": "judiciary",
+   "society": "economy"
+  },
+  "topicEffect": {
+   "economy": "investment",
+   "security": "securityCondition",
+   "religion": "socialCohesion",
+   "judiciary": "publicTrust",
+   "society": "socialCohesion"
+  },
+  "effectPerPosition": 0.03,
+  "costMax": 1.0,
+  "withdrawAfterMonths": 6,
+  "titleMaxLen": 80,
+  "coalitionBlock": 0.55
+ },
+ "judicial": {
+  "topicWeight": {
+   "judiciary": 0.55,
+   "religion": 0.35,
+   "security": 0.2,
+   "society": 0.15,
+   "economy": 0.1
+  },
+  "positionBase": 0.3,
+  "basicLawBonus": 4,
+  "basicLawBonusMax": 12,
+  "petitionPerConflict": 1.2,
+  "petitionMin": 0.05,
+  "petitionMax": 0.9,
+  "strikeFloor": 25,
+  "strikeSpan": 60,
+  "strikeMin": 0.02,
+  "strikeMax": 0.85,
+  "overrideKeyword": "התגברות",
+  "overrideDamp": 0.35,
+  "rulingWeeks": 8,
+  "strikeTrustHit": 2,
+  "petitioners": [
+   "עמותה ציבורית (בדיונית)",
+   "קבוצת ח\"כים מהאופוזיציה",
+   "ארגון זכויות (בדיוני)"
+  ]
+ },
+ "public": {
+  "post": {
+   "recognition": 2.2,
+   "reputation": 0.6,
+   "backfireChance": 0.22,
+   "backfireReputation": -3,
+   "backfireRecognition": 0.5
+  },
+  "interview": {
+   "recognition": 4,
+   "reputation": 1.5,
+   "friendlyBonus": 1.5,
+   "hostileGaffeChance": 0.35,
+   "friendlyGaffeChance": 0.1,
+   "gaffeReputation": -4,
+   "gaffeIntegrity": -1
+  },
+  "tour": {
+   "localStanding": 3,
+   "recognition": 1.5,
+   "reputation": 1,
+   "popularity": 0.15,
+   "mishapChance": 0.08,
+   "mishapReputation": -2
+  },
+  "charismaWeight": 0.02
+ },
+ "election": {
+  "_doc": "Phase 61-D: the player's election cycle (campaign in months, list slot, formation). Documented in docs/BALANCE.md.",
+  "fundsPerCapital": 1,
+  "mandateRatio": 0.8,
+  "slotSpread": 1.4,
+  "qualityDivisor": 250,
+  "listActions": [
+   {
+    "id": "listFight",
+    "label": "מאבק על מקום ברשימה",
+    "hint": "משא ומתן מול היו\"ר וצוות הרשימה על מקום ריאלי.",
+    "stages": [
+     "prep",
+     "campaign",
+     "final"
+    ],
+    "funds": 0,
+    "base": 0.55,
+    "ok": {
+     "slot": 10,
+     "influence": 1.5
+    },
+    "fail": {
+     "slot": -3,
+     "closeness": -3
+    },
+    "okText": "הצלחתם לשריין קדימות ברשימה.",
+    "failText": "היו\"ר דחה את הדרישה והיחסים התקררו."
+   },
+   {
+    "id": "personalCampaign",
+    "label": "קמפיין אישי",
+    "hint": "סיבוב ראיונות ואירועי שטח שמעלים את ההכרות שלכם.",
+    "stages": [
+     "prep",
+     "campaign",
+     "final"
+    ],
+    "funds": 2,
+    "base": 0.7,
+    "ok": {
+     "slot": 6,
+     "recognition": 3
+    },
+    "fail": {
+     "slot": 1,
+     "recognition": 1
+    },
+    "okText": "הקמפיין האישי תפס והשם שלכם מוכר יותר.",
+    "failText": "הקמפיין האישי עבר כמעט בלי הד."
+   },
+   {
+    "id": "partyRally",
+    "label": "כנס מטעם הסיעה",
+    "hint": "עוזרים לסיעה כולה ומרוויחים נקודות אצל היו\"ר.",
+    "stages": [
+     "campaign",
+     "final"
+    ],
+    "funds": 1,
+    "base": 0.75,
+    "ok": {
+     "slot": 3,
+     "partyPop": 0.4,
+     "closeness": 1
+    },
+    "fail": {
+     "slot": 0,
+     "partyPop": 0.1
+    },
+    "okText": "הכנס חיזק את הסיעה בסקרים.",
+    "failText": "הכנס היה דליל."
+   },
+   {
+    "id": "leaderPledge",
+    "label": "הצהרת נאמנות ליו\"ר",
+    "hint": "מקרבת אתכם ליו\"ר, במחיר חופש הפעולה.",
+    "stages": [
+     "prep",
+     "campaign"
+    ],
+    "funds": 0,
+    "base": 0.6,
+    "ok": {
+     "slot": 7,
+     "closeness": 3
+    },
+    "fail": {
+     "closeness": -2
+    },
+    "okText": "היו\"ר העריך את ההצהרה.",
+    "failText": "ההצהרה נתפסה כניסיון מתחנף."
+   }
+  ],
+  "texts": {
+   "slotLine": "מקום צפוי ברשימה: {slot} (הסיעה צפויה לקבל {seats} מנדטים).",
+   "inLine": "נבחרתם לכנסת מהמקום {slot} ברשימה.",
+   "outLine": "מקום {slot} ברשימה לא הספיק ({seats} מנדטים) – יצאתם מהכנסת.",
+   "coalitionIn": "הסיעה שלכם בקואליציה.",
+   "coalitionOut": "הסיעה שלכם באופוזיציה.",
+   "mandateNo": "הסיעה קטנה מדי לקבל את המנדט, והממשלה הוקמה בלעדיכם.",
+   "ministryOffer": "הוצע לכם תיק שר/ה: {ministry}."
+  }
+ },
+ "tracks": {
+  "_doc": "Phase 61-D: career tracks derived from the world state (first month reached is recorded).",
+  "labels": {
+   "pm": "ראש/ת ממשלה",
+   "minister": "שר/ה בממשלה",
+   "coalitionLeader": "יו\"ר מפלגה בקואליציה",
+   "oppLeader": "ראש/ת האופוזיציה",
+   "partyLeader": "יו\"ר מפלגה",
+   "founder": "מקים/ת מפלגה חדשה",
+   "mk": "חבר/ת כנסת"
+  }
+ },
+ "ending": {
+  "_doc": "Phase 61-D: ending screen. Points = stage + bills + integrity + tracks; grade by threshold.",
+  "maxOutElections": 2,
+  "stagePoints": {
+   "1.1": 2,
+   "1.2": 5,
+   "1.3": 8,
+   "1.4": 12,
+   "1.5": 16,
+   "2.1": 25,
+   "2.2": 30,
+   "2.3": 35,
+   "2.4": 42,
+   "3.1": 50,
+   "3.2": 58,
+   "3.3": 66,
+   "3.4": 80
+  },
+  "billPoints": 2,
+  "billCap": 5,
+  "integrityMin": 70,
+  "integrityBonus": 5,
+  "trackPoints": 3,
+  "grades": [
+   {
+    "min": 85,
+    "label": "אגדה פוליטית"
+   },
+   {
+    "min": 65,
+    "label": "מנהיג/ה היסטורי/ת"
+   },
+   {
+    "min": 45,
+    "label": "פוליטיקאי/ת מוערך/ת"
+   },
+   {
+    "min": 25,
+    "label": "שחקן/ית בכנסת"
+   },
+   {
+    "min": 0,
+    "label": "פעיל/ת בשוליים"
+   }
+  ],
+  "highlights": 6
+ },
+ "weekly": {
+  "_doc": "Phase 61-E: the weekly challenge (fixed seed + opening from the ISO week). Documented in docs/BALANCE.md.",
+  "months": 24,
+  "openingWeights": {
+   "backbench": 6,
+   "founder": 2,
+   "activist": 2
+  },
+  "score": {
+   "stageWeight": 1,
+   "withYouWeight": 1,
+   "trustWeight": 0.5,
+   "billWeight": 5
+  },
+  "historyKept": 20
+ },
+ "pickerBackgrounds": [
+  "military",
+  "economist",
+  "media",
+  "activism",
+  "law",
+  "business"
+ ]
 }

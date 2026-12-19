@@ -2,6 +2,7 @@ import type { GameState, Pledge } from '../types'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { uid } from '../utils/misc'
+import { P67 } from './phase67'
 import { clamp } from '../utils/misc'
 
 /** Promises between the player and other characters (Phase 61-B). No heavy imports: parliament.ts uses this. */
@@ -23,7 +24,7 @@ export function settleMine(s: GameState, pl: Pledge, kept: boolean) {
   pl.status = kept ? 'kept' : 'broken'
   if (kept) { trustTo(s, pl.memberId, 8); remember(s, pl.memberId, { kind: 'supported', otherId: c.personId, text: `${c.name} עמד/ה בהבטחה`, weight: 0.5 }); logEvent(s, 'player', 'promise', `קיימת הבטחה ל${nameOf(s, pl.memberId)}: ${pl.text}`) }
   else {
-    trustTo(s, pl.memberId, -22); c.integrity = Math.max(0, c.integrity - 3); c.reputation = Math.max(0, c.reputation - 2)
+    trustTo(s, pl.memberId, pl.delegated ? Math.round(-22 * P67.pledge.delegatePenaltyFactor) : -22); c.integrity = Math.max(0, c.integrity - 3); c.reputation = Math.max(0, c.reputation - 2)
     remember(s, pl.memberId, { kind: 'broken_promise', otherId: c.personId, text: `${c.name} הפר/ה הבטחה: ${pl.text}`, weight: 0.9 })
     logEvent(s, 'player', 'promise', `הפרת הבטחה ל${nameOf(s, pl.memberId)}: ${pl.text}`)
     if (s.news.length < 1000 && (pl.memberId.length + s.currentTurn) % 3 === 0) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${c.name} הפר/ה הבטחה ל${nameOf(s, pl.memberId)}`, summary: 'פרשנות פוליטית (בדיונית).', category: 'politics', severity: 'low', partyIds: [], outlet: 'חדשות הכנסת' })

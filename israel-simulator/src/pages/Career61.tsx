@@ -18,6 +18,8 @@ import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
+import { Newspaper } from '../components/Newspaper'
+import { BrewCard, CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
 import { MeetPicker } from '../components/MeetPicker'
 import { netFeed } from '../engine/netfeed'
@@ -44,6 +46,8 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
+  const [spotOff, setSpotOff] = useState(false)
+  const spotOn = (() => { try { return !spotOff && k.month === 0 && !k.ending && localStorage.getItem(`ceremony:${g.id}`) != null && localStorage.getItem(`spot:${g.id}`) == null } catch { return false } })()
   const acts = useMemo(() => availableActions61(g), [g])
   const goal = stageGoal(g)
   const run = (act: string, extra: { partyId?: string; targetId?: string } = {}) => apply({ type: 'CAREER61_ACT', act, ...extra })
@@ -163,6 +167,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
       </div>)}
       {newsTab === 'media' && <Suspense fallback={<div className="py-10 text-center text-tx2">טוען…</div>}><MediaPage /></Suspense>}
+      {newsTab === 'news' && <Newspaper g={g} />}
       {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
       {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{n.outlet} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
     </div>)
@@ -218,17 +223,11 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </section>
     </div>
   )
-  const PLEDGES = (
-      <Card title={`הבטחות (${k.pledges.filter(p => p.status === 'open').length} פתוחות)`}>
-        {k.pledges.length === 0 && <Empty>אין הבטחות. פגישה מוצלחת יוצרת הבטחה.</Empty>}
-        <ul className="grid gap-1.5">{k.pledges.slice(0, 12).map(p => { const who = g.members.find(m => m.id === p.memberId)?.fullName ?? ''; return (
-          <li key={p.id} className="border border-line rounded-lg p-2 grid gap-1"><div className="flex items-center gap-2 flex-wrap"><Badge tone={p.dir === 'theirs' ? 'info' : 'warn'}>{p.dir === 'theirs' ? 'הבטיחו לי' : 'הבטחתי'}</Badge><Badge tone={p.status === 'kept' ? 'ok' : p.status === 'broken' ? 'bad' : p.status === 'void' ? 'mute' : 'info'}>{{ open: 'פתוחה', kept: 'קוימה', broken: 'הופרה', void: 'פקעה' }[p.status]}</Badge><span className="text-sm font-semibold">{who}</span></div>
-            <div className="text-xs text-tx2">{p.text} · עד {p.dueDate}</div>
-            {p.status === 'open' && p.dir === 'mine' && <div className="flex gap-2"><Btn size="sm" variant="primary" className="min-h-[44px]" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: true })}>קיים (פעולה)</Btn><Btn size="sm" variant="danger" className="min-h-[44px]" onClick={() => apply({ type: 'CAREER61_PLEDGE', id: p.id, keep: false })}>הפר</Btn></div>}</li>) })}</ul>
-      </Card>
-  )
+  const PLEDGES = <PledgesTwoSided />
   const OUTSIDE = (
     <div className="grid gap-2" data-testid="outside-list">
+      <CrmPanel />
+      <h3 className="font-extrabold text-sm mt-2">גופים וארגונים</h3>
       <p className="text-xs text-tx2">גופים בדיוניים מחוץ לפוליטיקה. פגישה בונה יחסים (פעולה אחת). כשהיחסים טובים אפשר לבקש תמיכה, אבל זה שוחק את היחסים ויש סיכון.</p>
       {OUT.entities.map(e => { const rel = relOf(g, e.id); const ask = canAsk(g, e.id); const met = k.outside?.lastMeet[e.id] === k.month; const f = Math.round(fit(g, e.id) * 100); const gains = Object.keys(OUT.gain[e.kind] ?? {}).map(x => OUT.gainLabel[x]).join(', ')
         return (
@@ -272,6 +271,8 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const leadP = leaderParty(g)
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
+      <CampCard />
+      <FactionChat />
       {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked">🔒 בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
       {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
         <Card title="איך נבחרת הרשימה" id="list-method">
@@ -341,6 +342,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2"><bdi dir="ltr">{used} / {k.actionsMax}</bdi></span></div>
       </section>
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיב עד סוף החודש, המוניטין יפגע מעט.</div></button>}
+      {!k.ending && <BrewCard />}
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, שדולות, קואליציה ואופוזיציה" to="m-knesset" tid="grp-knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות, פוסטים, ראיונות, שיחות" to="m-public" tid="grp-public" />
@@ -352,6 +354,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </section>
       {!k.weekly && <section aria-label="מצב במאי"><Row icon="🎬" title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
       {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
+      {spotOn && <Spotlight onDone={() => { try { localStorage.setItem(`spot:${g.id}`, '1') } catch { /* ignore */ } setSpotOff(true) }} />}
       {modals}
     </div>
   )

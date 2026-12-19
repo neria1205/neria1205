@@ -12,6 +12,7 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
+import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
 import { meet } from './meetings'
@@ -37,7 +38,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
   z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law']), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
+  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
   z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget', 'retry']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
@@ -47,6 +48,10 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
   z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
+  z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
+  z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
@@ -105,6 +110,10 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BILL': writeBill(w, a); break
     case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
+    case 'CAREER61_CAMP': campAction(w, a); break
+    case 'CAREER61_CRM': crmAction(w, a); break
+    case 'CAREER61_BREW': brewAction(w, a.id); break
+    case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
     case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); break

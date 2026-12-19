@@ -408,7 +408,7 @@ export interface CareerState {
   legacy?: { date: string; text: string }
 }
 export type Opening61 = 'backbench' | 'founder' | 'activist'
-export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law'
+export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
 export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats'; title: string; lines: string[] }
 export interface MonthlyReport { month: number; date: string; cards: ReportCard[] }
@@ -424,6 +424,8 @@ export interface Pledge {
   text: string; madeOn: string; dueDate: string; status: 'open' | 'kept' | 'broken' | 'void'
   /** decided when the promise is made (seeded); an unreliable promise is broken at the vote */
   reliable: boolean
+  /** Phase 67: follow-up delegated to hired staff (advisor role); halves the breach penalty */
+  delegated?: string
 }
 export interface Career61State {
   opening: Opening61; background: Background61; difficulty: Difficulty61
@@ -441,6 +443,12 @@ export interface Career61State {
   votes: Record<string, 'for' | 'against' | 'abstain'>; voteLog: { date: string; billId: string; title: string; vote: 'for' | 'against' | 'abstain'; declared: boolean }[]
   /** Phase 66: bills the player filibustered this month (billId → previous mode), restored at month end */
   stalled?: Record<string, string>
+  /** Phase 67: the player's gender (Hebrew titles) */
+  gender?: 'm' | 'f'
+  /** Phase 67: intra-party camp, contacts CRM, simmering storylines */
+  camp?: { power: number; rallies: number; ultimatums: number; listProgress?: number; listMethod?: 'primaries' | 'committee'; listTarget?: 'primaries' | 'committee' }
+  crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number> }
+  brewing?: { id: string; tplId: string; title: string; blurb: string; kind: 'crisis' | 'chance'; startMonth: number; eruptMonth: number; intervened: boolean; done?: 'erupted' | 'defused' }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
   election?: DirElection; lastElection?: ElectionSummary; tracks?: Record<string, number>; founded?: boolean; wasMk?: boolean; outStreak?: number; ending?: Ending61

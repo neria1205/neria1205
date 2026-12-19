@@ -10,6 +10,16 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 
 /** Migration chain: each step upgrades v(n) → v(n+1). Add a step when the data model changes. */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  13: s => {
+    // v13 → v14 (phase 67): career61 gains the intra-party camp, the contacts CRM and simmering storylines (all optional; existing fields untouched)
+    const k = s.career61 as Record<string, unknown> | undefined
+    if (isObj(k)) {
+      if (!isObj(k.camp)) k.camp = { power: 20, rallies: 0, ultimatums: 0, listProgress: 0 }
+      if (!isObj(k.crm)) k.crm = { rel: {}, callsMonth: typeof k.month === 'number' ? k.month : 0, callsUsed: 0, lastMeet: {} }
+      if (!Array.isArray(k.brewing)) k.brewing = []
+    }
+    return s
+  },
   12: s => {
     // v12 → v13: two-track consolidation. The legacy weekly career (a `career` block without `career61`) becomes a monthly career:
     // a default `career61` block is added next to the untouched `career` (nothing is deleted; persistence keeps a -backup-v12 copy).

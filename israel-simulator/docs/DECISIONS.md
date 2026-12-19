@@ -152,3 +152,6 @@ Four networks, each with its own config-driven mechanism (variance, viral chance
 
 ## Phase 66
 The drafter is evaluated by keywords only (deterministic, offline); an LLM may never decide the result. Filibuster reuses the bill `mode:'player'` freeze and restores it at month end (no schema bump).
+
+## Phase 67
+Schema 14 holds camp/crm/brewing. Faction chat and the newspaper are derived views (no stored state). Brewing uses a side rng stream. Contacts, channels and storylines are fictional to respect the real-person and no-invented-facts rules.

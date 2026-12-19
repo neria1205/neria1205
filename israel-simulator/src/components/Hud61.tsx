@@ -6,6 +6,7 @@ import { Btn, Confirm, Modal } from './ui'
 import { publicTrust, withYou } from '../engine/career61'
 import type { MonthlyReport } from '../types'
 import { followersOf, NETS } from '../engine/social'
+import { gnd } from '../utils/gender'
 import { Hemicycle, reducedMotion } from './Hemicycle'
 
 const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈' }
@@ -64,7 +65,7 @@ function Ceremony() {
       <div className="card p-5 w-full max-w-md grid gap-3 text-center relative">
         <div className="text-5xl" aria-hidden>🇮🇱</div>
         <h2 className="font-extrabold text-xl">{c.name}</h2>
-        <p className="text-sm text-tx2">{party ? `מצטרף/ת לכנסת מטעם ${party.hebrewName}` : 'הקריירה מתחילה'}. {mine ? `${mine} מושבים בסיעה.` : ''}</p>
+        <p className="text-sm text-tx2">{party ? `${gnd('מצטרף/ת', k.gender)} לכנסת מטעם ${party.hebrewName}` : 'הקריירה מתחילה'}. {mine ? `${mine} מושבים בסיעה.` : ''}</p>
         <Hemicycle colors={colors} label="מושבי הסיעה במליאה" />
         <Btn variant="primary" className="min-h-[48px]" onClick={close} data-testid="ceremony-skip">{lit >= mine ? 'מתחילים' : 'דילוג'}</Btn>
       </div>

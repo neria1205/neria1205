@@ -112,3 +112,9 @@ main button[aria-label] { min-width: 32px; }
 @keyframes stagger { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .stagger { opacity: 0; animation: stagger .4s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .vote-pulse, .delta-pill, .act-dot, .act-dot.just, .month-flip, .confetti, .stagger { animation: none !important; transition: none !important; } .stagger { opacity: 1; } .confetti { display: none; } }
+
+/* Phase 67 */
+.spot-ring { box-shadow: 0 0 0 3px rgba(59,130,246,.9), 0 0 0 9999px rgba(7,12,24,.72); transition: all .25s; }
+@keyframes typing { 0%,60%,100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.typing-dot { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; background: #94a3b8; animation: typing 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .typing-dot, .spot-ring { animation: none; transition: none; } }

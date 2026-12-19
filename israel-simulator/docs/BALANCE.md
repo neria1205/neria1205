@@ -269,3 +269,6 @@ slotsByTier 1/3/7 (public figure / MK / leader), slotsMinister 5, fields: politi
 
 ## Phase 66 (config/draftbill.json)
 `positionPerHit` 18 / `positionMax` 70 (stance per keyword hit), `costPerHit` 0.12 / `costMax` 0.9 (% of GDP), `voteOverlay` dotMs 14 / maxMs 2600 / resultHoldMs 900 (animation only). Filibuster costs 1 action and freezes one bill for the current month.
+
+## Phase 67 (config/phase67.json)
+camp: start 20, rally ₪30K +8..12, align trust 55, minister power 55, ultimatum power 45; crm: 3 calls/month, call +4, meet +11, favor at 60; brewing: max 3, 2-4 months; delegated pledge penalty ×0.5. All `verified:false` design assumptions.

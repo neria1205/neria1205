@@ -1,4 +1,5 @@
 import { releaseStalled } from './bills61'
+import { brewMonth, phase67Month } from './phase67'
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -28,9 +29,10 @@ export const C61 = cfgRaw as unknown as {
   tracks: { labels: Record<string, string> }
   weekly: { months: number; openingWeights: Record<Opening61, number>; score: { stageWeight: number; withYouWeight: number; trustWeight: number; billWeight: number }; historyKept: number }
   ending: { maxOutElections: number; stagePoints: Record<string, number>; billPoints: number; billCap: number; integrityMin: number; integrityBonus: number; trackPoints: number; grades: { min: number; label: string }[]; highlights: number }
-  backgrounds: Record<Background61, { label: string; blurb: string; start: Record<string, number>; funds: number; action: { id: string; label: string; stats: Record<string, number>; funds: number } }>
+  backgrounds: Record<Background61, { perk?: { followers?: number; groups?: Record<string, number> }; label: string; blurb: string; start: Record<string, number>; funds: number; action: { id: string; label: string; stats: Record<string, number>; funds: number } }>
 }
 export const BACKGROUNDS = Object.keys(C61.backgrounds) as Background61[]
+export const PICKER_BACKGROUNDS = (cfgRaw as unknown as { pickerBackgrounds: Background61[] }).pickerBackgrounds
 export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
   { id: 'backbench', label: 'ח"כ בתחתית הרשימה', blurb: 'מתחילים כחבר/ת כנסת חדש/ה בסוף הרשימה של מפלגה קיימת. ברירת מחדל.' },
   { id: 'founder', label: 'מקימים מפלגה חדשה', blurb: 'מתחילים כיו"ר מפלגה צעירה מחוץ לכנסת, עם הכרות נמוכה.' },
@@ -39,7 +41,7 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
 const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string }
+export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f' }
 
 export function startCareer61(s: GameState, o: Start61) {
   const bg = C61.backgrounds[o.background]; const df = C61.difficulty[o.difficulty]
@@ -72,8 +74,13 @@ export function startCareer61(s: GameState, o: Start61) {
   s.career61 = {
     opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
     funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
+    ...(o.gender ? { gender: o.gender } : {}),
+    camp: { power: 20, rallies: 0, ultimatums: 0, listProgress: 0 }, crm: { rel: {}, callsMonth: 0, callsUsed: 0, lastMeet: {} }, brewing: [],
     ...(o.weekly ? { weekly: { week: o.weekly, months: C61.weekly.months } } : {}),
   }
+  if (bg.perk?.groups) s.career61.groupBonus = { ...bg.perk.groups }
+  if (bg.perk?.followers) s.career61.social = { gained: { x: Math.round(bg.perk.followers * 0.4), instagram: Math.round(bg.perk.followers * 0.3), tiktok: Math.round(bg.perk.followers * 0.2), youtube: Math.round(bg.perk.followers * 0.1) }, last: {}, visits: {} }
+  brewMonth(s)
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
 
@@ -162,7 +169,7 @@ export function endMonth(input: GameState): GameState {
     const d = new Date(s.currentDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 28); s.currentDate = d.toISOString().slice(0, 10); careerTick(s, 4)
   }
   const k = s.career61!; const c = s.career!
-  releaseStalled(s)
+  releaseStalled(s); phase67Month(s)
   expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
