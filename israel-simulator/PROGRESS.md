@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Balance & playability check — fun-checks table (done)
+`tests/funChecks.test.ts`: 8 bot careers (4 backgrounds × 2 seeds) × 18 months = 144 months. Results: months with nothing to decide **0%** (target 0); meaningful decisions per month **avg 6.94** (6 in 8 months, 7 in 136; target 4–7; counts the paid actions used, the monthly decision, and the 3 free month-screen tasks — so it sits at the top of the range); choices that print cost/timing **100%** (target ≥ 80%); seats always **120**, no negative stats; overdue delayed effects **0**. No engine changes; not an exhaustive play-test (bot is simple: it takes every available action).
+
 ## Open product decisions — owner answers
 - **AI cost:** personal-use game → no daily cap on model calls (`config/aichat.json dailyLlmLimit: 0` = unlimited; the chat usage line shows only the count). BYOK stays: the key is entered in Settings and stays device-local.
 - **Assumptions (owner did not answer, easy to change):** default model stays Haiku 5.5 (switchable in Settings); real people appear in opening data only through the fictional in-game events from A3 (no criminal/sexual/racist/violence/health/death content); character knowledge is hand-verified only, everything else `verified:false`.
