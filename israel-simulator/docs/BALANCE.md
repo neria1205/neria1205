@@ -1,0 +1,277 @@
+# BALANCE — Tunable Numbers
+
+Every number that shapes gameplay lives in `config/*.json`. This file documents each value so the designer can tune the game without touching code.
+
+**Claude Code:** whenever you add a config value, add a row here.
+
+| File | Key | Default | Meaning | Effect if increased |
+|---|---|---|---|---|
+| `config/progression.json` | `gates.1.1.recognition` | 70 | Recognition needed to leave 1.1 | Slower early game |
+| `config/voting.json` | `weights.coalitionDiscipline` | TBD | How strongly MKs follow the party line | Fewer rebels |
+| `config/elections.json` | `electionDayNoise` | TBD | Random swing on election day | Less predictable results |
+| `config/events.json` | `<eventType>.baseProbability` | TBD | Weekly base chance once conditions are met | More frequent events |
+| `config/relationships.json` | `decayPerMonth` | TBD | How fast relationships fade | Grudges and favors fade faster |
+| `config/economy.json` | `spendingMultiplier` | TBD | GDP effect of government spending | Stronger fiscal effects |
+
+## Balance targets (check with many seeded sims)
+- The average government lasts somewhere in Israel's historical range, not every year and not always a full term.
+- Over 30 years there are several different PMs and parties in power.
+- The bot player reaches PM in a minority of seeds. It should be hard, but possible.
+
+## Implemented in Phase 1
+| File | Key | Value | Meaning | Raising it makes… |
+|---|---|---|---|---|
+| `config/rules.json` | `knessetSeats` | 120 | Seats in the Knesset | (fixed by law) |
+| `config/rules.json` | `thresholdPct` | 3.25 | Electoral threshold, % of valid votes | Fewer small parties enter |
+| `config/rules.json` | `termYears` | 4 | Knesset term before scheduled elections | Longer terms |
+| `config/rules.json` | `campaignWeeks` | 12 | Weeks of campaign | Longer campaigns |
+| `config/progression.json` | `actionPointsPerWeek` | 4 | Career action points refilled weekly | Faster career |
+| `config/progression.json` | `gates.1.1.network` | 14 | Network needed to leave 1.1 | Slower early game |
+| `config/progression.json` | `decay.recognitionPerWeek` | 0.4 | Recognition lost per idle week | Harder to keep fame |
+| `config/progression.json` | `actions.<id>.{ap,recognition,network,integrityRisk}` | see file | Cost/effect of each career action | — |
+
+Known leftover magic numbers (to move into config in later phases): history caps in `consequences.ts` `trimHistory` (KEEP), event-generator weights, economy coefficients.
+
+## Implemented in Phase 2 (`config/ai.json`)
+| Key | Value | Meaning | Raising it makes… |
+|---|---|---|---|
+| `intervalDays` | 28 | How often the party/MK AI runs | Slower politics |
+| `strategy.survivalSeats` | 5 | Seats at/below which a party fears the threshold | More SURVIVE/MERGE |
+| `strategy.mergeSpectrumDistance` | 22 | Max left-right distance for a merger partner | More mergers |
+| `strategy.weights.*` | see file | Utility weights per strategy state | — |
+| `defection.threshold` | 78 | Utility score needed for an MK to consider defecting | Fewer defections |
+| `defection.perMonthChance` / `maxPerMonth` | 0.2 / 1 | Pace of defections once a candidate exists | More defections |
+| `defection.cooldownYears` | 3 | After a move an MK will not move again | Fewer repeat movers |
+| `defection.factionSplitMinShare` | 0.33 | Share of a faction defecting together to form a split group | Fewer splits |
+| `defection.targetSeatsPenalty` | 0.6 | Defectors avoid joining big parties | Less concentration |
+| `defection.weights.*` | see file | Factors: ambition, grievance, low loyalty, leader hostility, … | — |
+| `merge.perMonthChance`, `merge.maxSeatsEach` | 0.25, 8 | Merger pace and partner size limit | More mergers |
+| `relationships.decayPerMonth` | 0.04 | Relationships fade toward 0 | Faster forgetting |
+| `relationships.betrayalToLeader` / `betrayalGroup` | −35 / −20 | Relationship hit after a defection / split | Longer grudges |
+| `polls.reversionPerTurn` / `polls.max` | 0.03 / 40 | Polls drift toward actual seat share; hard cap | Less snowballing |
+
+## Implemented in Phase 3 (`config/progression.json`)
+| Key | Value | Meaning |
+|---|---|---|
+| `gates.1.2.influence` | 60 | Influence inside the party needed for 1.3 |
+| `gates.council.*` | min 40 / base 0.2 | Council run: minimum local standing and win chance terms; cooldown 26 weeks |
+| `gates.1.4.primariesRecognition/primariesCloseness` | 60 / 30 | Needed to enter primaries; `gates.primaries.*` = win chance |
+| `gates.list.size / qualityWeight` | 40 / 0.9 | Realistic list length; how much personal quality moves you up the list |
+| `gates.2.1.*`, `gates.2.2.*` | 30/25/50, 35/30 | Activity, closeness, reputation needed for committee, deputy |
+| `gates.minister.*`, `gates.deputy.weeklyChance` | 50/40, 0.05/0.08 | Reputation/closeness and weekly chance of an appointment (party must be in the coalition) |
+| `gates.challenge.*` | min influence 40 | Chance = base + (my score − leader score)/divisor |
+| `gates.foundParty.*` | min recognition 50 | New party starts at recognition × 0.1 % in the polls (max 8) |
+| `scandal.*` | 0.4 %/week | Weekly scandal chance (×5 when integrity is low) and its effects |
+| `tier3.rally/media/pressure` | 0.12 / 0.08 / 3 | Poll points per action; coalition-stability hit |
+| `actions.<id>.*` | see file | AP cost, stat effects, integrity risk, cooldown, allowed stages |
+
+## Phase 5 (config/economy.json, config/nation.json)
+All values are GAME ASSUMPTIONS, not statistics.
+| Key | Value | Meaning |
+|---|---|---|
+| `economy.growth.*` | base 2.6, investment 0.025, security 0.012 | Growth target equation; threat/mobilization drag (`securityThreat`, `mobilization`) |
+| `economy.inflation/unemployment/interest/investment/credit` | see file | The former hard-coded coefficients of `tickEconomy`, unchanged |
+| `electorate.temperature / distanceWeight` | 14 / 0.55 | Softmax sharpness / how strongly ideological distance matters |
+| `electorate.incumbentEcon / incumbentSecurity / incumbentPerformance` | 0.5 / 0.4 / 0.15 | Reward/punishment of coalition parties per z-unit (opposition gets `oppositionShare` 0.5 of the mirror) |
+| `electorate.rallyWeight / blameWeight` | 0.9 / 2.4 | Security rally (0..1) and blame (0..100) effects |
+| `electorate.pollBlend` | 0.22 | Monthly pull of published popularity toward the model |
+| `electorate.electionNoise / pollNoiseCareer` | 0.05 / 0.06 | Seeded noise on election day / on polls in Career mode |
+| `pollFirms[]` | 3 firms | House effect (right/left) and noise per firm |
+| `security.*` | shock 7 %/month, size 12–30, `blameFloor` 58 | Shocks, front decay, readiness speed, confidence, blame threshold |
+| `foreign.*` | negotiation 4 months, +8 relation on a deal | Foreign drift/pressure/negotiation |
+| `media.*` | agenda event +18 | Agenda dynamics and spin gain |
+| `local.*` | election cycle 5 years | Locality satisfaction, funding gain |
+| `advisor.*` | slots 1/3/7, quit integrity 25, leak 4 % | Advisor behaviour |
+| `organization.*` | capital base 4, max 12, per-building weights | Political capital regeneration and building costs |
+| `actions.costs.*` | 1–4 | Political-capital cost of each national action |
+
+## Phase 6 (config/roster.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `mixed.mkRetirePerYear` | 0.08 | Yearly chance that a real, plain MK is replaced by a fictional one (mixed mode) |
+| `mixed.leaderRetirePerYear / leaderHandoverYears` | 0.12 / 8 | Real leader hand-over chance; ×2 after 8 years, ×0.25 before |
+| `traits.base / spread / backgroundBonus` | 50 / 22 / 14 | Generated trait distribution and the bonus for traits typical of a background |
+| `backgrounds.*` | weights | Pipeline mix: military, academia, local government, media, business, activism, religious, law |
+| `birth.minAge/maxAge` | 32 / 66 | Age range of generated people |
+
+## Phase 7 (config/rules.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `noConfidenceGraceMonths` | 9 | Months after formation during which a no-confidence vote is unlikely to pass |
+| `noConfidenceGraceFactor` | 0.15 | Multiplier on the failure probability inside that window |
+
+## Phase 61-A (config/career61.json)
+| Key | Value | Meaning |
+|---|---|---|
+| `ticksPerMonth` | 4 | Weekly engine ticks run for each "סיום החודש" |
+| `withYouThreshold` | 60 | Trust (0-100) at which an MK counts toward "ח"כים איתך X/61" |
+| `ownPartyBaseTrust / otherBaseTrust` | 66 / 25 | Default trust of own-party MKs / everyone else before any talk |
+| `trustDecayPerMonth` | 1 | Monthly decay of explicit (earned) trust |
+| `talk.trust / network / ownPartyBonus` | 9 / 1.5 / 3 | Effect of one "שיחה עם ח"כ" action |
+| `difficulty.*.actionsPerMonth` | 4 / 3 / 3 | Actions per month (easy / normal / hard) |
+| `difficulty.*.startFunds / monthlyIncome` | 60·6 / 40·4 / 25·3 | Starting funds and monthly income |
+| `difficulty.*.harshness / forgiveness / aiAggression` | 0.7–1.4 | Reserved multipliers for event harshness / forgiveness / AI aggression (wired in later phases) |
+| `backgrounds.*.start / funds / action` | per background | Starting stats, funds delta and the unique monthly action of each of the 7 backgrounds |
+| `reportsKept` | 24 | Monthly reports kept in the save |
+
+## Phase 61-B (config/career61.json → `meeting`)
+| Key | Value | Meaning |
+|---|---|---|
+| `weights.trust` | 0.5 | Score per trust point above 50 |
+| `weights.ideology` | 22 | Max score from bill/ideology alignment (−22…+22; alignment −1…1) |
+| `weights.sameParty / campDivide` | +10 / −8 | Same party bonus; coalition↔opposition divide penalty |
+| `weights.loyaltyPull` | 0.15 | Pull of a target's loyalty to their own leader (other parties only) |
+| `weights.ambition / memory / publicTrust / influence` | 0.1 / −8 / 0.15 / 0.2 | Ambition, grievance memory toward the player, player's public trust and influence |
+| `weights.fatigue` | −9 | Per earlier meeting with the same person this month |
+| `weights.jitter / maybeBand` | 6 / 12 | Seeded random ±; score within `maybeBand` below the threshold = "maybe" |
+| `intents.*.threshold` | 16 / 24 / 8 / 22 | Score needed: support / alliance / commitment / pressure |
+| `intents.alliance.minTrust` | 40 | Trust required to propose an alliance |
+| `intents.*.trustYes/Maybe/No` | see file | Trust change per outcome (pressure always costs trust) |
+| `diminish` | 0.6 | Trust gain × 0.6^(earlier meetings this month) |
+| `pledgeMonths` | 3 | Deadline of a promise |
+| `reliableBase / reliablePerTrust / reliablePressurePenalty` | 0.5 / 0.004 / 0.25 | Seeded chance that a promise made to the player is kept at the vote |
+
+## Phase 61-C (config/career61.json → `bill`, `judicial`, `public`)
+| Key | Value | Meaning |
+|---|---|---|
+| `bill.effectPerPosition / costMax` | 0.03 / 1.0 | Effect size per point of |position| (capped at 3) and the highest cost (% GDP) in the wizard |
+| `bill.coalitionBlock` | 0.55 | Lean reduction for coalition parties when an opposition MK's private bill is voted (without it nearly every player bill passed) |
+| `bill.withdrawAfterMonths` | 6 | An unhandled player bill is withdrawn after six months (engine constant 6 × 30.4 days) |
+| `judicial.topicWeight` | judiciary .55, religion .35, security .2, society .15, economy .1 | Sensitivity of each topic to judicial review |
+| `judicial.positionBase` | 0.3 | Share of the topic weight that applies even to a mild bill |
+| `judicial.basicLawBonus / Max` | 4 / 12 | Conflict added per Basic Law in the world (judiciary, religion, society) up to the cap |
+| `judicial.petitionPerConflict / Min / Max` | 1.2 / .05 / .9 | Chance a petition is filed = conflict/100 × 1.2, clamped |
+| `judicial.strikeFloor / Span / Min / Max` | 25 / 60 / .02 / .85 | Strike probability = (conflict − 25)/60, clamped |
+| `judicial.overrideKeyword / overrideDamp` | "התגברות" / 0.35 | A Basic Law text containing the keyword (an override clause) multiplies the strike probability by 0.35. Game assumption, not real law (verified: false) |
+| `judicial.rulingWeeks / strikeTrustHit` | 8 / 2 | Weeks from petition to ruling; reputation lost when the player's own bill is struck |
+| `public.post/interview/tour.*` | see file | Stat gains and seeded backfire/gaffe/mishap chances of the three public actions; `charismaWeight` scales the media trait |
+
+## Phase D-A — monthly director loop (`config/director.json`, all game-design assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| actionsPerMonth | 5 | monthly action budget (brief's suggested start) |
+| ticksPerMonth | 4 | weekly ticks per month; only the last may raise a decision event |
+| chance.min/max | 0.05/0.95 | clamp of any success chance |
+| chance.grievanceWeight | 0.012 | −chance per grievance point of the target leader (memory) |
+| chance.advisorWeight | 0.08 | + chance at advisor skill 100 (chief for influence/coalition, media for media) |
+| chance.repeatPenalty | 0.15 | per repeat of same action+target in a month |
+| chance.tensionWeight | 0.002 | −chance per point of coalition tension above 40 (tension-flagged actions) |
+| significant.* | 0.3 / 4 / 1 / 4 | thresholds for what the resolution report lists |
+| opportunity.* | 42 / 55 / 45 / 45 / 3 | thresholds that turn state into "worth considering" suggestions |
+Catalog: 15 actions in 6 categories; each effect list is in the JSON. Costs: 1 action + capital (0–3). Wrapper actions (`narrative`, `localFund`, `infra`, `cabinet`) reuse `nationAct` and its costs. Indicators that are *derived* each tick (coalition stability/tension) are never edited directly: actions change party satisfaction/loyalty/unity instead so effects persist.
+
+## Phase D-B — independent actors (`config/director.json` → `actors`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| maxActors / maxMoves | 12 / 4 | party leaders with an agenda; actor moves per month |
+| recentFactor | 0.35 | weight multiplier for an actor who moved within 45 days (rotation) |
+| hostileGrievance / friendlyGrievance | 5 / −4 | grievance (memory) above which a leader retaliates / below which they back the government |
+| thresholds.* | 45/50/4/45/60/1 | low satisfaction, low unity, small party seats, weak government, strong satisfaction, polling-vs-seats gap used to pick a goal |
+| moveChance | 0.45 + risk/250 + ambition/300 | chance a drawn actor acts |
+| success | 0.5 + (trait−50)×0.004, clamp 0.15–0.85 | trait per goal in `actors.trait` |
+| relationStep | 4 | relationship change toward rival/ally after a successful move |
+Goals: bargain, topple, consolidate, expand, survive, support, retaliate (each has ok/fail effects and 1–3 text variants in the JSON). External supporters bargain, they do not topple.
+
+## Phase D-C — events from state, chains, quiet months (`config/director.json` → `events`, `chains`; assumptions)
+| Key | Value | Meaning |
+|---|---|---|
+| events.quiet.base / perPoint / max | 0.7 / 0.012 / 0.6 | chance of a quiet month = base − tensionScore × perPoint (clamped); never before month 2 and never when a follow-up is due |
+| events.quiet.capital | 1 | political capital gained in a quiet month ("quiet has strategic value") |
+| events.tensionWeights | 0.4 / 0.3 / 0.2 / 5 / 6 | tension score = 0.4·coalition tension + 0.3·(100−stability) + 0.2·(100−support) + 5·ongoing events + 6·hostile actor agendas |
+| events.boost | coalition +0.2×/pt above 50; economy ×1.8 <40; security ×1.8 <40; society ×1.5 when support <42 | category weight multipliers on the template weights |
+| chains | 12 rules | decision (template + option number) → follow-up template after N months, with a stored reason; same follow-up never queued twice |
+New templates (data/eventsDirector.ts): coalition-crumbling (5 responses), leader-revenge, kingmaker-party, local-goes-national. Options may carry `partyFx` (satisfaction/loyalty/unity on the involved parties or the coalition).
+
+## Phase D-D — objectives and achievements (`config/objectives.json`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| slots | short 3 / medium 2 / long 2 | active objectives per tier |
+| rewardCapital | 1 / 2 / 3 | political capital on completion (once) |
+| cooldownMonths | 3 | an expired/completed short objective is not re-offered for 3 months; finished medium/long are never re-offered |
+| stableStabilityThreshold | 55 | stability that counts toward the "consecutive stable months" streak |
+| localHappyThreshold | 60 | municipal satisfaction counted as "happy" |
+Objectives (17 templates) are offered only when the live state shows the problem (`when`), carry the reason, a deadline, and recommended actions; relative ones (`+=`) measure change from the baseline at creation. Achievements (10) are computed from counters (`director.stats`: dealsMade, negotiationsWon, partyWork, mediaWins, legislateOk, localFunds, crisesResolved, noConfSurvived, monthsStable, longDone) and live state — never from opening screens or clicking.
+
+## Phase D-E — election cycle as a milestone (`config/election.json`; assumptions, verified:false)
+| Key | Value | Meaning |
+|---|---|---|
+| actionsPerMonth / weeksPerMonth | 5 / 4 | campaign budget per month; a month runs 4 real campaign weeks (`runCampaign`); months = ceil(campaignWeeks / 4) = 3 by default: prep & primaries → campaign → debates & decision |
+| chance.min / max | 0.10 / 0.92 | clamp of any action chance |
+| chance.supportWeight | 0.002 | ± per point of public support away from 50 |
+| chance.repeatPenalty | 0.12 | per repeat of the same action in the same month |
+| chance.distanceWeight | 0.3 | ideological-proximity term for partner actions: (0.5 − distance/400)·0.3·2 |
+| chance.courtedBonus / vetoPenalty / refusedBonus | 0.2 / 0.5 / 0.08 | formation: signal sent in the campaign / party vetoed in the campaign / persistence after a refusal |
+| debate.base / perPrep / noise / swing | 0.5 / 0.12 / 0.25 / 1.2 | debate score = base + prep×perPrep ± noise; popularity swing = (score − base − perPrep)·swing·2 |
+| rivalMoves | 2 per month: surge +0.3–0.9, scandal −0.3–0.8, attack on you −0.2–0.6 (weights 3/2/3) | AI parties act every month regardless of the player |
+| actions (11) | see JSON | primaries, funding, message (sets the real campaign focus), rally, adBlitz, attack, surplus agreement, court partner, veto, debatePrep, turnout; each is gated to campaign stages |
+| formation.rounds / actionsPerRound / weeksPerRound | 2 / 5 / 3 | negotiation rounds; when they run out the coalition is completed by ideological proximity (vetoed last) and the fallback is reported |
+| formation.joinRatio | 0.6 | of a successful invitation, 60% join cheaply and 40% join only with demands (accept for 1 capital + a recorded agreement) |
+| formation.externalBonus / concedeCapital | +0.15 / 1 | external support is easier; conceding costs capital |
+| goals | largest +1 / beatPoll +1 / majority +2 capital | election goals paid once at government formation |
+Achievements added: electionWinner (largest list), kingmaker (PM from a party that is not the largest). Poll values are fictional model output, not predictions of real results.
+
+## Phase 61-D — career elections, tracks, endings (`config/career61.json`)
+| Key | Value | Meaning |
+|---|---|---|
+| election.fundsPerCapital | 1 | campaign funds per unit of "capital" in election costs (career only) |
+| election.mandateRatio | 0.8 | a leader's party needs this share of the largest party's seats to get the mandate |
+| election.slotSpread | 1.4 | list position ≈ (1 − score/100) × party seats × spread; score = (influence+recognition+closeness)/3 + slot bonus |
+| election.qualityDivisor | 250 | profile quality (−50..+50) shifts a list action's chance by quality/250 |
+| election.listActions | listFight 55% (+10 slot), personalCampaign 70% (2 funds, +6), partyRally 75% (1 fund, +3), leaderPledge 60% (+7) | slot bonus and stat effects on success/failure |
+| ending.maxOutElections | 2 | elections without a seat (after having been an MK) that end the career |
+| ending.stagePoints | 2 (1.1) … 80 (3.4) | ending points by peak stage; + 2/bill passed (cap 5), +5 integrity ≥70, +3/track |
+| ending.grades | ≥85 / 65 / 45 / 25 / 0 | grade labels |
+All values are fictional game tuning, not real-world data.
+
+## Phase 61-E — weekly challenge (`config/career61.json` → `weekly`)
+| Key | Value | Meaning |
+|---|---|---|
+| weekly.months | 12 | length of the challenge in career months (then the ending screen with a score) |
+| weekly.openingWeights | backbench 6 / founder 2 / activist 2 | the ISO week's seeded RNG picks the opening by these weights; background uniformly; party by seed |
+| weekly.score | stage ×1, with-you ×1, trust ×0.5, bill ×5 | score = peak-stage points (ending.stagePoints) + MKs with you (0-61) + public trust/2 + 5 per passed bill |
+| weekly.historyKept | 20 | personal runs kept on this device (localStorage); there is no global leaderboard |
+
+## Phase AI-A+B — conversation memory (`config/aichat.json`; no gameplay effect)
+Caps only: turnsKept 16 / turnsFolded 8, summaryMax 480, memoriesPerCharacter 40, memoriesPerTurn 3, retrieve 6, keepImportance 4, dedupeSimilarity 0.7, promiseMonths 6, maxCharacters 80. Memory score = importance×2 + recency(365d)×1.5 + keyword overlap + promise bonus. Assumptions (verified:false); chat does not change trust or any mechanic.
+
+## Phase AI-C — proposals (`config/aichat.json` → `proposals`)
+maxPendingTotal 3, maxPerMonthPerChar 2, keep 30; the alliance offer needs the existing meeting minTrust (40). No new effects: all outcomes come from the meeting engine.
+
+## Phase 62-A — regions (`config/regions.json`, verified:false)
+sigma 16, religiousWeight 0.35; area leans north 58, haifa 42, center 50, telaviv 28, judea 78, south 64. Display only: no gameplay effect.
+
+## Phase 62-C — access (`config/access.json`, verified:false)
+Leader power = 0.4 influence + 0.4 unity + 0.2 reputation. Needs: roles 35, ideology 55, structure 75.
+
+## Phase 63-A — outside bodies (`config/outside.json`, verified:false)
+startRel 30, meetGain 9 (scaled 0.6–1.4 by fit), askNeed 45, askRelCost 14, cooldown 2 months, decay 1.5/month (floor 20), backfire 18% × (1.4 − fit). Support payouts per kind in `gain`.
+
+## Phase 63-B — lobbies (`config/lobbies.json`, verified:false)
+initialSize 12, maxJoined 2, recruitNeed 45 (else 50% fail), flipShare 0.65, meetBonus 12, monthlyTrust 0.5.
+
+## Phase 63-C — tour groups and feed (`config/feed.json`, verified:false)
+bonus 6 (×1.3→0.7 by closeness), cap 25, decay 1/month, popularityPerGroup 0.5 × size/20, mishap 8% × (1+distance). Feed: 8 posts/month, my posts capped at 30.
+
+## Phase 63-D — decisions (`config/decisions.json`, verified:false)
+chance 0.55/month, avoidRepeat 3, ignore penalty reputation −1, max text 200. Style effects in `defaults` (e.g. honest: integrity +2, reputation +1) with per-scenario `override`. Lexicon = keyword lists per style.
+
+## Phase 63-E — list (`config/partylist.json`, verified:false)
+Method: leader unity −3 / influence +3; committee unity +3 / influence −3; cooldown 3 months. Stars: max 3, price 9–16, poll +0.6…1.2, unity −1. Merge: ≤7 seats, chance 38 + (30 − spectrum gap)·0.6 + (influence − 50)·0.15, clamped 8–85, +0.5 poll on success.
+
+## Phase 64-A — social (`config/social.json`, verified:false)
+Per network: recognition/reputation/localStanding base, `variance`, `backfire` chance and `backfireRep`, `hotBonus` (media agenda), TikTok `viralChance`, YouTube `needRecognition` 15, 3 formats (mult, risk). Interview: `bigReach` 60; tones calm/sharp/personal with recMult/gaffeMult/repBonus. Visit: cooldown 2 months, regionBonus 5 (cap 20, decay 1/month), mishap 0.1, site mishap 0.12; defence sites need 35/35.
+
+## Phase 64-B — advisors (`config/nation.json` advisor)
+slotsByTier 1/3/7 (public figure / MK / leader), slotsMinister 5, fields: politics [parliament, chief, legal, economic], media [media], strategy [strategist, campaign]. verified:false.
+
+## Polish 1 — media
+`media.platformAgendaWeight` 0.04: monthly pull of each platform toward the news agenda ((security+economy)/2 − 50) × weight, on top of drift to 50. verified:false.
+
+## Phase 66 (config/draftbill.json)
+`positionPerHit` 18 / `positionMax` 70 (stance per keyword hit), `costPerHit` 0.12 / `costMax` 0.9 (% of GDP), `voteOverlay` dotMs 14 / maxMs 2600 / resultHoldMs 900 (animation only). Filibuster costs 1 action and freezes one bill for the current month.
+
+## Phase 67 (config/phase67.json)
+camp: start 20, rally ₪30K +8..12, align trust 55, minister power 55, ultimatum power 45; crm: 3 calls/month, call +4, meet +11, favor at 60; brewing: max 3, 2-4 months; delegated pledge penalty ×0.5. All `verified:false` design assumptions.
+
+## Phase 68 (config/cabinet24.json)
+startScore 55, indicatorPerScore 0.06, NPC drift weights, take-over party satisfaction −6 / minister loyalty −5, 11 finance levers, visit cooldown, size merge list [tourism, culture, heritage, agri]. All `verified:false` design assumptions.

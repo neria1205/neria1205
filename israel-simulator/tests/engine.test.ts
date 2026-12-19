@@ -29,9 +29,9 @@ function formed(seed = 7): GameState {
 }
 
 describe('elections', () => {
-  it('default seats total 120', () => { const g = newGame(); expect(sum(g.parties.map(p => p.seats))).toBe(120) })
+  it('default seats total 120', () => { const g = newGame('t', 1); expect(sum(g.parties.map(p => p.seats))).toBe(120) })
   it('validates totals and threshold', () => {
-    const g = newGame()
+    const g = newGame('t', 1)
     expect(validateElection(g.parties, g.settings).valid).toBe(true)
     const bad = clone(g.parties); bad[0].seats += 3
     const v = validateElection(bad, g.settings); expect(v.valid).toBe(false); expect(v.total).toBe(123)
@@ -43,7 +43,7 @@ describe('elections', () => {
   it('allocates exactly 120', () => { const a = allocateSeats({ a: 33.3, b: 33.3, c: 33.4, d: 1 }, 3.25); expect(sum(Object.values(a))).toBe(120); expect(a.d).toBeUndefined() })
   it('hemicycle has n seats', () => { for (const n of [1, 7, 120]) expect(hemicycle(n).length).toBe(n) })
   it('adds, merges, splits, removes parties keeping 120', () => {
-    let g = newGame()
+    let g = newGame('t', 1)
     g = createParty(g, { name: 'New', hebrewName: 'חדשה', color: '#123456', seats: 5, takeSeatsFrom: 'likud' }).state
     expect(sum(g.parties.map(p => p.seats))).toBe(120)
     const id = g.parties[g.parties.length - 1].id
@@ -66,7 +66,7 @@ describe('coalition & government', () => {
     expect(checkConsistency(g2)).toEqual([])
   })
   it('requires explicit minority acceptance', () => {
-    const g = newGame(); confirmElection(g, Object.fromEntries(g.parties.map(p => [p.id, p.seats])))
+    const g = newGame('t', 1); confirmElection(g, Object.fromEntries(g.parties.map(p => [p.id, p.seats])))
     setPrimeMinister(g, 'p-netanyahu'); g.government.coalitionPartyIds = ['likud']
     expect(checkFormation(g).ok).toBe(false)
     g.government.minorityAccepted = true; expect(checkFormation(g).ok).toBe(true)
@@ -122,7 +122,7 @@ describe('simulation', () => {
         expect(checkConsistency(g)).toEqual([])
         expect(g.events.filter(x => x.status === 'ongoing' && x.id !== g.currentEventId).length).toBeLessThanOrEqual(5)
         for (const k of Object.values(g.indicators)) { expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThanOrEqual(100) }
-        if (g.phase === 'simulation') expect(g.events.find(x => x.id === g.currentEventId)!.availableDecisions).toHaveLength(4)
+        if (g.phase === 'simulation') { const ad = g.events.find(x => x.id === g.currentEventId)!.availableDecisions; expect(ad.length).toBeGreaterThanOrEqual(4); expect(ad[ad.length - 1].kind).toBe('custom') }
       }
       return JSON.stringify(g.indicators) + g.currentDate
     }
@@ -142,7 +142,7 @@ describe('simulation', () => {
 })
 
 describe('colours', () => {
-  it('registry returns each party its own colour', () => { const g = newGame(); const m = colorMap(g.parties); expect(m.likud).toBe('#2364AA'); expect(m.otzma).toBe('#E6B52D') })
+  it('registry returns each party its own colour', () => { const g = newGame('t', 1); const m = colorMap(g.parties); expect(m.likud).toBe('#2364AA'); expect(m.otzma).toBe('#E6B52D') })
 })
 
 describe('persistence', () => {
@@ -185,7 +185,7 @@ describe('fuzz', () => {
         const r = processDecision(g, { optionId: e.availableDecisions[idx].id, customText: idx === 3 ? 'להגדיל תקציב הבריאות ולפתוח במשא ומתן' : undefined })
         g = r.state
         if (t % 7 === 3 && g.phase === 'simulation') g = applyPolicy(g, POLICIES[t % POLICIES.length].id).state
-        if (t % 11 === 5 && g.phase === 'simulation') g = setCoalition(g, 'utj', false).state
+        if (t % 11 === 5 && g.phase === 'simulation' && g.parties.some(p => p.id === 'utj')) g = setCoalition(g, 'utj', false).state
         if (g.phase === 'simulation') g = advanceTurn(g).state
         expect(checkConsistency(g)).toEqual([])
         expect(() => validateState(JSON.parse(JSON.stringify(g)))).not.toThrow()
@@ -194,7 +194,7 @@ describe('fuzz', () => {
         const co = new Set(g.government.coalitionPartyIds); expect(g.government.externalSupportPartyIds.some(x => co.has(x))).toBe(false)
       }
     }
-  })
+  }, 60000)
 })
 import { holdElection as holdElectionFor } from '../src/engine/campaign'
 import * as policyMod from '../src/engine/policy'

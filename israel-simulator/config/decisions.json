@@ -1,0 +1,34 @@
+{
+  "_note": "Phase 63-D: decision events. All characters and situations are FICTIONAL. Numbers and keyword lists are tuning assumptions (verified:false).",
+  "verified": false,
+  "chance": 0.55, "avoidRepeat": 3, "ignorePenalty": { "reputation": -1 }, "maxText": 200, "logMax": 20,
+  "styleLabel": { "firm": "תקיף", "conciliatory": "מפויס", "humor": "הומור", "honest": "כן וישיר", "evasive": "מתחמק", "attack": "התקפי", "generous": "נדיב" },
+  "lexicon": {
+    "firm": ["לא אשנה", "עומד מאחורי", "עומדת מאחורי", "בשום פנים", "חד משמעי", "תקיף", "לא אסוג", "עמדתי ברורה"],
+    "conciliatory": ["בואו נדבר", "אשמח לשבת", "מבין אותך", "מבינה אותך", "נמצא פתרון", "פשרה", "יחד", "נשתף פעולה", "סליחה"],
+    "humor": ["חחח", "בדיחה", "מצחיק", "צוחק", "צוחקת", "בחיוך", "😂", "😅"],
+    "honest": ["האמת", "אני מודה", "טעיתי", "בכנות", "אומר ישר", "אומרת ישר", "לא נעים אבל"],
+    "evasive": ["לא יודע", "לא יודעת", "ללא תגובה", "נבדוק", "נראה", "בהמשך", "אחזור אליכם", "אין לי מה להוסיף"],
+    "attack": ["שקר", "מתפרצים", "פופוליסט", "בושה", "תתביישו", "אתם שקרנים", "מגוחך", "מטומטם"],
+    "generous": ["אפרגן", "אעזור", "אתרום", "בשמחה", "תודה רבה", "אשמח לעזור", "נעזור"]
+  },
+  "defaults": {
+    "firm": { "reputation": 1.5, "integrity": 0.5, "influence": -0.5 },
+    "conciliatory": { "closeness": 1.5, "network": 1, "reputation": 0.5 },
+    "humor": { "recognition": 2, "reputation": 0.5, "integrity": -0.5 },
+    "honest": { "integrity": 2, "reputation": 1, "recognition": 0.5 },
+    "evasive": { "reputation": -1, "recognition": -0.5 },
+    "attack": { "recognition": 1.5, "reputation": -1.5, "network": -1 },
+    "generous": { "localStanding": 2, "integrity": 1, "funds": -3 }
+  },
+  "scenarios": [
+    { "id": "d-critic", "title": "ביקורת מבית", "text": "ח\"כ ותיק מהמפלגה (דמות בדיונית) מבקר אותך בראיון: \"זה מה שחושבים עליך בתוך המפלגה: הרבה דיבורים ומעט עשייה.\" מה אתה עושה או אומר?", "presets": [["firm", "אני עומד/ת מאחורי העבודה שלי"], ["conciliatory", "אשמח לשבת איתו ולשמוע"], ["attack", "ביקורת כזאת מתפרצת לדלת פתוחה"], ["humor", "גם אמא שלי מבקרת אותי, ואני ממשיך/ה"]], "override": { "conciliatory": { "closeness": 3, "influence": 1 }, "attack": { "closeness": -3, "recognition": 2 } } },
+    { "id": "d-donor", "title": "ערב התרמה", "text": "בסוף ערב התרמה ניגשת לשולחנך אישה מבוגרת (דמות בדיונית) ונותנת מעטפה עם חצי מקצבת הזקנה שלה: \"בשביל המדינה\". מה עושים?", "presets": [["generous", "מקבל/ת בהתרגשות ומודה לה"], ["honest", "מסרב/ת בעדינות ומסביר/ה למה"], ["evasive", "לוקח/ת ושותק/ת"]], "override": { "generous": { "funds": 4, "localStanding": 2, "integrity": -1 }, "honest": { "integrity": 3, "reputation": 1.5, "funds": 0 }, "evasive": { "funds": 4, "integrity": -2 } } },
+    { "id": "d-trap", "title": "שאלת מלכודת", "text": "בראיון בטלוויזיה המראיין (דמות בדיונית) שואל: \"האם אתה מתחרט על ההצבעה האחרונה שלך?\" מצלמות רצות.", "presets": [["honest", "מודה בטעות ומסביר/ה"], ["firm", "לא, ואני אומר/ת למה"], ["evasive", "מעבירים לנושא אחר"], ["humor", "שואל/ת אותו אם הוא מתחרט על השאלה"]], "override": { "honest": { "integrity": 2.5, "recognition": 1 }, "evasive": { "reputation": -2, "recognition": 0 } } },
+    { "id": "d-protest", "title": "הזמנה להפגנה", "text": "מארגני הפגנה בדיוניים מזמינים אותך לדבר. הקהל גדול וכועס, והנושא רגיש.", "presets": [["firm", "מגיע/ה ונואם/ת בתקיפות"], ["conciliatory", "מגיע/ה, ומבקש/ת שיח ולא כעס"], ["evasive", "שולח/ת הודעה תמיכה במקום להגיע"]], "override": { "firm": { "recognition": 3, "reputation": 0, "influence": -1 }, "conciliatory": { "recognition": 1.5, "reputation": 1.5 } } },
+    { "id": "d-leak", "title": "דליפה", "text": "עיתונאי בדיוני מתקשר: הוא קיבל מסמך פנימי של המפלגה שמראה ויכוח עליך. הוא רוצה תגובה לפני הפרסום.", "presets": [["honest", "מאשר/ת שיש ויכוח ומסביר/ה"], ["firm", "מכחיש/ה את הפרשנות"], ["evasive", "בלי תגובה"], ["attack", "תוקף/ת את הדליפה"]], "override": { "honest": { "integrity": 2, "closeness": -1 }, "attack": { "closeness": 1, "reputation": -1 } } },
+    { "id": "d-rival", "title": "יריב מתגרה", "text": "יריב פוליטי (דמות בדיונית) מעליב אותך ברשת מול עשרות אלפי עוקבים.", "presets": [["humor", "עונה בחיוך ובהומור"], ["attack", "משיב/ה במלוא העוצמה"], ["conciliatory", "מציע/ה ויכוח פתוח"], ["evasive", "מתעלם/ת"]], "override": { "humor": { "recognition": 3, "reputation": 1 } } },
+    { "id": "d-sponsor", "title": "נותן חסות", "text": "איש עסקים בדיוני מציע לממן את הקמפיין שלך, \"בלי שום התחייבות\". הוא מחייך מדי.", "presets": [["honest", "מסרב/ת ומסביר/ה בפומבי"], ["generous", "מקבל/ת בהודיה"], ["evasive", "אומר/ת שאחשוב על זה"]], "override": { "generous": { "funds": 12, "integrity": -3, "reputation": -1 }, "honest": { "integrity": 3, "funds": 0 }, "evasive": { "funds": 0, "integrity": -0.5 } } },
+    { "id": "d-colleague", "title": "קולגה בצרות", "text": "חבר/ת כנסת מהמפלגה (דמות בדיונית) נתפס/ת בטעות מביכה. הוא/היא מבקש/ת שתגן/י עליו/ה.", "presets": [["generous", "מגן/ה בפומבי"], ["honest", "אומר/ת שטעה, אבל לא מתנקם/ת"], ["evasive", "לא מתערב/ת"]], "override": { "generous": { "closeness": 1, "network": 2, "integrity": -1 }, "honest": { "integrity": 1.5, "network": -0.5 } } }
+  ]
+}

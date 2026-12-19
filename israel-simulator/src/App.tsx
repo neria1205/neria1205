@@ -1,80 +1,115 @@
+import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { CheckCircle2, CircleAlert, Loader2, Menu, Save, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
+import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
-import { NAV } from './components/nav'
+import { NAV, NAV61 } from './components/nav'
+import { Hud61, EndMonthBar } from './components/Hud61'
 import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
+import Home from './pages/Home'
+import { Hub, HUB_OF } from './pages/Hubs'
 
-const pages: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
+const hubPage = (h: string) => () => <Hub hub={h} />
+const pages: Record<string, React.ComponentType> = {
+  ...Object.fromEntries(Object.entries(HUB_OF).map(([r, h]) => [r, hubPage(h)])),
   overview: lazy(() => import('./pages/Overview')),
+  director: lazy(() => import('./pages/Director')),
   elections: lazy(() => import('./pages/Elections')),
-  knesset: lazy(() => import('./pages/Knesset')),
-  government: lazy(() => import('./pages/GovernmentPage')),
+  government: lazy(() => import('./pages/Government24')),
   parties: lazy(() => import('./pages/Parties')),
   politicians: lazy(() => import('./pages/Politicians')),
-  coalition: lazy(() => import('./pages/Coalition')),
-  opposition: lazy(() => import('./pages/Opposition')),
-  economy: lazy(() => import('./pages/Economy')),
-  security: lazy(() => import('./pages/Security')),
   media: lazy(() => import('./pages/Media')),
   history: lazy(() => import('./pages/HistoryPage')),
-  commands: lazy(() => import('./pages/Commands')),
+  legislation: lazy(() => import('./pages/Legislation')),
+  career: lazy(() => import('./pages/Career')),
+  month: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))),
+  'm-bills': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="bills" /> }))),
+  'm-knesset': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="knesset" /> }))),
+  'm-public': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="public" /> }))),
+  'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="moves" /> }))),
+  'm-outside': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="outside" /> }))),
+  'm-lobby': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="lobby" /> }))),
+  'm-party': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="party" /> }))),
+  'm-ach': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="ach" /> }))),
+  'm-staff': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="staff" /> }))),
+  people: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="people" /> }))),
+  news: lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="news" /> }))),
+  map: lazy(() => import('./pages/MapPage')),
+  chat: lazy(() => import('./pages/Chat')),
   settings: lazy(() => import('./pages/SettingsPage')),
 }
+const ElectionCycle = lazy(() => import('./pages/DirElection'))
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 export default function App() {
-  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt } = useGame()
+  const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect } = useGame()
   const [route, nav] = useRoute()
   const [more, setMore] = useState(false)
+  // the home screen opens on launch (unless the URL deep-links to a page)
+  const [launched, setLaunched] = useState(() => location.hash.replace(/^#\/?/, '') !== '')
   useEffect(() => { void init() }, [init])
   const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
   const Page = pages[route] ?? pages.overview
+  const cur = HUB_OF[route] ?? route // a hub's tabs highlight the hub's menu entry
   if (!ready) return <div className="h-full grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>
-  const primary = NAV.filter(n => n.primary)
+  const c61 = !!game.career61 && !!game.career && !game.architect?.active
+  const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
+  const NAVV = (c61 ? [...NAV61, ...NAV.filter(n => !['home', 'career', 'director', 'media'].includes(n.id) && !NAV61.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
+  const primary = c61 ? NAV61.filter(n => n.primary) : NAVV.filter(n => n.primary)
+  void mk
+  const monthly = !!game.director && !game.director.advanced && !game.architect?.active
+  const Routed = route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
+  if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
-    <div className="h-full flex flex-col lg:flex-row" dir="rtl">
+    <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
         <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
         <nav className="p-2 flex flex-col gap-0.5">
-          {NAV.map(n => (
-            <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${route === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
+          {NAVV.map(n => (
+            <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-start ${cur === n.id ? 'bg-accent/15 text-accent' : 'text-tx2 hover:bg-white/5 hover:text-tx'}`}>
               <n.icon size={17} />{n.label}</button>))}
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="flex items-center gap-3 px-3 sm:px-5 py-2.5 bg-bg2 border-b border-line text-sm flex-wrap">
-          <div className="lg:hidden font-extrabold">ישראל</div>
-          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b>{pm?.name ?? 'טרם נבחר'}</b></div>
-          <div className="text-tx2 hidden md:block">·</div>
-          <div className="text-tx2 hidden md:block">כנסת <span className="num">{game.currentKnesset}</span></div>
-          <div className="flex items-center gap-1.5"><span className="text-tx2 hidden sm:inline">תאריך:</span><b>{formatDate(game.currentDate)}</b></div>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40">{PHASE_LABEL[game.phase]}</span>
-          {game.settings.paused && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">מושהה</span>}
+        <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
+          <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><span aria-hidden>🇮🇱</span><span className="max-[400px]:hidden">ישראל</span></button>
+          <div className="min-w-0 leading-tight flex-1 sm:flex-none">
+            <div className="flex items-center gap-1.5 min-w-0"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate">{pm?.name ?? 'טרם נבחר'}</b><span className="text-tx2 hidden sm:inline">· כנסת <span className="num">{game.currentKnesset}</span></span></div>
+            <div className="text-[11px] text-tx2 whitespace-nowrap">{formatDate(game.currentDate)}{game.settings.paused && <span className="text-orange-300"> · מושהה</span>}</div></div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-sm:hidden">{PHASE_LABEL[game.phase]}</span>
           <div className="ms-auto flex items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-tx2" role="status" aria-live="polite">
-              {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" />נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</>}
-              {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" />שומר…</>}
-              {saveStatus === 'unsaved' && <>שינויים ממתינים</>}
-              {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" />שמירה נכשלה</>}
+            <span className="flex items-center gap-1 text-xs text-tx2 [&>span]:hidden sm:[&>span]:inline" role="status" aria-live="polite">
+              {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" /><span>נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</span></>}
+              {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" /><span>שומר…</span></>}
+              {saveStatus === 'unsaved' && <><span className="w-2 h-2 rounded-full bg-orange-400 !inline-block" aria-hidden /><span>שינויים ממתינים</span></>}
+              {saveStatus === 'error' && <><CircleAlert size={14} className="text-bad" /><span className="!inline">שמירה נכשלה</span></>}
             </span>
-            <Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn>
+            <Btn size="sm" aria-label="כלי במאי (מצב ארכיטקט)" onClick={() => { if (!game.architect?.active) enterArchitect(); nav('architect') }}><Wrench size={14} /><span className="hidden sm:inline">{game.architect?.active ? 'במאי פעיל' : 'כלי במאי'}</span></Btn>
+            {game.phase === 'simulation' && !game.architect?.active && !c61 && !monthly && <Btn size="sm" variant="primary" className="whitespace-nowrap" disabled={game.settings.paused} aria-label="התקדם תור" onClick={() => {
+              if (game.events.find(e => e.id === game.currentEventId)?.status === 'pending') { nav('overview'); return }
+              act(s => { const r = advanceTurn(s); return { state: r.state, report: null, message: `התור התקדם. ${r.summary.lines[0] ?? ''}` } })
+            }}><span>התקדם תור</span><FastForward size={14} className="rotate-180" /></Btn>}
+            <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 pb-24 lg:pb-5" id="main">
+        {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
+        {game.architect?.active && <div className="architect-banner" role="status">🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}<button className="underline ms-2" onClick={() => nav('architect')}>לפאנל</button></div>}
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main" style={c61 ? { paddingBottom: 'calc(9.5rem + env(safe-area-inset-bottom))' } : undefined}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
-            <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
+            <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Routed /></Suspense>
           </div>
         </main>
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2 border-t border-line grid grid-cols-5" aria-label="ניווט מהיר">
-          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={route === n.id ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold min-h-[52px] ${route === n.id ? 'text-accent' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
-          <button onClick={() => setMore(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[52px]"><Menu size={20} />עוד</button>
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
+          {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${cur === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}</button>)}
+          <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
         </nav>
       </div>
+      {c61 && route !== 'chat' && <EndMonthBar />}
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
-        <div className="grid grid-cols-2 gap-2">{NAV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${route === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
+        <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
       <div className="fixed top-3 inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
         {toasts.map(t => (

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, PenLine, Scale, Shield, Sparkles } from 'lucide-react'
 import { useGame } from '../store/gameStore'
+import { NarrativeText } from './NarrativeText'
+import { eventContext } from '../narrative'
 import { Badge, Btn, Card, PartyChip, SevBadge } from './ui'
 import { CATEGORY_LABEL } from '../data/world'
 import { formatDate } from '../utils/misc'
@@ -19,8 +21,11 @@ export function EventHeader({ ev }: { ev: GameEvent }) {
       <div className="flex flex-wrap items-center gap-2"><Badge tone="info">{CATEGORY_LABEL[ev.category]}</Badge><SevBadge s={ev.severity} /><span className="text-xs text-tx2">{formatDate(ev.date)}</span>
         {ev.status === 'ongoing' && <Badge tone="warn">משבר מתמשך</Badge>}</div>
       <h2 className="text-xl font-extrabold">{ev.title}</h2>
+      {ev.chain && <div className="text-xs rounded-lg border border-orange-400/40 bg-orange-400/10 p-2" data-testid="event-chain"><b>תוצאה של החלטה קודמת: </b>"{ev.chain.parentTitle}". {ev.chain.because}</div>}
+      {ev.why && ev.why.length > 0 && !ev.chain && <div className="text-xs rounded-lg border border-line bg-white/5 p-2" data-testid="event-why"><b>למה זה קרה עכשיו: </b>{ev.why.join(' · ')}</div>}
       <p className="text-sm leading-relaxed"><b>רקע: </b>{ev.background}</p>
       <p className="text-sm leading-relaxed"><b>התפתחות: </b>{ev.development}</p>
+      <NarrativeText kind="eventDescription" label="סיפור" ctx={eventContext(game, ev)} />
       <div className="grid sm:grid-cols-2 gap-2 text-sm">
         <p><b>אינטרסים פוליטיים: </b><span className="text-tx2">{ev.interests}</span></p>
         <p><b>השלכות ציבוריות: </b><span className="text-tx2">{ev.publicImplications}</span></p></div>
@@ -68,7 +73,7 @@ export function EventPanel() {
       <div className="mt-4 flex flex-wrap gap-2 items-center">
         {pending ? <Btn variant="primary" disabled={!sel || busy || game.settings.paused} onClick={decide}>אישור החלטה</Btn>
           : <Btn variant="primary" disabled={game.settings.paused} onClick={next}>המשך לתור הבא <ArrowLeft size={16} /></Btn>}
-        {game.settings.paused && <span className="text-xs text-orange-300">הסימולציה מושהית (בטלו בפקודות כל-יכול).</span>}
+        {game.settings.paused && <span className="text-xs text-orange-300">הסימולציה מושהית (בטלו בכלי הבמאי).</span>}
         <Btn variant="ghost" size="sm" onClick={() => setReport(null)} className={game.settings.paused ? 'hidden' : ''}>הסתר דוח</Btn>
       </div>
     </Card>

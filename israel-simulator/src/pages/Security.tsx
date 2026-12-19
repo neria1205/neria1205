@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Bar, Btn, Card, Confirm, Empty, PageTitle, SevBadge, Stat } from '../components/ui'
 import { POLICIES, applyPolicy } from '../engine/policy'
+import { SecurityPanel } from './Nation'
 import { formatDate } from '../utils/misc'
 
 export default function Security() {
@@ -16,6 +17,7 @@ export default function Security() {
     <div className="grid lg:grid-cols-2 gap-4">
       <Card title="אירועי ביטחון וחוץ פעילים">{evs.length === 0 ? <Empty>אין אירועים פעילים.</Empty> : <ul className="space-y-2">{evs.map(e => <li key={e.id} className="border border-line rounded-lg p-2 text-sm"><div className="flex justify-between gap-2"><b>{e.title}</b><SevBadge s={e.severity} /></div><div className="text-xs text-tx2">מאז {formatDate(e.date)} · {e.history.at(-1)?.text}</div></li>)}</ul>}</Card>
       <Card title="מדדים נלווים">{([['securityCondition', 'מצב ביטחוני'], ['intlRelations', 'יחסי חוץ'], ['socialCohesion', 'לכידות חברתית'], ['publicTrust', 'אמון הציבור']] as const).map(([k, l]) => <div key={k} className="mb-2 text-sm">{l}<Bar value={i[k]} label={l} tone={i[k] < 40 ? 'bad' : undefined} /></div>)}</Card>
+      <div className="lg:col-span-2"><SecurityPanel /></div>
       <Card title="מדיניות ביטחון" className="lg:col-span-2"><div className="flex flex-wrap gap-2">{POLICIES.filter(x => x.id.startsWith('defense')).map(x => <Btn key={x.id} disabled={g.phase !== 'simulation'} onClick={() => setPol(x.id)}>{x.label}</Btn>)}</div>
         {POLICIES.filter(x => x.id.startsWith('defense')).map(x => <p key={x.id} className="text-xs text-tx2 mt-2"><b>{x.label}:</b> {x.benefits}. עלות: {x.costs}. מחיר פוליטי: {x.politicalCost}.</p>)}</Card>
     </div>

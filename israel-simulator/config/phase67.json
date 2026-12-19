@@ -1,0 +1,41 @@
+{
+  "_doc": "Phase 67 tuning. All entities are FICTIONAL; every number is a design assumption (verified:false).",
+  "verified": false,
+  "camp": { "start": 20, "rallyCostFunds": 30, "rallyGain": [8, 12], "rallyTrust": 6, "rallyMks": 2, "decayPerMonth": 1.5, "floor": 10, "alignTrust": 55, "ministerPower": 55, "ultimatumAligned": 2, "ultimatumPower": 45, "ultimatumPowerLoss": 10, "ultimatumFailLoss": 8, "ultimatumInfluence": 3, "listCost": 1, "listStep": [18, 28], "listNeed": 100, "listBonusPerMonth": 0.3 },
+  "crm": { "callsPerMonth": 3, "startRel": 25, "callGain": 4, "meetGain": 11, "meetNetwork": 0.5, "favorNeed": 60, "decay": 1.2, "floor": 15 },
+  "pledge": { "delegatePenaltyFactor": 0.5, "roles": ["media", "strategist", "campaign"] },
+  "brewing": { "max": 3, "spawnChance": 0.5, "durMin": 2, "durMax": 4, "keep": 6 },
+  "contactCats": { "mayor": "ראשי עיר", "journalist": "עיתונאים", "donor": "תורמים", "orgLeader": "מנהיגי ארגונים", "chair": "יו\"ר ועדים", "business": "אנשי עסקים", "influencer": "משפיענים" },
+  "favor": { "mayor": { "localStanding": 2.5 }, "journalist": { "recognition": 2 }, "donor": { "funds": 12 }, "orgLeader": { "reputation": 2 }, "chair": { "influence": 1.5 }, "business": { "funds": 8, "network": 0.5 }, "influencer": { "recognition": 1.5, "reputation": 0.5 } },
+  "contacts": [
+    { "id": "c-mayor-1", "name": "סיגל אורן", "role": "ראשת עיריית עיר בדרום (בדיוני)", "cat": "mayor", "sector": "שלטון מקומי", "lean": 50, "want": "תקציב לתחבורה ולמעונות", "persuade": "הצעה קונקרטית לתקציב עירוני" },
+    { "id": "c-mayor-2", "name": "משה ברק-לוי", "role": "ראש עיר בצפון (בדיוני)", "cat": "mayor", "sector": "שלטון מקומי", "lean": 40, "want": "הגנה מפני קיצוצים בחינוך", "persuade": "ביקור בעיר וסיוע בתקציב" },
+    { "id": "c-mayor-3", "name": "דליה חורי", "role": "ראשת מועצה אזורית (בדיוני)", "cat": "mayor", "sector": "שלטון מקומי", "lean": 55, "want": "כבישים וביטחון ביישובים", "persuade": "נוכחות בשטח, לא נאומים" },
+    { "id": "c-jour-1", "name": "אורי שביט", "role": "כתב פוליטי בערוץ בדיוני", "cat": "journalist", "sector": "תקשורת", "lean": 45, "want": "סקופ ופרטים לפני כולם", "persuade": "מידע בלעדי ויושרה" },
+    { "id": "c-jour-2", "name": "ענת פרידמן", "role": "פרשנית בעיתון בדיוני", "cat": "journalist", "sector": "תקשורת", "lean": 35, "want": "עמדה ברורה ועקביות", "persuade": "תשובות ישירות בלי סיסמאות" },
+    { "id": "c-jour-3", "name": "רן כספי", "role": "מגיש תוכנית בוקר בדיונית", "cat": "journalist", "sector": "תקשורת", "lean": 60, "want": "אורח מעניין לשידור", "persuade": "הופעה עם משהו חדש להגיד" },
+    { "id": "c-donor-1", "name": "יעקב נחושתן", "role": "תורם ותיק (בדיוני)", "cat": "donor", "sector": "פילנתרופיה", "lean": 65, "want": "יציבות ושמירה על המסורת", "persuade": "קו עקבי ושקיפות כספית" },
+    { "id": "c-donor-2", "name": "טליה וינברג", "role": "תורמת מחו\"ל (בדיוני)", "cat": "donor", "sector": "תפוצות", "lean": 45, "want": "קשר לישראל ויוזמות חינוך", "persuade": "דוח מסודר על השימוש בכסף" },
+    { "id": "c-donor-3", "name": "אבנר גל", "role": "תורם מהעולם העסקי (בדיוני)", "cat": "donor", "sector": "עסקים", "lean": 55, "want": "הקלות רגולציה", "persuade": "הצעת חוק שמקדמת את התחום" },
+    { "id": "c-org-1", "name": "רחל סלומון", "role": "יו\"ר ארגון עובדים (בדיוני)", "cat": "orgLeader", "sector": "עובדים", "lean": 30, "want": "הסכמי שכר והגנה על עובדים", "persuade": "תמיכה בהצעת חוק ידידותית לעובדים" },
+    { "id": "c-org-2", "name": "דוד הראל", "role": "מנהיג ארגון מילואימניקים (בדיוני)", "cat": "orgLeader", "sector": "ביטחון", "lean": 60, "want": "הטבות למשרתי מילואים", "persuade": "הצבעה עקבית בעד חוקי מילואים" },
+    { "id": "c-org-3", "name": "סמירה נאסר", "role": "מנהיגת עמותה קהילתית (בדיוני)", "cat": "orgLeader", "sector": "חברה אזרחית", "lean": 35, "want": "הכרה ותקציב לשירותי קהילה", "persuade": "ביקור בשטח והקשבה" },
+    { "id": "c-chair-1", "name": "ח\"כ יצחק אדלר", "role": "יו\"ר ועדת כספים בדיוני", "cat": "chair", "sector": "כנסת", "lean": 55, "want": "משמעת תקציבית", "persuade": "הצעה שמגיעה עם מקור מימון" },
+    { "id": "c-chair-2", "name": "ח\"כ נורית זהבי", "role": "יו\"ר ועדת חוץ וביטחון בדיונית", "cat": "chair", "sector": "כנסת", "lean": 62, "want": "שיתוף במידע ותיאום", "persuade": "גישה מקצועית וחשאיות" },
+    { "id": "c-chair-3", "name": "ח\"כ עמוס קדרון", "role": "יו\"ר ועדת חוקה בדיוני", "cat": "chair", "sector": "כנסת", "lean": 48, "want": "נוסח חוק מדויק", "persuade": "ניסוח נקי וקריאה מוקדמת" },
+    { "id": "c-biz-1", "name": "לילך מרום", "role": "מנכ\"לית רשת קמעונאות (בדיוני)", "cat": "business", "sector": "קמעונאות", "lean": 58, "want": "פחות בירוקרטיה", "persuade": "נתונים על עלות הרגולציה" },
+    { "id": "c-biz-2", "name": "גיא ארז", "role": "מייסד סטארטאפ (בדיוני)", "cat": "business", "sector": "הייטק", "lean": 42, "want": "ויזות ומיסוי הוגן", "persuade": "הבנה אמיתית של התחום" },
+    { "id": "c-biz-3", "name": "פנינה שטרן", "role": "בעלת חברת בנייה (בדיוני)", "cat": "business", "sector": "נדל\"ן", "lean": 60, "want": "קצב היתרים", "persuade": "פתרון לעיכובי תכנון" },
+    { "id": "c-inf-1", "name": "נטע בר", "role": "יוצרת תוכן ברשתות (בדיוני)", "cat": "influencer", "sector": "רשתות", "lean": 40, "want": "קהל ותוכן אותנטי", "persuade": "פוסט שלא נראה כמו הודעה לעיתונות" },
+    { "id": "c-inf-2", "name": "דור אשכנזי", "role": "פודקאסטר פוליטי (בדיוני)", "cat": "influencer", "sector": "רשתות", "lean": 52, "want": "שיחה ארוכה ופתוחה", "persuade": "להגיע בלי הכנה מוגזמת" },
+    { "id": "c-inf-3", "name": "מאיה לוין", "role": "סטרימרית ומובילת דעה צעירה (בדיוני)", "cat": "influencer", "sector": "רשתות", "lean": 38, "want": "תשובות על דיור ועל יוקר המחיה", "persuade": "מספרים והתחייבות אחת ברורה" }
+  ],
+  "brewTemplates": [
+    { "id": "b-housing", "title": "מחאת הדיור מתבשלת", "blurb": "מחירי הדירות מקפיצים זעם בקבוצות ברשת.", "kind": "crisis", "act": "פגישה עם צעירים ועם ארגוני דיור", "erupt": { "publicTrust": -3, "coalitionStability": -3 }, "defuse": { "reputation": 2, "recognition": 1 } },
+    { "id": "b-reserve", "title": "גל מכתבי מילואים", "blurb": "חיילי מילואים מתלוננים על העומס.", "kind": "crisis", "act": "שיחה עם ארגוני המילואים", "erupt": { "publicTrust": -2, "reputation": -2 }, "defuse": { "reputation": 2.5, "network": 1 } },
+    { "id": "b-scandal", "title": "פרשה בדיונית בוועדה", "blurb": "שמועות על ניגוד עניינים בוועדה.", "kind": "crisis", "act": "דרישה לשקיפות פומבית", "erupt": { "integrity": -3, "publicTrust": -2 }, "defuse": { "integrity": 2, "reputation": 1.5 } },
+    { "id": "b-export", "title": "הזדמנות: הסכם יצוא", "blurb": "חברות מקומיות מתקרבות להסכם גדול.", "kind": "chance", "act": "חיבור בין העסקים לבין המשרדים", "erupt": { "funds": 6 }, "defuse": { "funds": 18, "network": 1.5, "influence": 1 } },
+    { "id": "b-reform", "title": "הזדמנות: רפורמה רחבה", "blurb": "פתח לקואליציה רחבה סביב רפורמה.", "kind": "chance", "act": "הקמת תמיכה רוחבית בחוק", "erupt": { "influence": 1 }, "defuse": { "influence": 4, "coalitionStability": 2 } },
+    { "id": "b-heat", "title": "גל חום וחשמל", "blurb": "עומס על רשת החשמל לקראת הקיץ.", "kind": "crisis", "act": "דרישה לתוכנית חירום", "erupt": { "publicTrust": -2, "coalitionStability": -2 }, "defuse": { "recognition": 2, "reputation": 1.5 } }
+  ]
+}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus, Trash2, Wand2, Pencil, Minus } from 'lucide-react'
+import { ElectionNight } from '../components/ElectionNight'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Field, Modal, PageTitle, PartyChip, Scroll, Tabs } from '../components/ui'
 import { SeatBar, SeatMap } from '../components/SeatViz'
@@ -145,19 +146,20 @@ export default function Elections() {
   const proposal = g.campaign?.proposal
   const editable = g.phase === 'election' || (g.phase === 'campaign' && !!proposal)
   const campaigning = g.phase === 'campaign' && !proposal
-  type T = 'edit' | 'campaign' | 'results' | 'history'
+  type T = 'edit' | 'campaign' | 'results' | 'night' | 'history'
   const first: T = editable ? 'edit' : campaigning ? 'campaign' : 'results'
   const [chosen, setChosen] = useState<T | null>(null)
-  const tab = chosen && (chosen === 'results' || chosen === 'history' || (chosen === 'edit' && editable) || (chosen === 'campaign' && campaigning)) ? chosen : first
+  const tab = chosen && (chosen === 'results' || (chosen === 'night' && !!g.nation?.night) || chosen === 'history' || (chosen === 'edit' && editable) || (chosen === 'campaign' && campaigning)) ? chosen : first
   const initial = useMemo(() => proposal ?? Object.fromEntries(clone(g.parties).map(p => [p.id, p.seats])), [proposal, g.parties])
   const tabs: { id: T; label: string }[] = [
     ...(editable ? [{ id: 'edit' as T, label: 'עורך תוצאות' }] : []), ...(campaigning ? [{ id: 'campaign' as T, label: 'קמפיין' }] : []),
-    { id: 'results', label: 'תוצאות וניתוח' }, { id: 'history', label: 'בחירות קודמות' }]
+    ...(g.nation?.night ? [{ id: 'night' as T, label: 'ערב בחירות' }] : []), { id: 'results', label: 'תוצאות וניתוח' }, { id: 'history', label: 'בחירות קודמות' }]
   return (<>
     <PageTitle title="בחירות" sub={g.phase === 'election' ? 'קבעו את תוצאות הבחירות ואשרו אותן' : g.phase === 'campaign' ? 'קמפיין ובחירות' : 'תוצאות הבחירות לכנסת הנוכחית'} />
     <Tabs tabs={tabs} value={tab} onChange={setChosen} />
     {tab === 'edit' && <Editor key={g.id + (proposal ? 'p' : 'i') + g.currentKnesset} initial={initial} source={proposal ? 'proposal' : 'initial'} />}
     {tab === 'campaign' && <Campaign />}
+    {tab === 'night' && <ElectionNight />}
     {tab === 'results' && <Results g={g} />}
     {tab === 'history' && (g.electionHistory.length === 0 ? <Card><p className="text-sm text-tx2">עדיין אין תוצאות בחירות שנקלטו.</p></Card> :
       <div className="space-y-4">{[...g.electionHistory].reverse().map(r => (

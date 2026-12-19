@@ -1,0 +1,286 @@
+{
+  "_header": "Phase D-E: the election cycle as a milestone of the director loop. Game-design values (assumptions), documented in docs/BALANCE.md. popularity values are poll-percentage points of the national vote.",
+  "actionsPerMonth": 5,
+  "weeksPerMonth": 4,
+  "stageLabels": {
+    "prep": "הכנה ופריימריז",
+    "campaign": "קמפיין",
+    "final": "עימותים והכרעה",
+    "night": "ליל הבחירות",
+    "formation": "הרכבת ממשלה"
+  },
+  "chance": {
+    "min": 0.1,
+    "max": 0.92,
+    "supportWeight": 0.002,
+    "repeatPenalty": 0.12,
+    "distanceWeight": 0.3,
+    "courtedBonus": 0.2,
+    "vetoPenalty": 0.5,
+    "refusedBonus": 0.08
+  },
+  "debate": {
+    "base": 0.5,
+    "perPrep": 0.12,
+    "noise": 0.25,
+    "swing": 1.2
+  },
+  "spendStep": 3,
+  "debateCap": 3,
+  "rivalMoves": {
+    "perMonth": 2,
+    "surge": [
+      0.3,
+      0.9
+    ],
+    "scandal": [
+      0.3,
+      0.8
+    ],
+    "attackOnPlayer": [
+      0.2,
+      0.6
+    ],
+    "weights": {
+      "surge": 3,
+      "scandal": 2,
+      "attack": 3
+    }
+  },
+  "actions": [
+    {
+      "id": "primaries",
+      "label": "פריימריז ובניית הרשימה",
+      "hint": "בוחרים את הרשימה. רשימה טובה מחזקת, אבל התמודדות פנימית עלולה לפצל.",
+      "stages": [
+        "prep"
+      ],
+      "target": "none",
+      "capital": 0,
+      "base": 0.75,
+      "ok": {
+        "pop": 0.6,
+        "unity": 3
+      },
+      "fail": {
+        "pop": -0.4,
+        "unity": -8
+      },
+      "okText": "הפריימריז הציגו רשימה מגובשת ומושכת.",
+      "failText": "הפריימריז הפכו לריב פומבי והרשימה נחלשה."
+    },
+    {
+      "id": "funding",
+      "label": "גיוס מימון לקמפיין",
+      "hint": "מעלה את ההשקעה בקמפיין. עולה הון פוליטי.",
+      "stages": [
+        "prep",
+        "campaign"
+      ],
+      "target": "none",
+      "capital": 1,
+      "ok": {
+        "spend": 3
+      },
+      "okText": "תקציב הקמפיין גדל."
+    },
+    {
+      "id": "message",
+      "label": "קביעת המסר המרכזי",
+      "hint": "בוחרים סוגיה שבה הקמפיין יתמקד. נבחרת סוגיה שהציבור מרגיש בה פער.",
+      "stages": [
+        "prep",
+        "campaign",
+        "final"
+      ],
+      "target": "focus",
+      "capital": 0,
+      "ok": {
+        "focus": true
+      },
+      "okText": "המסר המרכזי עודכן."
+    },
+    {
+      "id": "rally",
+      "label": "עצרת בחירות",
+      "hint": "מפגן כוח מול הקהל. מניע בסיס, אבל נראה גם בתקשורת.",
+      "stages": [
+        "campaign",
+        "final"
+      ],
+      "target": "none",
+      "capital": 0,
+      "base": 0.7,
+      "ok": {
+        "pop": 0.8
+      },
+      "fail": {
+        "pop": -0.2
+      },
+      "okText": "העצרת התמלאה והמסר נקלט.",
+      "failText": "העצרת הייתה דלילה והתקשורת הציגה אותה ככישלון."
+    },
+    {
+      "id": "adBlitz",
+      "label": "מסע פרסום",
+      "hint": "קמפיין תקשורתי רחב. עולה הון פוליטי.",
+      "stages": [
+        "campaign",
+        "final"
+      ],
+      "target": "none",
+      "capital": 1,
+      "base": 0.8,
+      "ok": {
+        "pop": 0.7
+      },
+      "fail": {
+        "pop": 0.1
+      },
+      "okText": "הפרסומות הרחיבו את ההכרה והתמיכה.",
+      "failText": "הפרסום לא תפס, ההשפעה שולית."
+    },
+    {
+      "id": "attack",
+      "label": "התקפה על יריב",
+      "hint": "מתקפה ממוקדת במתחרה. מחלישה אותו, אך עלולה להיתפס כשלילית.",
+      "stages": [
+        "campaign",
+        "final"
+      ],
+      "target": "rival",
+      "capital": 0,
+      "base": 0.6,
+      "ok": {
+        "pop": 0.3,
+        "rivalPop": -0.8
+      },
+      "fail": {
+        "pop": -0.6
+      },
+      "okText": "המתקפה פגעה ביריב והציבור קלט את המסר.",
+      "failText": "המתקפה נתפסה כבוצית והחזירה אליכם נזק."
+    },
+    {
+      "id": "surplus",
+      "label": "הסכם עודפים",
+      "hint": "הסכם טכני עם מפלגה: שניכם מרוויחים, ושותפות עתידית מתחממת.",
+      "stages": [
+        "prep",
+        "campaign"
+      ],
+      "target": "partner",
+      "capital": 0,
+      "base": 0.65,
+      "distance": true,
+      "ok": {
+        "pop": 0.3,
+        "partnerPop": 0.3,
+        "courted": true
+      },
+      "fail": {},
+      "okText": "ההסכם נחתם. שני הצדדים נהנים מעודפי קולות.",
+      "failText": "הצד השני סירב לחתום."
+    },
+    {
+      "id": "court",
+      "label": "אות לשותף עתידי",
+      "hint": "מבהירים שאתם רוצים לשבת עם מפלגה מסוימת. מקל על הרכבת הקואליציה.",
+      "stages": [
+        "prep",
+        "campaign",
+        "final"
+      ],
+      "target": "partner",
+      "capital": 0,
+      "base": 0.8,
+      "distance": true,
+      "ok": {
+        "courted": true
+      },
+      "fail": {},
+      "okText": "המפלגה הבינה את האות והיחס אליכם התחמם.",
+      "failText": "המפלגה לא הגיבה לאות."
+    },
+    {
+      "id": "veto",
+      "label": "הצהרה: לא נשב עם...",
+      "hint": "פוסלים מפלגה בפומבי. מחזק את הבסיס, אבל סוגר את הדלת בהרכבת הממשלה.",
+      "stages": [
+        "prep",
+        "campaign",
+        "final"
+      ],
+      "target": "rival",
+      "capital": 0,
+      "ok": {
+        "pop": 0.4,
+        "veto": true
+      },
+      "okText": "ההצהרה חיזקה את הבסיס. הדלת למפלגה הזאת נסגרה."
+    },
+    {
+      "id": "debatePrep",
+      "label": "הכנה לעימות",
+      "hint": "מתאמנים לקראת העימותים בתקשורת. משפר את הסיכוי לצאת טוב מהם.",
+      "stages": [
+        "campaign",
+        "final"
+      ],
+      "target": "none",
+      "capital": 0,
+      "ok": {
+        "debate": 1
+      },
+      "okText": "ההכנה לעימות משתפרת."
+    },
+    {
+      "id": "turnout",
+      "label": "הוצאת בוחרים",
+      "hint": "מבצע הגעה לקלפיות בימים האחרונים. אפקטיבי רק בסוף.",
+      "stages": [
+        "final"
+      ],
+      "target": "none",
+      "capital": 1,
+      "base": 0.7,
+      "ok": {
+        "pop": 0.9
+      },
+      "fail": {
+        "pop": 0.2
+      },
+      "okText": "הבסיס הגיע לקלפיות בהמוניו.",
+      "failText": "המבצע הגיע לקהל מצומצם."
+    }
+  ],
+  "formation": {
+    "rounds": 2,
+    "actionsPerRound": 5,
+    "weeksPerRound": 3,
+    "chance": {
+      "base": 0.55,
+      "supportWeight": 0
+    },
+    "joinRatio": 0.6,
+    "externalBonus": 0.15,
+    "concedeCapital": 1,
+    "demandText": "{party} דורשת תיק בכיר ומחויבות מדינית כתנאי להצטרפות",
+    "agreementText": "{party}: תיק בכיר ומחויבות מדינית שנקבעו במו\"מ הקואליציוני",
+    "fallbackNote": "הזמן שהוקצב להרכבה אזל, וההרכב נסגר לפי האפשרי"
+  },
+  "goals": {
+    "largest": {
+      "title": "להיות המפלגה הגדולה",
+      "capital": 1
+    },
+    "beatPoll": {
+      "title": "לעבור את סקר הפתיחה",
+      "capital": 1
+    },
+    "majority": {
+      "title": "להקים ממשלה עם רוב של 61+",
+      "capital": 2
+    }
+  }
+}

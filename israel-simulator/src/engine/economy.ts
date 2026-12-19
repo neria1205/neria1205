@@ -1,6 +1,9 @@
 import type { Economy, EconKey, Effect, EffectKey, GameState, IndicatorKey, Indicators } from '../types'
 import { clamp, round1, addMonths, monthsOf } from '../utils/misc'
 import { Rng } from './rng'
+import cfgEco from '../../config/economy.json'
+
+const X = cfgEco
 
 /** Initial simulation values are GAME ASSUMPTIONS, not official statistics. */
 export function defaultEconomy(): Economy {
@@ -54,23 +57,28 @@ export function economyCondition(e: Economy): number {
 /** One economic tick covering `months` of in-game time. Deterministic given the RNG state. */
 export function tickEconomy(s: GameState, months: number, rng: Rng) {
   const e = s.economy; const i = s.indicators; const f = months / 12
-  const noise = () => rng.range(-0.25, 0.25) * Math.sqrt(months)
-  const secDrag = (55 - i.securityCondition) * 0.012
-  const taxRate = e.taxRevenue
-  const target = 2.6 + (e.investment - 60) * 0.025 - Math.max(0, e.inflation - 4) * 0.18 - Math.max(0, taxRate - 36) * 0.12 - secDrag + (i.intlRelations - 55) * 0.01
-  e.gdpGrowth = round1(clamp(e.gdpGrowth + (target - e.gdpGrowth) * Math.min(1, months * 0.25) + noise(), -8, 9))
-  const infTarget = 2.5 + Math.max(0, e.deficit - 4) * 0.2 + Math.max(0, e.gdpGrowth - 3.5) * 0.3 + (e.expenditure - 40) * 0.05
-  e.inflation = round1(clamp(e.inflation + (infTarget - e.inflation) * Math.min(1, months * 0.2) + noise() * 0.6, -2, 25))
-  const unTarget = 3.5 - (e.gdpGrowth - 2.5) * 0.45
-  e.unemployment = round1(clamp(e.unemployment + (unTarget - e.unemployment) * Math.min(1, months * 0.2) + noise() * 0.3, 1.5, 25))
-  const interest = 0.012 * (e.debt) * (1.2 - e.creditScore / 150)
-  e.deficit = round1(clamp(e.expenditure - e.taxRevenue + interest * 0.35 - 0.5, -3, 15))
+  const noise = () => rng.range(-X.noise, X.noise) * Math.sqrt(months)
+  const sec = s.nation?.security
+  const secDrag = (55 - i.securityCondition) * X.growth.securityDrag + (sec ? Math.max(0, sec.threat - 50) * X.growth.securityThreat + (sec.reserves / 100) * X.growth.mobilization * 10 : 0)
+  const g = X.growth
+  const target = g.base + (e.investment - 60) * g.investment - Math.max(0, e.inflation - g.inflationOver) * g.inflationPenalty - Math.max(0, e.taxRevenue - g.taxOver) * g.taxPenalty - secDrag + (i.intlRelations - 55) * g.intl
+  e.gdpGrowth = round1(clamp(e.gdpGrowth + (target - e.gdpGrowth) * Math.min(1, months * g.speed) + noise(), -8, 9))
+  const n = X.inflation
+  const infTarget = n.base + Math.max(0, e.deficit - n.deficitOver) * n.deficitPush + Math.max(0, e.gdpGrowth - n.growthOver) * n.growthPush + (e.expenditure - 40) * n.spendPush
+  e.inflation = round1(clamp(e.inflation + (infTarget - e.inflation) * Math.min(1, months * n.speed) + noise() * n.noise, -2, 25))
+  const u = X.unemployment
+  const unTarget = u.base - (e.gdpGrowth - 2.5) * u.okun
+  e.unemployment = round1(clamp(e.unemployment + (unTarget - e.unemployment) * Math.min(1, months * u.speed) + noise() * u.noise, 1.5, 25))
+  const interest = X.interest.rate * (e.debt) * (1.2 - e.creditScore / 150)
+  e.deficit = round1(clamp(e.expenditure - e.taxRevenue + interest * X.interest.share - X.interest.base, -3, 15))
   e.debt = round1(clamp(e.debt + (e.deficit - (e.debt * (e.gdpGrowth + e.inflation)) / 100) * f, 20, 200))
   e.costOfLiving = round1(clamp(e.costOfLiving * (1 + (e.inflation / 100) * f), 60, 300))
   e.housingIndex = round1(clamp(e.housingIndex * (1 + ((e.inflation + e.gdpGrowth * 0.8 + 1.5) / 100) * f * (0.7 + rng.next() * 0.6)), 50, 300))
-  e.investment = round1(clamp(e.investment + ((60 + (i.securityCondition - 55) * 0.3 + (i.intlRelations - 55) * 0.3 - Math.max(0, e.taxRevenue - 36) * 2 - Math.max(0, e.deficit - 5) * 1.5) - e.investment) * Math.min(1, months * 0.2), 0, 100))
-  const ratingTarget = 78 - Math.max(0, e.debt - 65) * 0.7 - Math.max(0, e.deficit - 4) * 3 + (i.securityCondition - 55) * 0.1 + (i.publicTrust - 45) * 0.05
-  e.creditScore = round1(clamp(e.creditScore + (ratingTarget - e.creditScore) * Math.min(1, months * 0.1), 0, 100))
+  const v = X.investment
+  e.investment = round1(clamp(e.investment + ((v.base + (i.securityCondition - 55) * v.security + (i.intlRelations - 55) * v.intl - Math.max(0, e.taxRevenue - 36) * v.taxPenalty - Math.max(0, e.deficit - 5) * v.deficitPenalty) - e.investment) * Math.min(1, months * v.speed), 0, 100))
+  const c = X.credit
+  const ratingTarget = c.base - Math.max(0, e.debt - c.debtOver) * c.debtPenalty - Math.max(0, e.deficit - c.deficitOver) * c.deficitPenalty + (i.securityCondition - 55) * c.security + (i.publicTrust - 45) * c.trust
+  e.creditScore = round1(clamp(e.creditScore + (ratingTarget - e.creditScore) * Math.min(1, months * c.speed), 0, 100))
   i.economyCondition = economyCondition(e)
 }
 

@@ -1,0 +1,184 @@
+import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
+import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
+import { nationAct, NATION_ACTIONS } from './nation'
+import { socialAction, visitAction } from './social'
+import { listAction } from './partylist'
+import { decide } from './decision'
+import { lobbyAction } from './lobby'
+import { outsideAction } from './outside'
+import { assertGovern } from './access'
+import { z } from 'zod'
+import type { GameState, LogEntry } from '../types'
+import { GameError } from '../types'
+import { advanceTurn } from './turn'
+import { careerAct, startCareer, type CareerActionId } from './career'
+import { cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
+import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
+import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
+import { publicAction } from './publicact'
+import { meet } from './meetings'
+import { settleMine } from './pledges'
+import { career61Act, endMonth, startCareer61 } from './career61'
+import { architectOp, enterArchitect, exitArchitect } from './architect'
+import { logEvent } from './log'
+import { proposalAct, proposeFromTurn } from './aiproposal'
+import { clearConversation, forgetMemory, recordTurn, retryReply } from './aichat'
+import { isSafe } from './safety'
+import { clone } from '../utils/misc'
+
+/** Every state change made through the new pipeline is a serializable, Zod-validated Action. */
+export const ActionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('ADVANCE_WEEK') }),
+  z.object({ type: z.literal('CAREER_START'), name: z.string().min(2).max(40) }),
+  z.object({ type: z.literal('ARCHITECT_ENTER') }),
+  z.object({ type: z.literal('ARCHITECT_EXIT'), resume: z.boolean() }),
+  z.object({ type: z.literal('ARCHITECT_OP'), operation: z.unknown() }),
+  z.object({ type: z.literal('DIRECTOR_START') }),
+  z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
+  z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
+  z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
+  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
+  z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist']), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
+  z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_END_MONTH') }),
+  z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget', 'retry']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
+    memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().max(300), importance: z.number().min(1).max(5), confidence: z.number().min(0).max(1).optional() })).max(6).optional(), promise: z.string().max(160).optional(), memId: z.string().optional(), suggest: z.enum(['alliance', 'support', 'none']).optional() }),
+  z.object({ type: z.literal('AI_PROPOSAL'), id: z.string().min(1), op: z.enum(['accept', 'reject', 'negotiate']) }),
+  z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
+  z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
+  z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_DILEMMA'), domain: z.string().min(1), idx: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(2) }),
+  z.object({ type: z.literal('CAB_ACT'), domain: z.string().min(1), idx: z.number().int().min(0).max(9) }),
+  z.object({ type: z.literal('CAB_CUSTOM'), domain: z.string().min(1), text: z.string().max(200) }),
+  z.object({ type: z.literal('CAB_PROPOSE'), domain: z.string().min(1), title: z.string().max(100) }),
+  z.object({ type: z.literal('CAB_VOTE'), id: z.string().min(1), approve: z.boolean() }),
+  z.object({ type: z.literal('CAB_TAKEOVER'), domain: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_REPLACE'), ministryId: z.string().min(1), politicianId: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_SIZE'), mode: z.enum(['full', 'merged']) }),
+  z.object({ type: z.literal('CAB_RECONCILE') }),
+  z.object({ type: z.literal('CAB_FUNDS'), partyId: z.string().min(1) }),
+  z.object({ type: z.literal('CAB_RESIGN') }),
+  z.object({ type: z.literal('CAB_LEVER'), idx: z.number().int().min(0).max(20) }),
+  z.object({ type: z.literal('CAB_GOVERNOR') }),
+  z.object({ type: z.literal('CAB_VISIT'), actorId: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
+  z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
+  z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
+  z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
+  z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
+  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_SOCIAL'), net: z.string().max(20), format: z.string().max(20), topic: z.string().max(20) }),
+  z.object({ type: z.literal('CAREER61_VISIT'), kind: z.enum(['region', 'site']), id: z.string().max(40) }),
+  z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
+  z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
+])
+export type Action = z.infer<typeof ActionSchema>
+
+/** applyAction(world, action) => { world, events }. Never mutates its input. Invalid input throws GameError. */
+export function applyAction(world: GameState, action: unknown): { world: GameState; events: LogEntry[] } {
+  const parsed = ActionSchema.safeParse(action)
+  if (!parsed.success) throw new GameError('פעולה לא תקינה: ' + parsed.error.issues[0]?.message, 'BAD_ACTION')
+  const a = parsed.data
+  let w = clone(world)
+  const from = (w.log?.length ?? 0) ? w.log[w.log.length - 1].seq : 0
+  switch (a.type) {
+    case 'ADVANCE_WEEK': {
+      const prev = w.settings.turnLength
+      w.settings.turnLength = 'week'
+      try { w = advanceTurn(w, { force: true }).state } finally { w.settings.turnLength = prev }
+      logEvent(w, 'system', 'tick', `שבוע ${w.currentTurn}`)
+      break
+    }
+    case 'ARCHITECT_ENTER': enterArchitect(w); break
+    case 'ARCHITECT_EXIT': exitArchitect(w, a.resume); break
+    case 'ARCHITECT_OP': architectOp(w, a.operation); break
+    case 'CAREER_START': startCareer(w, a.name); break
+    case 'CAREER61_START': startCareer61(w, a); break
+    case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
+    case 'CAREER61_END_MONTH': w = endMonth(w); break
+    case 'AI_PROPOSAL': proposalAct(w, a.id, a.op); break
+    case 'AI_CHAT': {
+      if (a.op === 'clear') clearConversation(w, a.charId)
+      else if (a.op === 'retry') {
+        if (!a.reply) throw new GameError('תשובה ריקה', 'bad_input')
+        if (!isSafe(a.reply, w)) throw new GameError('התוכן נחסם: הוא אינו עומד בכללי הבטיחות על אנשים אמיתיים.', 'unsafe')
+        retryReply(w, a.charId, a.reply, a.source ?? 'template')
+      }
+      else if (a.op === 'forget') forgetMemory(w, a.charId, a.memId ?? '')
+      else {
+        if (!a.player || !a.reply) throw new GameError('שיחה ריקה', 'bad_input')
+        const all = [a.player, a.reply, ...(a.memories ?? []).map(m => m.text), a.promise ?? ''].join('\n')
+        if (!isSafe(all, w)) throw new GameError('התוכן נחסם: הוא אינו עומד בכללי הבטיחות על אנשים אמיתיים.', 'unsafe')
+        recordTurn(w, { charId: a.charId, player: a.player, reply: a.reply, source: a.source ?? 'template', memories: a.memories ?? [], promise: a.promise })
+        proposeFromTurn(w, a.charId, a.player, a.suggest)
+      }
+      break
+    }
+    case 'CAREER61_MEET': meet(w, a); break
+    case 'CAREER61_BILL': writeBill(w, a); break
+    case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
+    case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
+    case 'CAREER61_CAMP': campAction(w, a); break
+    case 'CAREER61_CRM': crmAction(w, a); break
+    case 'CAREER61_BREW': brewAction(w, a.id); break
+    case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
+    case 'CAB_DILEMMA': dilemmaChoice(w, a.domain, a.idx, a.choice); break
+    case 'CAB_ACT': domainAction(w, a.domain, a.idx); break
+    case 'CAB_CUSTOM': customDecision(w, a.domain, a.text); break
+    case 'CAB_PROPOSE': submitProposal(w, a.domain, a.title); break
+    case 'CAB_VOTE': cabinetVote(w, a.id, a.approve); break
+    case 'CAB_TAKEOVER': takeOver(w, a.domain); break
+    case 'CAB_REPLACE': replaceMinister(w, a.ministryId, a.politicianId); break
+    case 'CAB_SIZE': setSize(w, a.mode); break
+    case 'CAB_RECONCILE': reconcile(w); break
+    case 'CAB_FUNDS': coalitionFunds(w, a.partyId); break
+    case 'CAB_RESIGN': resignPM(w); break
+    case 'CAB_LEVER': financeLever(w, a.idx); break
+    case 'CAB_GOVERNOR': pressGovernor(w); break
+    case 'CAB_VISIT': officialVisit(w, a.actorId); break
+    case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
+    case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
+    case 'CAREER61_PUBLIC': publicAction(w, a); break
+    case 'CAREER61_OUTSIDE': outsideAction(w, a); break
+    case 'CAREER61_LOBBY': lobbyAction(w, a); break
+    case 'CAREER61_DECIDE': decide(w, a); break
+    case 'CAREER61_LIST': listAction(w, a); break
+    case 'CAREER61_SOCIAL': socialAction(w, a); break
+    case 'CAREER61_VISIT': visitAction(w, a); break
+    case 'CAREER61_PLEDGE': {
+      const pl = w.career61?.pledges.find(x => x.id === a.id)
+      if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')
+      if (a.keep) { if (w.career61!.actionsLeft <= 0) throw new GameError('קיום הבטחה עולה פעולה אחת, ואין פעולות החודש.', 'NO_ACTIONS'); w.career61!.actionsLeft -= 1 }
+      settleMine(w, pl, a.keep); break
+    }
+    case 'DIRECTOR_START': startDirector(w); break
+    case 'DIRECTOR_ACT': directorAct(w, a.act, a.target); break
+    case 'DIRECTOR_END_MONTH': w = endDirectorMonth(w); break
+    case 'DIRECTOR_ADVANCED': if (!w.director) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR'); w.director.advanced = a.on; break
+    case 'DIRECTOR_ELECTION': {
+      if (!w.director && !w.career61) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR')
+      syncElection(w)
+      if (a.op === 'sync') break
+      if (a.op === 'auto') { autoElection(w); break }
+      if (!getEl(w)) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
+      if (a.op === 'act') electionAct(w, a.act ?? '', a.target)
+      else if (a.op === 'month') endElectionMonth(w)
+      else if (a.op === 'confirm') confirmNight(w)
+      else if (a.op === 'form') formationAct(w, a.act ?? '', a.target)
+      else if (a.op === 'formEnd') formationEnd(w)
+      else finalize(w, !!a.minority)
+      break
+    }
+    case 'NATION_ACT': { const grp = NATION_ACTIONS.find(d => d.id === a.act)?.group; if (grp) assertGovern(w, grp); chargeDirectorAction(w); nationAct(w, a.act, a.target); break }
+    case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
+  }
+  if (w.director || w.career61) syncElection(w)
+  return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
+}

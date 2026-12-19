@@ -18,7 +18,7 @@ describe('event library', () => {
     const ids = EVENT_TEMPLATES.map(t => t.id); expect(new Set(ids).size).toBe(ids.length)
     const parties = new Set(defaultParties().map(p => p.id))
     for (const t of EVENT_TEMPLATES) {
-      expect(t.options.map(o => o.kind)).toEqual(['firm', 'negotiate', 'alternative'])
+      if (t.options.length === 3) expect(t.options.map(o => o.kind).sort()).toEqual(['alternative', 'firm', 'negotiate']); else expect(t.options.length).toBeLessThanOrEqual(5)
       expect(t.title && t.background && t.development && t.interests && t.publicImplications).toBeTruthy()
       expect(t.outcomes.length).toBeGreaterThan(0)
       for (const a of t.actors) expect(parties.has(a), `${t.id}: unknown actor ${a}`).toBe(true)
@@ -38,7 +38,7 @@ describe('event library', () => {
   })
   it('every template builds an event with exactly four options', () => {
     const g = newGame('t', 3)
-    for (const t of EVENT_TEMPLATES) { const ev = buildEvent(g, t, new Rng(g)); expect(ev.availableDecisions).toHaveLength(4); expect(ev.availableDecisions[3].kind).toBe('custom') }
+    for (const t of EVENT_TEMPLATES) { const ev = buildEvent(g, t, new Rng(g)); expect(ev.availableDecisions).toHaveLength(t.options.length + 1); expect(ev.availableDecisions.length).toBeGreaterThanOrEqual(4); expect(ev.availableDecisions.at(-1)!.kind).toBe('custom') }
   })
   it('long games show broad variety and keep invariants', () => {
     const seen = new Set<string>()

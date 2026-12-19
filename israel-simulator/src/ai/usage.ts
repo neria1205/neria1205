@@ -1,0 +1,15 @@
+import { kvGet, kvPut } from '../narrative/store'
+import { AI } from '../engine/aichat'
+
+/** Device-local usage counter (never in a save). Keeps a daily cap on model calls so a long session can't run up cost unnoticed. */
+export interface Usage { day: string; llm: number; template: number; blocked: number; total: number }
+const KEY = 'ai-usage'
+export const today = (d = new Date()) => d.toISOString().slice(0, 10)
+export async function loadUsage(day = today()): Promise<Usage> {
+  const u = await kvGet<Usage>(KEY)
+  return u && u.day === day ? u : { day, llm: 0, template: 0, blocked: 0, total: u?.total ?? 0 }
+}
+export const limitReached = (u: Usage) => u.llm >= AI.dailyLlmLimit
+export async function recordUsage(kind: 'llm' | 'template' | 'blocked'): Promise<Usage> {
+  const u = await loadUsage(); u[kind]++; u.total++; await kvPut(KEY, u); return u
+}

@@ -1,0 +1,13 @@
+{
+  "_header": "DESIGN DATA (game interpretation). Fictionalised foreign actors: values are gameplay assumptions, not factual claims about real relations. No real leaders are named. verified:false.",
+  "verified": false,
+  "actors": [
+    { "id": "f-superpower", "name": "המעצמה הגדולה (בעלת הברית)", "kind": "ally", "relation": 72, "trade": 70, "coop": 80, "trust": 65, "weight": 2.0 },
+    { "id": "f-eu", "name": "האיחוד האירופי", "kind": "bloc", "relation": 55, "trade": 80, "coop": 45, "trust": 50, "weight": 1.4 },
+    { "id": "f-peace-neighbors", "name": "שכנות בהסכמי שלום", "kind": "neighbor", "relation": 58, "trade": 40, "coop": 60, "trust": 48, "weight": 1.0 },
+    { "id": "f-gulf", "name": "מדינות המפרץ (הסכמי נורמליזציה)", "kind": "partner", "relation": 62, "trade": 45, "coop": 55, "trust": 52, "weight": 1.0 },
+    { "id": "f-eastern", "name": "מעצמה מזרחית", "kind": "power", "relation": 45, "trade": 60, "coop": 25, "trust": 38, "weight": 1.2 },
+    { "id": "f-regional-rival", "name": "יריבה אזורית", "kind": "rival", "relation": 12, "trade": 0, "coop": 0, "trust": 8, "weight": 1.3 },
+    { "id": "f-un", "name": "מוסדות בינלאומיים", "kind": "institution", "relation": 40, "trade": 0, "coop": 30, "trust": 35, "weight": 0.8 }
+  ]
+}

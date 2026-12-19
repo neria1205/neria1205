@@ -1,12 +1,18 @@
+import { aiTick } from './ai'
 import type { Effect, EventCategory, GameState } from '../types'
 import { GameError } from '../types'
 import { advanceDate, clamp, clone, monthsOf, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
 import { applyEffect, applyScheduled, tickEconomy } from './economy'
 import { generateEvent, bumpSeverity, SEVERITY_ORDER } from './eventgen'
-import { catOf, capOngoing, snapshot, diffChanges } from './consequences'
+import { catOf, capOngoing, snapshot, diffChanges, trimHistory } from './consequences'
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
+import { worldTick } from './world'
+import { nationTick } from './nation'
+import { rosterTick } from './roster'
+import { worldRules } from './rules'
+import { careerTick } from './career'
 import { normalizePopularity, pollPoint, startCampaign } from './campaign'
 
 const DRAG: Partial<Record<EventCategory, { key: Effect['key']; base: number; why: string }>> = {
@@ -23,9 +29,15 @@ const DEV_TEXT: Record<string, string[]> = {
   steady: ['המשבר נמשך ללא שינוי מהותי.', 'המגעים נמשכים ללא פריצת דרך.'],
 }
 
+/** The Knesset term ends `termYears` after the last election (config/rules.json). */
+function termEnded(s: GameState): boolean {
+  const last = s.electionHistory.length ? s.electionHistory[s.electionHistory.length - 1].date : s.createdAt.slice(0, 10)
+  return Date.parse(s.currentDate) >= Date.parse(last) + worldRules(s).termYears * 365.25 * 864e5
+}
+
 export interface TurnSummary { lines: string[] }
 
-export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): { state: GameState; summary: TurnSummary } {
+export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?: boolean } = {}): { state: GameState; summary: TurnSummary } {
   if (input.phase !== 'simulation') throw new GameError('אפשר להתקדם בזמן רק בשלב סימולציית הממשלה.', 'WRONG_PHASE')
   if (input.settings.paused) throw new GameError('הסימולציה מושהית. בטלו את ההשהיה כדי להתקדם.', 'PAUSED')
   const s = clone(input); const rng = new Rng(s)
@@ -82,26 +94,31 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   }
   lines.push(...checkDepartures(s, rng, prevStatus))
 
-  // popularity drift
-  const dApp = weightedApproval(s) - approvalBefore
-  for (const p of s.parties.filter(x => x.seats > 0)) {
-    const inGov = s.government.coalitionPartyIds.includes(p.id)
-    p.popularity = Math.max(0.2, round1(p.popularity + (inGov ? 1 : -0.4) * (s.indicators.publicSupport - 50) * 0.01 + rng.range(-0.2, 0.2) + (inGov ? 1 : -1) * dApp * 0.05))
-  }
+  // national systems (Phase 5): security, foreign, media, local, advisors; polls move toward the electorate model
+  nationTick(s, months, rng)
+  rosterTick(s, months, rng)
   normalizePopularity(s)
+  lines.push(...worldTick(s, rng))
+  lines.push(...aiTick(s, rng, prevDate))
+  careerTick(s, Math.round((Date.parse(s.currentDate) - Date.parse(prevDate)) / (7 * 864e5)))
   recomputeDerived(s, prevInd, bag, approvalBefore)
-  s.indicators.economyCondition = s.indicators.economyCondition // set in tickEconomy
   capOngoing(s)
 
-  // government collapse through budget failure
-  if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= 3) {
+  // player-scheduled elections
+  if (s.settings.electionDate && s.currentDate >= s.settings.electionDate) {
+    lines.push('הגיע מועד הבחירות שנקבע – נפתח קמפיין בחירות.')
+    startCampaign(s, 'מועד בחירות שנקבע על ידי השחקן'); s.settings.electionDate = undefined; s.currentEventId = null
+  } else if (termEnded(s)) {
+    lines.push('תמה כהונת הכנסת – נפתח קמפיין בחירות.')
+    startCampaign(s, 'סיום כהונת הכנסת'); s.currentEventId = null
+  } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= worldRules(s).budgetDeadlineMonths) {
     lines.push('התקציב לא אושר במועד הסטטוטורי – הכנסת מתפזרת ונפתח קמפיין בחירות.')
     startCampaign(s, 'אי-אישור התקציב במועד')
     s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0
     s.currentEventId = null
   } else if (s.indicators.coalitionStability < 8 && s.government.coalitionPartyIds.length === 0) {
     startCampaign(s, 'התפרקות הקואליציה'); lines.push('הקואליציה התפרקה לחלוטין – בחירות.')
-  } else {
+  } else if (!opts.noEvent) {
     const ev = generateEvent(s, rng)
     s.events.push(ev); s.currentEventId = ev.id
     s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ev.title, summary: ev.background.slice(0, 140), category: catOf(ev.category), severity: ev.severity, partyIds: ev.actors, outlet: 'הערכת מצב (בדיוני)' })
@@ -112,5 +129,6 @@ export function advanceTurn(input: GameState, opts: { force?: boolean } = {}): {
   const changes = diffChanges(before, snapshot(s), bag)
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'system', text: `תור ${s.currentTurn}: ${changes.slice(0, 3).map(c => `${c.label} ${c.after > c.before ? '↑' : '↓'}`).join(', ') || 'ללא שינוי משמעותי'}` })
   s.lastReport = s.lastReport ? s.lastReport : null
+  trimHistory(s)
   return { state: s, summary: { lines } }
 }

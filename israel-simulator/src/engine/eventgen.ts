@@ -31,7 +31,7 @@ export function templateWeights(s: GameState): { item: EventTemplate; weight: nu
 
 export function buildEvent(s: GameState, t: EventTemplate, rng: Rng): GameEvent {
   const id = uid('evt')
-  const actorsInGame = t.actors.filter(a => s.parties.some(p => p.id === a && p.seats > 0))
+  const actorsInGame = (t.dynActors ? t.dynActors(s) : t.actors).filter(a => s.parties.some(p => p.id === a && p.seats > 0))
   if (!actorsInGame.length) {
     const co = [...coalitionParties(s)].sort((a, b) => a.satisfaction - b.satisfaction)
     if (co[0]) actorsInGame.push(co[0].id)
@@ -51,7 +51,7 @@ export function buildEvent(s: GameState, t: EventTemplate, rng: Rng): GameEvent 
   return {
     id, templateId: t.id, title: t.title, category: t.category, date: s.currentDate, background: t.background, development: dev,
     actors: actorsInGame, interests: t.interests, publicImplications: t.publicImplications, severity, status: 'pending',
-    history: [{ date: s.currentDate, text: 'האירוע נפתח.' }], availableDecisions: decisions, possibleOutcomes: [...t.outcomes], persistent: t.persistent, fictional: true,
+    history: [{ date: s.currentDate, text: 'האירוע נפתח.' }], availableDecisions: decisions, possibleOutcomes: [...t.outcomes], persistent: t.persistent, fictional: true, why: t.why ? t.why(s) : undefined,
   }
 }
 

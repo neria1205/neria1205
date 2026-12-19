@@ -1,3 +1,4 @@
+import { logEvent } from './log'
 import type { FormationReport, GameState } from '../types'
 import { GameError } from '../types'
 import { alignment } from './politics'
@@ -8,6 +9,7 @@ import { coalitionHealth } from './politics'
 import { pollPoint } from './campaign'
 import { generateEvent } from './eventgen'
 import { Rng } from './rng'
+import { ensureIntl, refreshProfile } from './context'
 
 export interface FormationCheck { ok: boolean; errors: string[]; warnings: string[] }
 
@@ -82,10 +84,12 @@ export function confirmGovernment(s: GameState) {
   const h = coalitionHealth(s)
   s.indicators.coalitionStability = Math.round(h.stability); s.indicators.coalitionTension = Math.round(h.tension)
   s.formationReport = buildFormationReport(s)
+  ensureIntl(s); refreshProfile(s)
   s.phase = 'simulation'; s.currentTurn = 1
   s.polls.push(pollPoint(s))
   const rng = new Rng(s)
   const ev = generateEvent(s, rng)
   s.events.push(ev); s.currentEventId = ev.id
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'coalition', text: `הממשלה הוקמה: ${s.formationReport.coalitionSeats} מנדטים בקואליציה` })
+  logEvent(s, 'system', 'government', `הממשלה הוקמה בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'}: ${s.formationReport.coalitionSeats} מנדטים`)
 }

@@ -1,0 +1,44 @@
+import { useMemo, useState } from 'react'
+import type { GameState, KnessetMember, Party } from '../types'
+import { Badge, Btn, Empty } from './ui'
+
+/** Phase 66: "עם מי להיפגש?" — segmented פגישה / רקע, live search, party-colored initials avatars, dossier in רקע mode. */
+const AXES: [keyof Party['positions'], string, string, string][] = [['security', 'ביטחון', 'מתון', 'נוקשה'], ['economy', 'כלכלה', 'חברתית', 'שוק חופשי'], ['religion', 'דת', 'חילונית', 'דתית'], ['judiciary', 'משפט', 'בית משפט חזק', 'מרסנת בג"ץ']]
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+
+export interface MkRow { m: KnessetMember; t: number; party?: Party }
+
+export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; onMeet: (m: KnessetMember) => void }) {
+  const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [dos, setDos] = useState<MkRow | null>(null)
+  const mine = g.parties.find(p => p.id === g.career?.partyId)
+  const list = useMemo(() => rows.filter(r => !q.trim() || r.m.fullName.includes(q.trim()) || (r.party?.hebrewName ?? '').includes(q.trim())).slice(0, 130), [rows, q])
+  const align = (p?: Party) => (p && mine ? Math.round(100 - AXES.reduce((t, [a]) => t + Math.abs((p.positions[a] ?? 0) - (mine.positions[a] ?? 0)), 0) / AXES.length / 2) : null)
+  if (dos) {
+    const p = dos.party; const top = p ? [...AXES].sort((a, b) => Math.abs(p.positions[b[0]] ?? 0) - Math.abs(p.positions[a[0]] ?? 0))[0] : null
+    const al = align(p); const side = top && p ? ((p.positions[top[0]] ?? 0) >= 0 ? top[3] : top[2]) : ''
+    const comm = dos.m.committeeAssignments.map(id => g.committees.find(c => c.id === id)?.name).filter(Boolean)
+    return (
+      <div className="grid gap-3" data-testid="dossier">
+        <Btn size="sm" className="self-start min-h-[44px]" onClick={() => setDos(null)}>‹ חזרה לרשימה</Btn>
+        <div className="flex items-center gap-3"><span className="w-12 h-12 rounded-full grid place-items-center font-extrabold text-white shrink-0" style={{ background: p?.color || '#475569' }} aria-hidden>{initials(dos.m.fullName)}</span><div><b>{dos.m.fullName}</b><div className="text-xs text-tx2">{dos.m.isMinister ? dos.m.governmentRole ?? 'שר/ה' : 'חבר/ת כנסת'} · {p?.hebrewName}</div></div></div>
+        <div className="card p-3 grid gap-1.5 text-sm">
+          <div className="flex justify-between"><span>אמון אישי כלפיך</span><b dir="ltr">{dos.t}</b></div>
+          {al !== null && <div className="flex justify-between"><span>התאמה בהצבעות לסיעה שלך</span><b dir="ltr">{al}%</b></div>}
+          <div><span className="text-tx2">תחומי עניין: </span>{comm.length ? comm.join(', ') : top ? `${top[1]}` : 'לא ידוע'}</div>
+          <div><span className="text-tx2">מה משכנע: </span>{top ? `הצעות בציר ${top[1]} בכיוון ${side}; הבטחות שנשמרות; ` : ''}{dos.t < 0 ? 'קודם צריך לבנות אמון בפגישה.' : 'פגישה עם הצעה ברורה.'}</div>
+          <p className="text-[11px] text-tx2">הרקע נגזר מנתוני המפלגה במשחק ואינו ציטוט או תיאור של אדם אמיתי.</p>
+        </div>
+        <Btn variant="primary" className="min-h-[48px]" onClick={() => onMeet(dos.m)}>לפגישה עם {dos.m.fullName}</Btn>
+      </div>)
+  }
+  return (
+    <div className="grid gap-2.5" data-testid="meet-picker">
+      <div className="flex gap-1.5" role="tablist" aria-label="מצב">{([['meet', 'פגישה'], ['bg', 'רקע']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={mode === id} data-testid={`mp-${id}`} variant={mode === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setMode(id)}>{l}</Btn>)}</div>
+      <input className="input" type="search" aria-label="חיפוש לפי שם או מפלגה" placeholder="חיפוש לפי שם או מפלגה" value={q} onChange={e => setQ(e.target.value)} data-testid="mp-search" />
+      {list.length === 0 ? <Empty>לא נמצאו חברי כנסת.</Empty> : <ul className="grid gap-1.5">{list.map(r => (
+        <li key={r.m.id}><button className="card w-full p-2.5 text-start flex items-center gap-2.5 min-h-[56px]" onClick={() => (mode === 'bg' ? setDos(r) : onMeet(r.m))}>
+          <span className="w-10 h-10 rounded-full grid place-items-center font-extrabold text-white text-sm shrink-0" style={{ background: r.party?.color || '#475569' }} aria-hidden>{initials(r.m.fullName)}</span>
+          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span></span>
+          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul>}
+    </div>)
+}

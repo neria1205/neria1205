@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar as RBar, BarChart } from 'recharts'
+import { ActionList, CapitalBadge } from '../components/NationActions'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, PageTitle, Stat } from '../components/ui'
 import { Report } from '../components/Report'
@@ -39,6 +40,7 @@ export default function Economy() {
           <p><b className="text-emerald-300">יתרונות:</b> {x.benefits}</p><p><b className="text-orange-300">עלויות:</b> {x.costs}</p><p><b className="text-sky-300">מחיר פוליטי:</b> {x.politicalCost}</p><p><b className="text-red-300">סיכונים:</b> {x.risks}</p>
           <p><b>טווח קצר:</b> {x.shortTerm}</p><p><b>טווח ארוך:</b> {x.longTerm}</p><Btn size="sm" className="mt-auto" disabled={!sim} onClick={() => setPol(x.id)}>יישום</Btn></div>))}</div>
     </Card>
+    <Card title="כלים כלכליים (הון פוליטי)" className="mt-4" actions={<CapitalBadge />}><ActionList group="economy" /><p className="text-xs text-tx2 mt-2">השפעות מגיעות בהשהיה ובאי-ודאות (יועץ כלכלי מקטין אותה).</p></Card>
     {g.scheduled.length > 0 && <Card title="השפעות עתידיות מתוזמנות" className="mt-4"><ul className="text-sm space-y-1">{g.scheduled.map(s => <li key={s.id}><span className="num text-tx2">{formatDate(s.dueDate)}</span> – {s.label}: {s.effects.map(x => `${INDICATOR_LABEL[x.key]} ${x.delta > 0 ? '+' : ''}${x.delta}`).join(', ')}</li>)}</ul></Card>}
     {report && report.overridden === false && report.eventTitle && POLICIES.some(x => x.label === report.eventTitle) && <Card title={`תוצאות: ${report.eventTitle}`} className="mt-4"><Report r={report} game={g} /></Card>}
     <Confirm open={!!p} onNo={() => setPol(null)} onYes={() => { act(s => applyPolicy(s, pol!)); setPol(null) }} yes="יישום מדיניות" text={p ? `ליישם: ${p.label}? מחיר פוליטי: ${p.politicalCost}. סיכון: ${p.risks}.` : ''} />

@@ -1,0 +1,14 @@
+{
+  "_header": "DESIGN DATA (game interpretation, not a statistical claim). Voter segments with a distribution of opinions. Sizes are game assumptions; verified:false means not checked against any real survey. All values are fictional approximations for gameplay.",
+  "verified": false,
+  "segments": [
+    { "id": "sg-secular-urban", "name": "חילונים עירוניים", "size": 17, "turnout": 0.76, "positions": { "security": 10, "economy": 25, "religion": -75, "judiciary": -45 }, "spread": 35, "econ": 1.0, "sec": 0.7 },
+    { "id": "sg-traditional", "name": "מסורתיים", "size": 19, "turnout": 0.70, "positions": { "security": 40, "economy": 5, "religion": 25, "judiciary": 20 }, "spread": 40, "econ": 1.2, "sec": 1.0 },
+    { "id": "sg-religious-zionist", "name": "דתיים-לאומיים", "size": 11, "turnout": 0.80, "positions": { "security": 65, "economy": 20, "religion": 65, "judiciary": 60 }, "spread": 30, "econ": 0.7, "sec": 1.3 },
+    { "id": "sg-haredi", "name": "חרדים", "size": 13, "turnout": 0.82, "positions": { "security": 30, "economy": -25, "religion": 95, "judiciary": 55 }, "spread": 18, "econ": 0.8, "sec": 0.4 },
+    { "id": "sg-arab", "name": "אזרחים ערבים", "size": 14, "turnout": 0.50, "positions": { "security": -70, "economy": -40, "religion": 5, "judiciary": -50 }, "spread": 30, "econ": 1.2, "sec": 0.3 },
+    { "id": "sg-periphery", "name": "פריפריה", "size": 12, "turnout": 0.66, "positions": { "security": 45, "economy": -25, "religion": 20, "judiciary": 15 }, "spread": 38, "econ": 1.5, "sec": 1.1 },
+    { "id": "sg-hightech", "name": "הייטק ומעמד בינוני", "size": 9, "turnout": 0.78, "positions": { "security": 5, "economy": 55, "religion": -65, "judiciary": -55 }, "spread": 30, "econ": 1.4, "sec": 0.6 },
+    { "id": "sg-young", "name": "צעירים ומצביעים לראשונה", "size": 5, "turnout": 0.55, "positions": { "security": 0, "economy": -20, "religion": -40, "judiciary": -30 }, "spread": 55, "econ": 1.3, "sec": 0.6 }
+  ]
+}

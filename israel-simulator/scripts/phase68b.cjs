@@ -1,0 +1,40 @@
+const { chromium } = require('playwright'); const U = 'http://127.0.0.1:4173/'
+;(async () => {
+  const b = await chromium.launch(); let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++ }
+  for (const w of [360, 393]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
+    await p.goto(U + '#/home'); await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה כהן'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByTestId('confirm-career').click()
+    await p.waitForSelector('[data-testid=ceremony]'); await p.getByTestId('ceremony-skip').click(); if (await p.getByTestId('ceremony').count()) await p.getByTestId('ceremony-skip').click()
+    await p.waitForSelector('[data-testid=spotlight]'); await p.getByTestId('spot-dismiss').click()
+    ok(await p.getByRole('navigation', { name: 'ניווט מהיר' }).getByText('הממשלה').count() > 0, `${w} government in bottom bar`)
+    ok(await p.getByTestId('gov-feature').count() === 0, `${w} no feature card for MK`)
+    // appoint via architect studio
+    await p.getByTestId('open-studio').click(); await p.waitForTimeout(500)
+    await p.getByRole('button', { name: /כלי במאי מתקדמים/ }).click(); await p.waitForTimeout(500); await p.getByRole('button', { name: 'שליטה ישירה' }).click().catch(() => {})
+    await p.locator('button.chip', { hasText: 'ממשלה' }).click()
+    await p.getByLabel('פעולה', { exact: true }).selectOption('appointMinister')
+    await p.getByLabel('משרד', { exact: true }).selectOption({ label: 'משרד המשפטים' })
+    await p.getByLabel('שר', { exact: true }).selectOption({ label: 'נועה כהן' })
+    await p.getByRole('button', { name: 'בצע' }).click(); await p.waitForTimeout(400)
+    await p.getByRole('button', { name: 'צא והישאר בהשהיה' }).click(); await p.waitForTimeout(600)
+    await p.goto(U + '#/month'); await p.waitForTimeout(800)
+    ok(await p.getByTestId('open-office').count() === 1, `${w} appointment modal`)
+    await p.screenshot({ path: `test-results/phase68b-${w}-appt.png` })
+    await p.getByTestId('open-office').click(); await p.waitForSelector('[data-testid=gov-tiles]')
+    ok((await p.getByTestId('role-row').innerText()).includes('שרת המשפטים') || (await p.getByTestId('role-row').innerText()).includes('שר המשפטים'), `${w} role title ${await p.getByTestId('role-row').innerText()}`)
+    ok(/החלטות ממתינות/.test(await p.getByTestId('tile-desk').innerText()), `${w} desk pending`)
+    ok((await p.getByTestId('metrics').innerText()).includes('מחאה'), `${w} metrics strip`)
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w} no overflow`)
+    await p.screenshot({ path: `test-results/phase68b-${w}-hub.png` })
+    await p.getByTestId('tile-desk').click(); ok(await p.getByTestId('dilemma').count() === 2, `${w} 2 dilemmas`)
+    await p.getByTestId('dilemma').first().getByRole('button').first().click(); await p.waitForTimeout(300)
+    ok(/\/ 3|1 \/|1/.test(await p.locator('[data-testid=actions-count], body').first().innerText()), `${w} dilemma chosen`)
+    await p.getByTestId('gov-back').click(); await p.getByTestId('tile-actions').click(); ok(await p.getByTestId('dom-act').count() === 3, `${w} 3 ministry actions`)
+    await p.getByTestId('gov-back').click(); await p.getByTestId('tile-custom').click(); ok(await p.getByTestId('custom-go').count() === 1, `${w} custom decision`)
+    await p.getByTestId('gov-back').click(); await p.getByTestId('tile-foreign').click(); ok(await p.getByTestId('visit').first().isDisabled(), `${w} visits locked for non-foreign`)
+    await p.getByTestId('gov-back').click(); await p.getByTestId('tile-cabinet').click(); ok(await p.getByTestId('min-card').count() === 24, `${w} cabinet 24`)
+    await p.screenshot({ path: `test-results/phase68b-${w}-cab.png` })
+    await ctx.close(); if (errs.length) { console.log(errs.slice(0, 3)); bad++ }
+  }
+  await b.close(); process.exit(bad)
+})()
