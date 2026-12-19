@@ -13,7 +13,8 @@ import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
 import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
-import { cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
+import { formationBroad, formationOffer } from './formation61'
+import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
 import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
 import { analyzeBill, coSponsor, committeeAct, filePetition, requestPairing, requestRollCall } from './law61'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
@@ -41,7 +42,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
-  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional() }),
+  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean() }).optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
@@ -66,6 +67,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAB_CUSTOM'), domain: z.string().min(1), text: z.string().max(200) }),
   z.object({ type: z.literal('CAB_PROPOSE'), domain: z.string().min(1), title: z.string().max(100) }),
   z.object({ type: z.literal('CAB_VOTE'), id: z.string().min(1), approve: z.boolean() }),
+  z.object({ type: z.literal('CAB_PULL'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAB_TAKEOVER'), domain: z.string().min(1) }),
   z.object({ type: z.literal('CAB_REPLACE'), ministryId: z.string().min(1), politicianId: z.string().min(1) }),
   z.object({ type: z.literal('CAB_SIZE'), mode: z.enum(['full', 'merged']) }),
@@ -147,6 +149,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAB_CUSTOM': customDecision(w, a.domain, a.text); break
     case 'CAB_PROPOSE': submitProposal(w, a.domain, a.title); break
     case 'CAB_VOTE': cabinetVote(w, a.id, a.approve); break
+    case 'CAB_PULL': cabinetPull(w, a.id); break
     case 'CAB_TAKEOVER': takeOver(w, a.domain); break
     case 'CAB_REPLACE': replaceMinister(w, a.ministryId, a.politicianId); break
     case 'CAB_SIZE': setSize(w, a.mode); break
@@ -187,6 +190,8 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       else if (a.op === 'confirm') confirmNight(w)
       else if (a.op === 'form') formationAct(w, a.act ?? '', a.target)
       else if (a.op === 'formEnd') formationEnd(w)
+      else if (a.op === 'offer') { if (!a.offer || !a.target) throw new GameError('חסרה הצעה.', 'BAD_ACTION'); formationOffer(w, a.target, a.offer) }
+      else if (a.op === 'broad') formationBroad(w)
       else finalize(w, !!a.minority)
       break
     }

@@ -9,6 +9,7 @@ import { CE, EC, EL_ACTIONS, capOf, elChance, elTargets, electionStage, getEl, i
 import { majorityInfo } from '../engine/coalition'
 import { formatDate } from '../utils/misc'
 import { go } from '../utils/useRoute'
+import { BroadButton, OfferModal, SwornPreview, roundsLine } from '../components/FormationGame'
 import type { DirDone, ElMonthReport } from '../types'
 
 const pct = (p: number | null) => (p === null ? '—' : `${Math.round(p * 100)}%`)
@@ -39,6 +40,7 @@ export function ElectionMilestone() {
   const career = !g.director; const e = getEl(g); const cash = career ? 'כסף' : 'הון'
   const [pick, setPick] = useState<{ id: string; target?: string } | null>(null)
   const [form, setForm] = useState<{ act: 'invite' | 'external' | 'concede'; target: string } | null>(null)
+  const [offerFor, setOfferFor] = useState<{ target: string; mode: 'join' | 'external' } | null>(null)
   const [confirmEnd, setConfirmEnd] = useState(false)
   const [hideRep, setHideRep] = useState('')
   const [minority, setMinority] = useState(false)
@@ -121,7 +123,7 @@ export function ElectionMilestone() {
     {showRep && rep0 && <MonthReport r={rep0} onClose={() => setHideRep(`${rep0.stage}${rep0.month}${e.reports.length}`)} />}
     <Card title="תוצאות הבחירות והקואליציה" className="mb-4">
       <SeatBar parties={g.parties} />
-      <div className="flex flex-wrap items-center gap-2 text-sm mt-3"><span>המנדט אצל: <b>{lead?.shortName ?? '—'}</b></span><Badge tone={m.paper >= 61 ? 'ok' : 'warn'}>קואליציה {m.paper}/61</Badge>{m.externalSeats > 0 && <Badge tone="info">תמיכה מבחוץ {m.externalSeats}</Badge>}<Badge tone="mute">סבב {Math.min(e.round, e.roundsMax)} מתוך {e.roundsMax}</Badge></div>
+      <div className="flex flex-wrap items-center gap-2 text-sm mt-3"><span>המנדט אצל: <b>{lead?.shortName ?? '—'}</b></span><Badge tone={m.paper >= 61 ? 'ok' : 'warn'}>קואליציה {m.paper}/61</Badge>{m.externalSeats > 0 && <Badge tone="info">תמיכה מבחוץ {m.externalSeats}</Badge>}<Badge tone="mute">{roundsLine(e.round, e.roundsMax)}</Badge></div>
       <p className="text-xs text-tx2 mt-1">אחרי {e.roundsMax} סבבים ההרכב ייסגר אוטומטית לפי האפשרי. אפשר להקים ממשלה בכל שלב.</p></Card>
     <Card title={`משא ומתן (${e.actionsLeft} פעולות נותרו בסבב)`} className="mb-4">
       <div className="space-y-2">{live.map(p => { const inC = gov.coalitionPartyIds.includes(p.id); const ext = gov.externalSupportPartyIds.includes(p.id); const dem = e.demands.includes(p.id); const mine = p.id === lead?.id
@@ -130,16 +132,19 @@ export function ElectionMilestone() {
           <div className="flex flex-wrap items-center gap-1.5"><PartyChip party={p} label={`${p.shortName} · ${p.seats}`} />{tag && <Badge tone={inC || ext ? 'ok' : dem ? 'warn' : 'mute'}>{tag}</Badge>}{p.id === e.partyId && <Badge tone="info">אתם</Badge>}</div>
           {!inC && !ext && <div className="flex flex-wrap gap-1.5 mt-2">
             {dem ? <Btn size="sm" variant="primary" disabled={e.actionsLeft <= 0 || n.capital < EC.formation.concedeCapital} onClick={() => setForm({ act: 'concede', target: p.id })}>היענות לדרישות (−{EC.formation.concedeCapital} הון)</Btn>
-              : <><Btn size="sm" variant="primary" disabled={e.actionsLeft <= 0} onClick={() => setForm({ act: 'invite', target: p.id })}>הצעת קואליציה</Btn><Btn size="sm" disabled={e.actionsLeft <= 0} onClick={() => setForm({ act: 'external', target: p.id })}>תמיכה מבחוץ</Btn></>}
+              : <><Btn size="sm" variant="primary" disabled={e.actionsLeft <= 0} onClick={() => setOfferFor({ target: p.id, mode: 'join' })} data-testid="offer-open">בניית הצעה</Btn><Btn size="sm" disabled={e.actionsLeft <= 0} onClick={() => setOfferFor({ target: p.id, mode: 'external' })}>תמיכה מבחוץ</Btn></>}
             <Btn size="sm" variant="ghost" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'form', act: 'lead', target: p.id })}>העברת המנדט</Btn></div>}
         </div>) })}</div></Card>
+    <div className="mb-4"><BroadButton disabled={e.actionsLeft <= 0} /></div>
+    <SwornPreview />
     {e.done.length > 0 && <Card title="בוצע בסבב" className="mb-4"><div className="space-y-1.5">{e.done.map((a, i) => <Line key={i} a={a} />)}</div></Card>}
     <Card title="הקמת הממשלה" className="mb-4">
       {m.paper < 61 && <label className="flex items-center gap-2 text-sm mb-2"><input type="checkbox" checked={minority} onChange={ev => setMinority(ev.target.checked)} />אני מאשר/ת ממשלת מיעוט ({m.paper} מנדטים, תלות בתמיכה חיצונית)</label>}
-      <div className="flex flex-wrap gap-2"><Btn variant="primary" className="min-h-[48px]" disabled={m.paper < 61 && !minority} onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'finalize', minority: m.paper < 61 })}>הקמת הממשלה</Btn>
-        <Btn className="min-h-[48px]" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'formEnd' })}>סיום הסבב ({EC.formation.weeksPerRound} שבועות)</Btn><Btn size="sm" variant="ghost" onClick={() => go('coalition')}>ניהול מתקדם</Btn></div>
+      <div className="flex flex-wrap gap-2"><Btn variant="primary" className="min-h-[48px]" disabled={m.paper < 61 && !minority} onClick={() => { if (apply({ type: 'DIRECTOR_ELECTION', op: 'finalize', minority: m.paper < 61 })) { const w = useGame.getState().game; const co = w.parties.filter(x => w.government.coalitionPartyIds.includes(x.id)); const colors = co.flatMap(x => Array.from({ length: x.seats }, () => x.color)); window.dispatchEvent(new CustomEvent('swear-in', { detail: { pm: w.politicians.find(x => x.id === w.government.primeMinisterId)?.name ?? '—', seats: colors.length, colors } })) } }}>הקמת הממשלה</Btn>
+        <Btn className="min-h-[48px]" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'formEnd' })}>סיום הסבב ({EC.formation.daysPerRound} ימים)</Btn><Btn size="sm" variant="ghost" onClick={() => go('coalition')}>ניהול מתקדם</Btn></div>
       <p className="text-[11px] text-tx2 mt-2">התיקים יחולקו לפי חלקן של המפלגות בקואליציה. אפשר לשנות אחר כך בעמוד "ממשלה".</p></Card>
     {disclaimer}
+    {offerFor && <OfferModal target={offerFor.target} mode={offerFor.mode} onClose={() => setOfferFor(null)} />}
     <Modal open={!!form} onClose={() => setForm(null)} title={form?.act === 'concede' ? 'היענות לדרישות' : form?.act === 'external' ? 'בקשת תמיכה מבחוץ' : 'הצעת קואליציה'}>{form && fp && <div className="space-y-3">
       <p className="text-sm"><b>{fp.hebrewName}</b> · {fp.seats} מנדטים</p>
       {fch ? <><div className="text-sm"><b>סיכוי:</b> {pct(fch.p)}{form.act === 'invite' ? ' (חלק מההצלחות מגיעות עם דרישות)' : ''}</div>
@@ -160,8 +165,7 @@ export function LastElectionCard() {
 /** The "בחירות" tab in career and monthly-director modes: always the integrated election cycle, never the legacy elections page. */
 export default function ElectionCycle() {
   const { game: g } = useGame()
-  if (g.phase !== 'simulation') return <ElectionMilestone />
-  return <div className="grid gap-3">
+  const body = g.phase !== 'simulation' ? <ElectionMilestone /> : <div className="grid gap-3">
     <PageTitle title="מחזור הבחירות" sub={`הכנסת ה-${g.currentKnesset} · ${formatDate(g.currentDate)}`} />
     <LastElectionCard />
     <Card title="הבחירות הבאות">
@@ -169,4 +173,5 @@ export default function ElectionCycle() {
       <div className="mt-3"><SeatBar parties={g.parties} /></div>
     </Card>
   </div>
+  return body
 }

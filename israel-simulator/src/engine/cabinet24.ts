@@ -20,6 +20,7 @@ export const T24 = tune as unknown as {
   funds: { sat: number; def: number; trust: number; overuseFrom: number; overuseTrust: number }; reconcile: { sat: number; coal: number; trust: number }; replace: { loseSat: number; gainSat: number }
   size: { merged: string[]; trust: number; def: number; sat: number; cooldownMonths: number }; visit: { relation: number; trust: number; intl: number; cooldownMonths: number }
   governor: { gdp: number; inflation: number; credit: number }
+  meeting: { aiPerMonth: number; aiChance: number; forAbove: number; againstBelow: number; supportPartySat: number; pullPartySat: number }
   custom: { perHit: number; maxScore: number; pPerHit: number; costDef: number; noHit: { score: number; trust: number }; negFactor: number; pos: string[]; neg: string[]; cost: string[] }
   levers: { id: string; label: string; fx: Record<string, number>; free?: boolean }[]
 }
@@ -128,7 +129,44 @@ function decideProposal(s: GameState, p: CabProposal, approve: boolean) {
 }
 export function cabinetVote(s: GameState, id: string, approve: boolean) {
   assertPM(s); const p = cabOf(s).proposals.find(x => x.id === id); if (!p || p.status !== 'pending') throw new GameError('אין הצעה כזו בסדר היום.', 'NO_PROP')
-  if (p.month >= cabOf(s).month) throw new GameError('ההצעה תעלה לסדר היום בחודש הבא.', 'NOT_YET'); decideProposal(s, p, approve)
+  if (!p.ai && p.month >= cabOf(s).month) throw new GameError('ההצעה תעלה לסדר היום בחודש הבא.', 'NOT_YET'); decideProposal(s, p, approve)
+  if (approve && p.ai) { const m = ministerOf(s, domainById(p.domain)!); const party = s.parties.find(x => x.id === m?.partyId); if (party) party.satisfaction = clamp(party.satisfaction + T24.meeting.supportPartySat) }
+}
+
+/* ───────── C4: the cabinet meeting ───────── */
+const hash32 = (str: string) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) } return x >>> 0 }
+export interface Whip { for: number; against: number; abstain: number; parties: { id: string; name: string; color: string; for: number; against: number; abstain: number }[] }
+/** Every minister's lean on a proposal (deterministic): the proposer's own party votes for; others by party satisfaction, coalition stability and a stable hash. */
+export function whipOf(s: GameState, p: CabProposal): Whip {
+  const M = T24.meeting; const prop = domainById(p.domain); const proposer = prop ? ministerOf(s, prop) : null; const byParty = new Map<string, Whip['parties'][number]>()
+  const w: Whip = { for: 0, against: 0, abstain: 0, parties: [] }
+  for (const m of s.government.ministries) {
+    if (!m.active || !m.ministerId) continue; const mp = pol(s, m.ministerId); if (!mp) continue
+    const party = s.parties.find(x => x.id === mp.partyId)
+    let vote: 'for' | 'against' | 'abstain'
+    if (m.ministerId === p.by || mp.id === proposer?.id || (proposer?.partyId && mp.partyId === proposer.partyId)) vote = 'for'
+    else { const v = ((party?.satisfaction ?? 50) - 50) / 100 + (s.indicators.coalitionStability - 50) / 200 + (hash32(`${p.id}|${m.ministerId}`) % 100) / 250 - 0.2; vote = v > M.forAbove ? 'for' : v < M.againstBelow ? 'against' : 'abstain' }
+    w[vote]++
+    const key = party?.id ?? 'none'; let row = byParty.get(key); if (!row) { row = { id: key, name: party?.shortName ?? 'ללא סיעה', color: party?.color ?? '#64748b', for: 0, against: 0, abstain: 0 }; byParty.set(key, row) }
+    row[vote]++
+  }
+  w.parties = [...byParty.values()].sort((a, b) => (b.for + b.against + b.abstain) - (a.for + a.against + a.abstain)); return w
+}
+/** at the month turn: AI ministers bring proposals from their own ministry (the player's own domains are the player's to propose). */
+function aiProposals(s: GameState, c: Cabinet24, rng: Rng) {
+  const M = T24.meeting; const mine = new Set(playerDomains(s)); const merged = new Set(c.size === 'merged' ? T24.size.merged : [])
+  const open = new Set(c.proposals.filter(p => p.status === 'pending').map(p => p.domain)); let made = 0
+  const cands = C24.domains.filter(d => d.id !== 'pm' && !mine.has(d.id) && !merged.has(d.id) && !open.has(d.id) && ministerOf(s, d))
+  while (made < M.aiPerMonth && cands.length && (made === 0 || rng.chance(M.aiChance))) { // the meeting always has at least one item; a second comes by chance
+    const d = cands.splice(rng.int(0, cands.length - 1), 1)[0]; const m = ministerOf(s, d)!; const a = d.actions[rng.int(0, d.actions.length - 1)]; if (!a) continue
+    c.proposals.push({ id: uid('prop'), domain: d.id, title: `תוכנית ${d.name}: ${a.label}`.slice(0, 100), by: m.id, month: c.month, status: 'pending', ai: true }); made++
+  }
+}
+/** the PM pulls an item off the agenda: no vote, a small bruise for the proposing party. */
+export function cabinetPull(s: GameState, id: string) {
+  assertPM(s); const p = cabOf(s).proposals.find(x => x.id === id); if (!p || p.status !== 'pending') throw new GameError('אין הצעה כזו בסדר היום.', 'NO_PROP')
+  const d = domainById(p.domain)!; p.status = 'pulled'; const m = ministerOf(s, d); const party = s.parties.find(x => x.id === m?.partyId); if (party) party.satisfaction = clamp(party.satisfaction + T24.meeting.pullPartySat)
+  logEvent(s, 'player', 'cabinet', `${d.name}: "${p.title}" ירדה מסדר היום`)
 }
 
 /* ───────── PM tools ───────── */
@@ -206,11 +244,15 @@ export function cabinetMonth(s: GameState) {
     if (c.scores[d.id] < T24.crisisBelow && rng.chance(T24.crisisChance)) { headline(s, d, 'משבר במשרד: ביצועים נמוכים מעוררים ביקורת'); logEvent(s, 'ai', 'cabinet', `משבר ב${d.name}`) }
   }
   // cabinet meeting: last month's proposals reach the agenda; the PM votes, otherwise the cabinet decides by coalition mood
+  const pmPlayer = isPM(s) && !!s.career61
   for (const p of c.proposals.filter(x => x.status === 'pending' && x.month < c.month)) {
-    if (isPM(s) && s.career61) continue
+    // the player-PM keeps a month to vote on their own proposals; anything still open at month end closes on the current whip count
+    if (pmPlayer && !p.ai && c.month - p.month < 2) continue
+    if (p.ai || pmPlayer) { const w = whipOf(s, p); decideProposal(s, p, w.for > w.against); continue }
     const m = ministerOf(s, domainById(p.domain)!); const party = s.parties.find(x => x.id === m?.partyId)
     decideProposal(s, p, rng.chance(clamp(T24.proposal.approveBase + s.indicators.coalitionStability * T24.proposal.approveCoal + (party ? party.satisfaction / 400 : 0), 0.1, 0.9)))
   }
+  aiProposals(s, c, rng)
   if (playerDomains(s).length) deskOf(s) // fresh desk items waiting at the start of every month
   if (c.proposals.length > 30) c.proposals = c.proposals.filter(p => p.status === 'pending').concat(c.proposals.filter(p => p.status !== 'pending').slice(-15))
 }

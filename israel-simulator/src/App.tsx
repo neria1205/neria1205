@@ -1,3 +1,4 @@
+import { SwearingIn } from './components/FormationGame'
 import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { CheckCircle2, CircleAlert, FastForward, Loader2, Menu, Save, Wrench, X } from 'lucide-react'
@@ -117,6 +118,7 @@ export default function App() {
         </nav>
       </div>
       {c61 && route !== 'chat' && <EndMonthBar />}
+      <SwearingIn />
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>

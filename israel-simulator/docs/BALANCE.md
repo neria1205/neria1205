@@ -291,3 +291,6 @@ Weekly start chance 0.0012 for eligible fictional office-holders; stage duration
 
 ## Phase C2 — delayed effects (config/delayed.json)
 `decision.<style>.share/months`: share of each stat effect delayed (honest/generous 0.5 × 3 months, firm/conciliatory 0.5 × 2, humor 0.4 × 1, attack/evasive 0). `background`: 0.4 × 2 months. Totals unchanged; all values are tuning assumptions (verified:false).
+
+## Phase C4/C6 (config/cabinet24.json `meeting`, config/election.json `formation.offer`)
+Meeting: 1–2 AI proposals/month, whip thresholds forAbove 0.05 / againstBelow −0.05, support +2 / pull −1 party satisfaction. Formation: 10 rounds × 4 days; portfolio +6%, rotation +8%, commitment +3% (max 4), speech +4% (1 capital); levels at 0/30/55/80%. All tuning assumptions (verified:false).

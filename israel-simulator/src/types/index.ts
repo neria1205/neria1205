@@ -137,7 +137,7 @@ export interface Storyline {
 }
 
 /** Phase 68: the 24-portfolio cabinet layer (domain scores, desk, proposals, PM tools) */
-export interface CabProposal { id: string; domain: string; title: string; by: string; month: number; status: 'pending' | 'approved' | 'rejected' }
+export interface CabProposal { id: string; domain: string; title: string; by: string; month: number; status: 'pending' | 'approved' | 'rejected' | 'pulled'; /** C4: brought by an AI minister (on the agenda at once; closed on the whip count at the next month turn) */ ai?: boolean }
 export interface Cabinet24 {
   /** architect override: ministryId → domain id (survives renames) */
   map?: Record<string, string>

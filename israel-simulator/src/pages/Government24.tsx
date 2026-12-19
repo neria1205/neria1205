@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Modal, PageTitle } from '../components/ui'
-import { C24, T24, domainById, isPM, ministerOf, playerDomains, scoreOf, situationRoom, deskView, cabOf, getPlayerCabinetRole, pendingDesk, type Domain } from '../engine/cabinet24'
+import { C24, T24, domainById, isPM, ministerOf, playerDomains, scoreOf, situationRoom, deskView, cabOf, getPlayerCabinetRole, pendingDesk, whipOf, type Domain } from '../engine/cabinet24'
 import { FOREIGN_ACTORS } from '../engine/nation'
 import { eligibleForPost } from '../components/ministers'
 import { go } from '../utils/useRoute'
@@ -74,7 +74,7 @@ export default function Government24() {
           {sh('act') && id === 'foreign' && <ForeignDesk />}
           {sh('custom') && <><h4 className="font-bold text-sm">הגשה לישיבת הממשלה</h4>
           <div className="flex gap-1.5"><input className="input flex-1" aria-label="כותרת הצעה לממשלה" maxLength={100} placeholder="הצעה גדולה: הסכם שכר, סבסוד, מכרז…" value={prop[id] ?? ''} onChange={e => setProp({ ...prop, [id]: e.target.value })} /><Btn className="min-h-[44px]" disabled={(prop[id] ?? '').trim().length < 6} onClick={() => { if (apply({ type: 'CAB_PROPOSE', domain: id, title: prop[id] })) setProp({ ...prop, [id]: '' }) }}>הגשה לישיבת הממשלה</Btn></div>
-          {mineProps.map(p => <div key={p.id} className="text-[11px] text-tx2" data-testid="my-proposal">• {p.title} · <b className={p.status === 'approved' ? 'text-emerald-300' : p.status === 'rejected' ? 'text-red-300' : ''}>{{ pending: 'ממתינה לישיבה', approved: 'אושרה', rejected: 'נדחתה' }[p.status]}</b></div>)}
+          {mineProps.map(p => <div key={p.id} className="text-[11px] text-tx2" data-testid="my-proposal">• {p.title} · <b className={p.status === 'approved' ? 'text-emerald-300' : p.status === 'rejected' ? 'text-red-300' : ''}>{{ pending: 'ממתינה לישיבה', approved: 'אושרה', rejected: 'נדחתה', pulled: 'ירדה מסדר היום' }[p.status]}</b></div>)}
           <h4 className="font-bold text-sm">החלטת ממשלה משלך</h4>
           <div className="flex gap-1.5"><input className="input flex-1" aria-label="החלטה משלכם" maxLength={200} placeholder={`למשל: ${d.kw[0] ? `תוספת תקציב ל${d.kw[0]}` : 'החלטה'}`} value={custom[id] ?? ''} onChange={e => setCustom({ ...custom, [id]: e.target.value })} /><Btn variant="primary" className="min-h-[44px]" disabled={!canAct || (custom[id] ?? '').trim().length < 6} onClick={() => { if (apply({ type: 'CAB_CUSTOM', domain: id, text: custom[id] })) setCustom({ ...custom, [id]: '' }) }} data-testid="custom-go">החלטה (פעולה)</Btn></div>
           <p className="text-[11px] text-tx2">ההחלטה מוערכת דטרמיניסטית לפי מילות מפתח בתחום המשרד.</p></>}
@@ -94,9 +94,12 @@ export default function Government24() {
           <p className="text-[11px] text-tx2 mt-1.5">פעם בחודש, בפעולה אחת. הכעס של השר/ה ושל מפלגתם/ן נרשם.</p>
         </Card>
         <Card title="ישיבת הממשלה">
-          {pending.length === 0 ? <Empty>אין הצעות על סדר היום.</Empty> : <ul className="grid gap-1.5">{pending.map(p => { const d = domainById(p.domain)!; const ready = p.month < cab.month; return (
-            <li key={p.id} className="border border-line rounded-lg p-2.5 grid gap-1" data-testid="agenda-item"><b className="text-sm">{p.title}</b><span className="text-[11px] text-tx2">{d.name} · {g.politicians.find(x => x.id === p.by)?.name}</span>
-              {ready ? <div className="flex gap-1.5"><Btn size="sm" variant="primary" className="min-h-[44px] flex-1" onClick={() => apply({ type: 'CAB_VOTE', id: p.id, approve: true })}>אישור</Btn><Btn size="sm" variant="danger" className="min-h-[44px] flex-1" onClick={() => apply({ type: 'CAB_VOTE', id: p.id, approve: false })}>דחייה</Btn></div> : <Badge tone="mute">תעלה לסדר היום בחודש הבא</Badge>}</li>) })}</ul>}
+          {pending.length === 0 ? <Empty>אין הצעות על סדר היום.</Empty> : <ul className="grid gap-1.5">{pending.map(p => { const d = domainById(p.domain)!; const ready = p.ai || p.month < cab.month; const w = whipOf(g, p); const lead = w.for > w.against; return (
+            <li key={p.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="agenda-item"><b className="text-sm">{p.title}</b><span className="text-[11px] text-tx2">{d.name} · {g.politicians.find(x => x.id === p.by)?.name}{p.ai ? ' · הצעת השר/ה' : ''}</span>
+              <div className="text-xs" data-testid="whip" aria-label="ספירת שרים"><b className={lead ? 'text-emerald-300' : 'text-red-300'}>בעד {w.for} · נגד {w.against} · נמנעים {w.abstain}</b>
+                <div className="flex flex-wrap gap-1 mt-1">{w.parties.map(r => <span key={r.id} className="px-1.5 py-0.5 rounded-full border border-line text-[11px]" style={{ borderColor: r.color }} data-testid="whip-party">{r.name}: {r.for}/{r.against}/{r.abstain}</span>)}</div>
+                <div className="text-[11px] text-tx2 mt-0.5">אם הדיון לא יוכרע עד סוף החודש, ההצעה תיסגר לפי הספירה הנוכחית ({lead ? 'תאושר' : 'תידחה'}).</div></div>
+              {ready ? <div className="grid grid-cols-3 gap-1.5"><Btn size="sm" variant="primary" className="min-h-[44px]" data-testid="cab-support" onClick={() => apply({ type: 'CAB_VOTE', id: p.id, approve: true })}>תמיכה</Btn><Btn size="sm" variant="danger" className="min-h-[44px]" data-testid="cab-oppose" onClick={() => apply({ type: 'CAB_VOTE', id: p.id, approve: false })}>התנגדות</Btn><Btn size="sm" className="min-h-[44px]" data-testid="cab-pull" onClick={() => apply({ type: 'CAB_PULL', id: p.id })}>משיכה</Btn></div> : <Badge tone="mute">תעלה לסדר היום בחודש הבא</Badge>}</li>) })}</ul>}
           <Btn className="min-h-[48px] mt-2 w-full" disabled={!canAct || cab.reconUsed === cab.month} onClick={() => apply({ type: 'CAB_RECONCILE' })} data-testid="reconcile">ישיבה מיוחדת לפיוס השותפות (פעולה)</Btn>
         </Card>
         </div>, partners: <><Card title="השותפות בקואליציה">

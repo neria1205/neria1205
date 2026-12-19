@@ -1,29 +1,220 @@
 {
-  "_doc": "Phase 68 tuning for the 24-portfolio cabinet layer. Design assumptions (verified:false).",
-  "verified": false,
-  "startScore": 55, "meanRevert": 0.03, "competenceWeight": 0.04, "govWeight": 0.02, "noise": 1, "vacantDrift": -2,
-  "indicatorPerScore": 0.06, "crisisBelow": 25, "crisisChance": 0.3,
-  "takeover": { "partySat": -6, "loyalty": -5, "scoreBoost": 4 },
-  "proposal": { "score": 12, "p": 4, "q": 1.5, "def": 0.5, "coal": 1, "approveBase": 0.35, "approveCoal": 0.005, "rejectScore": -2, "rejectSat": -2 },
-  "funds": { "sat": 6, "def": 0.2, "trust": -0.5, "overuseFrom": 2, "overuseTrust": -1.5 },
-  "reconcile": { "sat": 3, "coal": 2, "trust": -0.5 },
-  "replace": { "loseSat": -5, "gainSat": 4 },
-  "size": { "merged": ["tourism", "culture", "heritage", "agri"], "trust": 2, "def": -0.3, "sat": -3, "cooldownMonths": 3 },
-  "visit": { "relation": 6, "trust": 3, "intl": 1, "cooldownMonths": 3 },
-  "governor": { "gdp": 0.15, "inflation": 0.2, "credit": -2 },
-  "custom": { "perHit": 3, "maxScore": 9, "pPerHit": 0.8, "costDef": 0.15, "noHit": { "score": 1, "trust": -0.5 }, "negFactor": -0.4,
-    "pos": ["הגדלה", "תוספת", "השקעה", "חיזוק", "הרחבה", "שיפור", "סבסוד", "תמריץ", "מענק", "הקמה"], "neg": ["קיצוץ", "ביטול", "הפחתה", "סגירה", "הקפאה", "הגבלה"], "cost": ["תקציב", "מענק", "סבסוד", "תמריץ", "הקמה", "השקעה", "תוספת"] },
-  "levers": [
-    { "id": "tax", "label": "הורדת מע\"מ ומס הכנסה", "fx": { "economyCondition": 2, "gdpGrowth": 0.2, "deficit": 0.5, "publicTrust": 1.5 } },
-    { "id": "health", "label": "הגדלת תקציב בריאות", "fx": { "healthcare": 3, "deficit": 0.4, "publicTrust": 1 } },
-    { "id": "edu", "label": "הגדלת תקציב חינוך", "fx": { "education": 3, "deficit": 0.4, "publicTrust": 0.5 } },
-    { "id": "def", "label": "הגדלת תקציב ביטחון", "fx": { "securityCondition": 3, "defenseSpend": 0.2, "deficit": 0.4 } },
-    { "id": "land", "label": "מכרזי קרקע לדיור", "fx": { "housingIndex": -1.5, "economyCondition": 0.5 } },
-    { "id": "jobs", "label": "תוכנית תעסוקה והכשרה", "fx": { "unemployment": -0.3, "deficit": 0.2, "socialCohesion": 0.5 } },
-    { "id": "benefits", "label": "קיצוץ דמי אבטלה", "fx": { "deficit": -0.3, "unemployment": -0.1, "socialCohesion": -2, "publicTrust": -1.5 } },
-    { "id": "regs", "label": "הקלות רגולציה לעסקים", "fx": { "gdpGrowth": 0.15, "investment": 1, "socialCohesion": -0.5 } },
-    { "id": "infra", "label": "פרויקטי תשתית", "fx": { "infrastructure": 3, "deficit": 0.4, "gdpGrowth": 0.1 } },
-    { "id": "cut", "label": "קיצוץ רוחבי", "fx": { "deficit": -0.6, "publicTrust": -2, "socialCohesion": -1.5, "healthcare": -1, "education": -1 } },
-    { "id": "none", "label": "לא לגעת", "fx": { "coalitionStability": 0.5 }, "free": true }
+ "_doc": "Phase 68 tuning for the 24-portfolio cabinet layer. Design assumptions (verified:false).",
+ "verified": false,
+ "startScore": 55,
+ "meanRevert": 0.03,
+ "competenceWeight": 0.04,
+ "govWeight": 0.02,
+ "noise": 1,
+ "vacantDrift": -2,
+ "indicatorPerScore": 0.06,
+ "crisisBelow": 25,
+ "crisisChance": 0.3,
+ "takeover": {
+  "partySat": -6,
+  "loyalty": -5,
+  "scoreBoost": 4
+ },
+ "proposal": {
+  "score": 12,
+  "p": 4,
+  "q": 1.5,
+  "def": 0.5,
+  "coal": 1,
+  "approveBase": 0.35,
+  "approveCoal": 0.005,
+  "rejectScore": -2,
+  "rejectSat": -2
+ },
+ "funds": {
+  "sat": 6,
+  "def": 0.2,
+  "trust": -0.5,
+  "overuseFrom": 2,
+  "overuseTrust": -1.5
+ },
+ "reconcile": {
+  "sat": 3,
+  "coal": 2,
+  "trust": -0.5
+ },
+ "replace": {
+  "loseSat": -5,
+  "gainSat": 4
+ },
+ "size": {
+  "merged": [
+   "tourism",
+   "culture",
+   "heritage",
+   "agri"
+  ],
+  "trust": 2,
+  "def": -0.3,
+  "sat": -3,
+  "cooldownMonths": 3
+ },
+ "visit": {
+  "relation": 6,
+  "trust": 3,
+  "intl": 1,
+  "cooldownMonths": 3
+ },
+ "governor": {
+  "gdp": 0.15,
+  "inflation": 0.2,
+  "credit": -2
+ },
+ "custom": {
+  "perHit": 3,
+  "maxScore": 9,
+  "pPerHit": 0.8,
+  "costDef": 0.15,
+  "noHit": {
+   "score": 1,
+   "trust": -0.5
+  },
+  "negFactor": -0.4,
+  "pos": [
+   "הגדלה",
+   "תוספת",
+   "השקעה",
+   "חיזוק",
+   "הרחבה",
+   "שיפור",
+   "סבסוד",
+   "תמריץ",
+   "מענק",
+   "הקמה"
+  ],
+  "neg": [
+   "קיצוץ",
+   "ביטול",
+   "הפחתה",
+   "סגירה",
+   "הקפאה",
+   "הגבלה"
+  ],
+  "cost": [
+   "תקציב",
+   "מענק",
+   "סבסוד",
+   "תמריץ",
+   "הקמה",
+   "השקעה",
+   "תוספת"
   ]
+ },
+ "levers": [
+  {
+   "id": "tax",
+   "label": "הורדת מע\"מ ומס הכנסה",
+   "fx": {
+    "economyCondition": 2,
+    "gdpGrowth": 0.2,
+    "deficit": 0.5,
+    "publicTrust": 1.5
+   }
+  },
+  {
+   "id": "health",
+   "label": "הגדלת תקציב בריאות",
+   "fx": {
+    "healthcare": 3,
+    "deficit": 0.4,
+    "publicTrust": 1
+   }
+  },
+  {
+   "id": "edu",
+   "label": "הגדלת תקציב חינוך",
+   "fx": {
+    "education": 3,
+    "deficit": 0.4,
+    "publicTrust": 0.5
+   }
+  },
+  {
+   "id": "def",
+   "label": "הגדלת תקציב ביטחון",
+   "fx": {
+    "securityCondition": 3,
+    "defenseSpend": 0.2,
+    "deficit": 0.4
+   }
+  },
+  {
+   "id": "land",
+   "label": "מכרזי קרקע לדיור",
+   "fx": {
+    "housingIndex": -1.5,
+    "economyCondition": 0.5
+   }
+  },
+  {
+   "id": "jobs",
+   "label": "תוכנית תעסוקה והכשרה",
+   "fx": {
+    "unemployment": -0.3,
+    "deficit": 0.2,
+    "socialCohesion": 0.5
+   }
+  },
+  {
+   "id": "benefits",
+   "label": "קיצוץ דמי אבטלה",
+   "fx": {
+    "deficit": -0.3,
+    "unemployment": -0.1,
+    "socialCohesion": -2,
+    "publicTrust": -1.5
+   }
+  },
+  {
+   "id": "regs",
+   "label": "הקלות רגולציה לעסקים",
+   "fx": {
+    "gdpGrowth": 0.15,
+    "investment": 1,
+    "socialCohesion": -0.5
+   }
+  },
+  {
+   "id": "infra",
+   "label": "פרויקטי תשתית",
+   "fx": {
+    "infrastructure": 3,
+    "deficit": 0.4,
+    "gdpGrowth": 0.1
+   }
+  },
+  {
+   "id": "cut",
+   "label": "קיצוץ רוחבי",
+   "fx": {
+    "deficit": -0.6,
+    "publicTrust": -2,
+    "socialCohesion": -1.5,
+    "healthcare": -1,
+    "education": -1
+   }
+  },
+  {
+   "id": "none",
+   "label": "לא לגעת",
+   "fx": {
+    "coalitionStability": 0.5
+   },
+   "free": true
+  }
+ ],
+ "meeting": {
+  "aiPerMonth": 2,
+  "aiChance": 0.7,
+  "forAbove": 0.05,
+  "againstBelow": -0.05,
+  "supportPartySat": 2,
+  "pullPartySat": -1,
+  "_doc": "Phase C4: AI ministers bring proposals; the whip is each minister's lean from party satisfaction + coalition stability + a deterministic hash. Tuning assumptions (verified:false)."
+ }
 }
