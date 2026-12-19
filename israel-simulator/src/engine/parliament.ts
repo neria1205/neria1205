@@ -121,6 +121,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     else lean = co ? al - 0.45 : al * 0.9 + (inCo(s, bill.sponsorPartyId) ? -0.3 : 0.05)
     if (bill.author === 'player' && co && !inCo(s, bill.sponsorPartyId)) lean -= COALITION_BLOCK
     if (bill.x?.co?.partyId === p.id) lean = Math.min(1, lean + coLean()) // Phase 75: a co-sponsor from this faction // the coalition blocks private bills of opposition MKs (Phase 61-C, config/career61.json → bill.coalitionBlock)
+    if (bill.author === 'player' && bill.fieldBoost) lean = Math.min(1, lean + bill.fieldBoost) // petition bonus (config/field.json)
     const frac = clamp(0.5 + lean * 0.5, 0.03, 0.97)
     let pf = Math.round(p.seats * frac); const pab = Math.round(p.seats * (1 - Math.abs(lean)) * 0.12)
     if (co) { const rebels = partyMembers(s, p.id).filter(m => m.rebel).length; pf = lean > 0 ? Math.max(0, pf - rebels) : Math.min(p.seats - pab, pf + rebels) }

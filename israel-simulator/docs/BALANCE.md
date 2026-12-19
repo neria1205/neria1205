@@ -297,3 +297,6 @@ Meeting: 1–2 AI proposals/month, whip thresholds forAbove 0.05 / againstBelow 
 
 ## Phase C7/C8 (config/promises.json, config/progress.json)
 Coalition deals: deadline 12 months (rotation 18); kept +6 satisfaction; broken −14 satisfaction, −6 loyalty, −2 integrity. Commitment→bill-topic map is a design assumption, not fact. Progress: law ladder 1/3/5/10, pledge ladder 1/3/5, trust target 70, ≤3 goals; achievements thresholds in the file (veteran 36 months, clean 10 months).
+
+## Field activity (config/field.json)
+All verified:false. Each move = 1 monthly action. demo +3 recognition (8% risk −3 integrity); ngo network +1.2, reputation +1.5; houseMeeting +4 regional support (cap 20), −1 funds; petition target 100 signatures over 2 months, pace 24 + 0.9·recognition + 1.2·network per month, success = +0.12 lean on the player's bill in that topic for 12 months; solidarity crisis recognition +3.5 vs calm +1; court (coalition) closeness −4, trust −3; fundraiser +6 funds (12% risk); conference +2 reputation per panel for the minister gate only; movement momentum +2/month (+0.03·recognition, cap 30) then influence ×0.2 and list progress ×0.5 on joining a party.

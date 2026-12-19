@@ -1,0 +1,11 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})
+await p.goto(U+'#/home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByRole('radio',{name:/פעיל/}).click();await p.getByTestId('confirm-career').click()
+await p.waitForTimeout(1500);for(let i=0;i<3;i++)if(await p.getByTestId('ceremony-skip').count())await p.getByTestId('ceremony-skip').click()
+await p.goto(U+'#/m-field');await p.waitForSelector('[data-testid=field-page]');if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click()
+await p.getByTestId('ftab-out').click();console.log('movement',await p.getByTestId('field-movement').count(),'join card',await p.getByTestId('join-party-card').count())
+await p.getByTestId('do-movement').click();await p.waitForTimeout(300);console.log('status',await p.getByTestId('movement-status').innerText())
+await p.getByTestId('join-party').click();await p.waitForTimeout(300);await p.screenshot({path:'test-results/field4.png'})
+await p.locator('[role=dialog] button').nth(1).click().catch(()=>{});await p.waitForTimeout(500)
+console.log('after join note',await p.getByTestId('out-note').count()?await p.getByTestId('out-note').innerText():'no note','errs',errs.length,errs.slice(0,2));await b.close()})()

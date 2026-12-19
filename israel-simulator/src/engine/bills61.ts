@@ -1,3 +1,4 @@
+import { billBoost } from './field61'
 import { markTask, bioNote } from './tasks61'
 import type { Bill, BillTopic, Effect, EffectKey, GameState } from '../types'
 import { GameError } from '../types'
@@ -31,6 +32,7 @@ export function writeBill(s: GameState, d: BillDraft): Bill {
   const effects: Effect[] = [{ key: BILL.topicEffect[d.topic] as EffectKey, delta: round1(mag), reason: 'מטרת ההצעה' }]
   if (cost > 0) effects.push({ key: 'deficit', delta: cost, reason: 'עלות ההצעה' })
   Object.assign(b, { stance, effects, cost, author: 'player' as const, content: d.content?.trim().slice(0, 400) || undefined, conflict: conflict.score, mode: 'player' as const })
+  const fb = billBoost(s, d.topic); if (fb) { b.fieldBoost = fb; b.history.push({ date: s.currentDate, text: 'עצומה ציבורית בנושא מחזקת את התמיכה בהצעה' }) }
   b.history.push({ date: s.currentDate, text: `נוסחה על ידי ${c.name}. הצבעה רק כשתחליטו להעלות אותה.` })
   c.activity = round1(Math.min(100, c.activity + 6)); c.recognition = round1(Math.min(100, c.recognition + 0.8)) // drafting is free; bringing the bill to a vote costs the action
   logEvent(s, 'player', 'bill', `הוגשה הצעת חוק: ${title}`)

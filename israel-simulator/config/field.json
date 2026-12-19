@@ -1,0 +1,150 @@
+{
+ "_note": "שטח ופעילות ציבורית: all numbers are tuning assumptions (verified:false). Each move costs 1 monthly action. See docs/BALANCE.md (Field).",
+ "verified": false,
+ "regionCap": 20,
+ "acts": {
+  "demo": {
+   "fx": {
+    "recognition": 3.0,
+    "network": 0.5,
+    "reputation": 0.5
+   },
+   "risk": {
+    "chance": 0.08,
+    "integrity": -3,
+    "recognition": -1
+   }
+  },
+  "ngo": {
+   "fx": {
+    "network": 1.2,
+    "reputation": 1.5,
+    "localStanding": 1,
+    "recognition": 0.8
+   }
+  },
+  "houseMeeting": {
+   "fx": {
+    "localStanding": 2.5,
+    "network": 0.4,
+    "recognition": 0.5
+   },
+   "funds": -1,
+   "regionGain": 4
+  },
+  "petition": {
+   "funds": -1,
+   "months": 2,
+   "target": 100,
+   "perMonthBase": 24,
+   "perRecognition": 0.9,
+   "perNetwork": 1.2,
+   "bonus": 0.12,
+   "bonusMonths": 12,
+   "successFx": {
+    "recognition": 2,
+    "reputation": 1.5
+   },
+   "failFx": {
+    "reputation": -0.5
+   },
+   "startFx": {
+    "recognition": 0.5
+   }
+  },
+  "solidarity": {
+   "calm": {
+    "recognition": 1,
+    "reputation": 0.5,
+    "localStanding": 0.5
+   },
+   "crisis": {
+    "recognition": 3.5,
+    "reputation": 2,
+    "localStanding": 1
+   }
+  },
+  "court": {
+   "fx": {
+    "recognition": 2.5,
+    "reputation": 2,
+    "integrity": 1.5
+   },
+   "coalition": {
+    "closeness": -4,
+    "trust": -3
+   }
+  },
+  "fundraiser": {
+   "fx": {
+    "network": 0.6
+   },
+   "funds": 6,
+   "risk": {
+    "chance": 0.12,
+    "integrity": -3,
+    "recognition": -0.8
+   }
+  },
+  "conference": {
+   "fx": {
+    "network": 1.5,
+    "reputation": 1.5,
+    "recognition": 1,
+    "influence": 1
+   },
+   "statesman": 1,
+   "statesmanRep": 2
+  },
+  "movement": {
+   "fx": {
+    "recognition": 1.5,
+    "network": 1
+   },
+   "funds": -2,
+   "momentumStart": 3,
+   "momentumPerMonth": 2,
+   "momentumPerRecognition": 0.03,
+   "momentumCap": 30,
+   "joinInfluence": 0.2,
+   "joinList": 0.5
+  }
+ },
+ "topics": [
+  {
+   "id": "cost",
+   "he": "יוקר המחיה",
+   "bill": "economy"
+  },
+  {
+   "id": "draft",
+   "he": "גיוס",
+   "bill": "security"
+  },
+  {
+   "id": "housing",
+   "he": "דיור",
+   "bill": "society"
+  },
+  {
+   "id": "security",
+   "he": "ביטחון",
+   "bill": "security"
+  },
+  {
+   "id": "transport",
+   "he": "תחבורה",
+   "bill": "economy"
+  }
+ ],
+ "conferenceKinds": [
+  {
+   "id": "econ",
+   "he": "כלכלית"
+  },
+  {
+   "id": "sec",
+   "he": "ביטחונית"
+  }
+ ]
+}

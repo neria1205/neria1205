@@ -38,12 +38,13 @@ import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
+import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 import { taskDone } from '../engine/tasks61'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -205,7 +206,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}
         {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
   )
-  const ACTIONS = <CareerMoves g={g} acts={acts} canAct={canAct} run={id => run(id)} onPickParty={() => setPickParty(true)} onPickTalk={() => setPickTalk(true)} />
+  const ACTIONS = <CareerMoves g={g} acts={acts} canAct={canAct} run={id => run(id)} onPickTalk={() => setPickTalk(true)} />
 const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
   const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
   const costPill = (free?: string) => free ? <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
@@ -327,6 +328,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
+  if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} />)
   if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
   if (view === 'knesset') return sub('בכנסת', <>
@@ -376,6 +378,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <section aria-label="נושאים" data-testid="month-groups">
         <Row icon="🏛️" title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
         <Row icon="👥" title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
+        <Row icon="📣" title="שטח ופעילות ציבורית" sub="קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת" to="m-field" tid="grp-field" />
         <Row icon="🚩" title="המפלגה" sub="מחנה פנימי, כנס מפלגה ועבודה עם פעילים בפריימריז" to="m-party" tid="grp-party" />
         <Row icon="📊" title="צוות וסקרים" sub="שכירת עוזרים, פופולריות בארץ וסקרים אישיים" to="m-staff" tid="grp-staff" />
         <Row icon="🏅" title="הישגים ורקע אישי" sub={k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה של הדמות שלכם' : 'ביוגרפיה מתעדכנת, פרטים אישיים והישגים'} to="m-ach" tid="grp-ach" />

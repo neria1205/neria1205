@@ -1,5 +1,13 @@
 # PROGRESS
 
+## "שטח ופעילות ציבורית" – new career category (done)
+New row on "החודש שלי" (`m-field`), replacing the old "מהלכי קריירה" screen. Engine: `src/engine/field61.ts` + `config/field.json` (all numbers `verified:false`), action `CAREER61_FIELD` (Zod, in `actions.ts`), state `Career61State.field?` (optional, additive: no migration), `Bill.fieldBoost?`. UI: `src/components/FieldPage.tsx` (header + "נותרו n/3", flagship background-action card, 3 segmented tabs, unified cards, region/topic/conference sheets, amber banner at 0 actions).
+- שטח וציבור: demo, ngo, houseMeeting (region sheet, reuses `regionBonus`), petition (topic sheet, 2 months; success = news headline + lean bonus on the player's next bill in the mapped topic for 12 months), solidarity (bigger when an event is open, names it), court (coalition members: closeness −4, trust −3).
+- מימון ומעמד: fundraiser (+funds, 12% risk), conference (econ/security; `statesman` adds reputation only for the ministerial-appointment gate).
+- חוץ-פרלמנטרי (non-MK only; others see a note): movement (momentum grows monthly, converts to influence + list progress on `joinParty`), party join (existing picker).
+- Removed from this screen: op-ed, social post (lives in "אנשים ותקשורת"), retire (stays in "הישגים"). Party tab "מהלכים" now holds only party/Knesset/media acts.
+- Tests: `tests/field61.test.ts` (9), `scripts/field.cjs`, `scripts/field2.cjs`. 496 tests pass; 30-year sim: 0 invariant violations. Deviation: the flagship stays each background's own action.
+
 ## "מהלכי קריירה ופעילות" redesign (done)
 `src/components/CareerMoves.tsx`: header with "נותרו n/3" badge; the background action as a flagship card (icon, "ייחודי לרקע", description, tag rows "השפעה מיידית" and "בעוד חודשיים" computed from `config/career61.json` + the delay split — green up / red cost); clean cards for field activity (demo, NGO…) and party/Knesset moves with icon, description, effect/exposure/risk tags and cost in actions; an extra-parliamentary track card ("הצטרפות למפלגה פוליטית", badge "מועמד חוץ-פרלמנטרי", button "בחר מפלגה" → party picker) shown only when the player has no party and is not an MK; a framed banner when no actions are left. Removed from this screen: "מאמר דעה", "פוסט ברשת" (lives in the people/media area) and "פרישה". Retirement now sits with a confirmation under "הישגים ורקע אישי" (`RetireCard`). `joinParty` is now allowed at stage 1.1 (`config/progression.json`) so an activist can join a party; `tests/career.test.ts` updated accordingly. The party-area redesign in the same spec was already done in the previous step.
 

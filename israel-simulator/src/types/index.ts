@@ -347,6 +347,8 @@ export interface Bill {
   committee?: { ripe: number; won: string[]; invited: string[]; hearings: number }
   /** Phase 75: legislation extras (aide briefing, co-sponsor, committee tweaks, petition) */
   x?: BillX
+  /** extra lean from a successful public petition on this topic */
+  fieldBoost?: number
 }
 export interface BillX {
   aide?: { byRole: string; fiscal: number; loophole: string; risk: number; riskLevel: 'low' | 'mid' | 'high'; rec: 'for' | 'against' | 'reserve'; recText: string }
@@ -467,6 +469,8 @@ export interface Pledge {
   delegated?: string
 }
 export interface Career61State {
+  /** field activity (שטח ופעילות ציבורית): petition, movement, bill boosts */
+  field?: import('../engine/field61').FieldState
   /** C8: unlocked achievements (id -> career month) */
   achievements?: Record<string, number>
   /** cabinet role key at career start (realMk): suppresses a false first-turn appointment popup */

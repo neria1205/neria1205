@@ -1,3 +1,4 @@
+import { fieldAct } from './field61'
 import { holdHearing, persuadeMember } from './committee61'
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
@@ -46,6 +47,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
+  z.object({ type: z.literal('CAREER61_FIELD'), act: z.string().min(2).max(20), region: z.string().max(20).optional(), topic: z.string().max(20).optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
   z.object({ type: z.literal('AI_CHAT'), op: z.enum(['turn', 'clear', 'forget', 'retry']), charId: z.string().min(1).max(80), player: z.string().max(600).optional(), reply: z.string().max(900).optional(), source: z.enum(['llm', 'template']).optional(),
     memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().max(300), importance: z.number().min(1).max(5), confidence: z.number().min(0).max(1).optional() })).max(6).optional(), promise: z.string().max(160).optional(), memId: z.string().optional(), suggest: z.enum(['alliance', 'support', 'none']).optional() }),
@@ -112,6 +114,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'ARCHITECT_OP': architectOp(w, a.operation); break
     case 'CAREER_START': startCareer(w, a.name); break
     case 'CAREER61_START': startCareer61(w, a); break
+    case 'CAREER61_FIELD': fieldAct(w, a.act, { region: a.region, topic: a.topic }); break
     case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
     case 'CAREER61_END_MONTH': w = endMonth(w); break
     case 'AI_PROPOSAL': proposalAct(w, a.id, a.op); break

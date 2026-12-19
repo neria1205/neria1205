@@ -1,3 +1,4 @@
+import { fieldMonth, movementJoinBonus, statesmanBonus } from './field61'
 import { committeeMonth } from './committee61'
 import { releaseStalled } from './bills61'
 import { progressMonth, legacyOf } from './progress61'
@@ -217,6 +218,7 @@ export function career61Act(s: GameState, act: string, params: { partyId?: strin
     c.apLeft = 99
     try { careerAct(s, act as CareerActionId, { partyId: params.partyId }) } finally { c.apLeft = 0 }
     if (act === 'foundParty') k.founded = true
+    if (act === 'joinParty') { const note = movementJoinBonus(s); if (note) logEvent(s, 'player', 'career', note) }
     if (act === 'retire') makeEnding(s, 'retire')
   }
   k.actionsLeft -= 1
@@ -249,7 +251,7 @@ export function endMonth(input: GameState): GameState {
   expirePledges(s); agreementsMonth(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
-  const landed = delayedMonth(s)
+  const landed = [...delayedMonth(s), ...fieldMonth(s)]
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
@@ -386,7 +388,7 @@ export function careerAfterGovernment(s: GameState, partyId: string): string[] {
   const me = mkNow(s); const party = s.parties.find(p => p.id === c.partyId)
   const g = prog.gates.minister
   const camp = (s.career61?.camp?.power ?? 0) >= P67.camp.ministerPower // Phase 67: a strong camp guarantees the demand, regardless of the usual gates
-  if (me && inCo && party && party.leaderId !== c.personId && !gov.ministries.some(m => m.ministerId === c.personId) && (camp || (c.reputation >= g.reputation && c.closeness >= g.closeness))) {
+  if (me && inCo && party && party.leaderId !== c.personId && !gov.ministries.some(m => m.ministerId === c.personId) && (camp || (c.reputation + statesmanBonus(s) >= g.reputation && c.closeness >= g.closeness))) {
     let own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && s.politicians.find(p => p.id === m.ministerId)?.partyId === party.id && m.ministerId !== party.leaderId)
     if (!own.length && camp) own = gov.ministries.filter(m => m.active && m.ministerId && m.ministerId !== c.personId && m.ministerId !== gov.primeMinisterId)
     if (camp) lines.push('המחנה שלך הציב דרישה לתיק שרים, וההנהגה נענתה.')
