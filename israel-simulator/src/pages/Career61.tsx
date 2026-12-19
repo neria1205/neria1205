@@ -9,10 +9,9 @@ import { SEGMENTS } from '../engine/electorate'
 import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
 import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
-import { narrate, type Narrated } from '../narrative'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
-import { sanitizePlayerLine, voiceProfile } from '../narrative/guard'
+import { sanitizePlayerLine } from '../narrative/guard'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -32,8 +31,9 @@ import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard } from './Career61End'
-import { openChat } from '../ai/selection'
 import { go } from '../utils/useRoute'
+import { talk } from '../ai/talk'
+import { MeetChat } from '../components/MeetChat'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { fmtMoney } from '../utils/money'
@@ -51,7 +51,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
   const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
-  const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [voice, setVoice] = useState<Narrated | null>(null); const [sayErr, setSayErr] = useState('')
+  const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
   const spotOn = (() => { try { return !spotOff && k.month === 0 && !k.ending && localStorage.getItem(`ceremony:${g.id}`) != null && localStorage.getItem(`spot:${g.id}`) == null } catch { return false } })()
@@ -72,22 +72,22 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             <div className="grid gap-1.5" role="radiogroup" aria-label="כוונת הפגישה">{(['support', 'alliance', 'commitment', 'pressure'] as Intent61[]).map(i => <button key={i} role="radio" aria-checked={intent === i} onClick={() => { setIntent(i); setShowRes(false) }} className={`card p-2.5 text-start min-h-[52px] ${intent === i ? 'border-accent bg-accent/10' : ''}`}><b>{INTENT_LABEL[i]}</b><span className="block text-[11px] text-tx2">{INTENT_HINT[i]}</span></button>)}</div>
             {needBill && (bills.length === 0 ? <p className="text-xs text-warn">אין הצעות חוק פתוחות. הגישו הצעה בעמוד חקיקה.</p> :
               <label className="grid gap-1 text-xs text-tx2">הצעת החוק<select aria-label="הצעת החוק" className="input" value={billId} onChange={e => setBillId(e.target.value)}><option value="">בחרו…</option>{bills.map(b => { const f = projectVote(g, b); return <option key={b.id} value={b.id}>{b.title} · תחזית {f.for}–{f.against}</option> })}</select></label>)}
-            {!r && llmOn && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים? (אופציונלי, מודל שפה) <textarea aria-label="מה אתם אומרים" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="המנוע מחליט על התוצאה. המודל רק משמיע את התגובה." />{sayErr && <span className="text-warn">{sayErr}</span>}<span>הטקסט נשלח לספק מודל השפה שהגדרתם. התוצאה כבר נקבעה במנוע ולא תשתנה.</span></label>}
+            {!r && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים בפגישה? (אופציונלי) <textarea aria-label="מה אתם אומרים" data-testid="meet-say" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="אפשר לדבר חופשי. ח״כ יענה לפי הצרכים, האופי והאידאולוגיה שלו. התוצאה נקבעת במנוע." />{sayErr && <span className="text-warn">{sayErr}</span>}{llmOn && <span>הטקסט נשלח לספק מודל השפה שהגדרתם. התוצאה כבר נקבעה במנוע ולא תשתנה.</span>}</label>}
             {!r && <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || (needBill && !billId)} onClick={() => {
-              const line = llmOn && say.trim() ? sanitizePlayerLine(say) : null
+              const line = say.trim() ? sanitizePlayerLine(say) : null
               if (line && !line.ok) { setSayErr(line.reason); return }
               if (line?.ok && !isSafe(line.text, g)) { setSayErr('הניסוח לא מתאים לכללי המשחק (דמויות אמיתיות). נסחו מחדש או השאירו ריק.'); return }
               if (apply({ type: 'CAREER61_MEET', targetId: meetWith.id, intent, billId: needBill ? billId : undefined })) {
-                setShowRes(true); setWhy(false); setVoice(null)
+                setShowRes(true); setWhy(false)
                 const m = useGame.getState().game.career61?.lastMeeting
-                if (llmOn && m) void narrate('meeting', { npc: m.name, intent: INTENT_LABEL[intent], outcome: { yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[m.outcome], engineLine: m.line, playerLine: line?.ok ? line.text : undefined, ...voiceProfile(g.parties.find(p => p.id === meetWith.currentPartyId)), realPerson: meetWith.dataSource === 'verified' }, useGame.getState().game).then(v => { const now = useGame.getState().game; if (now.id === g.id && now.currentDate === g.currentDate && now.career61?.lastMeeting === m) setVoice(v) })
+                if (line?.ok && m) void talk(meetWith.id, line.text, { intent: INTENT_LABEL[intent], outcome: m.outcome }).then(res => { if (!res.ok) setSayErr(res.reason) })
               } }}>קיים פגישה (פעולה אחת)</Btn>}
             {r && <div className="card p-3 grid gap-2" data-testid="meeting-result"><div className="flex items-center gap-2"><Badge tone={r.outcome === 'yes' ? 'ok' : r.outcome === 'maybe' ? 'warn' : 'bad'}>{{ yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[r.outcome]}</Badge><span className="text-xs text-tx2">אמון {r.trustBefore} ← {r.trustAfter}</span></div>
               <p className="font-semibold">{r.line}</p>
-              {voice && <p className="text-sm italic text-tx2 border-s-2 border-line ps-2" data-testid="meeting-voice">{voice.text} <Badge tone={voice.source === 'llm' ? 'ok' : 'mute'}>{voice.source === 'llm' ? 'מודל שפה (טקסט בלבד)' : 'תבנית'}</Badge></p>}
+              <MeetChat id={meetWith.id} meeting={{ intent: INTENT_LABEL[intent], outcome: r.outcome }} />
               <Btn size="sm" onClick={() => setWhy(v => !v)} aria-expanded={why}>למה זה קרה?</Btn>
               {why && <ul className="grid gap-0.5 text-xs" data-testid="meeting-why">{r.factors.filter(f => f.value !== 0).map(f => <li key={f.label} className="flex justify-between gap-2"><span>{f.label}</span><b className={f.value > 0 ? 'text-ok' : 'text-bad'} dir="ltr">{f.value > 0 ? '+' : ''}{f.value}</b></li>)}<li className="flex justify-between border-t border-line pt-1"><span>סה"כ (נדרש {r.needed})</span><b dir="ltr">{r.total}</b></li></ul>}
-              <Btn onClick={() => { setShowRes(false); setSay(''); setVoice(null) }}>עוד פגישה</Btn></div>}
+              <Btn onClick={() => { setShowRes(false); setSay('') }}>עוד פגישה</Btn></div>}
           </div>)
         })()}
       </Modal>
@@ -180,7 +180,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
     </div>)
 
   if (tab === 'people') return (
-    <div className="grid gap-3"><Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('m-public')} data-testid="back-public">‹ אנשים ותקשורת</Btn><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`} right={<Btn size="sm" className="min-h-[44px]" onClick={() => go('chat')}>שיחות</Btn>} />
+    <div className="grid gap-3"><Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('m-public')} data-testid="back-public">‹ אנשים ותקשורת</Btn><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`}  />
       <div className="flex gap-1.5 flex-wrap" role="group" aria-label="סינון">
         {([['all', 'כולם'], ['with', 'איתי'], ['mine', 'המפלגה שלי']] as const).map(([id, l]) => <Btn key={id} size="sm" variant={filter === id ? 'primary' : 'default'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{l}</Btn>)}
       </div>
@@ -190,7 +190,6 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             <div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{m.fullName}</div><div className="text-[11px] text-tx2 truncate">{party?.hebrewName ?? '—'}</div><Bar value={t} label={`אמון ${m.fullName}`} showNum={false} semantic /></div>
             <Badge tone={t >= C61.withYouThreshold ? 'ok' : 'mute'}>{t >= C61.withYouThreshold ? 'איתך' : `אמון ${t}`}</Badge>
             <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { setMeetWith(m); setShowRes(false) }} aria-label={`פגישה עם ${m.fullName}`}>פגישה</Btn>
-            <Btn size="sm" className="min-h-[44px]" onClick={() => openChat(m.id)} aria-label={`שיחה עם ${m.fullName}`}>שיחה</Btn>
           </li>))}
       </ul>{modals}</div>)
 
@@ -321,7 +320,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
   const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
   if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet />)
-  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn><Btn className="min-h-[48px]" onClick={() => go('chat')}>שיחות</Btn></>)
+  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
   if (view === 'knesset') return sub('בכנסת', <>
     <h3 className="text-xs font-bold text-tx2 mt-1">אישי (יחיד)</h3>
     <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />

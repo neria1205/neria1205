@@ -13,11 +13,11 @@ export interface Converse { ok: true; reply: string; source: 'llm' | 'template';
 export interface ConverseFail { ok: false; reason: string }
 
 /** One exchange. Pure with respect to the game: returns data; the UI records it with the AI_CHAT action. */
-export async function converse(s: GameState, charId: string, line: string, o: { settings?: NarrativeSettings; fetchImpl?: FetchLike } = {}): Promise<Converse | ConverseFail> {
+export async function converse(s: GameState, charId: string, line: string, o: { settings?: NarrativeSettings; fetchImpl?: FetchLike; meeting?: { intent: string; outcome: string } } = {}): Promise<Converse | ConverseFail> {
   const san = sanitizePlayerLine(line); if (!san.ok) return { ok: false, reason: san.reason }
   if (san.text.length < 2) return { ok: false, reason: 'כתבו משהו.' }
   if (!isSafe(san.text, s)) return { ok: false, reason: 'השורה אינה עומדת בכללי הבטיחות על אנשים אמיתיים. נסחו אחרת.' }
-  const ctx = buildChatContext(s, charId, san.text); if (!ctx) return { ok: false, reason: 'הדמות אינה קיימת.' }
+  const ctx = buildChatContext(s, charId, san.text, o.meeting); if (!ctx) return { ok: false, reason: 'הדמות אינה קיימת.' }
   const count = s.ai?.convos[charId]?.count ?? 0
   const promise = detectPromise(san.text) // only the PLAYER's own words can create a promise – never the model's
   let out = await llmReply(ctx, o)

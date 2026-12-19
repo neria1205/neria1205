@@ -10,6 +10,7 @@ const hash = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; 
 
 export function templateReply(c: ChatContext, count: number): string {
   const l = c.playerLine; const pick = <T,>(a: T[]) => a[hash(c.card.name + l + count) % a.length]
+  const idl = c.card.ideology ? c.card.ideology.slice(0, 40) : ''; const want = (c.card.wants[0] ?? '').replace(/^שאיפה: /, '')
   const warm = c.card.trust >= 60; const cold = c.card.trust < 35
   const mem = c.memories[0] ? ` אני זוכר/ת ש${c.memories[0].replace(/^השחקן /, 'אמרת: ').slice(0, 90)}.` : ''
   let body: string
@@ -18,6 +19,9 @@ export function templateReply(c: ChatContext, count: number): string {
   else if (has(l, /איום|אכריח|אסיים לך|אחסל/)) body = 'איומים לא עובדים עליי. אם רוצים לדבר, נדבר בכבוד.'
   else if (has(l, /שלום|היי|מה נשמע|בוקר|ערב/)) body = pick(['שלום. בוא/י לעניין, הזמן קצר.', 'שלום, טוב לראות אותך. על מה רצית לדבר?'])
   else body = pick(['אני שומע/ת. תפרט/י מה בדיוק אתה/ה מציע/ה.', 'נקודה מעניינת. איפה זה פוגש את מה שחשוב למפלגה שלי?', 'אני אחשוב על זה. בינתיים, ספר/י לי עוד.'])
+  const meet = c.meeting ? { yes: ' ההצעה שלך מתקבלת אצלי בברכה.', maybe: ' אני עוד לא סגור/ה על זה.', no: ' אני לא יכול/ה לעמוד מאחורי זה.' }[c.meeting.outcome] ?? '' : ''
+  const need = c.meeting && has(l, /תמכו|תצביע|בעד|ברית|הצעה|חוק|עסקה|מוכן/) ? (want ? ` מה שחשוב לי עכשיו: ${want.slice(0, 60)}.` : idl ? ` אני פועל/ת לפי העמדות של ${c.card.party} (${idl}).` : '') : ''
+  body += meet + need
   const tone = cold ? 'בקצרה: ' : warm ? '' : ''
   return `${tone}${body}${cold ? '' : mem}`.trim()
 }
