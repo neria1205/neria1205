@@ -3,7 +3,7 @@ import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { migrate } from '../src/engine/validate'
 import { SCHEMA_VERSION } from '../src/engine/init'
-import { C24, T24, cabOf, domainOfMinistry, playerDomains, scoreOf, situationRoom, deskView, isPM } from '../src/engine/cabinet24'
+import { C24, T24, cabOf, domainOfMinistry, playerDomains, scoreOf, situationRoom, deskView, isPM, holdersOf, domainById } from '../src/engine/cabinet24'
 import type { GameState } from '../src/types'
 
 const begin = (): GameState => {
@@ -46,5 +46,16 @@ describe('phase 68: 24-ministry cabinet', () => {
     const run = () => { let w = asPM(begin()); for (let i = 0; i < 6; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world; return w }
     const a = run(), b = run(); expect(a.cabinet24!.scores).toEqual(b.cabinet24!.scores)
     for (const v of Object.values(a.cabinet24!.scores)) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(100) }
+  })
+  it('architect can rename, remap, score and resize ministries', () => {
+    let w = applyAction(begin(), { type: 'ARCHITECT_ENTER' }).world
+    const m = w.government.ministries.find(x => x.active && x.name === 'משרד האוצר')!
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'renameMinistry', ministryId: m.id, name: 'משרד הכלכלה הלאומית' } }).world
+    expect(holdersOf(w, domainById('fin')!).map(x => x.id)).toContain(m.id)
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'assignDomain', ministryId: m.id, domain: 'edu' } }).world
+    expect(holdersOf(w, domainById('edu')!).map(x => x.id)).toContain(m.id)
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'setDomainScore', domain: 'edu', value: 12 } }).world; expect(scoreOf(w, 'edu')).toBe(12)
+    w = applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'setCabinetSize', mode: 'merged' } }).world; expect(cabOf(w).size).toBe('merged')
+    expect(() => applyAction(w, { type: 'ARCHITECT_OP', operation: { op: 'setDomainScore', domain: 'nope', value: 5 } })).toThrow()
   })
 })

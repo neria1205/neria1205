@@ -34,7 +34,8 @@ const spend = (s: GameState) => { const { k } = need(s); if (k.actionsLeft <= 0)
 const pol = (s: GameState, id: string | null) => s.politicians.find(p => p.id === id) ?? null
 const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 
-export const holdersOf = (s: GameState, d: Domain): Ministry[] => s.government.ministries.filter(m => m.active && d.aliases.includes(m.name))
+export const domainOfMin = (s: GameState, m: Ministry) => { const o = s.cabinet24?.map?.[m.id]; return o ? domainById(o) : domainOfMinistry(m.name) }
+export const holdersOf = (s: GameState, d: Domain): Ministry[] => s.government.ministries.filter(m => m.active && domainOfMin(s, m)?.id === d.id)
 export function ministerOf(s: GameState, d: Domain): Politician | null { for (const m of holdersOf(s, d)) { const p = pol(s, m.ministerId); if (p) return p } return null }
 export const isPM = (s: GameState) => !!s.career?.personId && s.government.primeMinisterId === s.career.personId
 /** domains the player may act in: the ones he/she holds a portfolio of, the PM's own office, and the one taken over this month */
@@ -131,7 +132,7 @@ export function replaceMinister(s: GameState, ministryId: string, politicianId: 
   const po = s.parties.find(p => p.id === old?.partyId); const pn = s.parties.find(p => p.id === np.partyId)
   if (po && co(po.id) && po.id !== pn?.id) po.satisfaction = clamp(po.satisfaction + T24.replace.loseSat)
   if (pn && co(pn.id) && po?.id !== pn.id) pn.satisfaction = clamp(pn.satisfaction + T24.replace.gainSat)
-  const d = domainOfMinistry(m.name); if (d) headline(s, d, `${np.name} מונה/תה לשר/ה במקום ${old?.name ?? 'התפקיד הפנוי'}`)
+  const d = domainOfMin(s, m); if (d) headline(s, d, `${np.name} מונה/תה לשר/ה במקום ${old?.name ?? 'התפקיד הפנוי'}`)
   logEvent(s, 'player', 'cabinet', `החלפת שר ב${m.name}: ${old?.name ?? '—'} ← ${np.name}`)
 }
 export function setSize(s: GameState, mode: 'full' | 'merged') {

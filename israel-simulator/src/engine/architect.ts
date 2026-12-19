@@ -4,6 +4,7 @@ import { GameError } from '../types'
 import { clamp, round1 } from '../utils/misc'
 import { logEvent } from './log'
 import * as omni from './omni'
+import { cabOf, domainById, domainOfMin } from './cabinet24'
 import { createPolitician, dismissMinister, createMinistry, renameMinistry, mergeMinistries, abolishMinistry } from './government'
 import { fictionalizeCharacter, generateMk } from './roster'
 import { mergeParties, splitParty, moveMember, partyMembers, syncSeats, baseMember } from './members'
@@ -47,6 +48,9 @@ export const OpSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('renameMinistry'), ministryId: id, name }),
   z.object({ op: z.literal('mergeMinistries'), fromId: id, intoId: id, name: z.string().optional() }),
   z.object({ op: z.literal('abolishMinistry'), ministryId: id }),
+  z.object({ op: z.literal('assignDomain'), ministryId: id, domain: z.string().max(20) }),
+  z.object({ op: z.literal('setDomainScore'), domain: z.string().max(20), value: num.min(0).max(100) }),
+  z.object({ op: z.literal('setCabinetSize'), mode: z.enum(['full', 'merged']) }),
   // characters
   z.object({ op: z.literal('createCharacter'), name, partyId: id.nullable(), ambitions: z.string().optional() }),
   z.object({ op: z.literal('editCharacter'), personId: id, patch: z.object({ name: name.optional(), ambitions: z.string().max(100).optional(), loyalty: num.min(0).max(100).optional(), popularity: num.min(0).max(100).optional(), influence: num.min(0).max(100).optional(), leadership: num.min(0).max(100).optional() }) }),
@@ -143,7 +147,10 @@ export function architectOp(s: GameState, input: unknown) {
     case 'appointMinister': omni.appointMinisterDirect(s, o.ministryId, o.personId); break
     case 'dismissMinister': dismissMinister(s, o.ministryId); break
     case 'createMinistry': createMinistry(s, o.name); break
-    case 'renameMinistry': renameMinistry(s, o.ministryId, o.name); break
+    case 'renameMinistry': { const m = s.government.ministries.find(x => x.id === o.ministryId); const d = m && domainOfMin(s, m); renameMinistry(s, o.ministryId, o.name); if (d) cabOf(s).map = { ...cabOf(s).map, [o.ministryId]: d.id }; break }
+    case 'assignDomain': { if (!s.government.ministries.some(x => x.id === o.ministryId)) throw new GameError('המשרד לא נמצא.'); const c = cabOf(s); const map = { ...c.map }; if (!o.domain) delete map[o.ministryId]; else { if (!domainById(o.domain)) throw new GameError('תחום לא מוכר.'); map[o.ministryId] = o.domain } c.map = map; break }
+    case 'setDomainScore': { if (!domainById(o.domain)) throw new GameError('תחום לא מוכר.'); cabOf(s).scores[o.domain] = o.value; break }
+    case 'setCabinetSize': cabOf(s).size = o.mode; break
     case 'mergeMinistries': mergeMinistries(s, o.fromId, o.intoId, o.name); break
     case 'abolishMinistry': abolishMinistry(s, o.ministryId); break
     case 'createCharacter': { const p = createPolitician(s, { name: o.name, partyId: o.partyId }); if (o.ambitions) p.ambitions = o.ambitions; break }

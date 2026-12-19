@@ -6,6 +6,8 @@ import { partyMembers } from '../engine/members'
 
 const Commands = lazy(() => import('./Commands'))
 
+import { C24 } from '../engine/cabinet24'
+const DOMAIN_OPTS: [string, string][] = C24.domains.map(d => [d.id, d.name])
 type FieldDef = { k: string; label: string; t: 'party' | 'person' | 'ministry' | 'num' | 'text' | 'bool' | 'sel' | 'multi' | 'parties' | 'members'; opts?: [string, string][]; opt?: boolean }
 type OpDef = { op: string; label: string; fields: FieldDef[]; hint?: string }
 const TOPICS: [string, string][] = [['economy', 'כלכלה'], ['security', 'ביטחון'], ['religion', 'דת ומדינה'], ['judiciary', 'משפט'], ['society', 'חברה']]
@@ -41,6 +43,9 @@ const DIRECT: { group: string; ops: OpDef[] }[] = [
     { op: 'renameMinistry', label: 'שנה שם משרד', fields: [{ k: 'ministryId', label: 'משרד', t: 'ministry' }, { k: 'name', label: 'שם חדש', t: 'text' }] },
     { op: 'mergeMinistries', label: 'איחוד משרדים', fields: [{ k: 'fromId', label: 'משרד נבלע', t: 'ministry' }, { k: 'intoId', label: 'משרד קולט', t: 'ministry' }] },
     { op: 'abolishMinistry', label: 'פרק משרד', fields: [{ k: 'ministryId', label: 'משרד', t: 'ministry' }] },
+    { op: 'assignDomain', label: 'שייך משרד לתחום בקבינט (24)', fields: [{ k: 'ministryId', label: 'משרד', t: 'ministry' }, { k: 'domain', label: 'תחום', t: 'sel', opts: DOMAIN_OPTS }] },
+    { op: 'setDomainScore', label: 'קבע ציון משרד (0–100)', fields: [{ k: 'domain', label: 'תחום', t: 'sel', opts: DOMAIN_OPTS }, { k: 'value', label: 'ציון', t: 'num' }] },
+    { op: 'setCabinetSize', label: 'גודל הממשלה', fields: [{ k: 'mode', label: 'מצב', t: 'sel', opts: [['full', '24 משרדים'], ['merged', 'מצומצמת']] }] },
   ] },
   { group: 'דמויות', ops: [
     { op: 'createCharacter', label: 'צור דמות', fields: [{ k: 'name', label: 'שם', t: 'text' }, { k: 'partyId', label: 'מפלגה', t: 'party', opt: true }, { k: 'ambitions', label: 'שאיפה', t: 'text', opt: true }] },

@@ -133,6 +133,8 @@ export interface Storyline {
 /** Phase 68: the 24-portfolio cabinet layer (domain scores, desk, proposals, PM tools) */
 export interface CabProposal { id: string; domain: string; title: string; by: string; month: number; status: 'pending' | 'approved' | 'rejected' }
 export interface Cabinet24 {
+  /** architect override: ministryId → domain id (survives renames) */
+  map?: Record<string, string>
   scores: Record<string, number>; month: number
   desk?: { month: number; items: { domain: string; idx: number; picked?: number }[] }
   used: Record<string, number>; proposals: CabProposal[]; size: 'full' | 'merged'; sizeMonth?: number
