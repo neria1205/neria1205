@@ -15,7 +15,7 @@ export function ClocksStrip() {
     <section aria-label="שעונים מתקתקים" data-testid="clocks" className="card p-3 grid gap-2 border-line">
       <h2 className="font-extrabold text-sm flex items-center gap-1.5"><Hourglass size={16} strokeWidth={1.75} className="text-amber-300" aria-hidden />שעונים מתקתקים{all.length > shown.length && <span className="stat-chip border border-line bg-white/5 text-tx2 num">+{all.length - shown.length}</span>}</h2>
       {shown.map(c => (
-        <button key={c.id} className={`min-h-[44px] rounded-xl border px-2.5 py-1.5 text-start flex items-center gap-2 ${TONE[c.tone]} ${c.tone === 'urgent' ? 'motion-safe:animate-pulse' : ''}`} data-testid="clock" data-tone={c.tone} data-remaining={c.remaining} data-kind={c.kind} onClick={() => { buzz('tap'); if (c.to) go(c.to) }}>
+        <button key={c.id} className={`min-h-[44px] rounded-xl border px-2.5 py-1.5 text-start flex items-center gap-2 ${TONE[c.tone]} ${c.tone === 'urgent' ? 'motion-safe:animate-pulse alert-in' : ''}`} data-testid="clock" data-tone={c.tone} data-remaining={c.remaining} data-kind={c.kind} onClick={() => { buzz('tap'); if (c.to) go(c.to) }}>
           {c.tone === 'urgent' ? <TriangleAlert size={16} strokeWidth={1.75} aria-hidden className="shrink-0" /> : <Hourglass size={16} strokeWidth={1.75} aria-hidden className="shrink-0" />}
           <span className="text-[13px] leading-snug flex-1 min-w-0">{c.label}</span>
         </button>

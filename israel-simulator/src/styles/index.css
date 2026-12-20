@@ -155,3 +155,10 @@ body:has([data-dock]) [data-testid="end-month-bar"] { display: none; }
 
 /* Phase 86: while a full-screen onboarding overlay (ceremony / spotlight tour) is up, the toast stack and floating month pill stay hidden */
 body:has([data-overlay="onboarding"]) [data-testid="toasts"] { display: none !important; }
+
+/* Phase 93: micro-animations (reduced motion = none) */
+.seat-flip { transform-box: fill-box; transform-origin: center; animation: seat-flip .32s ease-out; }
+@keyframes seat-flip { 0% { transform: scale(.3); opacity: .4; } 60% { transform: scale(1.35); } 100% { transform: scale(1); opacity: 1; } }
+.alert-in { animation: alert-in .4s ease-out; }
+@keyframes alert-in { 0% { transform: translateY(-6px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .seat-flip, .alert-in { animation: none !important; } }

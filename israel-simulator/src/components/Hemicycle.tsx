@@ -3,6 +3,7 @@ import { DRAFT } from '../engine/draftbill'
 import { Btn } from './ui'
 import { createPortal } from 'react-dom'
 import { Check, Gavel, X } from 'lucide-react'
+import { SFX, sfx } from '../utils/sfx'
 
 /** Phase 66: 120-seat hemicycle as a dot grid. Deterministic geometry (rows of an arc). */
 export function seatDots(n = 120) {
@@ -18,10 +19,11 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 
 export function Hemicycle({ colors, label, mark }: { colors: string[]; label?: string; mark?: number }) {
   const dots = useMemo(() => seatDots(120), [])
+  const prev = useRef<string[] | null>(null); const was = prev.current; prev.current = colors // seats that just changed colour flip once (not on first paint)
   return (
     <svg viewBox="0 -12 330 142" className="w-full max-w-sm mx-auto" role="img" aria-label={label ?? 'מליאת הכנסת, 120 מושבים'} data-testid="hemicycle">
       {mark !== undefined && dots[mark] && <circle cx={dots[mark].x + 55} cy={dots[mark].y} r={7.5} fill="none" stroke="#fde047" strokeWidth={1.6} data-testid="my-seat" />}
-      {dots.map((d, i) => <circle key={i} cx={d.x + 55} cy={d.y} r={colors[i] === '#1e293b' ? 3.4 : 4.8} fill={colors[i] ?? '#334155'} style={{ transition: 'fill .18s, r .18s' }} />)}
+      {dots.map((d, i) => <circle key={`${i}-${colors[i]}`} className={was && was[i] !== colors[i] && colors[i] !== '#1e293b' ? 'seat-flip' : undefined} cx={d.x + 55} cy={d.y} r={colors[i] === '#1e293b' ? 3.4 : 4.8} fill={colors[i] ?? '#334155'} style={{ transition: 'fill .18s, r .18s' }} />)}
     </svg>)
 }
 
@@ -43,6 +45,9 @@ export function VoteOverlay({ title, tally, passed, onDone, mine, declared, fore
     const step = Math.max(DRAFT.voteOverlay.dotMs, Math.min(60, DRAFT.voteOverlay.maxMs / Math.max(1, total)))
     const t = setInterval(() => setN(v => Math.min(total, v + 1)), step); return () => clearInterval(t)
   }, [done, total])
+  useEffect(() => { if (Math.abs(tally.for - 61) <= SFX.closeMargin) sfx('drumroll') }, [tally.for])
+  useEffect(() => { if (n > 0 && !done && n % SFX.tickEvery === 0) sfx('tick') }, [n, done])
+  useEffect(() => { if (done && total > 0) sfx(passed ? 'gavel' : 'bad') }, [done])
   const lit = new Set(reveal.slice(0, n)); let f = 0, a = 0, ab = 0
   const colors = Array.from({ length: 120 }, (_, i) => { if (!lit.has(i)) return C.off; const c = finalColors[i]; if (c === C.for) f++; else if (c === C.against) a++; else ab++; return c })
   return createPortal(

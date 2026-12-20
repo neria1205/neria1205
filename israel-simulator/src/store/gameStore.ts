@@ -1,3 +1,4 @@
+import { sfx, sfxCue } from '../utils/sfx'
 import type { Start61 } from '../engine/career61'
 import { loadNarrativeSettings, saveNarrativeSettings } from '../narrative/store'
 import { applyRosterMode, type RosterMode } from '../engine/roster'
@@ -114,6 +115,7 @@ export const useGame = create<Store>((set, get) => {
         if (cfg.beforeMajorEvent && r.state.currentEventId && r.state.currentEventId !== prev.currentEventId) { const ev = r.state.events.find(e => e.id === r.state.currentEventId); if (ev && (ev.severity === 'high' || ev.severity === 'critical')) safetyBackup(prev, 'אירוע מרכזי') }
         if (cfg.beforeIntervention && r.report?.overridden) safetyBackup(prev, 'התערבות כל-יכול')
         set({ game: r.state, report: r.report !== undefined ? r.report : get().report })
+        { const cue = sfxCue(prev, r.state); if (cue) sfx(cue) }
         if (prev.architect?.active) { past.push(prev); if (past.length > 30) past.shift(); labels.push(r.message ?? 'פעולה'); if (labels.length > 30) labels.shift(); future = []; syncArch() }
         if (r.message && !opts?.silent) get().toast('success', r.message)
         scheduleAutosave(); return true

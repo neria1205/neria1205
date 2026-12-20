@@ -10,6 +10,7 @@ import { clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from 
 import { MODELS, testConnection } from '../narrative/api'
 import type { GameSettings } from '../types'
 import { buzz, hapticsOn, hapticsSupported, setHaptics } from '../utils/haptics'
+import { setSfx, sfx, sfxOn, sfxSupported } from '../utils/sfx'
 import { getAutosave, setAutosave, type AutosaveConfig } from '../store/persistence'
 
 
@@ -49,7 +50,7 @@ function AutoPauseCard() {
 
 export default function SettingsPage() {
   const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
-  const [hap, setHap] = useState(hapticsOn)
+  const [hap, setHap] = useState(hapticsOn); const [snd, setSnd] = useState(sfxOn)
   useEffect(() => { if (settingsPick.target === 'saves') { settingsPick.target = null; window.setTimeout(() => document.getElementById('saves')?.scrollIntoView({ block: 'start' }), 60) } }, [])
   const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [newOk, setNewOk] = useState(false)
   const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
@@ -61,6 +62,10 @@ export default function SettingsPage() {
   return (<>
     <PageTitle title="שמירות והגדרות" />
     <div className="grid lg:grid-cols-2 gap-4">
+      <Card title="אפקטי קול (אופציונלי)">
+        <label className="flex items-center gap-3 min-h-[44px] text-sm"><input type="checkbox" className="w-5 h-5" data-testid="sfx-toggle" checked={snd} disabled={!sfxSupported()} onChange={e => { setSfx(e.target.checked); setSnd(e.target.checked); if (e.target.checked) sfx('good') }} />צלילים עדינים: פטיש בהצבעות, צליל מבזק, תופים בליל הבחירות</label>
+        <p className="text-xs text-tx2 mt-1">{sfxSupported() ? 'כבוי כברירת מחדל. הצלילים מסונתזים במכשיר ללא קבצי שמע, וההעדפה נשמרת במכשיר בלבד, לא בקובץ השמירה.' : 'הדפדפן הזה לא תומך בשמע.'}</p>
+      </Card>
       <Card title="משוב רטט (אופציונלי)">
         <label className="flex items-center gap-3 min-h-[44px] text-sm"><input type="checkbox" className="w-5 h-5" data-testid="haptics-toggle" checked={hap} disabled={!hapticsSupported()} onChange={e => { setHaptics(e.target.checked); setHap(e.target.checked); if (e.target.checked) buzz('good') }} />רטט קל בעת שינוי מדדים, פתיחת מהדורת סיכום והקשות על מוקד החודש</label>
         <p className="text-xs text-tx2 mt-1">{hapticsSupported() ? 'כבוי כברירת מחדל. ההעדפה נשמרת במכשיר בלבד, לא בקובץ השמירה.' : 'המכשיר או הדפדפן הזה לא תומכים ברטט.'}</p>

@@ -3,6 +3,7 @@ import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty } from './ui'
 import { allocateSeats } from '../engine/seats'
 import { nationOf } from '../engine/nation'
+import { sfx } from '../utils/sfx'
 
 /** Election-night scene: regions are "counted" in order (smallest first); national shares, seat allocation and coalition math (61) develop as counting proceeds. */
 export function ElectionNight() {
@@ -10,6 +11,8 @@ export function ElectionNight() {
   const [count, setCount] = useState(0); const [auto, setAuto] = useState(false)
   const total = night?.locals.length ?? 0
   useEffect(() => { if (!auto || count >= total) { if (auto && count >= total) setAuto(false); return } const t = setTimeout(() => setCount(c => c + 1), 900); return () => clearTimeout(t) }, [auto, count, total])
+  useEffect(() => { if (count > 0) sfx(total > 0 && count >= total ? 'gavel' : 'tick') }, [count, total])
+  useEffect(() => { if (auto) sfx('drumroll') }, [auto])
   if (!night) return <Card><Empty>ערב הבחירות יופיע לאחר קיום הבחירות.</Empty></Card>
   const done = night.order.slice(0, count).map(id => night.locals.find(l => l.id === id)!)
   const pop = done.reduce((a, l) => a + l.pop, 0); const allPop = night.locals.reduce((a, l) => a + l.pop, 0)

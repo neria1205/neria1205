@@ -384,3 +384,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Delegation (Phase 92 — `config/delegation.json`)
 `stances.{conservative,balanced,aggressive}`: `eff` (0.7 / 0.9 / 1.2, multiplies positive gains), `mishap` (0.03 / 0.10 / 0.22 per action), `fee` (1 / 2 / 3 funds-K per domain per month), `actions` (1 / 2 / 3 per month), `hit` (integrity/reputation loss on friction). `advisorBonus`: +0.04 eff per active advisor, max 0.12. `domains.field.acts`: action lists per stance. `grudgeOnPressure`: committee pressure creates a 0.6 grudge. `summaryMaxLines` 2.
+
+## Sound effects (Phase 93 — `config/sfx.json`)
+`volume` 0.5 (master), `throttleMs` 70 (min gap per cue), `tickEvery` 12 (a tick every 12 revealed seats in a vote), `closeMargin` 3 (a drum roll when the vote is within 3 seats of 61). `cues`: per cue a list of tones {t start, f/f2 Hz, d duration, type, g gain, noise}; `drumroll` = taps (14) from `start` to `end` spacing, gain `gFrom`->`gTo`.

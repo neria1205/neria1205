@@ -1,0 +1,23 @@
+{
+  "_note": "Phase 93: Web Audio synthesized cues (no audio files). Frequencies in Hz, times in seconds. Tuning assumptions (verified:false).",
+  "verified": false,
+  "volume": 0.5,
+  "throttleMs": 70,
+  "tickEvery": 12,
+  "closeMargin": 3,
+  "cues": {
+    "tap": [{ "t": 0, "f": 520, "d": 0.03, "type": "sine", "g": 0.05 }],
+    "tick": [{ "t": 0, "f": 1250, "d": 0.03, "type": "square", "g": 0.06 }],
+    "good": [{ "t": 0, "f": 660, "d": 0.09, "type": "sine", "g": 0.14 }, { "t": 0.08, "f": 880, "d": 0.14, "type": "sine", "g": 0.14 }],
+    "bad": [{ "t": 0, "f": 233, "f2": 175, "d": 0.2, "type": "triangle", "g": 0.2 }, { "t": 0.16, "f": 156, "f2": 130, "d": 0.26, "type": "triangle", "g": 0.2 }],
+    "gavel": [
+      { "t": 0, "f": 190, "f2": 90, "d": 0.09, "type": "triangle", "g": 0.5 }, { "t": 0, "noise": true, "d": 0.035, "g": 0.3 },
+      { "t": 0.17, "f": 190, "f2": 90, "d": 0.11, "type": "triangle", "g": 0.55 }, { "t": 0.17, "noise": true, "d": 0.04, "g": 0.34 }
+    ],
+    "breaking": [
+      { "t": 0, "f": 1320, "d": 0.12, "type": "triangle", "g": 0.2 }, { "t": 0.11, "f": 990, "d": 0.12, "type": "triangle", "g": 0.2 },
+      { "t": 0.22, "f": 1320, "d": 0.12, "type": "triangle", "g": 0.2 }, { "t": 0.33, "f": 1760, "d": 0.3, "type": "triangle", "g": 0.22 }
+    ],
+    "drumroll": { "taps": 14, "start": 0.07, "end": 0.03, "f": 120, "d": 0.05, "type": "triangle", "gFrom": 0.1, "gTo": 0.34 }
+  }
+}

@@ -111,3 +111,6 @@ Card on "החודש שלי" (below the pulse chips) and at the top of "קשרי�
 
 ## האצלת סמכויות (Phase 92)
 Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדות / שוטף משרדי) with 4 stance buttons (כבוי / שמרני / מאוזן / אגרסיבי), a cost-risk-efficiency line, a reason when unavailable, and "מה עשו העוזרים" after the month ends. Month report: card "מה עשו העוזרים".
+
+## אפקטי קול (Phase 93)
+"שמירות והגדרות": card "אפקטי קול (אופציונלי)" (checkbox row 44px, off by default) above the haptics card.

@@ -19,7 +19,7 @@ export function RivalsCard() {
           </div>
           {r.party && <div className="text-[11px] text-tx2">{r.party}</div>}
           <ul className="grid gap-0.5 text-xs text-tx" data-testid="rival-grudges">{r.grudges.map(t => <li key={t} className="leading-snug">• {t}</li>)}</ul>
-          {r.last && <div className="text-[11px] text-amber-300 leading-snug" data-testid="rival-last">מהלך אחרון: {r.last}</div>}
+          {r.last && <div className="text-[11px] text-amber-300 leading-snug alert-in" data-testid="rival-last">מהלך אחרון: {r.last}</div>}
           {r.real && <div className="text-[10px] text-tx2" data-testid="rival-satire">דמות סאטירית לצורכי סימולציה בלבד · אינה מייצגת את האדם האמיתי</div>}
         </div>
       ))}
