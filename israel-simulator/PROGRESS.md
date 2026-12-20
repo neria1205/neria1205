@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Architect mode UI rebuild (Phase 81, done)
+- Shared shell `src/components/ArchitectShell.tsx`: `ArchitectTopBar` (one 48px amber row: wrench + "מצב ארכיטקט" + "הקריירה מושהית" + undo/redo + "חזרה לשחקן", replaces the 3-line hazard banner), `ArchitectModuleTabs` (11 one-tap tabs, left fade), `ArchitectPendingBar` (floating "N שינויים ממתינים · בטל · שחזר", tap opens the change log), `ArchitectBottomSheet`, `ArchitectEditCard` (slider + steppers + delta), `ArchitectMetricEditor` (draft metrics applied with one "החל").
+- Architect bottom nav is now 5 items (ארכיטקט, כנסת, ממשלה, מפלגות, עוד); `pb-28`-equivalent clearance; hub tabs hidden in architect (the module strip replaces them).
+- Hub: balanced 2x3 grid + full-width "פקודות במאי" card; the old studio/inject/autonomy/scenario tools sit in a collapsed "הזרקה, אוטונומיה ותרחישים" section.
+- Economy / Security: editable metric cards (existing `setEconomy` / `setIndicator` ops). Politicians: row opens a bottom sheet with the permanent satire banner for non-fictional characters. Storylines: empty state with 3 one-tap inject chips (budget crisis, northern escalation, general strike). Legislation: compact collapsible bill cards with ONE row of 4 actions. Knesset/Coalition/Opposition: same bodies as the career shell (accordion, stacked cards) plus architect-only PM select, per-party edit sheet (seats via `setPartySeats`, status via `setCoalition`) and "אימות מאגר". Government: tap a ministry to rename / appoint / dismiss in a sheet. Commands: example chips with left fade, 44px.
+- Not done: per-tile pending badges on the hub; Elections still the legacy page (no bottom-sheet seat editor); no data/engine/roster change.
+- Test: `scripts/phase17ui.cjs` (360x800, 412x915); `phase15ui.cjs` updated to 6 hub tiles.
+
 ## Knesset area redesign (Phase 80, done)
 - Career mode only (architect/sandbox keep the legacy hub). One shared shell `src/components/KnessetShell.tsx`: single header row + 7-tab strip (מליאה | רשימה | קואליציה | אופוזיציה | חוקים | ועדות | שדולות), left-edge fade, active tab scrolled into view. Routes `m-knesset`, `knesset`, `coalition`, `opposition`, `m-bills`, `m-committees`, `m-lobby`.
 - `src/pages/KnessetArea.tsx`: plenum (status strip + 2x2 tiles with counters + speech + institutions), party-grouped accordion list (`#n` list-slot pills, first 5 + "הצג עוד", search auto-expands, list/map toggle, read-only), coalition (read-only PM card, majority bar with dashed 61, metrics, stacked party cards), opposition (multi-colour seat bar + stacked cards).

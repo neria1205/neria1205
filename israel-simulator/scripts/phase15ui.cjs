@@ -34,9 +34,9 @@ ok(last<=bar+1,`${T} state: content clears the end-month bar (${Math.round(last)
 await p.getByTestId('state-back').click();await p.waitForTimeout(300);ok(await p.getByTestId('more-page').count()===1,`${T} state: back returns to עוד`)
 // architect hub
 await p.getByTestId('arch-toggle').click();await p.waitForTimeout(800)
-ok(await p.getByTestId('arch-hub').count()===1&&await p.locator('[data-testid^=arch-mod-]').count()===5,`${T} architect: hub with 5 modules`)
+ok(await p.getByTestId('arch-hub').count()===1&&await p.locator('[data-testid^=arch-mod-]').count()===6,`${T} architect: hub with 6 modules`)
 await ovf('arch-hub');await shot('arch')
-for(const id of ['nation','politicians','politics','legislation','parties']){await p.goto(U+'#/architect');await p.waitForTimeout(300);await p.getByTestId('arch-mod-'+id).click();await p.waitForTimeout(350);ok(await p.getByTestId('more-page').count()===0&&await p.locator('h1,h2,h3').count()>0,`${T} architect: ${id} opens`)}
+for(const id of ['nation','politicians','politics','legislation','parties','government']){await p.goto(U+'#/architect');await p.waitForTimeout(300);await p.getByTestId('arch-mod-'+id).click();await p.waitForTimeout(350);ok(await p.getByTestId('more-page').count()===0&&await p.locator('h1,h2,h3').count()>0,`${T} architect: ${id} opens`)}
 ok(errs.length===0,`${T} no page errors ${errs.join('|')}`)
 await ctx.close()}
 await b.close();console.log(fails?`FAILS ${fails}`:'ALL PASS');process.exit(fails?1:0)})()

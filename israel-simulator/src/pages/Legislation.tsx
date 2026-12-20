@@ -1,5 +1,6 @@
 import { mayDirect } from '../engine/powers'
 import { useEffect, useMemo, useState } from 'react'
+import { ArrowUp, Check, ChevronDown, FileText, Settings2, X } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, Tabs } from '../components/ui'
 import { STAGE_LABEL, TEMPLATES, TOPIC_LABEL, advanceBillNow, ensureCommittees, forceBillOutcome, openBills, projectVote, proposeBill, setBillMode, setCommitteeChair, withdrawBill } from '../engine/parliament'
@@ -9,7 +10,7 @@ import type { BillTopic } from '../types'
 type Tab = 'bills' | 'committees' | 'history'
 export default function Legislation() {
   const { game: g, act } = useGame()
-  const [tab, setTab] = useState<Tab>('bills'); const [add, setAdd] = useState(false); const [sel, setSel] = useState<string | null>(null); const [chair, setChair] = useState<string | null>(null)
+  const [exp, setExp] = useState<Record<string, boolean>>({}); const [tab, setTab] = useState<Tab>('bills'); const [add, setAdd] = useState(false); const [sel, setSel] = useState<string | null>(null); const [chair, setChair] = useState<string | null>(null)
   const [nf, setNf] = useState({ topic: 'economy' as BillTopic, sponsor: '', title: '', tpl: 0, kind: 'private' as 'private' | 'government' })
   useEffect(() => { if (g.committees.length === 0 && g.government.primeMinisterId) act(s => { ensureCommittees(s); return { state: s } }, { silent: true }) }, [g.committees.length, g.government.primeMinisterId, act])
   const open = openBills(g); const closed = g.bills.filter(b => !open.includes(b)).slice().reverse()
@@ -23,21 +24,23 @@ export default function Legislation() {
   return (<>
     <PageTitle title="חקיקה וועדות" sub="הצעות חוק עוברות קריאה טרומית, ועדה וקריאה שנייה ושלישית. ההצבעות נקבעות לפי עמדות, משמעת קואליציונית ומורדים. אפשר להכריע כל הצבעה בעצמכם." right={<Btn variant="primary" onClick={() => setAdd(true)}>הצעת חוק חדשה</Btn>} />
     <div className="min-w-0 max-w-full"><Tabs tabs={[{ id: 'bills', label: `בדיון (${open.length})` }, { id: 'committees', label: 'ועדות' }, { id: 'history', label: `היסטוריה (${closed.length})` }]} value={tab} onChange={setTab} /></div>
-    {tab === 'bills' && (open.length === 0 ? <Card><Empty>אין הצעות חוק בדיון. קדמו בזמן או הגישו הצעה.</Empty></Card> : <div className="grid md:grid-cols-2 gap-3 min-w-0">
-      {open.map(b => { const t = projectVote(g, b); return <Card key={b.id} title={b.title} actions={<Badge tone={tone(b.stage)}>{STAGE_LABEL[b.stage]}</Badge>}>
-        <div className="grid gap-2 text-sm min-w-0">
-          <div className="text-xs text-tx2">{b.kind === 'government' ? 'הצעת ממשלה' : 'הצעה פרטית'} · {TOPIC_LABEL[b.topic]} · יוזם/ת: {name(b.sponsorId)} {pn(b.sponsorPartyId) && `(${pn(b.sponsorPartyId)})`}{b.filibuster && ' · פיליבסטר'}{b.delayTurns > 0 && ` · עיכוב ${b.delayTurns}`}</div>
-          <div className="text-xs">תחזית הצבעה: <b className="num">{t.for}</b> בעד · <b className="num">{t.against}</b> נגד · <span className="num">{t.abstain}</span> נמנעים <Badge tone={t.passes ? 'ok' : 'bad'}>{t.passes ? 'יעבור' : 'ייפול'}</Badge></div>
-          {b.mode === 'player' && <Badge tone="warn">ממתין להכרעתכם</Badge>}
-          <div className="flex flex-wrap gap-1.5">
-            {mayDirect(g, 'bills') ? <>
-            <Btn size="sm" onClick={() => run((s, r) => advanceBillNow(s, b.id, r), 'ההצעה קודמה.')}>{b.stage === 'committee' ? 'סיים בוועדה' : 'קדם להצבעה'}</Btn>
-            <Btn size="sm" onClick={() => run((s) => forceBillOutcome(s, b.id, true), 'החוק התקבל.')}>העבר</Btn>
-            <Btn size="sm" variant="danger" onClick={() => run((s) => forceBillOutcome(s, b.id, false), 'ההצעה נדחתה.')}>הפל</Btn>
-            </> : <span className="text-[11px] text-tx2" data-testid="power-note">קידום, העברה והפלה בלחיצה – רק במצב ארכיטקט</span>}
-            <Btn size="sm" onClick={() => run((s) => setBillMode(s, b.id, b.mode === 'auto' ? 'player' : 'auto'), b.mode === 'auto' ? 'ההצבעה בידיכם.' : 'הסימולציה מצביעה.')}>{b.mode === 'auto' ? 'שליטה בהצבעה' : 'החזר לסימולציה'}</Btn>
-            <Btn size="sm" onClick={() => setSel(b.id)}>פרטים</Btn><Btn size="sm" onClick={() => run((s) => withdrawBill(s, b.id), 'ההצעה נמשכה.')}>משוך</Btn></div>
-        </div></Card> })}</div>)}
+    {tab === 'bills' && (open.length === 0 ? <Card><Empty>אין הצעות חוק בדיון. קדמו בזמן או הגישו הצעה.</Empty></Card> : <ul className="grid md:grid-cols-2 gap-2 min-w-0" data-testid="arch-bills">
+      {open.map((b, i) => { const t = projectVote(g, b); const isOpen = exp[b.id] ?? i === 0; const dir = mayDirect(g, 'bills')
+        const ab = 'min-h-[44px] rounded-xl border text-xs font-extrabold px-1 flex items-center justify-center gap-1 disabled:opacity-40'
+        return <li key={b.id} className="card p-3 grid gap-2 min-w-0 border-s-4 border-s-amber-500" data-testid="arch-bill" data-open={isOpen}>
+          <div className="flex items-start gap-2"><FileText size={18} strokeWidth={1.75} className="text-tx2 shrink-0 mt-0.5" aria-hidden /><div className="min-w-0 flex-1"><b className="block text-[15px] leading-snug">{b.title}</b><span className="text-[11px] text-tx2">{TOPIC_LABEL[b.topic]} · {name(b.sponsorId)}{pn(b.sponsorPartyId) ? ` (${pn(b.sponsorPartyId)})` : ''}</span></div><Badge tone={tone(b.stage)}>{STAGE_LABEL[b.stage]}</Badge></div>
+          <div className="text-xs num flex items-center gap-2"><span className="text-emerald-300 font-bold">{t.for} בעד</span><span className="text-rose-300 font-bold">{t.against} נגד</span><span className="text-tx2">{t.abstain} נמנעו</span><Badge tone={t.passes ? 'ok' : 'bad'}>{t.passes ? 'יעבור' : 'ייפול'}</Badge></div>
+          <div className="grid grid-cols-4 gap-1.5" data-testid="arch-bill-actions">
+            <button type="button" disabled={!dir} className={`${ab} border-sky-400/60 text-sky-300`} onClick={() => run((s, r) => advanceBillNow(s, b.id, r), 'ההצעה קודמה.')}><ArrowUp size={14} aria-hidden />קדם</button>
+            <button type="button" disabled={!dir} className={`${ab} border-emerald-500/60 bg-emerald-500/15 text-emerald-300`} onClick={() => run((s) => forceBillOutcome(s, b.id, true), 'החוק התקבל.')}><Check size={14} aria-hidden />העבר</button>
+            <button type="button" disabled={!dir} className={`${ab} border-red-500/60 bg-red-500/15 text-red-300`} onClick={() => run((s) => forceBillOutcome(s, b.id, false), 'ההצעה נדחתה.')}><X size={14} aria-hidden />הפל</button>
+            <button type="button" className={`${ab} border-amber-500/60 text-amber-300`} aria-pressed={b.mode === 'player'} onClick={() => run((s) => setBillMode(s, b.id, b.mode === 'auto' ? 'player' : 'auto'), b.mode === 'auto' ? 'ההצבעה בידיכם.' : 'הסימולציה מצביעה.')}><Settings2 size={14} aria-hidden />שליטה</button></div>
+          {!dir && <span className="text-[11px] text-tx2" data-testid="power-note">קידום, העברה והפלה בלחיצה – רק במצב ארכיטקט</span>}
+          <button type="button" className="min-h-[44px] flex items-center justify-center gap-1 text-xs font-bold text-tx2 border-t border-line/60" aria-expanded={isOpen} onClick={() => setExp({ ...exp, [b.id]: !isOpen })} data-testid="arch-bill-toggle">{isOpen ? 'פחות' : 'פרטים'}<ChevronDown size={14} aria-hidden className={isOpen ? 'rotate-180' : ''} /></button>
+          {isOpen && <div className="grid gap-2 text-xs">
+            <p className="text-tx2">{b.kind === 'government' ? 'הצעת ממשלה' : 'הצעה פרטית'}{b.filibuster ? ' · פיליבסטר' : ''}{b.mode === 'player' ? ' · ממתין להכרעתכם' : ''}</p>
+            <div className="grid grid-cols-2 gap-1.5"><Btn size="sm" className="min-h-[44px]" onClick={() => setSel(b.id)}>פרטים מלאים</Btn><Btn size="sm" className="min-h-[44px]" onClick={() => run((s) => withdrawBill(s, b.id), 'ההצעה נמשכה.')}>משוך</Btn></div></div>}
+        </li> })}</ul>)}
     {tab === 'committees' && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3 min-w-0">
       {g.committees.length === 0 && <Card><Empty>עדיין אין ועדות.</Empty><Btn onClick={() => run(s => ensureCommittees(s), 'הוועדות הוקמו.')}>הקם ועדות</Btn></Card>}
       {g.committees.map(c => { const chp = g.politicians.find(p => p.id === c.chairId)?.partyId ?? null; const co = !!chp && g.government.coalitionPartyIds.includes(chp)

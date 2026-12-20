@@ -8,6 +8,7 @@ import { go } from '../utils/useRoute'
 import { brewOf } from '../engine/phase67'
 import { BrewScreen, ForeignScreen, InstitutionsBar, LockedCard, Strip, Chip, SubHead, metricText, metricTone, relOf, ScoreBar } from '../components/GovParts'
 import { govPick } from '../store/partyPick'
+import { ArchitectBottomSheet } from '../components/ArchitectShell'
 import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, ChevronDown, ChevronUp, Coins, Flame, FolderOpen, Globe2, Handshake, Landmark, Lock, Megaphone, Mic, PenLine, RefreshCw, Search, TrendingUp, Shield, Users, Wrench, Award, ExternalLink, Gauge as GaugeIcon, Layers } from 'lucide-react'
@@ -152,7 +153,7 @@ export default function Government24() {
     : <div className="card px-3 py-1.5 flex items-center justify-between gap-2" data-testid="role-row"><span className="text-sm font-extrabold min-w-0 truncate">ח"כ · ללא תיק בממשלה</span><button type="button" className="shrink-0 min-h-[44px] px-2 text-xs font-bold text-accent flex items-center gap-1" data-testid="how-portfolio" onClick={() => setView('desk')}>איך מקבלים תיק?<ExternalLink size={13} strokeWidth={1.75} aria-hidden /></button></div>
   return (
     <div className="grid gap-3 pb-24" data-testid="gov24">
-      {g.architect?.active && <button className="card p-2.5 text-sm text-start min-h-[44px] border-amber-500/40" onClick={() => go('architect')} data-testid="gov-architect"><Wrench size={13} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />מצב ארכיטקט פעיל: עריכת משרדים (שם, שר, תחום, ציון, גודל) בכלי במאי ← קבוצת ״ממשלה״</button>}
+      {g.architect?.active && <MinistryEditor />}
       {view === 'hub' && <>
         <div className="flex items-center justify-between gap-2 min-h-[44px]" data-testid="gov-head"><h1 className="flex items-center gap-2 text-xl font-black"><Landmark size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden />הממשלה</h1>{pmName && <span className="min-w-0 truncate text-[11px] font-bold px-2.5 py-1.5 rounded-full border border-line bg-white/[.04]" data-testid="pm-pill">רה"מ: {pmName}{pm ? ' (אתם)' : ''}</span>}</div>
         <div className="card p-2 grid grid-cols-5 gap-1 text-center" data-testid="metrics" role="group" aria-label="מדדים לאומיים">
@@ -223,4 +224,21 @@ function FinanceDesk() {
       <div className="grid gap-1.5">{T24.levers.map((l, i) => <Btn key={l.id} className="min-h-[44px] justify-start text-start" disabled={(!l.free && !can) || cab.lever === cab.month} onClick={() => apply({ type: 'CAB_LEVER', idx: i })} data-testid="lever">{l.label}{l.free ? '' : ' (פעולה)'}</Btn>)}</div>
       <Btn className="min-h-[44px]" disabled={!can || cab.governorUsed === cab.month} onClick={() => apply({ type: 'CAB_GOVERNOR' })}>ללחוץ על הנגיד להוריד ריבית (פעולה)</Btn>
     </div>)
+}
+
+/** Architect-only: tap a ministry to appoint / dismiss / rename its minister in a bottom sheet (no redirect to the studio). */
+function MinistryEditor() {
+  const { game: g, architectOp } = useGame(); const [id, setId] = useState<string | null>(null); const [open, setOpen] = useState(false)
+  const [who, setWho] = useState(''); const [nm, setNm] = useState('')
+  const m = g.government.ministries.find(x => x.id === id)
+  const pick = (mid: string) => { const x = g.government.ministries.find(y => y.id === mid); setId(mid); setWho(x?.ministerId ?? ''); setNm(x?.name ?? '') }
+  const pols = g.politicians.slice().sort((a, b) => a.name.localeCompare(b.name, 'he'))
+  const nameOf = (pid: string | null | undefined) => g.politicians.find(p => p.id === pid)?.name ?? 'ללא שר'
+  const save = () => { if (!m) return; if (nm.trim() && nm.trim() !== m.name) architectOp({ op: 'renameMinistry', ministryId: m.id, name: nm.trim() }, `שינוי שם משרד: ${nm.trim()}`); if (who && who !== m.ministerId) architectOp({ op: 'appointMinister', ministryId: m.id, personId: who }, `מינוי שר: ${nameOf(who)}`); setId(null) }
+  return (<section className="card p-3 grid gap-2 border-amber-500/40" data-testid="gov-architect"><button type="button" className="min-h-[44px] flex items-center justify-between gap-2 text-start" aria-expanded={open} onClick={() => setOpen(!open)}><b className="flex items-center gap-2 text-sm"><Wrench size={16} strokeWidth={1.75} className="text-amber-400" aria-hidden />עריכת משרדים (ארכיטקט)</b><span className="text-[11px] text-tx2 num">{g.government.ministries.length} משרדים</span></button>
+    {open && <ul className="grid gap-1.5" data-testid="ministry-list">{g.government.ministries.map(x => <li key={x.id}><button type="button" className="w-full min-h-[48px] rounded-xl border border-line bg-[#131c31] px-3 flex items-center justify-between gap-2 text-start" onClick={() => pick(x.id)} data-testid="ministry-row"><b className="text-sm truncate">{x.name}</b><span className="text-[11px] text-tx2 truncate">{nameOf(x.ministerId)}</span></button></li>)}</ul>}
+    <ArchitectBottomSheet open={!!m} onClose={() => setId(null)} title={m ? `משרד · ${m.name}` : ''} footer={<div className="grid grid-cols-2 gap-2"><button type="button" className="min-h-[48px] rounded-xl bg-amber-500 text-slate-950 font-extrabold" onClick={save} data-testid="ministry-save">שמור שינוי</button><button type="button" className="min-h-[48px] rounded-xl border border-line font-bold" onClick={() => setId(null)}>ביטול</button></div>}>
+      <label className="grid gap-1 text-xs text-tx2">שם המשרד<input className="input min-h-[44px]" value={nm} onChange={e => setNm(e.target.value)} aria-label="שם המשרד" /></label>
+      <label className="grid gap-1 text-xs text-tx2">שר/ה<select className="input min-h-[44px]" value={who} onChange={e => setWho(e.target.value)} aria-label="שר"><option value="">ללא שר</option>{pols.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      {m && m.ministerId && <button type="button" className="min-h-[44px] rounded-xl border border-red-500/50 text-red-300 text-sm font-bold" onClick={() => { architectOp({ op: 'dismissMinister', ministryId: m.id }, `פיטורי שר: ${m.name}`); setId(null) }}>פטר את השר/ה</button>}</ArchitectBottomSheet></section>)
 }

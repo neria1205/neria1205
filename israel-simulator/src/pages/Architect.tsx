@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, PageTitle, Tabs, Field } from '../components/ui'
 import { go } from '../utils/useRoute'
+import { Flag, Gavel, Landmark, Network, ShieldAlert, Terminal, Users, type LucideIcon } from 'lucide-react'
 import { partyMembers, sortMksByListPosition } from '../engine/members'
 
 const Commands = lazy(() => import('./Commands'))
@@ -195,12 +196,13 @@ function ArchitectInner() {
   )
 }
 
-const MODULES: [string, string, string][] = [['nation', 'כלכלה וביטחון', 'מדדים, תקציב, איומים וחזיתות'], ['politicians', 'פוליטיקאים', 'עריכת ח"כים, מעברי מפלגה ודמויות'], ['politics', 'פוליטיקה ועלילות', 'עלילות, משברים ואירועים'], ['legislation', 'חקיקה וועדות', 'חוקים, הצבעות והרכב ועדות'], ['parties', 'מפלגות', 'שם, צבע, אידיאולוגיה, מושבים ומחיקה']]
-/** The Architect hub: the five world-editing modules, available only while Architect mode is on. */
+const MODULES: [string, string, string, LucideIcon][] = [['nation', 'כלכלה וביטחון', 'מדדים, תקציב ואיומים', ShieldAlert], ['politicians', 'פוליטיקאים', `דמויות ומעברי סיעה`, Users], ['politics', 'פוליטיקה ועלילות', 'משברים, אירועים וניתוח', Network], ['legislation', 'חקיקה וועדות', 'הצעות חוק, הצבעות וועדות', Gavel], ['parties', 'מפלגות וח"כים', 'שם, צבע, מושבים ופיצול', Flag], ['government', 'ממשלה, כנסת ובחירות', 'קואליציה, רה"מ ותוצאות', Landmark]]
+/** The Architect hub: six balanced editing modules + the free-text command center; the old studio / inject / scenario tools stay one tap away. */
 export default function Architect() {
   const { game: g } = useGame(); const on = !!g.architect?.active
   return (<div className="grid gap-3 pb-24">
     {on && <section className="grid gap-2" data-testid="arch-hub" aria-label="מודולי עריכת עולם"><h2 className="text-sm font-extrabold flex items-center gap-2"><span className="w-1 h-5 rounded bg-amber-500" aria-hidden />עריכת עולם</h2>
-      <div className="grid grid-cols-2 gap-2">{MODULES.map(([id, t, sub]) => <button key={id} type="button" data-testid={`arch-mod-${id}`} onClick={() => go(id)} className="card min-h-[64px] p-3 text-start border-amber-500/40 grid gap-0.5"><b className="text-sm">{t}</b><span className="text-[11px] text-tx2 leading-snug">{sub}</span></button>)}</div></section>}
-    <ArchitectInner /></div>)
+      <div className="grid grid-cols-2 gap-2">{MODULES.map(([id, t, sub, I]) => <button key={id} type="button" data-testid={`arch-mod-${id}`} onClick={() => go(id)} className="card min-h-[84px] p-3 text-start border-amber-500/40 flex items-start justify-between gap-2"><span className="grid gap-1 min-w-0"><b className="text-sm leading-tight">{t}</b><span className="text-[11px] text-tx2 leading-snug">{sub}</span></span><I size={22} strokeWidth={1.75} className="text-amber-400 shrink-0" aria-hidden /></button>)}</div>
+      <button type="button" data-testid="arch-commands-card" onClick={() => go('commands')} className="card min-h-[64px] p-3 text-start border-sky-400/50 flex items-center justify-between gap-2"><span className="grid gap-0.5"><b className="text-sm">פקודות במאי · עברית חופשית</b><span className="text-[11px] text-tx2">שליטה ישירה או סימולציית תגובות</span></span><Terminal size={22} strokeWidth={1.75} className="text-sky-300 shrink-0" aria-hidden /></button></section>}
+    <details className="card p-3" data-testid="arch-advanced"><summary className="min-h-[44px] flex items-center font-extrabold text-sm cursor-pointer">הזרקה, אוטונומיה ותרחישים</summary><div className="mt-3"><ArchitectInner /></div></details></div>)
 }

@@ -1,4 +1,5 @@
-import KnessetArea from './pages/KnessetArea'
+import { ArchitectTopBar, ArchitectModuleTabs, ArchitectPendingBar } from './components/ArchitectShell'
+import KnessetArea, { ArchitectKnesset } from './pages/KnessetArea'
 import type { KnTab } from './components/KnessetShell'
 import { SwearingIn } from './components/FormationGame'
 import { TimeControls } from './components/TimeControls'
@@ -59,6 +60,7 @@ const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיי
 const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', 'm-bureau': '#f59e0b', more: '#38bdf8', state: '#38bdf8', 'm-split': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', 'm-committees': '#6366f1', 'm-bills': '#38bdf8', map: '#10b981' }
 const KN_BY_ROUTE: Record<string, KnTab> = { knesset: 'list', coalition: 'coalition', opposition: 'opposition' }
 function KnessetAreaRoute() { const [r] = useRoute(); return <KnessetArea tab={KN_BY_ROUTE[r] ?? 'list'} /> }
+function ArchKnessetRoute() { const [r] = useRoute(); return <ArchitectKnesset tab={r === 'coalition' ? 'coalition' : r === 'opposition' ? 'opposition' : 'list'} /> }
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
@@ -86,10 +88,10 @@ export default function App() {
   const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media', ...CAREER_HIDDEN, ...(inGov ? [] : ['overview'])].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
   const seenNews = (() => { void seenTick; try { return localStorage.getItem(newsKey) } catch { return null } })()
   const unread = game.news.length === 0 ? 0 : seenNews === null ? Math.min(game.news.length, 99) : Math.max(0, game.news.findIndex(n => n.id === seenNews)) || (game.news.some(n => n.id === seenNews) ? 0 : Math.min(game.news.length, 99))
-  const primary = c61 ? NAV61X.filter(n => n.primary) : NAVV.filter(n => n.primary)
+  const primary = c61 ? NAV61X.filter(n => n.primary) : game.architect?.active ? NAV.filter(n => ['architect', 'knesset', 'government', 'parties'].includes(n.id)).map(n => n.id === 'architect' ? { ...n, label: 'ארכיטקט' } : n) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
-  const Routed = c61 && KN_BY_ROUTE[route] ? KnessetAreaRoute : c61 && CAREER_HIDDEN.includes(route) ? pages.more : c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
+  const Routed = game.architect?.active && KN_BY_ROUTE[route] ? ArchKnessetRoute : c61 && KN_BY_ROUTE[route] ? KnessetAreaRoute : c61 && CAREER_HIDDEN.includes(route) ? pages.more : c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
@@ -129,9 +131,9 @@ export default function App() {
         {c61 ? <Hud61 /> : null}
         </div>
         {c61 ? null : monthly ? null : <TimeControls />}
-        {game.architect?.active && <div className="architect-banner flex flex-wrap items-center gap-x-3 gap-y-1" role="status"><span><Wrench size={13} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}</span><span className="flex items-center gap-3"><button className="underline" onClick={() => nav('architect')}>לפאנל ארכיטקט</button><button className="underline font-bold" data-testid="return-player" onClick={() => { exitArchitect(true); nav(game.career61 ? 'month' : 'home') }}>חזרה למצב שחקן</button></span></div>}
+        {game.architect?.active && <><ArchitectTopBar onReturn={() => { exitArchitect(true); nav(game.career61 ? 'month' : 'home') }} /><ArchitectModuleTabs route={route} /></>}
         <div className="arena-stripe shrink-0" data-testid="arena-stripe" style={{ ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8' }} aria-hidden />
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad arena" id="main" data-arena={route} style={c61 ? { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8', paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' } : { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8' }}>
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad arena" id="main" data-arena={route} style={c61 || game.architect?.active ? { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8', paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' } : { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8' }}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Routed /></Suspense>
           </div>
@@ -146,6 +148,7 @@ export default function App() {
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
+      {game.architect?.active && <ArchitectPendingBar />}
       <div style={{ bottom: 'calc(8.2rem + env(safe-area-inset-bottom))' }} className="fixed inset-x-3 z-[60] flex flex-col-reverse items-center gap-2 pointer-events-none" aria-live="assertive" data-testid="toasts">
         {toasts.map(t => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>

@@ -79,7 +79,7 @@ function CommandsBody() {
           <Btn variant="primary" disabled={!text.trim()} onClick={interpret}>פרש פקודה</Btn>
           <span className="text-[11px] text-tx2">אפשר לשרשר כמה פקודות עם נקודה. לפני ביצוע תוצג תצוגה מקדימה.</span>
         </div>
-        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">{EXAMPLES.map(e => <button key={e} className="shrink-0 text-[11px] px-3 py-1 min-h-[40px] rounded-full border border-white/10 text-tx2 hover:text-tx" onClick={() => { setText(e); setAsk(null); setPlan(null) }}>{e}</button>)}</div>
+        <div className="relative"><span className="pointer-events-none absolute left-0 inset-y-0 w-8 bg-gradient-to-r from-[#0b1120] to-transparent z-10" aria-hidden /><div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none]" data-testid="cmd-chips">{EXAMPLES.map(e => <button key={e} className="shrink-0 text-[11px] px-3 py-1 min-h-[44px] rounded-full border border-white/10 text-tx2 hover:text-tx" onClick={() => { setText(e); setAsk(null); setPlan(null) }}>{e}</button>)}</div></div>
         {ask && <div role="status" className="rounded-lg border border-warn/40 bg-warn/10 text-sm p-3">{ask}</div>}
       </div>
     </Card>

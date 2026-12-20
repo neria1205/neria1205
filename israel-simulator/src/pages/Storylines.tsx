@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Confirm, Empty, Field, Modal, PageTitle, Tabs } from '../components/ui'
 import { INTERVENTIONS, KIND_LABEL, activateNow, cancelStoryline, createCustomEvent, delayStoryline, deleteStoryline, editStoryline, forceResolve, intervene, startStoryline } from '../engine/world'
@@ -12,7 +13,7 @@ type Tab = 'active' | 'scheduled' | 'done'
 const empty = { title: '', background: '', severity: 'moderate' as NonNullable<Storyline['severity']>, stages: '', involved: '', partyId: '', delay: 0, linkedTo: '', mode: 'auto' as 'auto' | 'player', fx: 'publicSupport' as Effect['key'], good: 3, bad: -4 }
 
 export default function Storylines() {
-  const { game: g, act, mutate } = useGame()
+  const { game: g, act, mutate, architectOp } = useGame()
   const [tab, setTab] = useState<Tab>('active'); const [add, setAdd] = useState(false); const [kind, setKind] = useState<StorylineKind | 'custom'>('custom'); const [f, setF] = useState(empty)
   const [sel, setSel] = useState<string | null>(null); const [edit, setEdit] = useState<{ id: string; title: string; severity: NonNullable<Storyline['severity']>; pressure: number; stage: number } | null>(null)
   const [del, setDel] = useState<string | null>(null); const [delay, setDelay] = useState<{ id: string; months: number } | null>(null)
@@ -24,7 +25,9 @@ export default function Storylines() {
   return (<>
     <PageTitle title="עלילות ואירועים" sub="מרכז בקרת אירועים: התפתחויות מתמשכות שנוצרות מהעולם עצמו או מכם. אפשר ליצור, לערוך, לדחות, לבטל, לקשר ולהכריע כל אירוע, או להשאיר אותו לסימולציה." right={<Btn variant="primary" onClick={() => { setF(empty); setKind('custom'); setAdd(true) }}>אירוע חדש</Btn>} />
     <div className="min-w-0 max-w-full"><Tabs tabs={[{ id: 'active', label: `פעילות (${list('active').length})` }, { id: 'scheduled', label: `מתוזמנות (${list('scheduled').length})` }, { id: 'done', label: `הסתיימו (${list('done').length})` }]} value={tab} onChange={setTab} /></div>
-    {shown.length === 0 && <Card><Empty>{tab === 'active' ? 'אין אירועים פעילים. קדמו בזמן או צרו אירוע.' : 'אין כאן כלום.'}</Empty></Card>}
+    {shown.length === 0 && <Card><Empty>{tab === 'active' ? 'אין אירועים פעילים.' : 'אין כאן כלום.'}</Empty>
+      {tab === 'active' && <div className="grid gap-2 mt-2" data-testid="quick-inject"><span className="text-[11px] text-tx2">הזרקה בלחיצה (העולם מחליט על התוצאה):</span>
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">{([['משבר תקציב 2027', 'economic_crisis', 2, 6], ['הסלמה בצפון', 'war', 2, 3], ['שביתה כללית', 'protest', 2, 2]] as const).map(([t, kd, it, d]) => <button key={t} type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-[#131c31] text-sm font-bold flex items-center gap-1.5" onClick={() => architectOp({ op: 'injectEvent', kind: kd, intensity: it, durationMonths: d, title: t }, `הזרקה: ${t}`)}><Plus size={14} aria-hidden />{t}</button>)}</div></div>}</Card>}
     <div className="grid md:grid-cols-2 gap-4 min-w-0">
       {shown.map(st => <Card key={st.id} title={st.title} actions={<span className="flex gap-1 flex-wrap justify-end"><Badge tone={SEV_TONE[sev(st)]}>{SEV_LABEL[sev(st)]}</Badge><Badge tone="info">{KIND_LABEL[st.kind]}</Badge></span>}>
         <div className="grid gap-2 text-sm min-w-0">

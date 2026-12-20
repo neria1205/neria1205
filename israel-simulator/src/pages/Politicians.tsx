@@ -1,6 +1,7 @@
 import { openChat } from '../ai/selection'
 import { useState } from 'react'
-import { Crown, Plus } from 'lucide-react'
+import { AlertTriangle, Crown, Plus, Users } from 'lucide-react'
+import { ArchitectBottomSheet } from '../components/ArchitectShell'
 import { go } from '../utils/useRoute'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Field, Modal, PageTitle, PartyChip } from '../components/ui'
@@ -16,7 +17,7 @@ export default function Politicians() {
   const { game: g, act, mutate } = useGame()
   const [q, setQ] = useState(''); const [pf, setPf] = useState('')
   const [sel, setSel] = useState(g.government.primeMinisterId ?? g.politicians[0]?.id)
-  const [add, setAdd] = useState(false); const [nf, setNf] = useState({ name: '', partyId: '' })
+  const [ed, setEd] = useState(false); const [add, setAdd] = useState(false); const [nf, setNf] = useState({ name: '', partyId: '' })
   const list = g.politicians.filter(p => (!pf || (pf === '_none' ? !p.partyId : p.partyId === pf)) && p.name.includes(q))
   const p = g.politicians.find(x => x.id === sel)
   const party = g.parties.find(x => x.id === p?.partyId)
@@ -24,14 +25,16 @@ export default function Politicians() {
   const roles = p ? [...(g.government.primeMinisterId === p.id ? ['ראש הממשלה'] : []), ...ministriesOf(g, p.id).map(m => `שר ${m.name}`), ...g.government.ministries.filter(m => m.deputyIds.includes(p.id)).map(m => `סגן שר ${m.name}`), ...g.government.extraPositions.filter(e => e.holderId === p.id).map(e => e.title)] : []
   return (<>
     <PageTitle title="פוליטיקאים" sub="מאגר דמויות. דמויות המסומנות 'פיקטיבי' נוצרו למשחק; מנהיגי מפלגות הם הנחות פתיחה הניתנות לעריכה." right={<Btn onClick={() => setAdd(true)}><Plus size={14} />דמות חדשה</Btn>} />
-    <div className="grid lg:grid-cols-3 gap-4">
+    <div className="grid gap-4">
       <Card title={`רשימה (${list.length})`} pad={false}>
         <div className="p-3 flex gap-2"><input aria-label="חיפוש" className="input" placeholder="חיפוש שם…" value={q} onChange={e => setQ(e.target.value)} />
           <select aria-label="סינון מפלגה" className="input !w-36" value={pf} onChange={e => setPf(e.target.value)}><option value="">כל המפלגות</option>{g.parties.map(x => <option key={x.id} value={x.id}>{x.shortName}</option>)}<option value="_none">עצמאים</option></select></div>
         <ul className="max-h-[60vh] overflow-y-auto">{list.map(x => { const pa = g.parties.find(y => y.id === x.partyId)
-          return <li key={x.id}><button onClick={() => setSel(x.id)} className={`w-full text-start px-3 py-2 text-sm flex items-center justify-between gap-2 border-t border-line ${x.id === p?.id ? 'bg-accent/10' : 'hover:bg-white/5'}`} style={{ borderInlineStart: `4px solid ${pa?.color ?? 'transparent'}` }}>
+          return <li key={x.id}><button onClick={() => { setSel(x.id); setEd(true) }} className={`w-full text-start px-3 py-2 text-sm flex items-center justify-between gap-2 border-t border-line ${x.id === p?.id ? 'bg-accent/10' : 'hover:bg-white/5'}`} style={{ borderInlineStart: `4px solid ${pa?.color ?? 'transparent'}` }}>
             <span className="truncate">{x.name}</span><span className="text-[11px] text-tx2 shrink-0">{x.position}</span></button></li> })}</ul></Card>
-      <div className="lg:col-span-2 space-y-4">
+      <ArchitectBottomSheet open={ed && !!p} onClose={() => setEd(false)} title={p?.name ?? ''} icon={Users}>
+        {p && p.source !== 'fictional' && <div className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200" data-testid="satire-banner"><AlertTriangle size={15} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden />הצהרת סאטירה: דמות בדיונית בסימולציה, מבוססת על אישיות ציבורית</div>}
+      <div className="space-y-4" data-testid="pol-editor">
         {p ? <Card title={p.name} actions={<><Btn size="sm" onClick={() => openChat(p.id)}>פתח בשיחה</Btn><Btn size="sm" variant="primary" onClick={makePM} disabled={g.government.primeMinisterId === p.id}><Crown size={13} />מינוי לראשות הממשלה</Btn></>}>
           <div className="flex flex-wrap gap-2 items-center mb-3"><PartyChip party={party} />{p.source === 'fictional' && <Badge tone="warn">דמות פיקטיבית</Badge>}{p.source === 'assumption' && <Badge tone="warn" title="לא אומת מול מקור חיצוני">הנחת משחק</Badge>}{p.source === 'player' && <Badge tone="info">נוצר ע"י שחקן</Badge>}
             {roles.map(r => <Badge key={r} tone="ok">{r}</Badge>)}{!holdsAnyPost(g, p.id) && <Badge tone="mute">ללא תפקיד ממשלתי</Badge>}</div>
@@ -62,6 +65,7 @@ export default function Politicians() {
               <Btn size="sm" variant="danger" onClick={() => mutate(s => { const n = cancelCharacterActions(s, p.id); return `בוטלו ${n} פעולות פעילות.` })}>בטל פעולות פעילות</Btn></div>
           </div></Card>}
       </div>
+      </ArchitectBottomSheet>
     </div>
     <Modal open={add} onClose={() => setAdd(false)} title="יצירת דמות פוליטית">
       <div className="grid gap-3"><Field label="שם מלא"><input className="input" value={nf.name} onChange={e => setNf({ ...nf, name: e.target.value })} /></Field>

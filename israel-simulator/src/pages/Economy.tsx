@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar as RBar, BarChart } from 'recharts'
+import { ArchitectMetricEditor } from '../components/ArchitectShell'
 import { ActionList, CapitalBadge } from '../components/NationActions'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, PageTitle, Stat } from '../components/ui'
@@ -19,6 +20,7 @@ export default function Economy() {
   const budget = [{ name: 'הכנסות', value: e.taxRevenue }, { name: 'הוצאות', value: e.expenditure }, { name: 'ביטחון', value: e.defenseSpend }, { name: 'גירעון', value: e.deficit }]
   const p = POLICIES.find(x => x.id === pol)
   return (<>
+    {g.architect?.active && <div className="mb-4"><ArchitectMetricEditor title="עריכת מדדי כלכלה" metrics={[{ op: 'setEconomy', key: 'gdpGrowth', label: 'צמיחה שנתית', min: -5, max: 10, step: 0.1, unit: '%', value: e.gdpGrowth }, { op: 'setEconomy', key: 'inflation', label: 'אינפלציה', min: -2, max: 15, step: 0.1, unit: '%', value: e.inflation }, { op: 'setEconomy', key: 'unemployment', label: 'אבטלה', min: 0, max: 25, step: 0.1, unit: '%', value: e.unemployment }, { op: 'setEconomy', key: 'deficit', label: 'גירעון (% תוצר)', min: -2, max: 15, step: 0.1, unit: '%', value: e.deficit }, { op: 'setEconomy', key: 'debt', label: 'חוב (% תוצר)', min: 20, max: 150, step: 0.5, unit: '%', value: e.debt }, { op: 'setEconomy', key: 'defenseSpend', label: 'הוצאות ביטחון (% תוצר)', min: 1, max: 20, step: 0.1, unit: '%', value: e.defenseSpend }]} /></div>}
     <PageTitle title="כלכלה" sub="מדדי סימולציה – אינם סטטיסטיקה רשמית; ערכי הפתיחה הם הנחות משחק" />
     {g.career61 && !g.architect?.active && <p className="text-[11px] text-tx2 mb-2" data-testid="readonly-note"><Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />המדדים לקריאה בלבד. הם זזים רק בעקבות החלטות, חוקים ואירועים. עריכה ישירה של נתונים אפשרית במצב ארכיטקט.</p>}
     <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 mb-4">

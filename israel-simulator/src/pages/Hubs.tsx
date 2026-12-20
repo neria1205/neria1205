@@ -29,7 +29,7 @@ export function Hub({ hub }: { hub: string }) {
   const Page = PAGES[cur]
   return (
     <div className="grid gap-3">
-      {tabs.length > 1 && <Tabs tabs={tabs} value={cur} onChange={nav} />}
+      {tabs.length > 1 && !game.architect?.active && <Tabs tabs={tabs} value={cur} onChange={nav} />}
       <Suspense fallback={<div className="py-16 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Page /></Suspense>
     </div>
   )
