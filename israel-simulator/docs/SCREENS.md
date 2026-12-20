@@ -65,3 +65,6 @@
 
 ## חדשות אחרי השטחה (p11-*.png)
 - p11-news, p11-polls1 (חודש 1), p11-polls2 (עם גרף), p11-outlets, p11-chron (360px ו-412px).
+
+## מפה אחרי השדרוג (p12-*.png)
+- p12-lead, p12-pin, p12-mine, p12-battle (360px ו-412px).

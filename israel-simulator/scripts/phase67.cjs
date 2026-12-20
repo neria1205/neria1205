@@ -35,7 +35,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     // map
     await p.locator('nav[aria-label="ניווט מהיר"]').getByText('מפה', { exact: true }).click(); await p.waitForSelector('[data-testid=map-page]')
     ok(await p.locator('[data-testid^=region-]').filter({ hasNot: p.locator('ul') }).count() >= 7, `${w} 7 regions`)
-    await p.getByTestId('layer-mine').click(); await p.getByTestId('region-jerusalem').click(); await p.getByTestId('layer-near').click(); ok(await p.getByTestId('time-slider').isVisible(), `${w} layers + slider`)
+    await p.getByTestId('layer-mine').click(); await p.getByTestId('region-jerusalem').click(); await p.getByTestId('layer-battle').click(); ok(await p.getByTestId('battle-card').isVisible(), `${w} layers + battle card`)
     await p.screenshot({ path: `${OUT}/67-map-${w}.png`, fullPage: true })
     ok(errs.length === 0, `${w} no console/page errors ${errs.join('|').slice(0, 200)}`); await ctx.close()
   }

@@ -4,7 +4,8 @@ import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { netFeed } from '../engine/netfeed'
 import { SOC, NETS, canPostOn, followersOf, hotness, regionSupport, siteLock, socialFreeLeft } from '../engine/social'
-import { REG } from '../engine/regions'
+import { REG, battleOf } from '../engine/regions'
+import { tourPick } from '../store/tourPick'
 import { SEGMENTS } from '../engine/electorate'
 import { FEED, groupSupport } from '../engine/feed'
 import { TOUR } from '../engine/missions61'
@@ -49,7 +50,7 @@ const Dock = ({ children }: { children: React.ReactNode }) => <div data-dock cla
 /** סיור בשטח: 4 tabs, a shared modifier and one docked CTA naming the selected target. */
 export function TourPage({ onClose }: { onClose: () => void }) {
   const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!; const canAct = k.actionsLeft > 0 && !c.legacy
-  const [tab, setTab] = useState<'region' | 'segment' | 'site' | 'mission'>('region'); const [sel, setSel] = useState<Record<string, string>>({}); const [media, setMedia] = useState(false); const [mayors, setMayors] = useState(false)
+  const [tab, setTab] = useState<'region' | 'segment' | 'site' | 'mission'>('region'); const [sel, setSel] = useState<Record<string, string>>(() => { const r = tourPick.region; tourPick.region = ''; return (r ? { region: r } : {}) as Record<string, string> }); const [media, setMedia] = useState(false); const [mayors, setMayors] = useState(false)
   const pick = (id: string) => setSel(s => ({ ...s, [tab]: id }))
   const cur = sel[tab]
   const regs = REG.regions.map(r => ({ r, s: regionSupport(g, r.id) })); const sorted = [...regs].sort((a, b) => b.s.party - a.s.party)
@@ -68,7 +69,7 @@ export function TourPage({ onClose }: { onClose: () => void }) {
       {tab === 'region' && <div className="grid gap-2" data-testid="tour-regions">{regs.map(({ r, s }) => { const [bl, bt] = badgeOf(r.id); return card(r.id, cur === r.id, <>
         <Ico I={MapPin} tone="amber" /><span className="flex-1 min-w-0 grid gap-1"><span className="flex items-center justify-between gap-2"><b className="text-[15px]">{r.name}</b><b className="text-lg" dir="ltr">{s.party < 0.1 ? '<0.1' : s.party}%</b></span>
           <span className="h-1.5 rounded-full bg-white/10 overflow-hidden" dir="ltr"><span className="block h-full bg-accent" style={{ width: `${clamp(s.party * 3, 2, 100)}%` }} /></span>
-          <span className="flex items-center gap-1.5 flex-wrap text-[11px] text-tx2">המפלגה שלך באזור: {s.party < 0.1 ? '<0.1' : s.party}%{s.bonus > 0 && <span> · תמיכה אישית +{s.bonus}</span>}<span className={badge(bt)}>{bl}</span></span></span></>, `tour-${r.id}`) })}</div>}
+          <span className="flex items-center gap-1.5 flex-wrap text-[11px] text-tx2">המפלגה שלך באזור: {s.party < 0.1 ? '<0.1' : s.party}%{s.bonus > 0 && <span> · תמיכה אישית +{s.bonus}</span>}<span className={badge(bt)}>{bl}</span>{battleOf(g, r.id).multiplier > 1 && <span className={badge('amber')} data-testid={`tour-mult-${r.id}`}>מכפיל ×{battleOf(g, r.id).multiplier}</span>}</span></span></>, `tour-${r.id}`) })}</div>}
       {tab === 'segment' && <div className="grid gap-2" data-testid="tour-groups">
         {card('_all', cur === '_all', <><Ico I={Users} tone="sky" /><span className="flex-1"><b className="text-[15px] block">סיור כללי</b><span className="text-xs text-tx2">בלי קבוצת יעד</span></span></>, 'tour-general')}
         {SEGMENTS.map(sg => { const gs = groupSupport(g, sg.id); const [I, t] = SEG_ICON[sg.id] ?? [Users, 'sky']; const hot = (FEED.topics[sg.id] ?? '').split(',')[0]; return card(sg.id, cur === sg.id, <>

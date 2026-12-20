@@ -95,5 +95,23 @@
    "points": "80,245 120,245 130,215 165,185 170,260 220,270 200,330 170,470 150,510 130,420 70,300 50,270",
    "short": "הדרום"
   }
- ]
+ ],
+ "battle": {
+  "_note": "מוקדי קרב: gap/multiplier are design assumptions (verified:false); issues are neutral topic labels, not claims about real regions.",
+  "gapPct": 5,
+  "multiplier": 1.5,
+  "tensionSeverity": [
+   "high",
+   "critical"
+  ],
+  "issues": {
+   "north": "ביטחון ושיקום הצפון",
+   "haifa": "משילות ופיתוח",
+   "center": "יוקר המחיה ודיור",
+   "telaviv": "יוקר המחיה ודיור",
+   "judea": "ביטחון ומתח חברתי",
+   "jerusalem": "תחבורה ומתח חברתי",
+   "south": "משילות ופיתוח"
+  }
+ }
 }

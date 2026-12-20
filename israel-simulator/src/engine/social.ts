@@ -1,7 +1,7 @@
 import type { GameState } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/social.json'
-import { REG, regionalPoll } from './regions'
+import { REG, battleOf, regionalPoll } from './regions'
 import { FEED } from './feed'
 import { ensureNation } from './nation'
 import { normalizePopularity } from './campaign'
@@ -89,7 +89,7 @@ export function visitAction(s: GameState, a: { kind: 'region' | 'site'; id: stri
     const r = REG.regions.find(x => x.id === a.id); if (!r) throw new GameError('אזור לא מוכר.', 'NO_TARGET')
     st.visits[key] = k.month; k.actionsLeft -= 1
     if (rng.chance(V.mishap)) { add('reputation', V.mishapRep); logEvent(s, 'player', 'visit', `סיור ב${r.name} שהשתבש: ${parts.join(', ')}`); return }
-    const rb = (k.regionBonus ??= {}); const gain = round1(V.regionBonus * rng.range(0.85, 1.15)); rb[r.id] = round1(Math.min(V.regionCap, (rb[r.id] ?? 0) + gain))
+    const rb = (k.regionBonus ??= {}); const gain = round1(V.regionBonus * rng.range(0.85, 1.15) * battleOf(s, r.id).multiplier); rb[r.id] = round1(Math.min(V.regionCap, (rb[r.id] ?? 0) + gain))
     add('localStanding', 2.5); add('recognition', 1.5); add('reputation', 0.5); popBump(s, round1(V.regionPop * r.weight / 20))
     logEvent(s, 'player', 'visit', `סיור ב${r.name}: תמיכה אזורית +${gain}, ${parts.join(', ')}`); return
   }

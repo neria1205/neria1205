@@ -136,7 +136,7 @@ export default function App() {
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
-      <div style={{ top: 'var(--chrome-h, 12px)' }} className="fixed inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
+      <div style={{ bottom: 'calc(8.2rem + env(safe-area-inset-bottom))' }} className="fixed inset-x-3 z-[60] flex flex-col-reverse items-center gap-2 pointer-events-none" aria-live="assertive" data-testid="toasts">
         {toasts.map(t => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>
             <span className="flex-1">{t.text}</span><button aria-label="סגירה" onClick={() => dismissToast(t.id)}><X size={14} /></button></div>))}

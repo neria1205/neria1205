@@ -337,3 +337,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## News hub trends
 - No tunables: `career61.newsHist` is a display snapshot (max 24 months); opinion colour bands 40/55 and stance/severity colours are UI constants only.
+
+## מוקדי קרב (config/regions.json `battle`, verified:false)
+- gapPct 5 (swing when top-2 gap is below it), multiplier 1.5 (regional tour support in swing/tension regions), tensionSeverity high/critical (region has such a pinned headline), per-region issue labels are neutral topic tags.

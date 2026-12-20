@@ -1,5 +1,15 @@
 # PROGRESS
 
+## Map upgrade + "מוקדי קרב" (done)
+- `מפה` (`src/pages/MapPage.tsx`): one-row header (Map icon, "מפה", "מודל משחקי" pill), 3 layer tabs `מי מוביל | החוזק שלי | מוקדי קרב` (the old "השכנות" layer is removed), a control row (2-position source toggle `הסקר האחרון | הבחירות` with a Lock/disabled state when there is no election in history, plus a MapPin "סיכות" switch), layer-specific legends (single-row party strip with left fade / intensity scale / 3-dot battle legend).
+- New map art (`src/data/mapShapes.ts`): 7 smooth regions from hand-placed lon/lat vertices with Galilee and Dead Sea water and muted sea labels; schematic, not cartography (Gaza is not drawn). Map height `min(380px, 100svh-470px)`, so the selected-region card is above the fold at 360x800 and 412x915.
+- Labels: names inside the large regions; callout pills with leader lines for חיפה, מרכז הארץ, גוש דן (in the sea) and ירושלים (east), no clipping. `החוזק שלי` adds the percentage; the other layers show names only.
+- Pins: coloured by severity (red high/critical, amber moderate, sky low), placed at region corners, with an 17-unit invisible hit area; tapping opens a bottom sheet (severity, outlet, region, date, headline, 2-line summary, "לכתבה המלאה בחדשות", simulation note).
+- `מוקדי קרב` (`engine/regions.ts: battleOf/newsPins`, config/regions.json `battle`): tension (a high/critical headline pinned on the region) > swing (top-2 gap < 5%) > stable. Card: kind title, multiplier pill, top-2 gap with party names, a burning-issue label per region (design assumption, verified:false), and `צא לסיור ממוקד ב<אזור>` which preselects the region in the field tour (`store/tourPick.ts`). **Gameplay:** a regional tour in a swing/tension region gives x1.5 regional support (`social.ts visitAction`), shown as a "מכפיל xN" badge on the tour's region card.
+- Toasts moved globally to the bottom (above the end-month pill), so they no longer cover headers or the map.
+- Checks: tsc, vitest (+2 tests in tests/mapbattle.test.ts), sim 0 violations, `scripts/phase12ui.cjs` ALL PASS at 360x800 and 412x915. Old scripts phase67/phase62a updated.
+- Deviations: map height is capped by viewport height (about 330px on 800px screens); the callout set also includes מרכז הארץ (the strip is too narrow for an inside label).
+
 ## News hub flatten (חדשות) (done)
 - `src/components/NewsHub.tsx` replaces the nested news/media screens in career mode: ONE header (Newspaper icon + "חדשות" + "סימולציה בדיונית" pill) and ONE 4-tab bar `חדשות | סקרים | כלי תקשורת | כרוניקה` (`ntab-*`). The standalone `/media` page (non-career) is unchanged.
 - חדשות: slim collapsible summary bar (weather + top-2 poll, expands to the full masthead/weather/poll), topic strip with left fade (הכול, הפיד, ביטחון, פוליטיקה, כלכלה, חברה, חוץ; "הפיד" shows the feed), headline cards with outlet pill, topic, severity, dd.mm.yy date, 2-line summary.
