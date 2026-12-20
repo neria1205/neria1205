@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
+import { RivalsCard } from './Rivals'
 import type { GameState } from '../types'
 import { C61 as CC, P67, callsLeft, crmRel, hasMet, recruitState, type Contact } from '../engine/phase67'
 import { contactsOf, MEDIA_OUTLETS, OUTLET_KIND_LABEL } from '../engine/contactsRoster'
@@ -163,6 +164,7 @@ function PeopleTab({ outlet, onOutlet }: { outlet: string | null; onOutlet: (o: 
         <button type="button" aria-pressed={pr === 'ready'} data-testid="pr-ready" onClick={() => setPr(pr === 'ready' ? null : 'ready')} className={`min-h-[44px] px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${pr === 'ready' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'}`}><i className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden />מוכנים לגיוס · <span className="num">{nReady}</span></button>
         <button type="button" aria-pressed={pr === 'attention'} data-testid="pr-attn" onClick={() => setPr(pr === 'attention' ? null : 'attention')} className={`min-h-[44px] px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${pr === 'attention' ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-amber-400/10 border-amber-400/40 text-amber-300'}`}><i className="w-2 h-2 rounded-full bg-amber-400" aria-hidden />דורשים טיפול · <span className="num">{nAttn}</span></button>
       </div>
+      <RivalsCard />
       {!ready && <ContactSkeleton />}
       {ready && list.length === 0 && <div className="card p-5 grid gap-3 justify-items-center text-center" data-testid="crm-empty">
         <span className="w-14 h-14 rounded-full grid place-items-center border border-sky-500/40 bg-sky-500/10 text-sky-300" aria-hidden><SearchX size={26} strokeWidth={1.75} /></span>

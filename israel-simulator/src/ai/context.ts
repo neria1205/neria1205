@@ -2,6 +2,7 @@ import { agreementReminder } from '../engine/commitments'
 import type { GameState } from '../types'
 import { AI, retrieveMemories } from '../engine/aichat'
 import { characterCard } from './character'
+import { nemesisContext } from '../engine/nemesis'
 import { sanitizePlayerLine } from '../narrative/guard'
 
 /** Builds the small context the model sees: card + relevant memories + summary + last turns. Hard budget, never the whole state. */
@@ -11,6 +12,8 @@ export interface ChatContext {
   memories: string[]; summary: string; recent: string[]; playerLine: string; date: string
   /** C7: a broken / pending promise this character brings up */
   reminder?: string
+  /** Phase 90: this character is an active nemesis of the player; `grudges` = their exact top remembered grievances */
+  nemesis?: { level: string; grudges: string[] }
 }
 export function buildChatContext(s: GameState, charId: string, line: string, meeting?: { intent: string; outcome: string }): ChatContext | null {
   const c = characterCard(s, charId); if (!c) return null
@@ -22,7 +25,7 @@ export function buildChatContext(s: GameState, charId: string, line: string, mee
     memories: [...retrieveMemories(s, charId, playerLine).map(m => m.text), ...c.engineMemories].slice(0, AI.retrieve),
     summary: (convo?.summary ?? '').slice(-AI.summaryMax),
     recent: (convo?.turns ?? []).slice(-AI.recentTurnsInContext).map(t => `${t.role === 'player' ? 'שחקן' : c.name}: ${t.text.slice(0, 200)}`),
-    playerLine, date: s.currentDate, reminder: reminderFor(s, charId) || undefined,
+    playerLine, date: s.currentDate, reminder: reminderFor(s, charId) || undefined, nemesis: nemesisContext(s, charId),
   }
 }
 

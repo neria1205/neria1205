@@ -32,6 +32,7 @@ import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { FocusCard, Inbox, PulseChips } from '../components/MonthFocus'
+import { RivalsCard } from '../components/Rivals'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
@@ -265,6 +266,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {k.ending && <EndingCard />}
       {!k.ending && <FocusCard onDecision={() => setDecOpen(true)} />}
       <PulseChips />
+      <RivalsCard />
       <Inbox />
       {!k.ending && <LastElectionCard />}
       {!k.ending && <ProgressCard />}

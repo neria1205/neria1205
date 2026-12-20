@@ -6,6 +6,7 @@ import { applyEffect } from './economy'
 import { appointMinister } from './government'
 import { makeEnding } from './career61'
 import { logEvent } from './log'
+import { grudge, NM } from './nemesis'
 import { Rng } from './rng'
 import { clamp, round1, uid } from '../utils/misc'
 import { ensureNation, FOREIGN_ACTORS } from './nation'
@@ -191,7 +192,8 @@ export function takeOver(s: GameState, domain: string) {
 export function replaceMinister(s: GameState, ministryId: string, politicianId: string) {
   assertPM(s); const m = s.government.ministries.find(x => x.id === ministryId); const np = pol(s, politicianId); if (!m || !m.active || !np) throw new GameError('משרד או מועמד לא תקפים.', 'BAD')
   if (m.ministerId === politicianId) throw new GameError('זה כבר השר/ה במשרד.', 'SAME'); spend(s)
-  const old = pol(s, m.ministerId); appointMinister(s, m.id, politicianId, { allowOutsideCoalition: true, allowMultiple: true })
+  const old = pol(s, m.ministerId); if (old) grudge(s, old.id, 'dismissed', `פיטרת אותי מתפקיד שר ${m.name}`, NM.grudges.replaced)
+  appointMinister(s, m.id, politicianId, { allowOutsideCoalition: true, allowMultiple: true })
   const co = (id?: string | null) => !!id && s.government.coalitionPartyIds.includes(id)
   const po = s.parties.find(p => p.id === old?.partyId); const pn = s.parties.find(p => p.id === np.partyId)
   if (po && co(po.id) && po.id !== pn?.id) po.satisfaction = clamp(po.satisfaction + T24.replace.loseSat)

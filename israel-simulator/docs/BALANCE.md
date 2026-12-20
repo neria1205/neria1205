@@ -373,3 +373,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Contacts roster & municipal cycle (Phase 89 — `config/contactsRoster.json` → `municipal`)
 `startYear` 2028, `cycle` 4 years, `month` 10; `loseChance` 0.4 (0.28 when trust >= `trustBoostFrom` 60); `successorTrust` [20,30]; `regionBonusTrust` 50, `regionBonusPerMonth` 0.25, `regionBonusCap` 6; `headlineCities` 2 named in the recap.
+
+## Nemesis (Phase 90 — `config/nemesis.json`)
+`maxActive` 2; `promoteAt` 1.5 / `reconcileAt` 0.5 (net grievance toward the player); `levelAt` [1.5,3,5]; `decayPerMonth` 0.04 (bad memories vs the player); `promoteCooldownMonths` 6; `actionCooldownMonths` 2; `actionChanceBase` 0.3 + `actionChancePerLevel` 0.15; action `weights` (leak 1, media 1.2, rally 1.3, block 0.8) and per-level effects (`leak`, `media`, `rally`, `block`); `grudges.dismissed` 1.1 / `replaced` 1.0 (weights of new grievance memories); `chat.maxGrudges` 3.

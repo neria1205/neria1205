@@ -102,3 +102,6 @@ Strip (free calls, meetings) -> search -> category chips (left fade) -> priority
 
 ## קשרים (Phase 89)
 Chips: הכול, ראשי עיר (25), עיתונאים (39), תורמים (12), אנשי עסקים (12), יו"ר ועדים (10), משפיענים (12). Tags "בדיוני" / "דמות ציבורית · סאטירה". "גופים וארגונים" now lists 17 media outlets with a journalist filter.
+
+## יריבים פעילים (Phase 90)
+Card on "החודש שלי" (below the pulse chips) and at the top of "קשרים": per rival - name, party, "רמת איום: מתון/מסוכן/קריטי", exact grudges, last hostile move, satire strip for real characters. Hidden when there are none.

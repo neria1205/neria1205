@@ -482,6 +482,8 @@ export interface Pledge {
   delegated?: string
 }
 export interface Career61State {
+  /** Phase 90: active nemeses (יריבים מושבעים) */
+  nemesis?: import('../engine/nemesis').NemesisBook
   /** field activity (שטח ופעילות ציבורית): petition, movement, bill boosts */
   field?: import('../engine/field61').FieldState
   /** C8: unlocked achievements (id -> career month) */

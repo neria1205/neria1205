@@ -20,7 +20,7 @@ export type ChatReply = z.infer<typeof ChatReplySchema>
 export async function llmReply(ctx: ChatContext, o: { settings?: NarrativeSettings; fetchImpl?: FetchLike } = {}): Promise<ChatReply | null> {
   const st = o.settings ?? await loadNarrativeSettings()
   if (!st.enabled || !st.apiKey) return null
-  const system = `${chat}\n\n${RULES}${ctx.card.real ? `\n${SAFE_NOTE}` : ''}`
+  const system = `${chat}\n\n${RULES}${ctx.card.real ? `\n${SAFE_NOTE}` : ''}${ctx.nemesis ? '\nהדמות היא יריב/ה מושבע/ת של השחקן: הזכר/י במפורש טינה אחת לפחות מתוך nemesis.grudges, בטון עוין ומאופק, בלי איומים ובלי תוכן אישי או פוגעני.' : ''}`
   // tool use gives structured JSON; one retry only on a schema error; network / provider errors fall back to the template at once
   const r = await callStructured({ apiKey: st.apiKey, model: st.model, system, user: `הקשר (JSON):\n${JSON.stringify(ctx)}`, maxTokens: AI.chatMaxTokens, tool: { name: 'reply', description: 'תשובת הדמות, הצעת מהלך ולכל היותר 3 זיכרונות', schema: ChatReplySchema }, schema: ChatReplySchema, fetchImpl: o.fetchImpl, onTruncated: noteTruncated })
   return r.ok ? r.value : null

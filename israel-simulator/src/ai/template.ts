@@ -52,7 +52,7 @@ export function templateReply(c: ChatContext, count: number): string {
   const idl = c.card.ideology ? c.card.ideology.slice(0, 40) : ''; const want = (c.card.wants[0] ?? '').replace(/^שאיפה: /, '')
   const warm = c.card.trust >= 60; const cold = c.card.trust < 35
   const mem = c.memories[0] ? ` אני זוכר/ת ש${c.memories[0].replace(/^השחקן /, 'אמרת: ').slice(0, 90)}.` : ''
-  const rem = c.reminder ? ` ${c.reminder}` : ''
+  const rem = (c.reminder ? ` ${c.reminder}` : '') + (c.nemesis?.grudges.length ? ` אני לא שוכח/ת: ${c.nemesis.grudges[0].replace(/[.!]+$/, '')}.` : '')
   const topic = detectTopic(l); let body: string
   if (has(l, PROMISE_RE)) body = pick(warm ? ['אני רושם/ת לפניי את ההבטחה. אני מקווה שתעמדו בה.', 'טוב לשמוע. אבל אני שופט/ת לפי מעשים, לא מילים.'] : ['הבטחות כבר שמעתי. תראו לי מעשים.', 'נראה אם תעמדו בזה. אין לי סיבה להאמין עדיין.'])
   else if (has(l, SUPPORT_RE)) body = c.card.redLines.length && !warm ? `אני לא מבטיח/ה כלום. ${c.card.redLines[0]}, ואם זה על הפרק – התשובה תהיה שלילית.` : pick(['אני פתוח/ה לשמוע, אבל המפלגה שלי קובעת קווים.', 'זה תלוי במה שיוצע בפועל. בואו נדבר פרטים.'])

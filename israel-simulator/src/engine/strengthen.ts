@@ -1,6 +1,7 @@
 import type { BillTopic, Committee, GameState, Ministry, Party } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/strengthen.json'
+import { grudge, NM } from './nemesis'
 import { addAgreement, appointMinister, createMinistry, dismissMinister, holdsAnyPost } from './government'
 import { TEMPLATES, openBills, proposeBill, TOPIC_LABEL } from './parliament'
 import { specialCommittees } from './special61'
@@ -96,7 +97,7 @@ export function strengthenCoalition(s: GameState, partyId: string, offerIn: Stre
   for (const mi of c.picked) {
     const cand = cands()[0]; if (!cand) continue; const prevParty = s.parties.find(p => p.id === mi.holderParty)
     try {
-      if (mi.ministerId) dismissMinister(s, mi.id)
+      if (mi.ministerId) { grudge(s, mi.ministerId, 'dismissed', `פיטרת אותי מתפקיד שר ${mi.name}`, NM.grudges.dismissed); dismissMinister(s, mi.id) }
       appointMinister(s, mi.id, cand.id); used.add(cand.id); changes.push(`${mi.name}: ${cand.name}`)
       addAgreement(s, { category: 'authority', text: `${tg.shortName}: ${mi.name}`, partyId: tg.id }).fulfilled = true
       if (prevParty && prevParty.id !== tg.id) prevParty.satisfaction = clamp(prevParty.satisfaction - ST.displacedSatisfactionPenalty)
