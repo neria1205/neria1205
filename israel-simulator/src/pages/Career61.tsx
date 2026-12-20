@@ -61,7 +61,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
-  const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
@@ -253,7 +253,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   // live polling: seats projected from current popularity (not the seats won in the last election)
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
-  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-xl min-[400px]:text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
   const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : view === 'field' ? 'שטח ופעילות ציבורית' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public' && view !== 'field') go('month') } }
   if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
   if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
@@ -284,12 +284,25 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'committees') return sub('ועדות הכנסת', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />, Gavel)
   if (view === 'lobby') return sub('שדולות', <LobbyScreen />, Handshake, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
-  if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard /><AchievementsCard />{PLEDGES}<RetireCard canAct={!c.legacy} onRetire={() => apply({ type: 'CAREER61_ACT', act: 'retire' })} /></>)
+  const TwoTabs = <T extends string>({ tabs, value, onChange, pre }: { tabs: readonly [T, string][]; value: T; onChange: (v: T) => void; pre: string }) => <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid={`${pre}-rail`}>{tabs.map(([id, l]) => <button key={id} role="tab" aria-selected={value === id} data-testid={`${pre}-${id}`} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${value === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
+  const maxSeats = Math.max(1, ...polls.map(p => p.seats))
+  if (view === 'ach') return sub('הישגים ורקע אישי', <>
+    <TwoTabs pre="atab" tabs={[['bio', 'רקע'], ['ach', 'הישגים']] as const} value={achTab} onChange={setAchTab} />
+    {achTab === 'bio' && <><BioCard />{PLEDGES}<RetireCard canAct={!c.legacy} onRetire={() => apply({ type: 'CAREER61_ACT', act: 'retire' })} /></>}
+    {achTab === 'ach' && <><TracksCard /><AchievementsCard /></>}
+  </>, Medal)
   if (view === 'staff') return sub('צוות וסקרים', <>
-    <Advisors />
-    <PopularityCard />
-    <Card title="סקרים (מנדטים)"><ul className="grid gap-1.5" data-testid="polls">{polls.map(p => <li key={p.id} className="flex items-center gap-2 text-sm"><span className="flex-1 truncate">{p.hebrewName}</span><b dir="ltr">{p.seats}</b></li>)}</ul></Card>
-    {GOAL}</>)
+    <TwoTabs pre="stab" tabs={[['team', 'צוות'], ['polls', 'סקרים']] as const} value={staffTab} onChange={setStaffTab} />
+    {staffTab === 'team' && <Advisors />}
+    {staffTab === 'polls' && <>
+      <PopularityCard />
+      <Card title="סקרים (מנדטים)"><ul className="grid gap-1" data-testid="polls">{polls.map((p, i) => { const mineP = p.id === c.partyId; return (
+        <li key={p.id} data-mine={mineP} className={`flex items-center gap-2 text-sm rounded-lg px-2 min-h-[36px] ${mineP ? 'border border-sky-400/60 bg-sky-400/10 shadow-[0_0_10px_-4px_rgba(56,189,248,.6)]' : ''}`}>
+          <b dir="ltr" className="w-7 tabular-nums text-center">{p.seats}</b>
+          <span className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden" dir="ltr"><i className="block h-full rounded-full" style={{ width: `${(p.seats / maxSeats) * 100}%`, background: mineP ? '#38bdf8' : (p.color || '#64748b') }} /></span>
+          <span className="w-[42%] truncate text-end">{p.hebrewName}{mineP && <span className="block text-[10px] text-sky-300 font-bold">המפלגה שלך · מקום {i + 1}</span>}</span></li>) })}</ul></Card>
+      {GOAL}</>}
+  </>, BarChart3)
   return (
     <div className="grid gap-3">
       <PageTitle title="החודש שלי" sub={`${exec ? role.roleTitle : STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />

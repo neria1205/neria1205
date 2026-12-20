@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Staff & polls, achievements & background (done)
+- **צוות וסקרים** (2 tabs): `צוות` = one-row slot/capital strip with an info sheet, compact hired rows with `פטר`, role filter + sort pill, 2-column candidate grid with three thin stat bars, explicit disabled reasons (`אין משבצת פנויה` / `חסר הון פוליטי`) and cost on the button. `סקרים` = 3 KPI tiles, trend sparkline (dotted preview in month 1), strong/weak region chips, horizontal mandate bars with the player's party highlighted + `המפלגה שלך · מקום N`, compact goal card.
+- **הישגים ורקע אישי** (2 tabs): `רקע` = read-only bio card with `ערוך ביוגרפיה` bottom sheet, vertical timeline, compact pledges/retire rows. `הישגים` = career ladder stepper + 2-column achievement grid with live progress (`achievementProgress` in `progress61.ts`), gold completed cards.
+- Header title shrinks to `text-xl` below 400px so long titles don't truncate.
+- Checks: tsc, 521 tests, `scripts/phase9ui.cjs` ALL PASS at 360x800 and 412x915, sim 0 violations.
+
 ## Party hub unification (done)
 - **המפלגה**: one-row header (Flag icon + back pill), adaptive summary (full ~90px strip on `ארגון ומטה`, one slim line on the other tabs), single-row 4-tab grid (unclipped at 360px).
 - `ארגון ומטה`: 2-column institution tiles with level dots, next-level bonus and a compact build button; unaffordable shows the missing capital.

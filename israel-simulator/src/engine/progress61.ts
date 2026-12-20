@@ -40,6 +40,17 @@ const test: Record<string, (s: GameState) => boolean> = {
   dealmaker: s => s.government.agreements.some(a => a.category === 'promise' && a.fulfilled === true),
   veteran: s => (s.career61?.month ?? 0) >= PRG.veteranMonths,
 }
+/** Live progress per achievement (cur/max) for the achievements grid. Derived only; no state. */
+export function achievementProgress(s: GameState): Record<string, { cur: number; max: number }> {
+  const k = s.career61; const c = s.career; if (!k || !c) return {}
+  const kept = k.pledges.filter(p => p.status === 'kept').length; const broken = k.pledges.some(p => p.status === 'broken')
+  const done = (id: string) => (test[id]?.(s) ? 1 : 0); const cap = (v: number, m: number) => Math.max(0, Math.min(m, Math.round(v)))
+  return {
+    firstLaw: { cur: cap(passed(s), 1), max: 1 }, fiveLaws: { cur: cap(passed(s), 5), max: 5 }, keeper: { cur: cap(kept, 3), max: 3 },
+    clean: { cur: broken ? 0 : cap(k.month, PRG.cleanMonths), max: PRG.cleanMonths }, trusted: { cur: cap(trust(s), PRG.trustTarget), max: PRG.trustTarget },
+    climber: { cur: done('climber'), max: 1 }, minister: { cur: done('minister'), max: 1 }, dealmaker: { cur: done('dealmaker'), max: 1 }, veteran: { cur: cap(k.month, PRG.veteranMonths), max: PRG.veteranMonths },
+  }
+}
 /** Monthly: unlock achievements (once each). Returns the newly unlocked labels. */
 export function progressMonth(s: GameState): string[] {
   const k = s.career61; if (!k || !s.career) return []

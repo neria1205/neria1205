@@ -1,0 +1,30 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++}
+for(const [w,h] of [[360,800],[412,915]]){
+const ctx=await b.newContext({viewport:{width:w,height:h},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message))
+const ovf=async n=>ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1)),`${w}px ${n}: no overflow`)
+const shot=n=>p.screenshot({path:`test-results/p9-${n}-${w}.png`})
+const row=async n=>{const hb=await p.getByTestId('back-month').boundingBox(),h1=await p.locator('h1').first().boundingBox();ok(Math.abs(hb.y+hb.height/2-(h1.y+h1.height/2))<14,`${w}: ${n} header one row`)}
+await p.goto(U+'#/home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+await p.goto(U+'#/m-staff');await p.waitForTimeout(900);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();await p.waitForTimeout(500)
+await row('staff');ok(await p.getByTestId('adv-empty').count()===1,`${w}: empty hired line`)
+const xs=await p.locator('[data-testid^=adv-cand-]').evaluateAll(a=>a.map(e=>Math.round(e.getBoundingClientRect().left)));ok(xs.length>=4&&new Set(xs).size===2,`${w}: 2-col candidates (${xs.length})`)
+ok(!(await p.getByTestId('adv-grid').innerText()).includes('בדיוני'),`${w}: no fictional suffix on cards`)
+const heights=await p.locator('[data-testid^=adv-cand-]').first().boundingBox();ok(heights.height<200,`${w}: candidate card compact (${Math.round(heights.height)})`)
+const ts=await p.getByTestId('adv-sort').innerText();await p.getByTestId('adv-sort').click();ok((await p.getByTestId('adv-sort').innerText())!==ts,`${w}: sort toggles`)
+await p.getByTestId('adv-info').click();await p.waitForTimeout(300);ok(await p.locator('[role=dialog]').count()>=1,`${w}: rules sheet`);await p.keyboard.press('Escape');await p.waitForTimeout(300)
+await ovf('team');await shot('team')
+await p.getByTestId('stab-polls').click();await p.waitForTimeout(400)
+ok(await p.locator('[data-testid=polls] [data-mine=true]').count()===1,`${w}: my party highlighted`);ok((await p.getByTestId('polls').innerText()).includes('המפלגה שלך · מקום'),`${w}: rank badge`)
+ok(await p.getByTestId('pop-rec').count()===1,`${w}: kpi`);await ovf('polls');await shot('polls')
+await p.goto(U+'#/m-ach');await p.waitForTimeout(700);await row('ach')
+ok(await p.getByTestId('bio-edit').count()===1&&await p.getByTestId('bio-history').count()===1,`${w}: bio read-only + timeline`)
+ok(await p.getByTestId('retire-open').count()===1&&await p.getByTestId('pledges-empty-mine').count()===1,`${w}: compact rows`);await ovf('bio');await shot('bio')
+await p.getByTestId('bio-edit').click();await p.waitForTimeout(300);await p.locator('[role=dialog] input').first().fill('42');await p.getByTestId('bio-save').click();await p.waitForTimeout(400);ok((await p.getByTestId('bio-age').innerText()).includes('42'),`${w}: bio saved via sheet`)
+await p.getByTestId('atab-ach').click();await p.waitForTimeout(400)
+ok(await p.locator('[data-testid=achievements-card] li').count()===9,`${w}: 9 achievement cards`);const ax=await p.locator('[data-testid=achievements-card] li').evaluateAll(a=>a.map(e=>Math.round(e.getBoundingClientRect().left)));ok(new Set(ax).size===2,`${w}: 2 columns`)
+ok(await p.locator('[data-testid=achievements-card] [role=progressbar]').count()>=8,`${w}: progress bars`);ok(await p.getByTestId('tracks-card').count()===1,`${w}: tracks`);await ovf('ach');await shot('ach')
+ok(errs.length===0,`${w} console errors ${errs.slice(0,2)}`);await ctx.close()}
+await b.close();console.log(fails?'FAILS '+fails:'ALL PASS')})()

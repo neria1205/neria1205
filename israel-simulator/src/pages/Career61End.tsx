@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CheckCircle2, Circle, Lock, Medal } from 'lucide-react'
+import { ArrowLeft, Briefcase, CheckCircle2, Circle, Clock, Gavel, Handshake, LogOut, Medal, ScrollText, Shield, TrendingUp, type LucideIcon } from 'lucide-react'
 import { recordWeekly } from '../utils/weeklyHistory'
 import { Badge, Btn, Card } from '../components/ui'
 import { useGame } from '../store/gameStore'
 import { C61, currentTracks } from '../engine/career61'
 import { go } from '../utils/useRoute'
-import { goalsOf, stageBar, PRG } from '../engine/progress61'
+import { achievementProgress, goalsOf, stageBar, PRG } from '../engine/progress61'
 
 /** Phase C8: where you are on the career ladder, and the 2–3 nearest goals. */
 export function ProgressCard() {
@@ -18,23 +18,33 @@ export function ProgressCard() {
       {goals.length > 0 && <ul className="grid gap-1.5 text-[13px]" data-testid="goals">{goals.map(x => <li key={x.id} className="flex items-center gap-2">{x.remaining <= 0 ? <CheckCircle2 size={16} strokeWidth={1.75} className="text-sky-400 shrink-0" aria-hidden /> : <Circle size={9} strokeWidth={2} className="text-tx2 shrink-0 mx-[3.5px]" aria-hidden />}<span className={x.remaining <= 0 ? '' : 'text-tx2'}>{x.text}</span></li>)}</ul>}
     </div>)
 }
+const ACH_ICON: Record<string, LucideIcon> = { firstLaw: ScrollText, fiveLaws: Gavel, keeper: Handshake, clean: CheckCircle2, trusted: Shield, climber: TrendingUp, minister: Briefcase, dealmaker: Handshake, veteran: Clock }
 export function AchievementsCard() {
-  const { game: g } = useGame(); const have = g.career61?.achievements ?? {}
+  const { game: g } = useGame(); const have = g.career61?.achievements ?? {}; const pr = achievementProgress(g)
   return (
-    <div data-testid="achievements-card"><Card title={`הישגים (${Object.keys(have).length}/${PRG.achievements.length})`}>
-      <ul className="grid gap-1.5 text-xs">{PRG.achievements.map(a => <li key={a.id} className={`flex gap-2 items-center rounded-lg px-2 py-1.5 ${have[a.id] !== undefined ? 'bg-emerald-500/10' : 'bg-white/5 text-tx2'}`} data-done={have[a.id] !== undefined}><span aria-hidden>{have[a.id] !== undefined ? <Medal size={14} strokeWidth={1.75} /> : <Lock size={14} strokeWidth={1.75} />}</span><span><b>{a.label}</b> · {a.text}</span></li>)}</ul>
-    </Card></div>)
+    <div data-testid="achievements-card" className="grid gap-2"><h3 className="font-extrabold text-sm">הישגים · <bdi dir="ltr">{Object.keys(have).length}/{PRG.achievements.length}</bdi></h3>
+      <ul className="grid grid-cols-2 gap-2.5">{PRG.achievements.map(a => { const done = have[a.id] !== undefined; const p = pr[a.id] ?? { cur: 0, max: 1 }; const I = ACH_ICON[a.id] ?? Medal
+        return <li key={a.id} data-done={done} className={`rounded-2xl border p-2.5 grid gap-1.5 ${done ? 'border-amber-400/60 bg-amber-400/10' : 'border-line bg-white/[0.03]'}`}>
+          <div className="flex items-start gap-2"><span className={`w-8 h-8 rounded-lg grid place-items-center border shrink-0 ${done ? 'text-amber-300 border-amber-400/50' : 'text-tx2 border-line'}`} aria-hidden><I size={16} strokeWidth={1.75} /></span><div className="min-w-0 flex-1"><b className="text-[13px] leading-tight block">{a.label}</b><span className="text-[11px] text-tx2 leading-snug block">{a.text}</span></div></div>
+          {done ? <span className="text-[11px] font-bold text-amber-300 inline-flex items-center gap-1"><CheckCircle2 size={12} aria-hidden />הושלם</span>
+            : <div className="flex items-center gap-1.5"><span className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden" dir="ltr" role="progressbar" aria-valuemin={0} aria-valuemax={p.max} aria-valuenow={p.cur}><i className="block h-full bg-accent rounded-full" style={{ width: `${(p.cur / p.max) * 100}%` }} /></span><span className="text-[11px] tabular-nums text-tx2" dir="ltr">{p.cur}/{p.max}</span></div>}
+        </li> })}</ul></div>)
 }
 
-/** Phase 61-D: the tracks the world has put the player on, and the ending screen with a share text. */
+/** Phase 61-D: the career ladder as a stepper (MK -> committee -> chair -> minister -> PM) plus side-track pills. */
+const LADDER: [string, string][] = [['mk', 'ח"כ'], ['committee', 'חבר ועדה'], ['chair', 'יו"ר ועדה'], ['minister', 'שר/ה'], ['pm', 'רה"מ']]
 export function TracksCard() {
   const { game: g } = useGame(); const k = g.career61!
   const now = currentTracks(g); const reached = k.tracks ?? {}
-  const all = Object.keys(C61.tracks.labels)
+  const idx = Math.max(...LADDER.map(([id], i) => (now.includes(id) || reached[id] !== undefined ? i : 0)))
+  const side = ['partyLeader', 'oppLeader', 'founder']
   return (
-    <div data-testid="tracks-card"><Card title="מסלולי קריירה">
-      <ul className="flex flex-wrap gap-1.5">{all.map(t => <li key={t}><Badge tone={now.includes(t) ? 'ok' : reached[t] !== undefined ? 'info' : 'mute'}>{reached[t] !== undefined ? (now.includes(t) ? '● ' : '✓ ') : '○ '}{C61.tracks.labels[t]}</Badge></li>)}</ul>
-      <p className="text-[11px] text-tx2 mt-2">● המסלול הנוכחי · ✓ מסלול שכבר חציתם · ○ עוד לא. המסלולים נקבעים לפי מה שקורה בעולם, לא לפי כפתור.</p>
+    <div data-testid="tracks-card"><Card title={<span className="inline-flex items-center gap-1.5"><Briefcase size={16} aria-hidden />מסלולי קריירה</span>}>
+      <ol className="flex items-start justify-between" aria-label="סולם הקריירה">{LADDER.map(([id, l], i) => <li key={id} className="flex-1 flex flex-col items-center gap-1 relative">
+        {i > 0 && <i className={`absolute top-3 end-1/2 w-full h-0.5 ${i <= idx ? 'bg-accent' : 'bg-white/10'}`} aria-hidden />}
+        <span className={`relative z-10 w-6 h-6 rounded-full border-2 grid place-items-center bg-[#0b1120] ${i < idx ? 'border-accent' : i === idx ? 'border-emerald-400 text-emerald-300' : 'border-slate-600'}`}>{i <= idx && <CheckCircle2 size={14} aria-hidden />}</span>
+        <span className={`text-[10px] text-center leading-tight ${i <= idx ? 'text-tx1 font-bold' : 'text-tx2'}`}>{l}</span></li>)}</ol>
+      <ul className="flex flex-wrap gap-1.5 mt-3">{side.map(t => <li key={t}><Badge tone={now.includes(t) ? 'ok' : reached[t] !== undefined ? 'info' : 'mute'}>{C61.tracks.labels[t]}</Badge></li>)}</ul>
     </Card></div>)
 }
 
@@ -62,14 +72,14 @@ export function EndingCard() {
     </Card></div>)
 }
 
-/** Retirement lives here (not among the monthly moves): a deliberate, confirmed decision. */
+/** Retirement lives here (not among the monthly moves): a deliberate, confirmed decision. Compact row. */
 export function RetireCard({ canAct, onRetire }: { canAct: boolean; onRetire: () => void }) {
   const [ask, setAsk] = useState(false)
   if (!canAct) return null
   return (
-    <div data-testid="retire-card"><Card title="פרישה מהחיים הפוליטיים">
-      <p className="text-sm text-tx2 mb-2">מסיימת את הקריירה ומציגה הערכה היסטורית ומורשת. אי אפשר לבטל.</p>
-      {!ask ? <Btn className="min-h-[48px]" onClick={() => setAsk(true)} data-testid="retire-open">לפרוש</Btn>
-        : <div className="flex gap-2"><Btn variant="danger" className="min-h-[48px] flex-1" onClick={onRetire} data-testid="retire-confirm">כן, לפרוש</Btn><Btn className="min-h-[48px] flex-1" onClick={() => setAsk(false)}>ביטול</Btn></div>}
-    </Card></div>)
+    <div data-testid="retire-card" className="rounded-xl border border-line bg-white/[0.03] p-3 grid gap-2">
+      <div className="flex items-center gap-2"><LogOut size={18} className="text-tx2 shrink-0" aria-hidden /><div className="min-w-0 flex-1"><b className="text-sm block">פרישה מהחיים הפוליטיים</b><span className="text-[11px] text-tx2">מסיימת את הקריירה. אי אפשר לבטל.</span></div>
+        {!ask && <Btn size="sm" className="min-h-[44px] shrink-0 !border-rose-500/50 !text-rose-300" onClick={() => setAsk(true)} data-testid="retire-open">לפרוש</Btn>}</div>
+      {ask && <div className="flex gap-2"><Btn variant="danger" className="min-h-[48px] flex-1" onClick={onRetire} data-testid="retire-confirm">כן, לפרוש</Btn><Btn className="min-h-[48px] flex-1" onClick={() => setAsk(false)}>ביטול</Btn></div>}
+    </div>)
 }

@@ -63,3 +63,11 @@ describe('party voice upgrade', () => {
   })
   it('video needs money', () => { const w = career(); w.career61!.funds = 1; expect(() => applyAction(w, { type: 'CAREER61_SPEECH', kind: 'video' })).toThrow() })
 })
+
+describe('achievement progress', () => {
+  it('derives cur/max for every achievement and caps at max', async () => {
+    const { achievementProgress, PRG } = await import('../src/engine/progress61')
+    const p = achievementProgress(career())
+    for (const a of PRG.achievements) { expect(p[a.id]).toBeDefined(); expect(p[a.id].cur).toBeGreaterThanOrEqual(0); expect(p[a.id].cur).toBeLessThanOrEqual(p[a.id].max) }
+  })
+})

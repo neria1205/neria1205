@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Handshake } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Modal } from './ui'
 import { factionChat } from '../engine/factionchat'
@@ -126,8 +127,11 @@ export function PledgesTwoSided() {
     </li>)
   return (
     <div className="grid gap-3" data-testid="pledges-two">
-      <Card title={`ההבטחות שלך (${open('mine').filter(p => p.status === 'open').length} פתוחות)`}>{open('mine').length === 0 ? <Empty>לא הבטחתם כלום. פגישה מוצלחת יוצרת הבטחה.</Empty> : <ul className="grid gap-1.5">{open('mine').map(row)}</ul>}</Card>
-      <Card title={`מה הבטיחו לך (${open('theirs').filter(p => p.status === 'open').length} פתוחות)`}>{open('theirs').length === 0 ? <Empty>אף אחד עוד לא הבטיח לכם דבר.</Empty> : <ul className="grid gap-1.5">{open('theirs').map(row)}</ul>}</Card>
+      {([['mine', 'ההבטחות שלך', 'לא הבטחתם כלום. פגישה מוצלחת יוצרת הבטחה.'], ['theirs', 'מה הבטיחו לך', 'אף אחד עוד לא הבטיח לכם דבר.']] as const).map(([dir, title, empty]) => {
+        const list = open(dir); const n = list.filter(p => p.status === 'open').length
+        return list.length === 0
+          ? <div key={dir} className="rounded-xl border border-line bg-white/[0.03] px-3 min-h-[48px] flex items-center gap-2 text-sm" data-testid={`pledges-empty-${dir}`}><Handshake size={18} className="text-tx2 shrink-0" aria-hidden /><b>{title} ({n} פתוחות)</b><span className="text-xs text-tx2 truncate">· {empty}</span></div>
+          : <Card key={dir} title={`${title} (${n} פתוחות)`}><ul className="grid gap-1.5">{list.map(row)}</ul></Card> })}
     </div>)
 }
 
