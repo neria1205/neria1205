@@ -387,3 +387,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Sound effects (Phase 93 — `config/sfx.json`)
 `volume` 0.5 (master), `throttleMs` 70 (min gap per cue), `tickEvery` 12 (a tick every 12 revealed seats in a vote), `closeMargin` 3 (a drum roll when the vote is within 3 seats of 61). `cues`: per cue a list of tones {t start, f/f2 Hz, d duration, type, g gain, noise}; `drumroll` = taps (14) from `start` to `end` spacing, gain `gFrom`->`gTo`.
+
+## Black swans (Phase 94 — `config/blackswan.json`)
+All values are tuning assumptions (`verified:false`). `baseChancePerWeek` 0.006; `pityStartWeeks` 40, `pityPerWeek` 0.0015, `maxChancePerWeek` 0.05; `cooldownWeeks` 26; `minSeatsParty` 4; `realLeaderWeight` 0.35; per-kind weights 1; `secret_bloc_deal` (satisfaction −12, loyalty −10, unity −3, opposition +1pt, coalition stability −3); `leader_resignation` (unity −5, ambition +4, public support −0.5); `leaked_recording` (unity −8, popularity −1.2, public trust −1). The Architect "מה אם?" drawer uses fixed in-code ranges (poll shake ±3, crisis intensity 1–3) on top of the existing event presets.

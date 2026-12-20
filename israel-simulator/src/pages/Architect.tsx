@@ -1,4 +1,5 @@
 import CareerStudio from './CareerStudio'
+import ChaosDrawer from '../components/ChaosDrawer'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, PageTitle, Tabs, Field } from '../components/ui'
@@ -201,6 +202,7 @@ const MODULES: [string, string, string, LucideIcon][] = [['nation', 'כלכלה 
 export default function Architect() {
   const { game: g } = useGame(); const on = !!g.architect?.active
   return (<div className="grid gap-3 pb-24">
+    {on && <ChaosDrawer />}
     {on && <section className="grid gap-2" data-testid="arch-hub" aria-label="מודולי עריכת עולם"><h2 className="text-sm font-extrabold flex items-center gap-2"><span className="w-1 h-5 rounded bg-amber-500" aria-hidden />עריכת עולם</h2>
       <div className="grid grid-cols-2 gap-2">{MODULES.map(([id, t, sub, I]) => <button key={id} type="button" data-testid={`arch-mod-${id}`} onClick={() => go(id)} className="card min-h-[84px] p-3 text-start border-amber-500/40 flex items-start justify-between gap-2"><span className="grid gap-1 min-w-0"><b className="text-sm leading-tight">{t}</b><span className="text-[11px] text-tx2 leading-snug">{sub}</span></span><I size={22} strokeWidth={1.75} className="text-amber-400 shrink-0" aria-hidden /></button>)}</div>
       <button type="button" data-testid="arch-commands-card" onClick={() => go('commands')} className="card min-h-[64px] p-3 text-start border-sky-400/50 flex items-center justify-between gap-2"><span className="grid gap-0.5"><b className="text-sm">פקודות במאי · עברית חופשית</b><span className="text-[11px] text-tx2">שליטה ישירה או סימולציית תגובות</span></span><Terminal size={22} strokeWidth={1.75} className="text-sky-300 shrink-0" aria-hidden /></button></section>}

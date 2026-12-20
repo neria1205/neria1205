@@ -9,6 +9,7 @@ import { catOf, capOngoing, snapshot, diffChanges, trimHistory } from './consequ
 import { checkDepartures, recomputeDerived, weightedApproval, type ReasonBag, addReason } from './politics'
 import { coalitionParties, derivedStatus, STATUS_LABEL } from './coalition'
 import { worldTick } from './world'
+import { blackSwanTick } from './blackswan'
 import { nationTick } from './nation'
 import { rosterTick } from './roster'
 import { worldRules } from './rules'
@@ -99,6 +100,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   rosterTick(s, months, rng)
   normalizePopularity(s)
   lines.push(...worldTick(s, rng))
+  lines.push(...blackSwanTick(s))
   lines.push(...aiTick(s, rng, prevDate))
   careerTick(s, Math.round((Date.parse(s.currentDate) - Date.parse(prevDate)) / (7 * 864e5)))
   recomputeDerived(s, prevInd, bag, approvalBefore)

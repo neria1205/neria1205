@@ -378,6 +378,8 @@ export interface GameState {
   enactedLaws?: EnactedLaw[]
   pmWeeks?: Record<string, number>
   architect?: ArchitectState
+  /** Phase 94: black swan bookkeeping (additive, optional) */
+  blackSwan?: { quiet: number; last: string | null; count: number; history: { date: string; kind: string; text: string }[] }
   aiLastRun?: string
   schemaVersion: number
   id: string

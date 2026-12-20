@@ -7,12 +7,15 @@ import * as omni from './omni'
 import { cabOf, domainById, domainOfMin } from './cabinet24'
 import { createPolitician, dismissMinister, createMinistry, renameMinistry, mergeMinistries, abolishMinistry } from './government'
 import { fictionalizeCharacter, generateMk } from './roster'
-import { mergeParties, splitParty, moveMember, partyMembers, syncSeats, baseMember } from './members'
+import { mergeParties, splitParty, moveMember, partyMembers, syncSeats, baseMember, setPartyLeader } from './members'
 import { createCustomEvent, setCharacter } from './world'
 import { proposeBill, ensureCommittees } from './parliament'
 import { Rng } from './rng'
 import { ensureNation, FOREIGN_ACTORS } from './nation'
 import { isSafe } from './safety'
+import { forceNemesis } from './nemesis'
+import { triggerSwan } from './blackswan'
+import { normalizePopularity } from './campaign'
 import { uid } from '../utils/misc'
 
 /** ARCHITECT MODE (docs/spec/02-architect.md). All operations are Zod-validated and tagged `architect` in the log.
@@ -66,6 +69,7 @@ export const OpSchema = z.discriminatedUnion('op', [
   // B. injection without control
   z.object({ op: z.literal('injectBill'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(100).optional(), sponsorId: id.nullable().optional(), stage: z.enum(['proposed', 'committee', 'final']) }),
   z.object({ op: z.literal('injectEvent'), kind: z.enum(['war', 'economic_crisis', 'scandal', 'disaster', 'protest', 'diplomatic']), intensity: z.number().int().min(1).max(3), durationMonths: z.number().int().min(1).max(36), involved: z.array(id).max(6).optional(), partyIds: z.array(id).max(8).optional(), title: z.string().max(100).optional() }),
+  z.object({ op: z.literal('chaos'), kind: z.enum(['crisis', 'polls', 'leader', 'nemesis', 'swan']) }),
   z.object({ op: z.literal('injectCharacter'), name, partyId: id, drive: z.enum(['leader', 'minister', 'rebel', 'none']) }),
   z.object({ op: z.literal('fictionalize'), personId: id, name: name.optional() }),
   z.object({ op: z.literal('generateCharacter'), partyId: id }),
@@ -109,7 +113,7 @@ export function architectOp(s: GameState, input: unknown) {
   ensureActive(s)
   const parsed = OpSchema.safeParse(input); if (!parsed.success) throw new GameError('פעולת ארכיטקט לא תקינה: ' + (parsed.error.issues[0]?.message ?? ''), 'BAD_ARCHITECT_OP')
   const o = parsed.data; const rng = new Rng(s)
-  const injected = o.op.startsWith('inject'); let note = ''
+  const injected = o.op.startsWith('inject') || (o.op === 'chaos' && ['crisis', 'nemesis', 'swan'].includes(o.kind)); let note = ''
   switch (o.op) {
     case 'setSeats': omni.setSeatDistribution(s, o.targets); break
     case 'setPartySeats': omni.setPartySeats(s, o.partyId, o.n); break
@@ -177,6 +181,28 @@ export function architectOp(s: GameState, input: unknown) {
       const pr = EVENT_PRESETS[o.kind]; const n = Math.max(2, Math.min(4, Math.ceil(o.durationMonths / 3) + 1))
       const st = createCustomEvent(s, { title: o.title?.trim() || pr.title, background: `אירוע שהוזרק במצב ארכיטקט (${o.kind}, עוצמה ${o.intensity}). התפתחותו והכרעתו נקבעות על ידי העולם.`, severity: SEV[o.intensity - 1], involved: o.involved, partyIds: o.partyIds, stages: pr.stages.slice(0, n), mode: 'auto', good: pr.good, bad: pr.bad.map(e => ({ ...e, delta: e.delta * (0.6 + o.intensity * 0.4) })) })
       st.pressure = 15 + o.intensity * 8; note = `${st.title} – התפתחות לפי העולם`; break
+    }
+    case 'chaos': {
+      const side = (salt: number) => new Rng({ rngState: ((s.rngState ^ Math.imul(s.architect!.ops + salt + 5, 2246822519)) >>> 0) || 1 } as GameState)
+      const r = side(94)
+      if (o.kind === 'crisis') {
+        const kinds = ['war', 'economic_crisis', 'scandal', 'disaster', 'protest'] as const; const kind = kinds[r.int(0, kinds.length - 1)]; const pr = EVENT_PRESETS[kind]; const intensity = r.int(1, 3)
+        const st = createCustomEvent(s, { title: pr.title, background: `משבר פתאומי שהוזרק ב"מה אם?" (${kind}, עוצמה ${intensity}). ההתפתחות נקבעת על ידי העולם.`, severity: SEV[intensity - 1], stages: pr.stages.slice(0, 3), mode: 'auto', good: pr.good, bad: pr.bad.map(e => ({ ...e, delta: e.delta * (0.6 + intensity * 0.4) })) })
+        st.pressure = 15 + intensity * 8; note = `${st.title} – התפתחות לפי העולם`
+      } else if (o.kind === 'polls') {
+        const ps = s.parties.filter(p => p.popularity > 0); for (const p of ps) p.popularity = Math.max(0, Math.round((p.popularity + r.range(-3, 3)) * 10) / 10)
+        normalizePopularity(s); note = 'הסקרים הוטלטלו'
+      } else if (o.kind === 'leader') {
+        const ps = s.parties.filter(p => p.seats >= 4 && p.leaderId && p.id !== s.career?.partyId && partyMembers(s, p.id).some(m => m.id !== p.leaderId && m.id !== s.career?.personId))
+        if (!ps.length) throw new GameError('אין מפלגה מתאימה להחלפת יו"ר.')
+        const p = ps[r.int(0, ps.length - 1)]; const pool = partyMembers(s, p.id).filter(m => m.id !== p.leaderId && m.id !== s.career?.personId); const m = pool[r.int(0, pool.length - 1)]
+        setPartyLeader(s, p.id, m.id); note = `${m.fullName} הוא/היא היו"ר החדש/ה של ${p.hebrewName}`
+      } else if (o.kind === 'nemesis') {
+        const nm = forceNemesis(s, s.architect!.ops); if (!nm) throw new GameError('יריב מושבע זמין רק בקריירה פעילה.'); note = `${nm} הוכרז/ה כיריב/ה מושבע/ת`
+      } else {
+        const sw = triggerSwan(s, undefined, s.architect!.ops); if (!sw) throw new GameError('לא נמצא ברבור שחור מתאים כרגע.'); note = sw.text
+      }
+      break
     }
     case 'injectCharacter': {
       const party = s.parties.find(p => p.id === o.partyId); if (!party || party.seats < 1) throw new GameError('בחרו מפלגה עם מנדטים.')

@@ -114,3 +114,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## אפקטי קול (Phase 93)
 "שמירות והגדרות": card "אפקטי קול (אופציונלי)" (checkbox row 44px, off by default) above the haptics card.
+
+## מגירת "מה אם?" (Phase 94)
+בראש מרכז הארכיטקט (`chaos-drawer`, `<details>` מתקפל): רשת 2 עמודות של חמישה כפתורים (`chaos-crisis|polls|leader|nemesis|swan`), גובה ≥56px, אייקון + כותרת + שורת הסבר; "יריב מושבע" מושבת בלי קריירה. התוצאה מופיעה כהודעת Toast ובתור ההמתנה של הארכיטקט.

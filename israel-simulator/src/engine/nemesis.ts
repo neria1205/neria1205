@@ -124,3 +124,18 @@ export function nemesisContext(s: GameState, charId: string): { level: string; g
   const e = nemesisBook(s)?.active.find(x => x.id === charId); if (!e) return undefined
   return { level: levelLabel(e.level), grudges: grudgesOf(s, charId) }
 }
+
+/** Architect "צור יריב מושבע": a random eligible MK (not the player, not already a nemesis) gets a grudge above the promotion bar and is promoted at once
+ *  (replacing the weakest active one when full). Deterministic via a side stream. Returns the name, or undefined without a career. */
+export function forceNemesis(s: GameState, salt = 0): string | undefined {
+  const k = s.career61; const pid = playerId(s); if (!k || !pid) return
+  const b = book(s); const rng = side(s, 94 + salt)
+  const cands = s.politicians.filter(p => p.id !== pid && mkOf(s, p.id) && !b.active.some(x => x.id === p.id)).sort((a, c) => a.id.localeCompare(c.id)); if (!cands.length) return
+  const p = cands[rng.int(0, cands.length - 1)]
+  remember(s, p.id, { kind: 'criticized', otherId: pid, text: 'נפגעתי מהדרך שבה פעלת מולי', weight: NM.promoteAt + 0.5 })
+  if (b.active.length >= NM.maxActive) { const weakest = [...b.active].sort((a, c) => a.level - c.level || a.since - c.since)[0]; b.active = b.active.filter(x => x !== weakest) }
+  const lv = levelOf(playerGrievance(s, p))
+  b.active.push({ id: p.id, since: k.month, level: lv, lastAction: k.month, actions: 0 })
+  const t = `${nameOf(s, p.id)} הפך/ה ליריב/ה מושבע/ת (${levelLabel(lv)})`; b.history.unshift({ month: k.month, text: t }); logEvent(s, 'ai', 'nemesis', t)
+  return nameOf(s, p.id)
+}

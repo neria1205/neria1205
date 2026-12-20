@@ -52,7 +52,7 @@ export function sfx(cue: Cue) {
 export function sfxCue(prev: GameState, next: GameState): Cue | undefined {
   const last = prev.log?.length ? prev.log[prev.log.length - 1].seq : 0
   const fresh = (next.log ?? []).filter(e => e.seq > last)
-  if (fresh.some(e => e.kind === 'nemesis' && e.text.startsWith('יריב מושבע:')) || fresh.some(e => e.kind === 'clock')) return 'breaking'
+  if (fresh.some(e => e.kind === 'nemesis' && e.text.startsWith('יריב מושבע:')) || fresh.some(e => e.kind === 'blackswan') || fresh.some(e => e.kind === 'clock')) return 'breaking'
   if (next.currentEventId && next.currentEventId !== prev.currentEventId) { const ev = next.events.find(e => e.id === next.currentEventId); if (ev && (ev.severity === 'high' || ev.severity === 'critical')) return 'breaking' }
   if (fresh.some(e => e.kind === 'government' && e.text.startsWith('הממשלה הוקמה'))) return 'gavel'
   return undefined
