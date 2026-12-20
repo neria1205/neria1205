@@ -93,3 +93,6 @@ Header row (title + back pill) → PM-only ministry switcher → hero (icon, nam
 
 ## Onboarding flow (Phase 86)
 Home (kicker, Landmark badge, hero hemicycle with `61 / 120` below the arc, single footer disclaimer) → New career sheet (opening-mode 2x2 cards, gender hidden for real MK, real-MK picker with list position and in-card satire strip, sticky footer) → 2-step full-screen ceremony → 4-step spotlight tour (`data-tour-id`) → "החודש שלי" (inline role badge, `pb-28`).
+
+## New career form (Phase 87)
+Header -> 3 mode cards (64px, Check badge) -> from_scratch sub-toggle -> gender + name -> age/city -> featured biography card (textarea, counter, chips with left fade, live trait preview) -> background -> party dropdown (backbench/activist) or new-party name + orientation (founder) -> difficulty -> sticky footer. Real MK: mode cards + picker only.

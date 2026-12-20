@@ -17,6 +17,7 @@ import { grantDemand } from './special61'
 import { OUTLETS } from '../data/world'
 import { seedWorld1219Career } from './world1219'
 import { realMkStart, realMkHistory } from './realmk'
+import { parseBiographyTraits, applyBioStart, bioSummary, BIO, hasTrait } from './biographyTraits'
 import { getPlayerCabinetRole } from './cabinet24'
 import { TEMPLATES, proposeBill } from './parliament'
 import type { Background61, Difficulty61, Ending61, BillTopic, GameState, MonthlyReport, Opening61, ReportCard } from '../types'
@@ -31,6 +32,7 @@ import { STAGE_LABEL, STAGE_ORDER } from './career'
 import { expirePledges } from './pledges'
 import { logEvent } from './log'
 import { Rng } from './rng'
+import { gnd } from '../utils/gender'
 import { clamp, round1 } from '../utils/misc'
 import { scenarioOf } from './decision'
 import { DLY, applyFx, delayedMonth, fxText, monthsWord, pendingDelayed, queueDelayed, splitFx, whenLine } from './delayed'
@@ -59,7 +61,7 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
 export const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string } }
+export interface Start61 { newParty?: { name?: string; orientation?: string }; name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string } }
 
 /** Month-1 poll starts at the seats actually won: support = seats/120 with a small deterministic jitter (±~1.5 seats), side rng only. */
 function anchorOpeningPoll(s: GameState) {
@@ -128,7 +130,8 @@ export function startCareer61(s: GameState, o: Start61) {
   } else if (o.opening === 'founder') {
     const pol = createPolitician(s, { name: c.name, partyId: null, position: 'יו"ר מפלגה חדשה' })
     pol.autonomy = 'player'
-    const np = createParty(s, { name: `מפלגת ${c.name}`, color: '#a855f7', kind: 'list', coalition: 'opposition' })
+    const np = createParty(s, { name: o.newParty?.name?.trim() || `מפלגת ${c.name}`, color: '#a855f7', kind: 'list', coalition: 'opposition' })
+    const ori = BIO.orientations.find(x => x.id === o.newParty?.orientation); if (ori) np.spectrum = ori.spectrum
     np.leaderId = pol.id; pol.partyId = np.id
     np.popularity = 0.8; np.ambition = 80
     c.personId = pol.id; c.partyId = np.id; c.subStage = '1.4'; c.tier = 1; c.peak = '1.4'
@@ -153,6 +156,18 @@ export function startCareer61(s: GameState, o: Start61) {
     c.history.unshift({ date: s.currentDate, text: realMkHistory(s, real.role, c.name, s.parties.find(p => p.id === c.partyId)?.hebrewName ?? '', s.career61.gender) })
   }
   brewMonth(s); seedOpening(s)
+  if (!real) { // Phase 87: biography traits shape the opening (stats, funds, a personalised headline)
+    const k = s.career61; const age = Number(o.bio?.age) || undefined
+    const traits = parseBiographyTraits({ bioText: o.bio?.why ?? '', age, city: o.bio?.city })
+    if (traits.length) {
+      k.bioTraits = traits; applyBioStart(s)
+      const outlet = OUTLETS[0].name; const sum = bioSummary(o.bio?.why ?? '')
+      if (sum) s.news.unshift({ id: 'news-open-bio', date: s.currentDate, headline: BIO.news.intro.replace('{name}', c.name).replace('{bio}', sum), summary: BIO.news.introSummary, category: 'politics', severity: 'low', partyIds: [], outlet })
+      if (hasTrait(s, 'young_outsider')) s.news.unshift({ id: 'news-open-young', date: s.currentDate, headline: gnd(BIO.news.young, k.gender).replace('{name}', c.name), summary: BIO.news.youngSummary, category: 'politics', severity: 'low', partyIds: [], outlet })
+      c.history.unshift({ date: s.currentDate, text: `רקע אישי: ${traits.map(t => t.label).join(', ')}.` })
+    }
+    if (o.opening === 'activist' && o.partyId && s.parties.some(p => p.id === o.partyId && p.seats > 0 && p.kind !== 'faction')) k.prefPartyId = o.partyId
+  }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }
 

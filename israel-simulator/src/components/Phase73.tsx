@@ -1,3 +1,4 @@
+import { TraitRows, BioHintPills } from './BioTraits'
 import { useState } from 'react'
 import { CalendarClock, Mic, Pencil, TrendingUp } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -18,6 +19,7 @@ export function SpeechCard({ kind, hint, compact }: { kind: Kind; hint: string; 
       <h3 className="font-bold text-sm flex items-center gap-1.5"><Mic size={16} strokeWidth={1.75} aria-hidden />{d.label}<span className="text-tx2 font-normal text-xs">· פעם בחודש</span></h3>
       <div className="seg !mb-0" role="radiogroup" aria-label="סגנון הנאום">{(Object.keys(TONES) as Tone[]).map(t => <button key={t} role="radio" aria-selected={tone === t} aria-checked={tone === t} data-testid={`tone-${t}`} onClick={() => setTone(t)}>{TONES[t].label}</button>)}</div>
       <div className="flex flex-wrap gap-1.5 text-[11px]" data-testid="tone-preview">{Object.keys(TONES[tone].extra).map(st => <span key={st} className="stat-chip border border-line bg-white/5 text-tx2">{STAT_HE[st] ?? st} {TONES[tone].extra[st][1] >= 0 ? '+' : '−'}</span>)}<span className="stat-chip border border-line bg-white/5 text-tx2">עוצמה ×{TONES[tone].mult}</span></div>
+      <BioHintPills ctx={{ kind: 'speech', topic, tone }} />
       <div className="flex items-end gap-2"><label className="grid gap-1 text-[11px] text-tx2 flex-1 min-w-0">נושא<select aria-label="נושא הנאום" className="input" value={topic} onChange={e => setTopic(e.target.value)}>{Object.entries(SPEECH.topics).map(([id, l]) => <option key={id} value={id}>{l as string}</option>)}</select></label>
         <Btn variant="primary" className="min-h-[44px] shrink-0 px-4" disabled={!!why} data-testid={`speech-go-${kind}`} onClick={() => apply({ type: 'CAREER61_SPEECH', kind, topic, tone })}><Mic size={15} strokeWidth={1.75} aria-hidden />{done ? 'נעשה החודש' : 'נאום (פעולה)'}</Btn></div>
       {why && !done && <p className="text-[11px] text-warn">{why}</p>}
@@ -28,6 +30,7 @@ export function SpeechCard({ kind, hint, compact }: { kind: Kind; hint: string; 
         <p className="text-xs text-tx2">{hint}</p>
         {kind === 'plenum' && <div className="flex gap-1.5" role="radiogroup" aria-label="סגנון הנאום">{(Object.keys(TONES) as Tone[]).map(t => <Btn key={t} size="sm" role="radio" aria-checked={tone === t} data-testid={`tone-${t}`} variant={tone === t ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setTone(t)}>{TONES[t].label}</Btn>)}</div>}
         {(kind === 'plenum' || kind === 'convention') && <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא הנאום" className="input" value={topic} onChange={e => setTopic(e.target.value)}>{Object.entries(SPEECH.topics).map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>}
+        {(kind === 'plenum' || kind === 'convention') && <BioHintPills ctx={{ kind: 'speech', topic, tone: kind === 'plenum' ? tone : undefined }} />}
         <Btn variant="primary" className="min-h-[48px]" disabled={!!why} data-testid={`speech-go-${kind}`} onClick={() => apply({ type: 'CAREER61_SPEECH', kind, topic: kind === 'plenum' || kind === 'convention' ? topic : undefined, tone: kind === 'plenum' ? tone : undefined })}>{done ? 'נעשה החודש' : `${d.label} (פעולה)`}</Btn>
         {why && !done && <p className="text-[11px] text-warn">{why}</p>}
       </div>
@@ -54,7 +57,7 @@ export function BioCard() {
       <div className="card p-3 grid gap-3" data-testid="bio">
         <div className="flex items-center gap-3" data-testid="bio-personal"><span className="w-12 h-12 rounded-full grid place-items-center bg-accent/15 border border-accent/40 text-accent font-black text-lg shrink-0" aria-hidden>{c.name.slice(0, 1)}</span>
           <div className="min-w-0 flex-1"><b className="text-lg leading-tight block truncate">{c.name}</b><span className="text-xs text-tx2 block truncate">{getPlayerCabinetRole(g).roleTitle} · {party?.hebrewName ?? 'ללא מפלגה'}</span></div>
-          {!real && <Btn size="sm" className="min-h-[44px] shrink-0" onClick={() => setEdit(true)} data-testid="bio-edit"><Pencil size={14} aria-hidden />ערוך ביוגרפיה</Btn>}</div>
+          {!real && (g.architect?.active || !Object.values(k.bio ?? {}).some(Boolean)) && <Btn size="sm" className="min-h-[44px] shrink-0" onClick={() => setEdit(true)} data-testid="bio-edit"><Pencil size={14} aria-hidden />ערוך ביוגרפיה</Btn>}</div>
         {real ? (
           <div className="grid gap-1.5 text-sm" data-testid="bio-real">
             <div className="flex flex-wrap gap-1.5"><Badge tone="info">{({ pm: 'ראש הממשלה', minister: 'שר/ת בממשלה ה-38', oppLeader: 'ראש/ת האופוזיציה', speaker: 'יו"ר הכנסת', leader: 'יו"ר מפלגה', chair: 'יו"ר ועדה', mk: 'חבר/ת כנסת' } as Record<string, string>)[playerRealRole(g)]}</Badge>{m && <Badge tone="mute">מקום {m.originalListPosition} ברשימה</Badge>}</div>
@@ -64,6 +67,7 @@ export function BioCard() {
         ) : (
           <dl className="grid grid-cols-2 rounded-xl border border-line bg-white/[0.03] divide-x divide-x-reverse divide-line [&>div:nth-child(n+3)]:border-t [&>div:nth-child(n+3)]:border-line">
             {kv('גיל', k.bio?.age && Number(k.bio.age) > 0 ? String(Number(k.bio.age) + Math.floor(k.month / 12)) : 'לא צוין', 'bio-age')}{kv('עיר', k.bio?.city || 'לא צוין')}{kv('השכלה', k.bio?.education || 'לא צוין')}{kv('קריירה קודמת', k.bio?.job || 'לא צוין')}</dl>)}
+        {!real && k.bio?.why && <div className="rounded-xl border border-line bg-white/[0.03] p-2.5 grid gap-2" data-testid="bio-text"><span className="text-[11px] text-tx2">ביוגרפיה אישית</span><p className="text-sm">{k.bio.why}</p>{!!k.bioTraits?.length && <TraitRows traits={k.bioTraits} />}</div>}
       </div>
       <div className="card p-3 grid gap-2" data-testid="bio-timeline"><h3 className="font-extrabold text-sm inline-flex items-center gap-1.5"><CalendarClock size={16} aria-hidden />ציר זמן בכנסת</h3>
         <ol className="relative grid gap-3 ps-5 before:content-[''] before:absolute before:inset-y-1 before:start-[5px] before:w-0.5 before:bg-accent/40" data-testid="bio-history">{history.map((h, i) => <li key={i} className="relative text-sm"><i className="absolute -start-5 top-1.5 w-3 h-3 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden /><bdi dir="ltr" className="block text-xs font-bold text-accent">{h.date}</bdi>{h.text}</li>)}</ol></div>

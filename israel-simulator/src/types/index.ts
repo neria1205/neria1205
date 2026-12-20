@@ -500,6 +500,10 @@ export interface Career61State {
   speeches?: Partial<Record<'plenum' | 'convention' | 'activists' | 'recruit' | 'video' | 'article' | 'message', number>>
   /** the player's own biography (fictional characters; free text, local only) */
   bio?: { age?: string; city?: string; family?: string; education?: string; job?: string; why?: string }
+  /** Phase 87: traits parsed from the biography text (fictional careers). Modifiers feed meetings, speeches, committees and the opening. */
+  bioTraits?: BioTrait[]
+  /** Phase 87: the party an outside-the-Knesset activist chose to work in (preference only) */
+  prefPartyId?: string
   /** month index of the last free monthly social post */
   socialFree?: number
   opening: Opening61; background: Background61; difficulty: Difficulty61
@@ -675,3 +679,6 @@ export type AiProposalKind = 'alliance' | 'support' | 'commitment'
 /** A meeting the character is willing to hold. Executing it is the existing CAREER61_MEET action; nothing else. */
 export interface AiProposal { id: string; charId: string; kind: AiProposalKind; billId?: string; text: string; version: string; createdOn: string; status: 'pending' | 'accepted' | 'rejected' | 'expired' }
 export interface AiData { v: 1; convos: Record<string, AiConversation>; memories: Record<string, AiMemory[]>; proposals?: AiProposal[] }
+
+/** Phase 87: a biography-derived trait with its numeric modifiers (see config/biography.json) */
+export interface BioTrait { id: string; label: string; mods: Record<string, number>; tag?: string }

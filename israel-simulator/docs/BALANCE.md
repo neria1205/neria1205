@@ -367,3 +367,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Phase 85 — desk templates (`config/ministryDesk.json` → `templates`)
 13 themes (tech, housing, transport, health, edu, security, economy, social, env, periphery, heritage, culture), each with `kw` (Hebrew keywords matched against the ministry name), a budget of 20–30 points, 4 KPIs and 4 levers (one immediate, two medium-delay, one long-delay with a political risk). Unmatched names use `fallback`. Locked levers show the wait: `ceil(missing / (budget × budgetRefillPct))` months, or "מעל תקרת התקציב" when the cost exceeds `budget × budgetCapMult`.
+
+## Phase 87 — biography traits (`config/biography.json`)
+`traits[].mods` are the per-trait modifiers (viral, security/economy speech, legislation, committee, field, fundraising, veteran/defense MK trust, start stats/funds). `startMap` converts start modifiers into career stats (with factor); `fundsPerShekel` converts shekels to the K-shekel funds unit; `meeting.scale` converts MK-trust deltas into meeting-score points (`veteranAge` 50, `defenseSpectrum` 35–70, `leaderOfficialBonus` 4); `speech.chanceScale`, `committee.*`, `field.effectScale` scale the in-game effects; `maxTraits` 4, `maxChars` 280; `orientations` map the new-party orientation to spectrum.

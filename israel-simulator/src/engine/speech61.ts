@@ -4,6 +4,7 @@ import cfgRaw from '../../config/speech61.json'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
 import { logEvent } from './log'
+import { bioMod, BIO } from './biographyTraits'
 
 export type Kind = 'plenum' | 'convention' | 'activists' | 'recruit' | 'video' | 'article' | 'message'
 export type Tone = 'state' | 'firm' | 'viral'
@@ -30,7 +31,8 @@ export function giveSpeech(s: GameState, kind: Kind, topic?: string, tone?: Tone
   const d = SPEECH.kinds[kind]; if (!d) throw new GameError('סוג נאום לא מוכר.', 'BAD_SPEECH')
   const rng = new Rng({ rngState: ((s.rngState ^ Math.imul(k.month + 11, 2246822519) ^ Math.imul(Object.keys(k.speeches ?? {}).length + 1, 3266489917)) >>> 0) || 1 } as GameState)
   const tn = kind === 'plenum' && tone ? TONES[tone] : undefined
-  const good = rng.chance(clamp(d.base + c.influence * d.influenceWeight + (tn?.goodBonus ?? 0), 0.1, 0.95))
+  const bioBonus = (tone === 'viral' && kind === 'plenum' ? bioMod(s, 'viralMultiplier') * BIO.speech.viralToneChance : 0) + (topic === BIO.speech.securityTopic ? bioMod(s, 'securitySpeechBonus') : 0) + (topic === BIO.speech.economyTopic ? bioMod(s, 'economySpeechBonus') : 0)
+  const good = rng.chance(clamp(d.base + c.influence * d.influenceWeight + (tn?.goodBonus ?? 0) + bioBonus * BIO.speech.chanceScale, 0.1, 0.95))
   const mult = (tn?.mult ?? 1) * (good ? 1 : d.flopFactor) * (kind === 'activists' && (s.phase === 'campaign' || s.phase === 'election') ? d.primariesMultiplier ?? 1 : 1)
   const parts: string[] = []
   for (const [key, [lo, hi]] of Object.entries(d.stat)) { const v = round1(rng.range(lo, hi) * mult); const kk = key as typeof STATS[number]; c[kk] = round1(clamp(c[kk] + v)); parts.push(`${v > 0 ? '+' : ''}${v} ${key}`) }

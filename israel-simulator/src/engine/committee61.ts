@@ -1,4 +1,5 @@
 import type { Bill, GameState, KnessetMember } from '../types'
+import { bioMod, BIO } from './biographyTraits'
 import { GameError } from '../types'
 import cfgRaw from '../../config/committee61.json'
 import cfg61 from '../../config/career61.json'
@@ -73,7 +74,7 @@ export function persuadeMember(s: GameState, billId: string, mkId: string) {
   const { k, b } = own(s, billId); const st = ensureCommitteeState(s, b)
   if (!committeeMembers(s, b).some(m => m.id === mkId)) throw new GameError('זה לא חבר/ת הוועדה.', 'NOT_MEMBER')
   if (st.won.includes(mkId)) throw new GameError('כבר שכנעתם אותו/ה בהצעה הזו.', 'DONE')
-  const f = memberForecast(s, b, mkId); const raw = Math.min(CM.persuade.max, CM.persuade.base + trust(s, mkId) * CM.persuade.trustWeight)
+  const f = memberForecast(s, b, mkId); const raw = Math.min(CM.persuade.max, CM.persuade.base + trust(s, mkId) * CM.persuade.trustWeight) * (1 + bioMod(s, 'committeeInfluence') * BIO.committee.persuadePerCommitteePoint) + bioMod(s, 'legislationPassBonus') * BIO.committee.ripePerLegislationPoint
   k.actionsLeft -= 1; st.won.push(mkId); addRipe(s, b, round1((f === 'against' ? raw * CM.persuade.againstFactor : raw) + aidePersuadeBonus(b)))
   logEvent(s, 'player', 'bill', `שכנוע חבר/ת ועדה לגבי ${b.title}`)
 }

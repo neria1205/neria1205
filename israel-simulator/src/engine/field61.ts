@@ -1,4 +1,5 @@
 import type { BillTopic, GameState } from '../types'
+import { bioMod, BIO } from './biographyTraits'
 import { GameError } from '../types'
 import cfgRaw from '../../config/field.json'
 import { REG } from './regions'
@@ -58,6 +59,7 @@ export function fieldAct(s: GameState, id: string, p: { region?: string; topic?:
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה. לחצו "סיום החודש".', 'NO_ACTIONS')
   const why = fieldBlocked(s, id as FieldId); if (why) throw new GameError(why + '.', 'BLOCKED')
   const f = st(s); const A = FLD.acts; const rng = new Rng(s); const fid = id as FieldId
+  const before = { ...c } as Record<string, unknown>; const fundsBefore = k.funds // Phase 87: biography bonuses scale the positive gains of this action
   const say = (fx: Fx) => Object.entries(fx).filter(([, v]) => v).map(([key, v]) => `${STAT_HE[key] ?? key} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ')
   const risky = (r: Risk, what: string) => { if (rng.chance(r.chance)) { applyFx(s, { integrity: r.integrity, recognition: r.recognition }); logEvent(s, 'player', 'career', `${what}: ביקורת תקשורתית פגעה ביושרה`) } }
   const fundsFx = (n: number) => { if (n) k.funds = Math.max(0, k.funds + n) }
@@ -95,6 +97,9 @@ export function fieldAct(s: GameState, id: string, p: { region?: string; topic?:
     applyFx(s, A.movement.fx); fundsFx(A.movement.funds); f.movement = { start: k.month, momentum: A.movement.momentumStart }
     logEvent(s, 'player', 'career', 'הוקמה תנועה אזרחית')
   }
+  { const fb = bioMod(s, 'fieldActionBonus') * BIO.field.effectScale
+    if (fb) for (const key of ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation'] as const) { const d = (c[key] as number) - (before[key] as number); if (d > 0) c[key] = round1(clamp(c[key] + d * fb)) }
+    const fr = fid === 'fundraiser' || fid === 'crowdfund' ? bioMod(s, 'fundraisingBonus') : 0; if (fr && k.funds > fundsBefore) k.funds = Math.round(k.funds + (k.funds - fundsBefore) * fr) }
   ;(f.uses ??= {})[fid] = k.month; k.actionsLeft -= 1
 }
 

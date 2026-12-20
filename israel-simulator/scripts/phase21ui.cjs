@@ -15,12 +15,12 @@ for(const [w,h] of [[360,800],[412,915]]){
  await p.screenshot({path:`test-results/p21-home-${w}.png`})
  // ---- Form
  await p.getByTestId('start-career').click();await p.waitForTimeout(300)
- ok(await p.getByTestId('opening-modes').locator('[role=radio]').count()===4,`${w} 4 mode cards`)
- ok(await p.getByTestId('opening-backbench').getAttribute('aria-checked')==='true','default mode selected');
- ok((await p.getByTestId('opening-backbench').evaluate(e=>getComputedStyle(e).borderTopWidth))==='2px',`${w} selected mode has 2px border`)
+ ok(await p.getByTestId('opening-modes').locator('[role=radio]').count()===3,`${w} 3 mode cards`)
+ ok(await p.getByTestId('mode-bottom_of_list').getAttribute('aria-checked')==='true','default mode selected');
+ ok((await p.getByTestId('mode-bottom_of_list').evaluate(e=>getComputedStyle(e).borderTopWidth))==='2px',`${w} selected mode has 2px border`)
  ok(await p.getByTestId('gender-f').count()===1,`${w} gender visible for backbench`)
  await ovf(p,'form');await noEmoji(p,'form')
- await p.getByTestId('opening-realMk').click();await p.waitForTimeout(200)
+ await p.getByTestId('mode-real_mk').click();await p.waitForTimeout(200)
  ok(await p.getByTestId('gender-f').count()===0,`${w} gender hidden for real MK`)
  await p.getByTestId('real-mk-search').fill('איזנקוט');await p.waitForTimeout(300)
  const card=p.getByTestId('real-mk-card').first();ok(/מקום #\d+ ברשימה/.test(await card.innerText()),`${w} card shows list position`)
@@ -28,12 +28,12 @@ for(const [w,h] of [[360,800],[412,915]]){
  await card.click();await p.waitForTimeout(200)
  ok(await p.getByTestId('real-mk-satire').count()===1,`${w} satire strip inside selected card`);await ovf(p,'picker');await noEmoji(p,'picker')
  await p.screenshot({path:`test-results/p21-form-${w}.png`})
- for(const m of ['backbench','founder','activist']){await p.getByTestId('opening-'+m).click();await p.waitForTimeout(100);ok(await p.getByTestId('opening-'+m).getAttribute('aria-checked')==='true',`${w} mode ${m} selectable`)}
+ for(const m of ['from_scratch','bottom_of_list']){await p.getByTestId('mode-'+m).click();await p.waitForTimeout(100);ok(await p.getByTestId('mode-'+m).getAttribute('aria-checked')==='true',`${w} mode ${m} selectable`)}
  // sticky footer never covers party/difficulty: scroll to each and check not under the footer
- await p.getByTestId('opening-backbench').click()
+ await p.getByTestId('mode-bottom_of_list').click()
  for(const l of ['מפלגה','רמת קושי']){const el=p.getByLabel(l);await el.evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(100);const r=await el.boundingBox();const f=await p.getByTestId('confirm-career').boundingBox();ok(r.y+r.height<=f.y+1||r.y>=f.y+f.height-1,`${w} ${l} not covered by footer`)}
  // ---- ceremony (real MK = PM)
- await p.getByTestId('opening-realMk').click();await p.getByTestId('real-mk-search').fill('איזנקוט');await p.waitForTimeout(300);await p.getByTestId('real-mk-card').first().click()
+ await p.getByTestId('mode-real_mk').click();await p.getByTestId('real-mk-search').fill('איזנקוט');await p.waitForTimeout(300);await p.getByTestId('real-mk-card').first().click()
  await p.getByTestId('confirm-career').click();await p.waitForSelector('[data-testid=ceremony]')
  ok(/שלב 1 מתוך 2/.test(await p.getByTestId('ceremony-step').innerText()),`${w} ceremony step 1/2`)
  ok(!/\/ת/.test(await p.getByTestId('ceremony').innerText()),`${w} ceremony text gendered`)

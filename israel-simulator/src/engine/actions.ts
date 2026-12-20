@@ -1,3 +1,4 @@
+import { parseBiographyTraits } from './biographyTraits'
 import { fieldAct } from './field61'
 import { holdHearing, persuadeMember } from './committee61'
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
@@ -52,7 +53,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
   z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean() }).optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_START'), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
+  z.object({ type: z.literal('CAREER61_START'), newParty: z.object({ name: z.string().max(30), orientation: z.string().max(20) }).partial().optional(), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
   z.object({ type: z.literal('CAREER61_FIELD'), act: z.string().min(2).max(20), region: z.string().max(20).optional(), topic: z.string().max(20).optional() }),
   z.object({ type: z.literal('CAREER61_END_MONTH') }),
@@ -130,7 +131,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'ARCHITECT_EXIT': exitArchitect(w, a.resume); break
     case 'ARCHITECT_OP': architectOp(w, a.operation); break
     case 'CAREER_START': startCareer(w, a.name); break
-    case 'CAREER61_START': startCareer61(w, a); break
+    case 'CAREER61_START': if (![...Object.values(a.bio ?? {}), a.newParty?.name].every(v => !v || isSafe(v, w))) throw new GameError('הטקסט כולל תוכן שאינו מתאים למשחק.', 'UNSAFE'); startCareer61(w, a); break
     case 'CAREER61_FIELD': fieldAct(w, a.act, { region: a.region, topic: a.topic }); break
     case 'CAREER61_ACT': career61Act(w, a.act, { partyId: a.partyId, targetId: a.targetId }); break
     case 'CAREER61_END_MONTH': w = endMonth(w); break
@@ -164,7 +165,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BREW': brewAction(w, a.id); break
     case 'CAREER61_SPEECH': giveSpeech(w, a.kind, a.topic, a.tone); break
     case 'CAREER61_ACTIVIST': meetActivist(w, a.id); break
-    case 'CAREER61_BIO': { if (!w.career61) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (!Object.values(a.bio).every(v => !v || isSafe(v, w))) throw new GameError('הטקסט כולל תוכן שאינו מתאים למשחק.', 'UNSAFE'); w.career61.bio = { ...w.career61.bio, ...a.bio }; break }
+    case 'CAREER61_BIO': { if (!w.career61) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (!Object.values(a.bio).every(v => !v || isSafe(v, w))) throw new GameError('הטקסט כולל תוכן שאינו מתאים למשחק.', 'UNSAFE'); w.career61.bio = { ...w.career61.bio, ...a.bio }; if (w.career61.opening !== 'realMk') { const tr = parseBiographyTraits({ bioText: w.career61.bio.why ?? '', age: Number(w.career61.bio.age) || undefined, city: w.career61.bio.city }); if (tr.length) w.career61.bioTraits = tr; else delete w.career61.bioTraits } break }
     case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
     case 'CAB_DILEMMA': dilemmaChoice(w, a.domain, a.idx, a.choice); break
     case 'MDESK_LEVER': pullLever(w, a.unit, a.lever); break

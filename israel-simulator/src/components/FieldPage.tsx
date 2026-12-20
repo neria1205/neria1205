@@ -6,6 +6,7 @@ import { DLY, FX_HE, splitFx } from '../engine/delayed'
 import { FLD, activeCrisis, fieldBlocked, isMkNow, petitionPace, type FieldId } from '../engine/field61'
 import { REG } from '../engine/regions'
 import { useGame } from '../store/gameStore'
+import { BioHintPills } from './BioTraits'
 import type { GameState } from '../types'
 
 /** "שטח ופעילות ציבורית": its own category on the month screen. Flagship (background) action + three segmented tabs. */
@@ -67,6 +68,7 @@ export function FieldPage({ g, acts, canAct, onPickParty, onTour }: { g: GameSta
   return (
     <div className="grid gap-3" data-testid="field-page">
       <p className="text-xs text-tx2 -mt-1">קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת</p>
+      <BioHintPills ctx={{ kind: 'field' }} />
       {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
       {bg && tab !== 'field' && !fOpen && <button type="button" onClick={() => setFOpen(true)} className="rounded-xl border border-accent/40 bg-accent/5 px-3 min-h-[44px] flex items-center gap-2 text-sm text-start" data-testid="bg-flagship-bar" aria-expanded="false"><BgIcon size={16} className="text-accent shrink-0" aria-hidden /><span className="flex-1 min-w-0 truncate"><b>ייחודי לרקע:</b> {bgAct.label}</span><ChevronDown size={16} aria-hidden /></button>}
       {bg && (tab === 'field' || fOpen) && <div className={`relative overflow-hidden rounded-2xl border border-accent/50 bg-gradient-to-b from-accent/10 to-transparent p-3 pt-4 grid gap-2.5 shadow-[0_0_18px_-6px_rgba(56,189,248,.45)] ${canAct ? '' : 'opacity-[.72]'}`} data-testid="bg-flagship">

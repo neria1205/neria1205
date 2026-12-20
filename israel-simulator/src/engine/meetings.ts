@@ -9,6 +9,7 @@ import { grievance } from './memory'
 import { logEvent } from './log'
 import { remember } from './memory'
 import { Rng } from './rng'
+import { bioMod, BIO, hasTrait } from './biographyTraits'
 import { clamp, round1 } from '../utils/misc'
 
 /** Phase 61-B: the meeting is the main verb. The outcome comes from a scored decision (factors are kept and shown),
@@ -59,6 +60,14 @@ export function meet(s: GameState, a: { targetId: string; intent: Intent61; bill
     { label: 'שדולה משותפת', value: lobbyMeetBonus(s, m.id, bill?.topic) },
     { label: 'עייפות מפגישות חוזרות החודש', value: count * W.fatigue },
   ]
+  // Phase 87: the player's written biography changes how this MK reads them
+  let skeptic = false; let respect = false; let official = false
+  { const yr = Number(s.currentDate.slice(0, 4)); const age = pol?.birthYear ? yr - pol.birthYear : 0; const isLeader = !!party && party.leaderId === m.id
+    const vet = (age >= BIO.meeting.veteranAge || isLeader) ? bioMod(s, 'veteranMkTrustDelta') : 0
+    if (vet) { factors.push({ label: vet < 0 ? 'רקע אישי: ותיקים ספקנים כלפי צעירים' : 'רקע אישי: ותיקים מעריכים ניסיון', value: vet * BIO.meeting.scale }); if (vet < 0) skeptic = true }
+    const sp = party?.spectrum ?? -1; const def = sp >= BIO.meeting.defenseSpectrum[0] && sp <= BIO.meeting.defenseSpectrum[1] ? bioMod(s, 'defenseMkTrustDelta') : 0
+    if (def) { factors.push({ label: 'רקע אישי: כבוד לרקע קרבי', value: def * BIO.meeting.scale }); respect = true }
+    if (isLeader && hasTrait(s, 'former_senior_official')) { factors.push({ label: 'רקע אישי: יו"ר מפלגה מתייחס/ת מהר לבעל תפקיד בכיר', value: BIO.meeting.leaderOfficialBonus }); official = true } }
   if (a.intent === 'pressure') factors.push({ label: 'מינוף', value: (c.reputation + c.influence) * (I.leverage ?? 0) })
   if (a.intent === 'commitment') factors.push({ label: 'הצעת טובה בתמורה', value: 10 })
   const jitter = round1(rng.range(-W.jitter, W.jitter)); factors.push({ label: 'מזל (אקראי מוגרל)', value: jitter })
@@ -80,7 +89,8 @@ export function meet(s: GameState, a: { targetId: string; intent: Intent61; bill
   }
   if (a.intent === 'pressure' && outcome !== 'yes') remember(s, m.id, { kind: 'criticized', otherId: c.personId, text: `${c.name} ניסה/תה ללחוץ`, weight: 0.5 })
   if (a.intent === 'pressure' && outcome === 'yes') remember(s, m.id, { kind: 'excluded', otherId: c.personId, text: `${c.name} כפה/תה הסכמה`, weight: 0.3 })
-  const line = rng.pick(LINES[a.intent][outcome])
+  const line0 = rng.pick(LINES[a.intent][outcome])
+  const line = outcome !== 'yes' && skeptic ? BIO.meeting.skepticLine : outcome === 'yes' && official ? BIO.meeting.officialLine : outcome === 'yes' && respect ? BIO.meeting.respectLine : line0
   const result: MeetingResult = { targetId: m.id, name: m.fullName, intent: a.intent, billTitle: bill?.title, outcome, line, trustBefore: before, trustAfter: k.trust[m.id], factors: rounded, total, needed: I.threshold, date: s.currentDate }
   k.lastMeeting = result
   logEvent(s, 'player', 'meeting', `${INTENT_LABEL[a.intent]} – ${m.fullName}: ${outcome === 'yes' ? 'הסכים/ה' : outcome === 'maybe' ? 'פתוח/ה' : 'סירב/ה'} (אמון ${before}→${k.trust[m.id]})`)
