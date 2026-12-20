@@ -10,9 +10,10 @@ import { BrewScreen, ForeignScreen, InstitutionsBar, LockedCard, Strip, Chip, Su
 import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, ChevronDown, ChevronUp, Coins, Flame, FolderOpen, Globe2, Handshake, Landmark, Lock, Megaphone, Mic, PenLine, RefreshCw, Search, TrendingUp, Shield, Users, Wrench, Award, ExternalLink, Gauge as GaugeIcon, Layers } from 'lucide-react'
+import { mkInitials } from '../engine/members'
 
 const OldGovernment = lazy(() => import('./GovernmentPage'))
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+const initials = mkInitials
 const LBL: Record<string, string> = { securityCondition: 'ביטחון', economyCondition: 'כלכלה', socialCohesion: 'חברה', intlRelations: 'יחסי חוץ', publicTrust: 'אמון', governmentPerformance: 'ביצועי ממשלה', healthcare: 'בריאות', education: 'חינוך', infrastructure: 'תשתיות', coalitionStability: 'קואליציה', inflation: 'אינפלציה', unemployment: 'אבטלה', housingIndex: 'מחירי דיור', deficit: 'גירעון', gdpGrowth: 'צמיחה', investment: 'השקעות', defenseSpend: 'תקציב ביטחון' }
 const barTone = (v: number) => (v >= 65 ? 'bg-emerald-500' : v >= 40 ? 'bg-amber-500' : 'bg-red-500')
 const sign = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 100) / 100}`

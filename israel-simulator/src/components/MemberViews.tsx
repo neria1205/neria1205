@@ -6,7 +6,7 @@ import { bySpectrum, hemicycle } from '../engine/seats'
 import { onColor } from '../utils/partyColors'
 import { Badge, Btn, Field, Modal } from './ui'
 import { useGame } from '../store/gameStore'
-import { moveMember, setPartyLeader, setRebel } from '../engine/members'
+import { moveMember, setPartyLeader, setRebel, mkInitials } from '../engine/members'
 import { inCoalition, isExternal } from '../engine/coalition'
 import { go } from '../utils/useRoute'
 
@@ -19,7 +19,7 @@ export function orderedMembers(g: Pick<GameState, 'members' | 'parties'>, filter
   return g.members.filter(m => m.status === 'active' && (!filter || filter(m)))
     .sort((a, b) => (order.get(a.currentPartyId) ?? 99) - (order.get(b.currentPartyId) ?? 99) || a.originalListPosition - b.originalListPosition)
 }
-const initials = (n: string) => { const w = n.replace(/[^א-תA-Za-z' ]/g, '').split(' ').filter(Boolean); return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] ?? '').slice(0, 2) }
+const initials = mkInitials
 
 export function MemberSeatMap({ g, members, selectedId, onSelect }: { g: GameState; members: KnessetMember[]; selectedId?: string | null; onSelect: (id: string) => void }) {
   const total = members.length

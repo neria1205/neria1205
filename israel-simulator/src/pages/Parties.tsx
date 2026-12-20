@@ -10,7 +10,7 @@ import { MemberSheet } from '../components/MemberViews'
 import { AXIS_LABEL } from '../data/world'
 import { inCoalition, isExternal } from '../engine/coalition'
 import { removeParty } from '../engine/commands'
-import { partyMembers } from '../engine/members'
+import { mkInitials, partyMembers, sortMksByListPosition } from '../engine/members'
 import { go } from '../utils/useRoute'
 import type { Axis } from '../types'
 
@@ -29,7 +29,8 @@ export default function Parties() {
   const [edit, setEdit] = useState(false); const [del, setDel] = useState(false); const [room, setRoom] = useState(false)
   const [dlg, setDlg] = useState<null | 'split' | 'merge' | 'dissolve'>(null)
   const p = g.parties.find(x => x.id === sel) ?? g.parties[0]
-  const mks = useMemo(() => p ? partyMembers(g, p.id).slice().sort((a, b) => (b.id === p.leaderId ? 1 : 0) - (a.id === p.leaderId ? 1 : 0) || (Number(b.isMinister) - Number(a.isMinister)) || b.politicalInfluence - a.politicalInfluence) : [], [g, p])
+  const mks = useMemo(() => p ? sortMksByListPosition(partyMembers(g, p.id), p.id) : [], [g, p])
+  const slot = useMemo(() => new Map(mks.map((m, i) => [m.id, i + 1] as const)), [mks])
   if (!p) return null
   const leader = g.politicians.find(x => x.id === p.leaderId)
   const own = g.career?.partyId ? g.parties.find(x => x.id === g.career!.partyId) : undefined
@@ -60,13 +61,13 @@ export default function Parties() {
 
     <div role="tablist" aria-label="תצוגת מפלגה" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="dir-tabs">{TABS.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`dtab-${id}`} onClick={() => setTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-1 whitespace-nowrap ${tab === id ? 'bg-accent/20 text-white border border-accent/50' : 'text-tx2'}`}>{l}</button>)}</div>
 
-    {tab === 'mks' && <div className="grid gap-2" data-testid="mk-list">
+    {tab === 'mks' && <div className="grid gap-2 pb-24" data-testid="mk-list">
       <label className="relative block"><span className="sr-only">חיפוש ח"כ</span><Search size={16} strokeWidth={1.75} className="absolute top-1/2 -translate-y-1/2 start-3 text-tx2 pointer-events-none" aria-hidden /><input className="input w-full min-h-[44px]" style={{ paddingInlineStart: '2.25rem' }} type="search" placeholder={'חיפוש ח"כ לפי שם או תפקיד...'} value={q} onChange={e => setQ(e.target.value)} data-testid="mk-search" /></label>
       {shown.length === 0 && <p className="text-sm text-tx2 text-center py-4">לא נמצאו ח"כים.</p>}
       <ul className="card divide-y divide-line/60">{shown.map(m => { const role = m.id === p.leaderId ? 'יו"ר הסיעה' : m.isMinister ? (m.governmentRole ?? 'שר/ה') : 'ח"כ'; return (
         <li key={m.id}><button type="button" className="w-full min-h-[56px] px-3 py-2 flex items-center gap-2.5 text-start" onClick={() => setMem(m.id)} data-testid="mk-row">
-          <span className="w-9 h-9 rounded-lg grid place-items-center text-xs font-black text-white shrink-0" style={{ background: p.color }} aria-hidden>{m.fullName.split(/\s+/).slice(0, 2).map(w => w[0]).join('')}</span>
-          <span className="min-w-0 flex-1 grid gap-0.5"><b className="text-sm truncate">{m.fullName}</b><span className="h-1.5 rounded-full bg-white/10 overflow-hidden block max-w-[120px]" dir="ltr" aria-label={`נאמנות ליו"ר ${m.loyaltyToLeader}`}><span className={`block h-full ${tone(m.loyaltyToLeader)}`} style={{ width: `${m.loyaltyToLeader}%` }} /></span></span>
+          <span className="w-9 h-9 rounded-lg grid place-items-center text-xs font-black text-white shrink-0" style={{ background: p.color }} aria-hidden>{mkInitials(m.fullName)}</span>
+          <span className="num shrink-0 min-w-[28px] text-center text-[11px] px-1.5 py-0.5 rounded-md bg-white/5 text-tx2" dir="ltr" title="מקום ברשימה" data-testid="slot">#{slot.get(m.id)}</span><span className="min-w-0 flex-1 grid gap-0.5"><b className="text-sm truncate">{m.fullName}</b><span className="h-1.5 rounded-full bg-white/10 overflow-hidden block max-w-[120px]" dir="ltr" aria-label={`נאמנות ליו"ר ${m.loyaltyToLeader}`}><span className={`block h-full ${tone(m.loyaltyToLeader)}`} style={{ width: `${m.loyaltyToLeader}%` }} /></span></span>
           <span className="shrink-0 max-w-[110px] truncate text-[11px] px-2 py-1 rounded-full border border-line text-tx2">{role}</span><ChevronLeft size={15} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /></button></li>) })}</ul>
       <p className="text-[11px] text-tx2">נאמנות ליו"ר: מאפיין סימולציה בדיוני, לא נתון על אדם אמיתי.</p></div>}
 

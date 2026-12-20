@@ -2,7 +2,7 @@ import CareerStudio from './CareerStudio'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, PageTitle, Tabs, Field } from '../components/ui'
-import { partyMembers } from '../engine/members'
+import { partyMembers, sortMksByListPosition } from '../engine/members'
 
 const Commands = lazy(() => import('./Commands'))
 
@@ -98,7 +98,7 @@ function OpForm({ def, run }: { def: OpDef; run: (op: Record<string, unknown>, l
           {(fd.t === 'num' || fd.t === 'text') && <input className="input" aria-label={fd.label} inputMode={fd.t === 'num' ? 'decimal' : undefined} value={(f[fd.k] as string) ?? ''} onChange={e => set(fd.k, e.target.value)} />}
           {fd.t === 'parties' && <div className="flex flex-wrap gap-1.5">{g.parties.filter(p => p.seats > 0).map(p => <button key={p.id} type="button" aria-pressed={((f[fd.k] as string[]) ?? []).includes(p.id)} className={`chip ${((f[fd.k] as string[]) ?? []).includes(p.id) ? 'bg-accent/20 border-accent' : ''}`} onClick={() => toggle(fd.k, p.id)}>{p.shortName}</button>)}</div>}
           {fd.t === 'multi' && <div className="flex flex-wrap gap-1.5">{fd.opts!.map(([v, l]) => <button key={v} type="button" aria-pressed={((f[fd.k] as string[]) ?? []).includes(v)} className={`chip ${((f[fd.k] as string[]) ?? []).includes(v) ? 'bg-accent/20 border-accent' : ''}`} onClick={() => toggle(fd.k, v)}>{l}</button>)}</div>}
-          {fd.t === 'members' && <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">{(f.partyId ? partyMembers(g, f.partyId as string) : []).map(m => <button key={m.id} type="button" aria-pressed={((f[fd.k] as string[]) ?? []).includes(m.id)} className={`chip ${((f[fd.k] as string[]) ?? []).includes(m.id) ? 'bg-accent/20 border-accent' : ''}`} onClick={() => toggle(fd.k, m.id)}>{m.fullName}</button>)}{!f.partyId && <span className="text-xs text-tx2">בחרו מפלגה קודם</span>}</div>}
+          {fd.t === 'members' && <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">{(f.partyId ? sortMksByListPosition(partyMembers(g, f.partyId as string), f.partyId as string) : []).map(m => <button key={m.id} type="button" aria-pressed={((f[fd.k] as string[]) ?? []).includes(m.id)} className={`chip ${((f[fd.k] as string[]) ?? []).includes(m.id) ? 'bg-accent/20 border-accent' : ''}`} onClick={() => toggle(fd.k, m.id)}>{m.fullName}</button>)}{!f.partyId && <span className="text-xs text-tx2">בחרו מפלגה קודם</span>}</div>}
         </Field>
       ))}
       <Btn variant="primary" onClick={submit}>בצע</Btn>

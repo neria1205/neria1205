@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Badge } from './ui'
 import type { RealMkRow } from '../engine/realmk'
+import { mkInitials } from '../engine/members'
 
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+const initials = mkInitials
 const TONE: Record<string, 'ok' | 'warn' | 'info' | 'bad' | 'mute'> = { pm: 'ok', minister: 'info', oppLeader: 'warn', speaker: 'info', leader: 'warn', chair: 'mute', mk: 'mute' }
 
 /** Searchable list of the real 26th-Knesset members (+ seatless ministers) with party filter pills and role badges. */

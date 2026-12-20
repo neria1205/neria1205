@@ -4,10 +4,11 @@ import { Badge, Btn, Empty } from './ui'
 import { useGame } from '../store/gameStore'
 import { activistsOf } from '../engine/activists61'
 import { C61 } from '../engine/career61'
+import { mkInitials } from '../engine/members'
 
 /** Phase 66: "עם מי להיפגש?" — segmented פגישה / רקע, live search, party-colored initials avatars, dossier in רקע mode. */
 const AXES: [keyof Party['positions'], string, string, string][] = [['security', 'ביטחון', 'מתון', 'נוקשה'], ['economy', 'כלכלה', 'חברתית', 'שוק חופשי'], ['religion', 'דת', 'חילונית', 'דתית'], ['judiciary', 'משפט', 'בית משפט חזק', 'מרסנת בג"ץ']]
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+const initials = mkInitials
 
 type GroupBy = 'none' | 'party' | 'trust' | 'imp'
 const GROUPS: [GroupBy, string][] = [['none', 'ללא'], ['party', 'מפלגה'], ['trust', 'רמת אמון'], ['imp', 'חשיבות']]

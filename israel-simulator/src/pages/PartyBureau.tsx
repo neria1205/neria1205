@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Modal } from '../components/ui'
 import { ACC, partyAccess } from '../engine/access'
-import { assignFaction, createFaction, dissolveFaction, holdInternalElection, partyMembers, setPartyRole, setPartyStrategy } from '../engine/members'
+import { assignFaction, createFaction, dissolveFaction, holdInternalElection, partyMembers, sortMksByListPosition, setPartyRole, setPartyStrategy } from '../engine/members'
 import { inCoalition } from '../engine/coalition'
 import { LS, splitState } from '../engine/legalSplit'
 import { partyPick } from '../store/partyPick'
@@ -34,7 +34,7 @@ export function Bureau() {
   const [wname, setWname] = useState(''); const [elect, setElect] = useState<string | null>(null)
   if (!p) return <div className="grid gap-3 pb-24"><Head icon={Landmark} title="לשכת המפלגה" back={['המפלגה', 'm-party']} /><Empty>אינכם משויכים למפלגה.</Empty></div>
   const acc = partyAccess(g, p.id); const need = acc.need.structure; const st = splitState(g)
-  const mine = partyMembers(g, p.id); const nameOf = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? g.politicians.find(x => x.id === id)?.name
+  const mine = sortMksByListPosition(partyMembers(g, p.id), p.id); const nameOf = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? g.politicians.find(x => x.id === id)?.name
   if (!acc.open) {
     const pct = Math.min(100, Math.round((acc.power / need) * 100))
     return (<div className="grid gap-3 pb-24" data-testid="bureau-locked">

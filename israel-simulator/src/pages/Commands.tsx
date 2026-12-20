@@ -9,7 +9,7 @@ import {
   internationalDevelopment, replaceAllMinisters, setElectionDate, setLeaderDirect, setPartyCoalitionDirect, setPartyIdeology, setPartyPopularity, setPartySeats,
   setPublicSupport, setThreshold, shiftTime,
 } from '../engine/omni'
-import { mergeParties, moveMember, partyMembers, splitParty } from '../engine/members'
+import { mergeParties, moveMember, partyMembers, sortMksByListPosition, splitParty } from '../engine/members'
 import { parseCommand, dryRun, type PlannedCommand } from '../engine/nlcommand'
 import { go } from '../utils/useRoute'
 
@@ -153,7 +153,7 @@ function CommandsBody() {
 
     {cat === 'knesset' && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
       <Box title="העברת חבר כנסת בין סיעות"><Sel label="סיעה מקור" ph="סיעת מקור…" value={v('kf')} onChange={set('kf')}><PartyOpts /></Sel>
-        <Sel label="חבר כנסת" ph="חבר/ת כנסת…" value={v('km')} onChange={set('km')}>{(v('kf') ? partyMembers(g, v('kf')) : []).map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</Sel>
+        <Sel label="חבר כנסת" ph="חבר/ת כנסת…" value={v('km')} onChange={set('km')}>{(v('kf') ? sortMksByListPosition(partyMembers(g, v('kf')), v('kf')) : []).map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</Sel>
         <Sel label="סיעת יעד" ph="סיעת יעד…" value={v('kt')} onChange={set('kt')}><PartyOpts list={allParties} /></Sel>
         <Btn disabled={!v('km') || !v('kt') || v('kt') === v('kf')} onClick={() => ex(s => { moveMember(s, v('km'), v('kt')); return 'חבר הכנסת הועבר.' })}>העבר</Btn></Box>
       <Box title="כלים מתקדמים" hint="מפת הכנסת, מורדים, סיעות פנימיות, ועדות והצבעות אי-אמון נמצאים במסכי הכנסת, המפלגות והקואליציה.">

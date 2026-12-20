@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Field, Modal, Tabs, Prompt } from './ui'
 import { MemberList, MemberSheet } from './MemberViews'
-import { assignFaction, createFaction, defectionRisk, dissolveFaction, dissolveParty, holdInternalElection, mergeParties, partyMembers, renameFaction, renameParty, setPartyColor, setPartyLeader, setPartyRole, setPartyStrategy, splitParty } from '../engine/members'
+import { assignFaction, createFaction, defectionRisk, dissolveFaction, dissolveParty, holdInternalElection, mergeParties, partyMembers, sortMksByListPosition, renameFaction, renameParty, setPartyColor, setPartyLeader, setPartyRole, setPartyStrategy, splitParty } from '../engine/members'
 import { onColor } from '../utils/partyColors'
 import { inCoalition } from '../engine/coalition'
 import { partyAccess } from '../engine/access'
@@ -19,7 +19,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
   const [name, setName] = useState(''); const [fname, setFname] = useState('')
   const [elect, setElect] = useState<string | null>(null)
   const [renFac, setRenFac] = useState<{ id: string; name: string } | null>(null)
-  const mine = partyMembers(g, p.id)
+  const mine = sortMksByListPosition(partyMembers(g, p.id), p.id)
   const acc = partyAccess(g, p.id)
   const lockNote = (need: number, what: string) => <p className="text-xs text-warn border border-line rounded-lg p-2" data-testid="power-lock"><Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />{what} דורש כוח יו"ר {need} (כרגע {acc.power}). חזקו השפעה, אחדות מפלגתית ומוניטין.</p>
   const name_ = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? '—'
@@ -75,7 +75,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
 export function SplitWorkspace({ partyId, onClose }: { partyId: string; onClose: () => void }) {
   const { game: g, mutate } = useGame()
   const p = g.parties.find(x => x.id === partyId)!
-  const mine = partyMembers(g, p.id)
+  const mine = sortMksByListPosition(partyMembers(g, p.id), p.id)
   const [picked, setPicked] = useState<string[]>([])
   const [name, setName] = useState(''); const [color, setColor] = useState('#8b5cf6')
   const [type, setType] = useState<'faction' | 'list'>('faction'); const [co, setCo] = useState<'same' | 'opposition'>('same')

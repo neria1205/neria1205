@@ -6,8 +6,9 @@ import { factionChat } from '../engine/factionchat'
 import { P67, alignedMks, brewOf, brewTpl, campOf, delegatablePledge } from '../engine/phase67'
 import { fmtMoney } from '../utils/money'
 import { trustOf } from '../engine/career61'
+import { mkInitials } from '../engine/members'
 
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
+const initials = mkInitials
 
 /** "קבוצת הסיעה": dark messaging thread. New messages (after an action) appear after a short typing-dots animation. */
 export function FactionChat() {

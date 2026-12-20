@@ -13,6 +13,16 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const attr = (id: string, salt: string) => hash(id + salt) % 100
 
 export const activeMembers = (s: GameState) => s.members.filter(m => m.status === 'active')
+/** Strict list order (UI only, the engine order is untouched): MKs elected on the party's own list first by their original list slot, then MKs who joined from another list by their original slot. */
+export function sortMksByListPosition<T extends { id: string; originalElectoralList: string; originalListPosition: number }>(mks: readonly T[], partyId?: string | null): T[] {
+  const own = (m: T) => (partyId && m.originalElectoralList !== partyId ? 1 : 0)
+  return mks.slice().sort((a, b) => own(a) - own(b) || a.originalListPosition - b.originalListPosition || a.id.localeCompare(b.id))
+}
+/** Clean 2-letter Hebrew initials: drops parenthetical nicknames and punctuation. */
+export function mkInitials(name: string): string {
+  const w = name.replace(/\([^)]*\)/g, ' ').replace(/[^א-תA-Za-z\s]/g, '').split(/\s+/).filter(Boolean)
+  return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] ?? '').slice(0, 2)
+}
 export const partyMembers = (s: GameState, partyId: string) => activeMembers(s).filter(m => m.currentPartyId === partyId)
 const party = (s: GameState, id: string): Party => {
   const p = s.parties.find(x => x.id === id); if (!p) throw new GameError('המפלגה לא נמצאה.', 'MISSING_PARTY'); return p

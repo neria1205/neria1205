@@ -1,5 +1,10 @@
 # PROGRESS
 
+## MK list order (done, Phase 78)
+- Every party MK list is ordered by the official Knesset-26 list slot already stored on each member (`originalListPosition`, from `src/data/knesset26.ts`, unchanged). Helper `sortMksByListPosition(mks, partyId)` in `engine/members.ts` (UI only, engine order untouched): own-list MKs first by slot, then MKs who joined from another list by their original slot. Applied in the directory, party bureau, war room, rebels card, Architect and Commands pickers (the Knesset seat view already sorted by slot). Each directory row shows a `#n` slot pill (rank in the party's current list).
+- `mkInitials` fixes avatar initials ("יאיא (יאיר) פינק" gives "יפ"); the MK list has `pb-24`.
+- No roster data was changed: the slots in the data file match the supplied order for all parties checked. Tests: `tests/listorder.test.ts`.
+
 ## Parties / People / Party Bureau architecture (done, Phase 77)
 - One read-only directory "מפלגות וח"כים" (`src/pages/Parties.tsx`, route `parties`, nav label updated): party chips, card + KPI tiles, tabs ח"כים / עמדות / היסטוריה, MK search, MK rows open a read-only `MemberSheet`. No edit/delete/bureau buttons in a career.
 - **Every world-changing edit is Architect-only** (`g.architect?.active`): PartyEditor, delete, old WarRoom (split/merge/dissolve any party), moving an MK, appointing a leader, marking rebels, rename/colour/leader override.
