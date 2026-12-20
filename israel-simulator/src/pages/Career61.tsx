@@ -6,7 +6,7 @@ import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../eng
 import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
 import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
-import { LOB, lobbyMembers, isJoined } from '../engine/lobby'
+import { LOB } from '../engine/lobby'
 import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
@@ -21,6 +21,8 @@ import { ReportView } from '../components/Hud61'
 import { Newspaper } from '../components/Newspaper'
 import { CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
+import { LobbyScreen } from '../components/Lobbies'
+import { CommitteesScreen } from '../components/CommitteesScreen'
 import { MeetPicker } from '../components/MeetPicker'
 import { netFeed } from '../engine/netfeed'
 import { Bar } from '../components/ui'
@@ -48,7 +50,7 @@ import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
@@ -252,29 +254,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
           </Card>) })}
     </div>
   )
-  const [lobbyPick, setLobbyPick] = useState<Record<string, string>>({})
-  const isMkNow = g.members.some(m => m.id === c.personId && m.status === 'active')
-  const LOBBY = (
-    <div className="grid gap-2" data-testid="lobby-list">
-      <p className="text-xs text-tx2">שדולה היא קבוצת חברי כנסת מכמה מפלגות סביב נושא. חברי שדולה שהצטרפת אליה נוטים לתמוך בהצעה שלך באותו נושא, גם נגד קו הסיעה. אפשר להיות בעד {LOB.maxJoined} שדולות.</p>
-      {!isMkNow && <p className="text-xs text-warn">רק חבר/ת כנסת מכהן/ת מצטרף/ת לשדולה.</p>}
-      {LOB.lobbies.map(l => { const joined = isJoined(g, l.id); const mem = lobbyMembers(g, l.id); const parties = new Set(mem.map(id => g.members.find(m => m.id === id)?.currentPartyId)).size
-        const pool = g.members.filter(m => m.status === 'active' && m.id !== c.personId && !mem.includes(m.id)).slice(0, 400)
-        return (
-          <Card key={l.id} title={`${l.icon} ${l.name}`} actions={joined ? <Badge tone="ok">חברים</Badge> : undefined}>
-            <div data-testid={`lob-${l.id}`} className="grid gap-2">
-              <p className="text-xs text-tx2">{l.blurb}</p>
-              <div className="text-xs">{mem.length} חברי כנסת · {parties} מפלגות</div>
-              {joined ? (<>
-                <label className="grid gap-1 text-xs text-tx2">גיוס חבר/ת כנסת<select aria-label={`גיוס ל${l.name}`} className="input" value={lobbyPick[l.id] ?? ''} onChange={e => setLobbyPick({ ...lobbyPick, [l.id]: e.target.value })}><option value="">בחרו…</option>{pool.map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</select></label>
-                <div className="grid grid-cols-2 gap-2">
-                  <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !lobbyPick[l.id]} onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'recruit', memberId: lobbyPick[l.id] })}>גיוס (פעולה)</Btn>
-                  <Btn className="min-h-[48px]" onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'leave' })}>עזיבה</Btn>
-                </div></>) : <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !isMkNow} onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'join' })}>הצטרפות (פעולה)</Btn>}
-            </div>
-          </Card>) })}
-    </div>
-  )
   const leadP = leaderParty(g)
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
@@ -324,13 +303,14 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const open2 = openBills(g)
-  const Back = () => <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={() => go('month')} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />החודש שלי</Btn>
+  const toKnesset = view === 'bills' || view === 'lobby' || view === 'committees'
+  const Back = () => <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={() => go(toKnesset ? 'm-knesset' : 'month')} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{toKnesset ? 'בכנסת' : 'החודש שלי'}</Btn>
   // live polling: seats projected from current popularity (not the seats won in the last election)
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
-  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1><Back /></div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}<Back /></div>{k.ending && <EndingCard />}{body}{modals}</div>
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} />)
-  if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
+  if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />, ScrollText)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
   if (view === 'knesset') return sub('בכנסת', <>
     <h3 className="text-xs font-bold text-tx2 flex items-center gap-1.5"><Gavel size={14} strokeWidth={1.75} aria-hidden />עבודה פרלמנטרית</h3>
@@ -339,7 +319,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <span className="flex-1 min-w-0"><span className="flex items-center gap-2 flex-wrap"><b className="text-[15px]">חוק או הצבעה</b>{open2.length > 0 && <span className="stat-chip bg-sky-400 text-slate-950 font-extrabold">{open2.length} הצעות פתוחות</span>}</span><span className="block text-xs text-tx2">{open2.length ? 'להעלות הצעה או להצביע במליאה' : 'אין הצעות פתוחות. אפשר להעלות הצעה'}</span></span>
       <ChevronLeft size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /></button>
     <div className="grid grid-cols-2 gap-2.5">
-      {([[Folder, 'ועדות', 'דיונים ושכנוע חברי ועדה', 'm-bills', 'grp-committees', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30'], [Handshake, 'שדולות', 'קבוצות ח"כים סביב נושא', 'm-lobby', 'grp-lobby', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30']] as const).map(([I, t, d, to, id, tone]) => (
+      {([[Folder, 'ועדות', 'דיונים ושכנוע חברי ועדה', 'm-committees', 'grp-committees', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30'], [Handshake, 'שדולות', 'קבוצות ח"כים סביב נושא', 'm-lobby', 'grp-lobby', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30']] as const).map(([I, t, d, to, id, tone]) => (
         <button key={id} className="card bento" data-testid={id} onClick={() => go(to)}><span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}
     </div>
     <SpeechCard kind="plenum" compact hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
@@ -351,7 +331,8 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     <InstitutionsCard />
     <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>, Landmark)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
-  if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
+  if (view === 'committees') return sub('ועדות הכנסת', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />, Gavel)
+  if (view === 'lobby') return sub('שדולות', <LobbyScreen />, Handshake, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
   if (view === 'ach') return sub('הישגים ורקע אישי', <><BioCard /><TracksCard /><AchievementsCard />{PLEDGES}<RetireCard canAct={!c.legacy} onRetire={() => apply({ type: 'CAREER61_ACT', act: 'retire' })} /></>)
   if (view === 'staff') return sub('צוות וסקרים', <>

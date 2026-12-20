@@ -1,0 +1,122 @@
+{
+  "_note": "Parliament upgrade: player-founded lobbies and special committees. All numbers are design assumptions (verified:false); names are fictional.",
+  "verified": false,
+  "topics": [
+    {
+      "id": "security",
+      "label": "ביטחון",
+      "topic": "security"
+    },
+    {
+      "id": "economy",
+      "label": "כלכלה",
+      "topic": "economy"
+    },
+    {
+      "id": "justice",
+      "label": "משפט וממשל",
+      "topic": "judiciary"
+    },
+    {
+      "id": "housing",
+      "label": "דיור ותשתיות",
+      "topic": "economy"
+    },
+    {
+      "id": "education",
+      "label": "חינוך",
+      "topic": "society"
+    },
+    {
+      "id": "health",
+      "label": "בריאות",
+      "topic": "society"
+    },
+    {
+      "id": "religion",
+      "label": "דת ומדינה",
+      "topic": "religion"
+    },
+    {
+      "id": "periphery",
+      "label": "פריפריה",
+      "topic": "society"
+    },
+    {
+      "id": "environment",
+      "label": "סביבה",
+      "topic": "society"
+    }
+  ],
+  "lobby": {
+    "influenceMin": 8,
+    "size": 14,
+    "extraParties": 2,
+    "flipBonus": 0.12,
+    "coChairFlipBonus": 0.05,
+    "monthlyInfluence": 1,
+    "conveneCooldown": 3,
+    "conveneTrust": 4,
+    "conveneRecognition": 2,
+    "conveneReputation": 1.5,
+    "nameMax": 40
+  },
+  "committee": {
+    "influenceMin": 10,
+    "influenceCost": 3,
+    "maxSpecial": 2,
+    "nameMax": 40,
+    "size": 9,
+    "odds": {
+      "base": 20,
+      "coalition": 35,
+      "perMkWith": 0.35,
+      "perInfluence": 0.4,
+      "fastPenalty": -5,
+      "oversightBonus": 5,
+      "min": 5,
+      "max": 95
+    },
+    "demandRep": 40,
+    "perks": {
+      "accelerateMult": 2,
+      "accelerateLimit": 1,
+      "buryMonths": 2,
+      "buryRepHit": 1.5,
+      "buryCoalitionHit": 1,
+      "emergencyCooldown": 3,
+      "emergencyRecognition": 3,
+      "emergencyReputation": 1,
+      "emergencyTrust": 2
+    }
+  },
+  "recommend": {
+    "military": [
+      "l-reserve"
+    ],
+    "local": [
+      "l-periphery",
+      "l-housing"
+    ],
+    "media": [
+      "l-prices"
+    ],
+    "academia": [
+      "l-rights"
+    ],
+    "business": [
+      "l-prices"
+    ],
+    "activism": [
+      "l-elderly",
+      "l-rights"
+    ],
+    "law": [
+      "l-rights"
+    ],
+    "economist": [
+      "l-prices",
+      "l-housing"
+    ]
+  }
+}

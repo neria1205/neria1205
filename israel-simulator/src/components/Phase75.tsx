@@ -1,3 +1,4 @@
+import { Lock, Scale } from 'lucide-react'
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Empty, Modal } from './ui'
@@ -16,12 +17,13 @@ export function CommitteeBadge({ b }: { b: Bill }) {
 }
 
 /** "בדיקת לשון החוק (עוזר)": locked until a parliamentary/legal aide is hired; free, once per bill. */
-export function AideButton({ b }: { b: Bill }) {
+export function AideButton({ b, pill, onLocked }: { b: Bill; pill?: string; onLocked?: () => void }) {
   const { game: g, apply } = useGame(); const [open, setOpen] = useState(false); const a = aideOf(g); const x = b.x?.aide
   const run = () => { if (!x && !apply({ type: 'LAW61', act: 'aide', billId: b.id })) return; setOpen(true) }
   return (<>
+    {pill ? <button type="button" className={pill} onClick={() => (a ? run() : onLocked?.())} data-testid="aide-open">{a ? <Scale size={14} aria-hidden /> : <Lock size={14} aria-hidden />}{x ? 'בדיקת לשון ✓' : 'בדיקת לשון'}</button> : <>
     <Btn size="sm" className="min-h-[44px]" disabled={!a} onClick={run} data-testid="aide-open">בדיקת לשון החוק (עוזר){x ? ' ✓' : ''}</Btn>
-    {!a && <p className="text-[11px] text-tx2" data-testid="aide-locked">דורש שכירת יועץ פרלמנטרי או משפטי בצוות וסקרים</p>}
+    {!a && <p className="text-[11px] text-tx2" data-testid="aide-locked">דורש שכירת יועץ פרלמנטרי או משפטי בצוות וסקרים</p>}</>}
     {open && <Modal open onClose={() => setOpen(false)} title={`בדיקת לשון החוק: ${b.title}`}>
       {(() => { const cur = g.bills.find(y => y.id === b.id)?.x?.aide; return cur ? (
         <div className="grid gap-3 text-sm" data-testid="aide-brief">

@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Parliament upgrade: lobbies, committees, legislation screen (done)
+- **שדולות**: one-row header with `X / 2 שדולות` pill and `בכנסת` back pill, lucide icons (no emoji; `config/lobbies.json` icon = lucide name), `מומלץ לרקע שלך` (per background, `config/special61.json` recommend) with cobalt `+ הצטרפות · פעולה`, chips with member/party counts and the real engine value (65% of members back your bills on the topic). New: **הקמת שדולה חדשה** (topic, editable name, optional cross-party co-chair; 1 action, influence >= 8, takes a slot; `+12%` topic bonus; +1 influence/month), founded lobbies pinned on top with gold `יו"ר השדולה` and `כינוס כנס שדולה` (once per 3 months, real-outlet coverage).
+- **ועדות הכנסת** (new route `m-committees`; the tile used to open the bills screen): status strip, committee cards (chair, bills in debate, ripeness bar, hearing/persuade/reservation via the existing CommitteeSheet), special committees on top with a gold `ועדה מיוחדת · בראשותך` badge and chair perks (זירוז דיון, עיכוב, דיון חירום פתוח לתקשורת). `יוזמה להקמת ועדה מיוחדת` sheet with a live approval-odds meter; coalition path: a saved demand is granted when the government forms (mid-tier, reputation >= 40). Special committees also appear first in the institutions card and attract new bills of their topic.
+- **חוק או הצבעה**: back pill to `בכנסת`, one-row tabs with counts, duplicate "הצבעות במליאה" section removed: every bill is one card (committee, sponsor, topic, one-row 4-step stepper, green/gray/red forecast bar with a 61 marker, stat line with abstentions, line/public chips, colored vote row, 4-pill toolbar; locked language check shows an inline prompt with a link to staff).
+- Engine: `lobby.ts` (found/convene, custom lobbies), `special61.ts` (new), actions `CAREER61_LOBBY_FOUND`, `CAREER61_LOBBY_CONVENE`, `CAREER61_SPECIAL`; additive optional state (`lobby.custom`, `Committee.special`, `committeeDemand`, `committeeNote`), so no schema migration. Numbers in `config/special61.json` (verified:false), documented in docs/BALANCE.md.
+- Not done: the demand is a saved wish granted automatically at government formation, not a bargaining screen inside the coalition-formation UI.
+- Checks: tsc clean, 511 tests (5 new in `tests/special61.test.ts`), `scripts/phase5ui.cjs` at 360x800 and 412x915 all pass, 30-year sim (seed 42): 0 invariant violations.
+
 ## Month + Knesset screens redesign (done)
 - HUD: icons in the four stat labels and a 61-segment bar toward 61 MKs (sky = with you, amber marker on the 61st) with the "חסרים X ל-61 · חודש Y" label under it (hidden when the HUD is slim).
 - `סיום החודש` pill is centered above the nav (sky glow border while actions remain, cobalt pulse at 0).

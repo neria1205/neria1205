@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Mic2, Hourglass, Handshake } from 'lucide-react'
+import { go } from '../utils/useRoute'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Empty, Modal } from './ui'
 import { VoteOverlay } from './Hemicycle'
@@ -12,23 +14,28 @@ import { evalDraftText, projectDraft, DRAFT } from '../engine/draftbill'
 import type { Bill, BillStage, KnessetMember } from '../types'
 
 /** Phase 66: the legislation sheet. Two tabs, 4-step pipeline, forecast bars, deterministic drafter, monthly plenum votes panel. */
-const STEPS = ['קריאה ראשונה', 'ועדה', 'קריאה שנייה ושלישית', 'חוק']
+const STEPS = ["קריאה א'", 'ועדה', "קריאה ב'/ג'", 'חוק']
 const STEP_OF: Record<BillStage, number> = { proposed: 0, committee: 1, final: 2, passed: 3, failed: 0, withdrawn: 0 }
 const LINE = { for: 'בעד', against: 'נגד', abstain: 'הסיעה נמנעת' } as const
 
 function Pipeline({ stage }: { stage: BillStage }) {
   const at = STEP_OF[stage]
   return (
-    <ol className="grid grid-cols-4 gap-1" aria-label="שלבי החקיקה" data-testid="pipeline">
-      {STEPS.map((l, i) => <li key={l} className="min-w-0" aria-current={i === at ? 'step' : undefined}><div className={`h-1.5 rounded-full ${i < at || stage === 'passed' ? 'bg-emerald-500' : i === at ? 'bg-accent' : 'bg-white/10'}`} /><div className={`text-[10px] leading-tight mt-0.5 ${i === at ? 'text-tx font-bold' : 'text-tx2'}`}>{i + 1} {l}</div></li>)}
+    <ol className="flex items-center gap-1 text-[10px] whitespace-nowrap overflow-hidden" aria-label="שלבי החקיקה" data-testid="pipeline">
+      {STEPS.map((l, i) => { const done = i < at || stage === 'passed'; const cur = i === at && stage !== 'passed'
+        return <li key={l} className="flex items-center gap-1 min-w-0 flex-1" aria-current={cur ? 'step' : undefined}>
+          <span className={`w-4 h-4 rounded-full grid place-items-center text-[9px] font-extrabold shrink-0 ${done ? 'bg-emerald-500 text-slate-950' : cur ? 'bg-accent text-slate-950' : 'bg-white/10 text-tx2'}`}>{done ? '✓' : i + 1}</span>
+          <span className={`truncate ${cur ? 'text-tx font-bold' : 'text-tx2'}`}>{l}</span></li> })}
     </ol>)
 }
 
 function SplitBar({ f, a }: { f: number; a: number }) {
   return (
-    <div className="relative h-2.5 rounded-full bg-white/10 overflow-hidden" dir="ltr" aria-hidden>
-      <div className="absolute inset-y-0 left-0 bg-emerald-500" style={{ width: `${f / 120 * 100}%` }} /><div className="absolute inset-y-0 right-0 bg-red-500" style={{ width: `${a / 120 * 100}%` }} />
-      <div className="absolute inset-y-0 w-0.5 bg-yellow-300" style={{ left: `${61 / 120 * 100}%` }} />
+    <div className="relative pt-3" dir="ltr" aria-hidden>
+      <span className="absolute top-0 text-[9px] font-extrabold text-yellow-300 -translate-x-1/2" style={{ left: `${61 / 120 * 100}%` }}>61</span>
+      <div className="relative h-2.5 rounded-full bg-slate-500/50 overflow-hidden">
+        <div className="absolute inset-y-0 left-0 bg-emerald-500" style={{ width: `${f / 120 * 100}%` }} /><div className="absolute inset-y-0 right-0 bg-rose-500" style={{ width: `${a / 120 * 100}%` }} />
+        <div className="absolute inset-y-0 w-0.5 bg-yellow-300" style={{ left: `${61 / 120 * 100}%` }} /></div>
     </div>)
 }
 
@@ -43,7 +50,6 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
   const [dr, setDr] = useState<{ open: boolean; id?: string; name: string; text: string }>({ open: false, name: '', text: '' })
   const open = openBills(g); const mine = g.bills.filter(b => b.author === 'player').slice().reverse()
   const table = open.filter(b => b.author !== 'player')
-  const myParty = g.parties.find(p => p.id === c.partyId)
   const partyName = (id: string | null) => g.parties.find(p => p.id === id)?.hebrewName ?? ''
   const name = (id: string | null) => g.members.find(m => m.id === id)?.fullName ?? ''
   const eff = (b: Bill) => (b.stage === 'passed' || b.stage === 'failed' || b.stage === 'withdrawn' ? null : projectVote(g, b))
@@ -51,17 +57,17 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
   const ev = useMemo(() => evalDraftText(dr.name, dr.text), [dr.name, dr.text])
   const proj = useMemo(() => (dr.open && dr.name.trim().length >= 3 ? projectDraft(g, ev, dr.name) : null), [dr.open, dr.name, ev, g])
 
+  const VOTE_HE = { for: 'בעד', against: 'נגד', abstain: 'נמנע' } as const
   const castVote = (b: Bill, v: 'for' | 'against' | 'abstain') => {
     if (!apply({ type: 'CAREER61_VOTE', billId: b.id, vote: v })) return
     const ng = useGame.getState().game; const nb = ng.bills.find(x => x.id === b.id); if (!nb) return
     const t = projectVote(ng, nb) // forecast with your declared vote already counted
     setVote({ ...viewOfTally(ng, nb, t), mine: v, forecast: true })
   }
-  const VOTE_HE = { for: 'בעד', against: 'נגד', abstain: 'נמנע' } as const
-  const voteButtons = (b: Bill, decl?: 'for' | 'against' | 'abstain') => {
+  const VOTE_BTNS = [['for', 'בעד', 'border-emerald-500/70 bg-emerald-500/15 text-emerald-300'], ['against', 'נגד', 'border-rose-500/70 bg-rose-500/15 text-rose-300'], ['abstain', 'הימנעות', 'border-slate-400/50 bg-slate-500/15 text-slate-300']] as const
+  const voteButtons = (b: Bill, _decl?: 'for' | 'against' | 'abstain') => {
     const cast = k.playerVotes?.[b.id]?.[b.stage]
-    if (cast) return <div className="w-full rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 font-bold text-center py-2.5" data-testid="vote-locked">הצבעת: {VOTE_HE[cast]} ✓</div>
-    return (['for', 'against', 'abstain'] as const).map(v => <Btn key={v} size="sm" className="min-h-[44px] flex-1" variant={decl === v ? 'primary' : 'default'} aria-pressed={decl === v} onClick={() => castVote(b, v)}>{v === 'abstain' ? 'הסיעה נמנעת' : LINE[v]}</Btn>)
+    return <div className="w-full rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 font-bold text-center py-2.5" data-testid="vote-locked">הצבעת: {cast ? VOTE_HE[cast] : ''} ✓</div>
   }
   const bring = (b: Bill) => {
     const before = b.votes.length
@@ -75,57 +81,57 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     if (ok) { setDr({ open: false, name: '', text: '' }); setTab('mine') }
   }
 
+  const pillCls = 'min-h-[44px] rounded-xl border text-[11px] font-bold px-1 flex flex-col items-center justify-center gap-0.5 leading-tight disabled:opacity-40'
+  const [aideHint, setAideHint] = useState<string | null>(null)
+  const toolbar = (b: Bill) => (
+    <div className="grid gap-1.5" data-testid="bill-tools">
+      <div className="grid grid-cols-4 gap-1">
+        <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.pairs?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'pair', billId: b.id })} data-testid="pair"><Handshake size={14} aria-hidden />{k.pairs?.[b.id] ? 'קיזוז ✓' : 'קיזוז'}</button>
+        <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.roll?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'roll', billId: b.id })} data-testid="rollcall"><Mic2 size={14} aria-hidden />{k.roll?.[b.id] ? 'שמית ✓' : 'הצבעה שמית'}</button>
+        <button type="button" className={`${pillCls} border-rose-500/70 text-rose-300`} disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster"><Hourglass size={14} aria-hidden />פיליבסטר</button>
+        <AideButton b={b} pill={`${pillCls} border-line text-tx`} onLocked={() => setAideHint(aideHint === b.id ? null : b.id)} />
+      </div>
+      {aideHint === b.id && <p className="text-[11px] text-tx2" data-testid="aide-locked">בדיקת לשון דורשת יועץ בצוות. <button type="button" className="text-accent underline min-h-[44px]" onClick={() => go('m-staff')}>שכור יועץ בצוות וסקרים ←</button></p>}
+    </div>)
   const card = (b: Bill, own: boolean) => {
     const t = eff(b); const decl = k.votes[b.id]; const rule = evalDraftText(b.title, b.content ?? '').ruleChange
     const ratio = t ? t.for / Math.max(1, t.for + t.against) : 0
-    const line = t ? lineOf(t) : null
+    const line = t ? lineOf(t) : null; const plen = !own && (b.stage === 'proposed' || b.stage === 'final')
     return (
-      <li key={b.id} className="card p-3 grid gap-2" data-testid="bill-card">
-        <div className="flex items-center gap-1.5 flex-wrap"><span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">{TOPIC_LABEL[b.topic]}</span>{own && <Badge tone="info">שלי</Badge>}{rule && <Badge tone="warn">{rule}</Badge>}
-          {b.filibuster && <Badge tone="bad">פיליבסטר</Badge>}<CommitteeBadge b={b} /></div>
-        <b className="text-sm leading-snug">{b.title}</b>
+      <li key={b.id} className="card p-3 grid gap-2.5" data-testid="bill-card">
+        <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-tx2"><CommitteeBadge b={b} /><span>יוזם/ת: {name(b.sponsorId) || 'הממשלה'}{partyName(b.sponsorPartyId) ? ` · ${partyName(b.sponsorPartyId)}` : ''}</span>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">{TOPIC_LABEL[b.topic]}</span>{own && <Badge tone="info">שלי</Badge>}{rule && <Badge tone="warn">{rule}</Badge>}{b.filibuster && <Badge tone="bad">פיליבסטר</Badge>}</div>
+        <b className="text-[15px] leading-snug">{b.title}</b>
         <Pipeline stage={b.stage} />
         {t && <>
-          <div className="flex gap-1.5 flex-wrap text-[11px]">{line && <Badge tone={line === 'for' ? 'ok' : line === 'against' ? 'bad' : 'mute'}>{myParty ? `הסיעה שלך (${myParty.hebrewName}): ` : 'הסיעה: '}{line === 'for' ? 'תומכת' : line === 'against' ? 'מתנגדת' : 'נמנעת'}</Badge>}
-            <Badge tone={ratio > 0.6 ? 'ok' : ratio < 0.4 ? 'bad' : 'warn'}>בציבור: {ratio > 0.6 ? 'פופולרית' : ratio < 0.4 ? 'לא פופולרית' : 'שנויה במחלוקת'}</Badge></div>
           <SplitBar f={t.for} a={t.against} />
-          <div className="text-xs text-tx2" data-testid="forecast">צפי: <b className="text-emerald-300">{t.for} בעד</b> · <b className="text-red-300">{t.against} נגד</b>{line && <> · קו הסיעה: <b className="text-tx">{LINE[line]}</b></>}</div></>}
+          <div className="text-xs text-tx2" data-testid="forecast">צפי: <b className="text-emerald-300">{t.for} בעד</b> · <b className="text-rose-300">{t.against} נגד</b> · <b>{t.abstain} נמנעו</b></div>
+          <div className="flex gap-1.5 flex-wrap text-[11px]">{line && <Badge tone={line === 'for' ? 'ok' : line === 'against' ? 'bad' : 'mute'}>קו הסיעה: {LINE[line]}</Badge>}
+            <Badge tone={ratio > 0.6 ? 'ok' : ratio < 0.4 ? 'bad' : 'warn'}>בציבור: {ratio > 0.6 ? 'פופולרית' : ratio < 0.4 ? 'לא פופולרית' : 'שנויה במחלוקת'}</Badge></div></>}
         {!t && <Badge tone={b.stage === 'passed' ? 'ok' : 'bad'}>{b.stage === 'passed' ? 'התקבל' : b.stage === 'failed' ? 'נפל' : 'נמשך'}</Badge>}
         {t && own && <div className="grid gap-1.5">
           {b.stage === 'committee' ? <><div className="text-xs text-tx2" data-testid="ripe-mini">בשלות בוועדה: <b dir="ltr">{Math.round(b.committee?.ripe ?? 0)} / {CM.needed}</b></div>
-            <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee">פתיחת הוועדה</Btn></> : <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" disabled={!canAct} onClick={() => bring(b)} data-testid="bring-vote">{ 'להעלות להצבעה (פעולה)'}</Btn>}
+            <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee">פתיחת הוועדה</Btn></> : <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" disabled={!canAct} onClick={() => bring(b)} data-testid="bring-vote">להעלות להצבעה (פעולה)</Btn>}
           <Btn className="min-h-[44px]" onClick={() => setDr({ open: true, id: b.id, name: b.title, text: b.content ?? '' })} data-testid="edit-bill">עריכה ושליחה מחדש (חינם)</Btn></div>}
-        {t && <AideButton b={b} />}
-        {t && isMk && <BillTools b={b} own={own} />}
-        {t && !own && b.stage === 'committee' && (playerOnCommittee(g, b) ? <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee-npc">הוועדה: תמיכה, עיכוב או הסתייגות</Btn> : <p className="text-[11px] text-tx2" data-testid="cm-auto">אינכם חברי הוועדה. ההצעה תתקדם בוועדה לבד, וההצבעה הבאה במליאה.</p>)}
-        {t && !own && isMk && (b.stage === 'proposed' || b.stage === 'final') && <div className="flex gap-1.5 flex-wrap">{voteButtons(b, decl)}</div>}
+        {t && own && <AideButton b={b} />}
+        {t && own && isMk && <BillTools b={b} own={own} />}
+        {t && !own && b.stage === 'committee' && (playerOnCommittee(g, b) ? <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee-npc">הוועדה: תמיכה, עיכוב או הסתייגות</Btn> : <p className="text-[11px] text-tx2" data-testid="cm-auto">אינכם חברי הוועדה. ההצעה תתקדם בוועדה בלי התערבותכם.</p>)}
+        {t && plen && isMk && (k.playerVotes?.[b.id]?.[b.stage]
+          ? voteButtons(b, decl)
+          : <div className="grid grid-cols-3 gap-1.5" data-testid="vote-row">{VOTE_BTNS.map(([v, l, cls]) => <button key={v} type="button" aria-pressed={decl === v} className={`min-h-[44px] rounded-xl border font-extrabold text-sm ${cls} ${decl === v ? 'ring-2 ring-white/60' : ''}`} onClick={() => castVote(b, v)}>{l}</button>)}</div>)}
+        {t && plen && isMk && toolbar(b)}
       </li>)
   }
 
-  const plenum = open.filter(b => (b.stage === 'proposed' || b.stage === 'final') && b.author !== 'player')
   return (
-    <div className="grid gap-3" data-testid="legislation-sheet">
-      <div className="flex gap-1.5" role="tablist" aria-label="הצעות חוק">{([['table', 'על השולחן החודש'], ['mine', 'החוקים שלי'], ['laws', 'ספר החוקים']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={tab === id} data-testid={`leg-tab-${id}`} variant={tab === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setTab(id)}>{l}</Btn>)}</div>
+    <div className="grid gap-3 pb-24" data-testid="legislation-sheet">
+      <div className="flex gap-1.5" role="tablist" aria-label="הצעות חוק">{([['table', `על השולחן (${table.length})`], ['mine', 'החוקים שלי'], ['laws', 'ספר החוקים']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={tab === id} data-testid={`leg-tab-${id}`} variant={tab === id ? 'primary' : 'default'} className="min-h-[40px] flex-1 whitespace-nowrap px-1 text-[13px]" onClick={() => setTab(id)}>{l}</Btn>)}</div>
       {!isMk && <p className="text-xs text-tx2">רק חבר/ת כנסת מכהן/ת יכול/ה להגיש חוקים ולהצביע.</p>}
       {tab === 'table' && (table.length === 0 ? <Empty>אין כרגע הצעות של אחרים על השולחן.</Empty> : <ul className="grid gap-2">{table.slice(0, 8).map(b => card(b, false))}</ul>)}
       {tab === 'laws' && <LawBook />}
       {tab === 'mine' && <>
         <Btn variant="primary" className="min-h-[48px]" disabled={!isMk} onClick={() => setDr({ open: true, name: '', text: '' })} data-testid="draft-open">ניסוח הצעת חוק חדשה (חינם)</Btn>
         {mine.length === 0 ? <Empty>עוד לא הגשתם הצעות.</Empty> : <ul className="grid gap-2">{mine.slice(0, 6).map(b => card(b, true))}</ul>}</>}
-
-      <section className="card p-3 grid gap-2" aria-label="הצבעות במליאה החודש" data-testid="plenum-panel">
-        <h3 className="font-extrabold text-sm">הצבעות במליאה החודש</h3>
-        {plenum.length === 0 ? <Empty>אין הצבעות במליאה החודש.</Empty> : plenum.slice(0, 6).map(b => { const t = projectVote(g, b); const line = lineOf(t); const decl = k.votes[b.id]; return (
-          <div key={b.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="plenum-row">
-            <b className="text-sm">{b.title}</b><CommitteeBadge b={b} />
-            <div className="text-[11px] text-tx2">יוזם/ת: {name(b.sponsorId) || 'הממשלה'}{partyName(b.sponsorPartyId) ? ` · ${partyName(b.sponsorPartyId)}` : ''} · {TOPIC_LABEL[b.topic]}</div>
-            <div className="text-xs">בעד <b className="text-emerald-300">{t.for}</b> · נגד <b className="text-red-300">{t.against}</b> · נמנעו <b>{t.abstain}</b>{line && <> · קו הסיעה: <b>{LINE[line]}</b></>}</div>
-            {isMk && <div className="flex gap-1.5 flex-wrap">{voteButtons(b, decl)}</div>}
-            {isMk && <AideButton b={b} />}{isMk && <BillTools b={b} own={false} />}
-            {isMk && b.author !== 'player' && <Btn size="sm" variant="danger" className="min-h-[44px]" disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster">פיליבסטר (פעולה)</Btn>}
-          </div>) })}
-        <p className="text-[11px] text-tx2">הצבעה במליאה חינמית ומשפיעה על הקרבה לסיעה. פיליבסטר עולה פעולה ועוצר את ההצעה עד סוף החודש.</p>
-      </section>
 
       <Modal open={dr.open} onClose={() => setDr({ ...dr, open: false })} title={dr.id ? 'עריכת הצעת חוק' : 'ניסוח הצעת חוק'} full>
         <div className="grid gap-3 text-sm" data-testid="drafter">

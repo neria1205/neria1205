@@ -36,7 +36,7 @@ export function committeeForBill(s: GameState, b: Pick<Bill, 'title' | 'content'
     if (!c) { c = { id: uid('cm'), name: rule.name, topic: rule.topic, chairId: null, memberIds: [] }; fillCommittee(s, c); s.committees.push(c) }
     return c
   }
-  return s.committees.find(c => c.topic === b.topic) ?? s.committees.find(c => c.topic === null)
+  return s.committees.find(c => c.topic === b.topic && c.special) ?? s.committees.find(c => c.topic === b.topic) ?? s.committees.find(c => c.topic === null)
 }
 function fillCommittee(s: GameState, c: Committee) {
   const total = s.parties.reduce((t, p) => t + p.seats, 0) || 1; const co = s.government.coalitionPartyIds

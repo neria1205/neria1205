@@ -358,7 +358,9 @@ export interface BillX {
 export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }
 /** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
 export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }
-export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[] }
+export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[]
+  /** player-created special committee (additive, optional) */
+  special?: { focus: 'fast' | 'oversight'; month: number; via: 'initiative' | 'coalition'; lastEmergency?: number } }
 
 export interface GameState {
   /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
@@ -525,7 +527,9 @@ export interface Career61State {
   decision?: { id: string; month: number }; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
   /** Phase 63-E: how the player's list is chosen, bought stars and merged parties */
   list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
-  lobby?: { joined: string[]; members: Record<string, string[]> }
+  lobby?: import('../engine/lobby').LobbyState
+  /** a special-committee demand to raise in the next coalition talks */
+  committeeDemand?: { topicId: string; name: string }; committeeNote?: string
   /** Phase C2: effects that land in a later month (additive; absent in older saves) */
   delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }

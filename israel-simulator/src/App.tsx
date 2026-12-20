@@ -33,6 +33,7 @@ const pages: Record<string, React.ComponentType> = {
   'm-public': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="public" /> }))),
   'm-moves': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" /> }))), // A6: the old "big moves" screen is gone; old links land on "החודש שלי"
   'm-outside': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="outside" /> }))),
+  'm-committees': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="committees" /> }))),
   'm-lobby': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="lobby" /> }))),
   'm-party': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="party" /> }))),
   'm-ach': lazy(() => import('./pages/Career61').then(m => ({ default: () => <m.default tab="month" view="ach" /> }))),
@@ -47,7 +48,7 @@ const ElectionCycle = lazy(() => import('./pages/DirElection'))
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 /** Scene identity: each arena gets its own accent (top glow + stripe). Sky = Knesset/month, crimson = government, red = news/media, amber = field/party, emerald = outside. */
-const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', map: '#10b981' }
+const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', 'm-committees': '#6366f1', 'm-bills': '#38bdf8', map: '#10b981' }
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()

@@ -308,3 +308,11 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 - `momentum.lookbackMonths` (3): months back in `popHistory` to compare public trust with; `upAt` (+2) and `downAt` (-2) trust points decide the up / flat / down badge.
 - `risk.*`: thresholds for the "headline risk" chips: integrity below 40, public trust below 35, reputation below 35, funds below 0, 1+ broken pledges, 1+ overdue pledges. All assumptions, read-only (no state change).
 - `messages.max` (6) / `collapsed` (3): inbox bubbles built from advisor advice and open pledges.
+
+## Parliament upgrade: founded lobbies and special committees (config/special61.json, all verified:false)
+- `lobby.influenceMin` 8: influence needed to found a lobby; costs 1 action and 1 of `maxJoined` (2) slots. `size` 14 members (co-chair included first).
+- `lobby.flipBonus` 0.12 (+`coChairFlipBonus` 0.05 with a cross-party co-chair) is added to `flipShare` (0.65) for bills of the lobby's topic. UI shows it as `חוקי <נושא> +12%`.
+- `lobby.monthlyInfluence` +1 per founded lobby per month. `convene*`: once per 3 months, 1 action, trust +4 for the lobby's members, recognition +2, reputation +1.5, a real outlet (REAL_OUTLETS, seeded pick) covers it in the log.
+- `committee.influenceMin` 10 and `influenceCost` 3; `maxSpecial` 2; odds = base 20 + coalition 35 + 0.35 per MK with you + 0.4 per influence point (+5 oversight / -5 fast), clamped 5..95, rolled with the seeded Rng. Rejection still costs the action and the influence.
+- Coalition demand: `demandRep` 40 (above deputy minister, below the minister gate of 50); granted when the government forms, only if the player's party is in the coalition.
+- Chair perks: accelerate = ripeness x2 (capped) once per own bill; bury = +2 delay turns, -1.5 reputation, -1 closeness, once per bill; emergency hearing: cooldown 3 months, recognition +3, reputation +1, trust +2 for members.

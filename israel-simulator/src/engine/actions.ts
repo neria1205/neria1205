@@ -6,7 +6,10 @@ import { nationAct, NATION_ACTIONS } from './nation'
 import { socialAction, visitAction } from './social'
 import { listAction } from './partylist'
 import { decide } from './decision'
-import { lobbyAction } from './lobby'
+import { lobbyAction, foundLobby, conveneLobby } from './lobby'
+import { proposeSpecial, setDemand, accelerate, bury, emergency } from './special61'
+import { Rng } from './rng'
+import { REAL_OUTLETS } from '../data/realMedia'
 import { outsideAction } from './outside'
 import { assertGovern } from './access'
 import { z } from 'zod'
@@ -84,6 +87,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
+  z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('CAREER61_SPECIAL'), act: z.enum(['propose', 'demand', 'undemand', 'accelerate', 'bury', 'emergency']), topicId: z.string().max(20).optional(), name: z.string().max(60).optional(), focus: z.enum(['fast', 'oversight']).optional(), committeeId: z.string().max(60).optional(), billId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
@@ -168,6 +174,16 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_PUBLIC': publicAction(w, a); break
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break
     case 'CAREER61_LOBBY': lobbyAction(w, a); break
+    case 'CAREER61_LOBBY_FOUND': foundLobby(w, a); break
+    case 'CAREER61_LOBBY_CONVENE': conveneLobby(w, a.lobbyId, new Rng(w).pick(REAL_OUTLETS).name); break
+    case 'CAREER61_SPECIAL':
+      if (a.act === 'propose') proposeSpecial(w, { topicId: a.topicId ?? '', name: a.name ?? '', focus: a.focus ?? 'fast' })
+      else if (a.act === 'demand') setDemand(w, { topicId: a.topicId ?? '', name: a.name ?? '' })
+      else if (a.act === 'undemand') setDemand(w, null)
+      else if (a.act === 'accelerate') accelerate(w, a.committeeId ?? '', a.billId)
+      else if (a.act === 'bury') bury(w, a.committeeId ?? '', a.billId)
+      else emergency(w, a.committeeId ?? '')
+      break
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_SOCIAL': socialAction(w, a); break

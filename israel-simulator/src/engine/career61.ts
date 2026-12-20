@@ -10,6 +10,7 @@ import { decisionMonth } from './decision'
 import { socialMonth } from './social'
 import { bonusMonth } from './feed'
 import { lobbyMonth } from './lobby'
+import { grantDemand } from './special61'
 import { OUTLETS } from '../data/world'
 import { seedWorld1219Career } from './world1219'
 import { realMkStart, realMkHistory } from './realmk'
@@ -397,6 +398,7 @@ export function careerAfterGovernment(s: GameState, partyId: string): string[] {
       try { dismissMinister(s, m.id); m.deputyIds = m.deputyIds.filter(d => d !== c.personId); appointMinister(s, m.id, c.personId!); lines.push(C61.election.texts.ministryOffer.replace('{ministry}', m.name)); logEvent(s, 'player', 'career', lines.at(-1)!) } catch { /* ineligible: stays a plain MK */ }
     }
   }
+  const dem = grantDemand(s); if (dem) lines.push(dem)
   void partyId; refresh(s); trackTick(s)
   return lines
 }

@@ -46,7 +46,8 @@ export function FiscalCard() {
 /** Speaker, opposition leader, committee chairs, security cabinet, deputies. */
 export function InstitutionsCard() {
   const I = W1219.institutions; const [all, setAll] = useState(false)
-  const rows = all ? I.committees : I.committees.slice(0, 3)
+  const gm = useGame(s => s.game); const sp = gm.committees.filter(c => c.special).map(c => ({ name: `${c.name} (מיוחדת)`, chair: gm.members.find(m => m.id === c.chairId)?.fullName ?? '' }))
+  const rows = [...sp, ...(all ? I.committees : I.committees.slice(0, 3))]
   return (
     <Card title="הכנסת ה-26 והממשלה ה-38" id="institutions">
       <div className="grid gap-3 text-sm" data-testid="institutions">
