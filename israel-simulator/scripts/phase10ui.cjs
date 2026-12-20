@@ -1,0 +1,28 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++}
+for(const [w,h] of [[360,800],[412,915]]){
+const ctx=await b.newContext({viewport:{width:w,height:h},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message))
+const ovf=async n=>ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1)),`${w}px ${n}: no overflow`)
+const shot=n=>p.screenshot({path:`test-results/p10-${n}-${w}.png`})
+await p.goto(U+'#/home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+await p.goto(U+'#/m-outside');await p.waitForTimeout(900);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();await p.waitForTimeout(500)
+const hb=await p.getByTestId('back-month').boundingBox(),h1=await p.locator('h1').first().boundingBox();ok(Math.abs(hb.y+hb.height/2-(h1.y+h1.height/2))<14,`${w}: header one row`);ok((await p.locator('h1').first().innerText()).includes('קשרים'),`${w}: title קשרים`)
+ok((await p.getByTestId('bottom-nav').innerText().catch(()=>p.locator('nav').last().innerText())).includes('קשרים'),`${w}: nav label`)
+ok(/3\/3/.test(await p.getByTestId('calls-left').innerText()),`${w}: 3/3 calls`)
+const cb=await p.getByTestId('crm-cats').boundingBox();const chips=await p.locator('[data-testid^=crm-cat-]').evaluateAll(a=>a.map(e=>Math.round(e.getBoundingClientRect().top)));ok(new Set(chips).size===1&&chips.length===8,`${w}: single-row 8 chips`)
+const c0=await p.getByTestId('crm-card').first().boundingBox();ok(c0.height<=190,`${w}: card compact (${Math.round(c0.height)})`)
+await ovf('people');await shot('people')
+await p.getByTestId('crm-call').first().click();ok(/2\/3/.test(await p.getByTestId('calls-left').innerText()),`${w}: call → 2/3`);ok((await p.getByTestId('crm-card').first().innerText()).includes('שוחחתם החודש'),`${w}: status pill`)
+await p.getByTestId('crm-cat-journalist').click();ok(await p.getByTestId('crm-card').count()===12,`${w}: 12 journalists`);ok((await p.locator('#main').innerText()).includes('עמית סגל')&&(await p.locator('#main').innerText()).includes('דמויות תקשורתיות משולבות'),`${w}: real journalists + disclaimer`)
+ok(await p.getByTestId('satire-note').count()>=9,`${w}: satire note on real cards`);await shot('journalists')
+await p.getByTestId('crm-search').fill('כלכליסט');await p.waitForTimeout(200);ok(await p.getByTestId('crm-card').count()===1,`${w}: search by outlet`);await p.getByTestId('crm-search-clear').click();await p.getByTestId('crm-cat-mayor').click()
+await p.getByTestId('crm-open').first().click();await p.waitForTimeout(400);ok(await p.getByTestId('dossier').count()===1,`${w}: dossier`);ok(await p.getByTestId('hist-empty').count()+await p.getByTestId('hist').count()===1,`${w}: history`)
+ok((await p.getByTestId('recruit-box').innerText()).includes('נפתח כשתעמוד בראש'),`${w}: recruit info (non-leader)`);ok(await p.getByTestId('recruit-cta').count()===0,`${w}: no CTA for non-leader`);await shot('dossier')
+await p.keyboard.press('Escape');await p.waitForTimeout(300)
+await p.getByTestId('ctab-orgs').click();await p.waitForTimeout(300);ok(await p.locator('[data-testid^=out-o-]').count()===11,`${w}: 11 orgs`)
+await p.getByTestId('org-grp-sec').click();ok(await p.locator('[data-testid^=out-o-]').count()===1,`${w}: filter`);await p.getByTestId('org-grp-all').click();await ovf('orgs');await shot('orgs')
+await p.getByTestId('org-open').first().click();await p.waitForTimeout(300);ok(await p.getByTestId('org-sheet').count()===1,`${w}: org sheet`);await shot('orgsheet')
+ok(errs.length===0,`${w} console errors ${errs.slice(0,2)}`);await ctx.close()}
+await b.close();console.log(fails?'FAILS '+fails:'ALL PASS')})()

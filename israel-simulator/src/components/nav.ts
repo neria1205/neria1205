@@ -1,4 +1,4 @@
-import { Map as MapIcon, CalendarDays, Newspaper as News61, Wrench, Briefcase, House, ScrollText, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Settings, Users, Vote, Zap } from 'lucide-react'
+import { Map as MapIcon, CalendarDays, Newspaper as News61, Wrench, Handshake, House, ScrollText, Building2, Flag, Gavel, Globe2, History, Landmark, Newspaper, Settings, Users, Vote, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 export interface NavItem { id: string; label: string; icon: ComponentType<{ size?: number }>; primary?: boolean }
@@ -24,7 +24,7 @@ export const ABOUT_ICON = Globe2
 /** Career-mode shell (spec 16 Part C): a short bottom bar; everything else lives behind "עוד". */
 export const NAV61: NavItem[] = [
   { id: 'month', label: 'החודש שלי', icon: CalendarDays, primary: true },
-  { id: 'm-outside', label: 'בחוץ', icon: Briefcase, primary: true },
+  { id: 'm-outside', label: 'קשרים', icon: Handshake, primary: true },
   { id: 'news', label: 'חדשות', icon: News61, primary: true },
   { id: 'map', label: 'מפה', icon: MapIcon, primary: true },
   { id: 'government', label: 'הממשלה', icon: Gavel },

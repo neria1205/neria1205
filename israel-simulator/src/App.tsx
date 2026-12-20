@@ -71,7 +71,7 @@ export default function App() {
   const mk = game.members.some(m => m.id === game.career?.personId && m.status === 'active')
   const role = c61 ? getPlayerCabinetRole(game) : null
   const inGov = !!role && (role.isPM || role.ministries.length > 0)
-  // bottom bar (fixed 5): החודש שלי · בחוץ · חדשות · מפה · עוד. The cabinet hub lives under "עוד" and as a featured card on the month screen
+  // bottom bar (fixed 5): החודש שלי · קשרים · חדשות · מפה · עוד. The cabinet hub lives under "עוד" and as a featured card on the month screen
   const NAV61X = NAV61
   const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media', ...(inGov ? [] : ['overview'])].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
   const seenNews = (() => { void seenTick; try { return localStorage.getItem(newsKey) } catch { return null } })()

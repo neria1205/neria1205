@@ -3,7 +3,7 @@ import { Handshake } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Modal } from './ui'
 import { factionChat } from '../engine/factionchat'
-import { P67, alignedMks, brewOf, brewTpl, callsLeft, campOf, crmRel, delegatablePledge } from '../engine/phase67'
+import { P67, alignedMks, brewOf, brewTpl, campOf, delegatablePledge } from '../engine/phase67'
 import { fmtMoney } from '../utils/money'
 import { trustOf } from '../engine/career61'
 
@@ -87,27 +87,6 @@ export function BrewCard() {
         {recent.map(b => <div key={b.id} className="text-[11px] text-tx2">{b.done === 'defused' ? '✓ נוטרל' : b.kind === 'chance' ? '• התממש' : '✗ התפרץ'}: {b.title}</div>)}
       </div>
     </Card>)
-}
-
-/** External contacts CRM: filter, 3 free calls a month, meetings cost 1 action. */
-export function CrmPanel() {
-  const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!
-  const [cat, setCat] = useState('all'); const left = callsLeft(g); const canAct = k.actionsLeft > 0 && !c.legacy
-  const list = P67.contacts.filter(x => cat === 'all' || x.cat === cat)
-  return (
-    <div className="grid gap-2" data-testid="crm">
-      <div className="flex items-center justify-between"><h3 className="font-extrabold text-sm">אנשי קשר בחוץ</h3><Badge tone={left > 0 ? 'ok' : 'mute'}>שיחות טלפון: <bdi dir="ltr" data-testid="calls-left">{left}/{P67.crm.callsPerMonth}</bdi></Badge></div>
-      <div className="chip-scroll" role="tablist" aria-label="סוג איש קשר">{[['all', 'הכול'], ...Object.entries(P67.contactCats)].map(([id, l]) => <Btn key={id} size="sm" role="tab" aria-selected={cat === id} data-testid={`crm-cat-${id}`} variant={cat === id ? 'primary' : 'default'} className="min-h-[40px] shrink-0" onClick={() => setCat(id)}>{l}</Btn>)}</div>
-      {list.map(ct => { const rel = crmRel(g, ct.id); const met = k.crm?.lastMeet[ct.id] === k.month; return (
-        <div key={ct.id} className="card p-3 grid gap-1.5" data-testid="crm-card">
-          <div className="flex items-start justify-between gap-2"><div className="min-w-0"><b className="text-sm block">{ct.name}</b><span className="text-[11px] text-tx2">{ct.role} · {ct.sector}</span></div><Badge tone={rel >= P67.crm.favorNeed ? 'ok' : 'info'}><bdi dir="ltr">{rel}</bdi></Badge></div>
-          <Bar value={rel} label={`יחסים עם ${ct.name}`} />
-          <div className="text-xs"><span className="text-tx2">רוצה: </span>{ct.want}</div>
-          <div className="text-xs"><span className="text-tx2">מה ישכנע: </span>{ct.persuade}</div>
-          <div className="grid grid-cols-2 gap-1.5"><Btn className="min-h-[44px]" disabled={left <= 0} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'call' })} data-testid="crm-call">שיחה (חינם)</Btn>
-            <Btn variant="primary" className="min-h-[44px]" disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'meet' })}>{met ? 'נפגשתם' : 'פגישה (פעולה)'}</Btn></div>
-        </div>) })}
-    </div>)
 }
 
 /** Promises split in two: yours / made to you. Deadlines in months, breach penalty, delegation to staff. */

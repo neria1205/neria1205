@@ -59,3 +59,6 @@
 
 ## צוות וסקרים / הישגים ורקע אישי אחרי השדרוג (p9-*.png)
 - p9-team, p9-polls, p9-bio, p9-ach (360px ו-412px).
+
+## קשרים אחרי השדרוג (p10-*.png)
+- p10-people, p10-journalists, p10-dossier, p10-orgs, p10-orgsheet (360px ו-412px).

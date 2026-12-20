@@ -6,9 +6,14 @@ import { Rng } from './rng'
 import { clamp, round1, uid } from '../utils/misc'
 import { trustOf } from './career61'
 import { W1219 } from '../data/world1219'
+import { MEDIA_FIGURES, MEDIA_PERSUADE, MEDIA_WANT } from '../data/mediaFigures'
+import c61Raw from '../../config/contacts61.json'
+import { ensureNation } from './nation'
+import { leaderParty } from './partylist'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
-export interface Contact { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string }
+export interface Contact { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string; /** real person: satire disclaimer, no recruitment, unverified affiliation */ real?: boolean; outlet?: string }
+export const C61 = c61Raw as unknown as { recruit: { trust: number; capital: number; support: number; ally: number; recommendLow: number; recommendHigh: number; noCats: string[]; fx: Record<string, number> }; histMax: number }
 export interface BrewTpl { id: string; title: string; blurb: string; kind: 'crisis' | 'chance'; act: string; erupt: Record<string, number>; defuse: Record<string, number> }
 export const P67 = cfgRaw as unknown as {
   camp: { start: number; rallyCostFunds: number; rallyGain: [number, number]; rallyTrust: number; rallyMks: number; decayPerMonth: number; floor: number; alignTrust: number; ministerPower: number; ultimatumAligned: number; ultimatumPower: number; ultimatumPowerLoss: number; ultimatumFailLoss: number; ultimatumInfluence: number; listStep: [number, number]; listNeed: number; listBonusPerMonth: number }
@@ -65,8 +70,40 @@ export function campMonth(s: GameState) {
 }
 
 /* ── CRM ── */
-export const contactOf = (id: string) => P67.contacts.find(x => x.id === id)
+const REAL_CONTACTS: Contact[] = MEDIA_FIGURES.map(m => ({ id: m.id, name: m.name, role: m.role, cat: 'journalist', sector: m.outlet, lean: 50, want: MEDIA_WANT, persuade: MEDIA_PERSUADE, real: true, outlet: m.outlet }))
+/** every contact: fictional ones from config + real media figures (data file, verified:false) */
+export const ALL_CONTACTS: Contact[] = [...P67.contacts.map(c => ({ ...c, role: c.role.replace(/\s*\(בדיוני\)/, '') })), ...REAL_CONTACTS]
+export const contactOf = (id: string) => ALL_CONTACTS.find(x => x.id === id)
 export function crmOf(s: GameState) { const k = s.career61!; return k.crm ?? (k.crm = { rel: {}, callsMonth: k.month, callsUsed: 0, lastMeet: {} }) }
+const note = (s: GameState, id: string, t: 'call' | 'meet' | 'recruit', d: number) => { const st = crmOf(s); const h = ((st.hist ??= {})[id] ??= []); h.unshift({ m: s.career61!.month, t, d }); h.length = Math.min(h.length, C61.histMax) }
+/** has the player ever met this contact in person (needed for recruitment) */
+export const hasMet = (s: GameState, id: string) => s.career61?.crm?.met?.[id] !== undefined
+/** deterministic "recommended this week": the single non-real contact closest below the recruitment threshold */
+export function recommendedId(s: GameState): string | undefined {
+  const r = C61.recruit; const pool = ALL_CONTACTS.filter(c => !c.real).map(c => ({ id: c.id, rel: crmRel(s, c.id) })).filter(x => x.rel >= r.recommendLow && x.rel < r.recommendHigh && !s.career61?.crm?.recruited?.[x.id]).sort((a, b) => b.rel - a.rel || a.id.localeCompare(b.id))
+  return pool[0]?.id
+}
+export type RecruitState = 'real' | 'notLeader' | 'done' | 'needMeet' | 'needTrust' | 'ready'
+export function recruitState(s: GameState, id: string): RecruitState {
+  const ct = contactOf(id); if (!ct || ct.real || C61.recruit.noCats.includes(ct.cat)) return 'real'
+  if (s.career61?.crm?.recruited?.[id] !== undefined) return 'done'
+  if (!leaderParty(s)) return 'notLeader'
+  if (!hasMet(s, id)) return 'needMeet'
+  return crmRel(s, id) >= C61.recruit.trust ? 'ready' : 'needTrust'
+}
+export function recruitAction(s: GameState, a: { contactId: string }) {
+  const { k } = need(s); const ct = contactOf(a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
+  const st = recruitState(s, ct.id); const r = C61.recruit
+  if (st === 'real') throw new GameError('אי אפשר לגייס איש קשר זה.', 'NO_RECRUIT')
+  if (st === 'done') throw new GameError('כבר שוריין ברשימה.', 'ALREADY')
+  if (st === 'notLeader') throw new GameError('גיוס נפתח כשעומדים בראש מפלגה.', 'NOT_LEADER')
+  if (st === 'needMeet') throw new GameError('נדרשת פגישה אישית לפני גיוס.', 'NEED_MEET')
+  if (st === 'needTrust') throw new GameError(`נדרש אמון ${r.trust}+ לגיוס.`, 'NEED_TRUST')
+  const n = ensureNation(s); if (n.capital < r.capital) throw new GameError(`אין מספיק הון פוליטי (נדרש ${r.capital}).`, 'NO_CAPITAL')
+  spend(s); n.capital = round1(n.capital - r.capital)
+  const crm = crmOf(s); (crm.recruited ??= {})[ct.id] = k.month; applyFx(s, r.fx); note(s, ct.id, 'recruit', 0)
+  logEvent(s, 'player', 'crm', `${ct.name} שוריין/ה ברשימת המפלגה`)
+}
 export const crmRel = (s: GameState, id: string) => s.career61?.crm?.rel[id] ?? P67.crm.startRel
 export function callsLeft(s: GameState) { const k = s.career61!; const st = s.career61?.crm; return P67.crm.callsPerMonth - (st && st.callsMonth === k.month ? st.callsUsed : 0) }
 export function crmAction(s: GameState, a: { contactId: string; act: 'call' | 'meet' }) {
@@ -77,13 +114,15 @@ export function crmAction(s: GameState, a: { contactId: string; act: 'call' | 'm
   if (a.act === 'call') {
     if (st.callsUsed >= P67.crm.callsPerMonth) throw new GameError('נגמרו שיחות הטלפון החינמיות החודש.', 'NO_CALLS')
     st.callsUsed += 1; st.rel[ct.id] = clamp(before + Math.round(P67.crm.callGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15)))
+    note(s, ct.id, 'call', st.rel[ct.id] - before)
     logEvent(s, 'player', 'crm', `שיחת טלפון עם ${ct.name}: יחסים ${before}→${st.rel[ct.id]}`)
   } else {
     if (st.lastMeet[ct.id] === k.month) throw new GameError('כבר נפגשתם החודש.', 'ALREADY')
-    spend(s); st.lastMeet[ct.id] = k.month; st.rel[ct.id] = clamp(before + Math.round(P67.crm.meetGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15)))
+    spend(s); st.lastMeet[ct.id] = k.month; (st.met ??= {})[ct.id] ??= k.month; st.rel[ct.id] = clamp(before + Math.round(P67.crm.meetGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15)))
     c.network = round1(clamp(c.network + P67.crm.meetNetwork))
     let fav = ''
     if (st.rel[ct.id] >= P67.crm.favorNeed && before < P67.crm.favorNeed) { applyFx(s, P67.favor[ct.cat] ?? {}); fav = ' · טובת הנאה ראשונה' }
+    note(s, ct.id, 'meet', st.rel[ct.id] - before)
     logEvent(s, 'player', 'crm', `פגישה עם ${ct.name}: יחסים ${before}→${st.rel[ct.id]}${fav}`)
   }
 }

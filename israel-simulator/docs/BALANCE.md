@@ -330,3 +330,7 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Party voice upgrade (config/speech61.json, verified:false)
 - video: recognition +3..5, funds -3K, base 0.65. article: reputation +2..3, recognition +0.5..1, base 0.6. message: network +0.5..1, camp power +1..2, free (no action), once a month, base 0.8. Flop factors 0.5/0.4/0.6.
+
+## קשרים: recruitment (config/contacts61.json, verified:false)
+- recruit.trust 45 (gold tick), support 50 (emerald), ally 75 (violet); capital 3 + 1 action; fx reputation +2, network +1.5, localStanding +1; noCats: journalist. recommend window [40,50). histMax 8 entries per contact.
+- Real media figures use lean 50 and generic want/persuade; no recruitment.

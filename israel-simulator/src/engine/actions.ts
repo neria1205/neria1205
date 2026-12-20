@@ -20,7 +20,7 @@ import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
 import { formationBroad, formationOffer } from './formation61'
 import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
-import { brewAction, campAction, crmAction, delegatePledge } from './phase67'
+import { brewAction, campAction, crmAction, delegatePledge, recruitAction } from './phase67'
 import { analyzeBill, coSponsor, committeeAct, filePetition, requestPairing, requestRollCall } from './law61'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
 import { publicAction } from './publicact'
@@ -87,6 +87,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
+  z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
@@ -152,6 +153,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
     case 'CAREER61_CAMP': campAction(w, a); break
     case 'CAREER61_CRM': crmAction(w, a); break
+    case 'CAREER61_RECRUIT': recruitAction(w, a); break
     case 'CAREER61_BREW': brewAction(w, a.id); break
     case 'CAREER61_SPEECH': giveSpeech(w, a.kind, a.topic, a.tone); break
     case 'CAREER61_ACTIVIST': meetActivist(w, a.id); break

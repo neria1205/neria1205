@@ -6,7 +6,6 @@ import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decis
 import { FEED, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
 import { LOB } from '../engine/lobby'
-import { OUT, relOf, canAsk, fit } from '../engine/outside'
 import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
@@ -18,7 +17,8 @@ import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
 import { Newspaper } from '../components/Newspaper'
-import { CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
+import { ContactsScreen } from '../components/Contacts'
+import { CampCard, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
 import { LobbyScreen } from '../components/Lobbies'
 import { NetFeed, TourPage, SocialPage, InterviewPage, BriefSheet } from '../components/PeopleMedia'
@@ -184,27 +184,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     </div>
   )
   const PLEDGES = <PledgesTwoSided />
-  const OUTSIDE = (
-    <div className="grid gap-2" data-testid="outside-list">
-      <CrmPanel />
-      <h3 className="font-extrabold text-sm mt-2">גופים וארגונים</h3>
-      <p className="text-xs text-tx2">גופים בדיוניים מחוץ לפוליטיקה. פגישה בונה יחסים (פעולה אחת). כשהיחסים טובים אפשר לבקש תמיכה, אבל זה שוחק את היחסים ויש סיכון.</p>
-      {OUT.entities.map(e => { const rel = relOf(g, e.id); const ask = canAsk(g, e.id); const met = k.outside?.lastMeet[e.id] === k.month; const f = Math.round(fit(g, e.id) * 100); const gains = Object.keys(OUT.gain[e.kind] ?? {}).map(x => OUT.gainLabel[x]).join(', ')
-        return (
-          <Card key={e.id} title={e.name} actions={<Badge tone="info">{OUT.kindLabel[e.kind]}</Badge>}>
-            <div data-testid={`out-${e.id}`} className="grid gap-2">
-              <p className="text-xs text-tx2">{e.blurb}</p>
-              <div className="text-xs">יחסים <bdi dir="ltr" className="num">{rel}</bdi> · התאמה למפלגה <bdi dir="ltr" className="num">{f}%</bdi></div>
-              <Bar value={rel} label={`יחסים עם ${e.name}`} />
-              <div className="grid grid-cols-2 gap-2">
-                <Btn className="min-h-[48px]" disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_OUTSIDE', entityId: e.id, act: 'meet' })}>{met ? 'נפגשתם החודש' : 'פגישה'}</Btn>
-                <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !ask.ok} onClick={() => apply({ type: 'CAREER61_OUTSIDE', entityId: e.id, act: 'ask' })}>בקשת תמיכה</Btn>
-              </div>
-              <p className="text-[11px] text-tx2">{ask.ok ? `תמיכה מביאה: ${gains}` : ask.why}</p>
-            </div>
-          </Card>) })}
-    </div>
-  )
   const leadP = leaderParty(g)
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
@@ -283,7 +262,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>, Flag)
   if (view === 'committees') return sub('ועדות הכנסת', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />, Gavel)
   if (view === 'lobby') return sub('שדולות', <LobbyScreen />, Handshake, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
-  if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
+  if (view === 'outside') return sub('קשרים', <ContactsScreen />, Handshake)
   const TwoTabs = <T extends string>({ tabs, value, onChange, pre }: { tabs: readonly [T, string][]; value: T; onChange: (v: T) => void; pre: string }) => <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid={`${pre}-rail`}>{tabs.map(([id, l]) => <button key={id} role="tab" aria-selected={value === id} data-testid={`${pre}-${id}`} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${value === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
   const maxSeats = Math.max(1, ...polls.map(p => p.seats))
   if (view === 'ach') return sub('הישגים ורקע אישי', <>

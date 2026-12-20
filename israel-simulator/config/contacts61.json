@@ -1,0 +1,7 @@
+{
+  "_note": "Phase 76 'קשרים': recruitment of a contact into the party list. Numbers are tuning assumptions (verified:false).",
+  "verified": false,
+  "recruit": { "trust": 45, "capital": 3, "support": 50, "ally": 75, "recommendLow": 40, "recommendHigh": 50, "noCats": ["journalist"],
+    "fx": { "reputation": 2, "network": 1.5, "localStanding": 1 } },
+  "histMax": 8
+}

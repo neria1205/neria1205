@@ -509,7 +509,7 @@ export interface Career61State {
   gender?: 'm' | 'f'
   /** Phase 67: intra-party camp, contacts CRM, simmering storylines */
   camp?: { power: number; rallies: number; ultimatums: number; listProgress?: number; listMethod?: 'primaries' | 'committee'; listTarget?: 'primaries' | 'committee' }
-  crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number> }
+  crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number>; /** first in-person meeting month per contact */ met?: Record<string, number>; /** recent contact log (newest first) */ hist?: Record<string, { m: number; t: 'call' | 'meet' | 'recruit'; d: number }[]>; /** contacts placed on the party list (month) */ recruited?: Record<string, number> }
   brewing?: { id: string; tplId: string; title: string; blurb: string; kind: 'crisis' | 'chance'; startMonth: number; eruptMonth: number; intervened: boolean; done?: 'erupted' | 'defused'; live?: boolean }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
