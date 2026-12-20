@@ -6,13 +6,13 @@ import { Rng } from './rng'
 import { clamp, round1, uid } from '../utils/misc'
 import { trustOf } from './career61'
 import { W1219 } from '../data/world1219'
-import { MEDIA_FIGURES, MEDIA_PERSUADE, MEDIA_WANT } from '../data/mediaFigures'
+import { BASE_CONTACTS, contactsOf, contactById, replaceContactWithFictionalSuccessor, contactsMonth, type Contact } from './contactsRoster'
+export type { Contact }
 import c61Raw from '../../config/contacts61.json'
 import { ensureNation } from './nation'
 import { leaderParty } from './partylist'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
-export interface Contact { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string; /** real person: satire disclaimer, no recruitment, unverified affiliation */ real?: boolean; outlet?: string }
 export const C61 = c61Raw as unknown as { recruit: { trust: number; capital: number; support: number; ally: number; recommendLow: number; recommendHigh: number; noCats: string[]; fx: Record<string, number> }; histMax: number }
 export interface BrewTpl { id: string; title: string; blurb: string; kind: 'crisis' | 'chance'; act: string; erupt: Record<string, number>; defuse: Record<string, number> }
 export const P67 = cfgRaw as unknown as {
@@ -70,29 +70,28 @@ export function campMonth(s: GameState) {
 }
 
 /* ── CRM ── */
-const REAL_CONTACTS: Contact[] = MEDIA_FIGURES.map(m => ({ id: m.id, name: m.name, role: m.role, cat: 'journalist', sector: m.outlet, lean: 50, want: MEDIA_WANT, persuade: MEDIA_PERSUADE, real: true, outlet: m.outlet }))
-/** every contact: fictional ones from config + real media figures (data file, verified:false) */
-export const ALL_CONTACTS: Contact[] = [...P67.contacts.map(c => ({ ...c, role: c.role.replace(/\s*\(בדיוני\)/, '') })), ...REAL_CONTACTS]
-export const contactOf = (id: string) => ALL_CONTACTS.find(x => x.id === id)
+/** the authored roster; the live list (minus archived, plus successors) is contactsOf(s) */
+export const ALL_CONTACTS: Contact[] = BASE_CONTACTS
+export const contactOf = (s: GameState, id: string) => contactById(s, id)
 export function crmOf(s: GameState) { const k = s.career61!; return k.crm ?? (k.crm = { rel: {}, callsMonth: k.month, callsUsed: 0, lastMeet: {} }) }
 const note = (s: GameState, id: string, t: 'call' | 'meet' | 'recruit', d: number) => { const st = crmOf(s); const h = ((st.hist ??= {})[id] ??= []); h.unshift({ m: s.career61!.month, t, d }); h.length = Math.min(h.length, C61.histMax) }
 /** has the player ever met this contact in person (needed for recruitment) */
 export const hasMet = (s: GameState, id: string) => s.career61?.crm?.met?.[id] !== undefined
 /** deterministic "recommended this week": the single non-real contact closest below the recruitment threshold */
 export function recommendedId(s: GameState): string | undefined {
-  const r = C61.recruit; const pool = ALL_CONTACTS.filter(c => !c.real).map(c => ({ id: c.id, rel: crmRel(s, c.id) })).filter(x => x.rel >= r.recommendLow && x.rel < r.recommendHigh && !s.career61?.crm?.recruited?.[x.id]).sort((a, b) => b.rel - a.rel || a.id.localeCompare(b.id))
+  const r = C61.recruit; const pool = contactsOf(s).filter(c => !c.real).map(c => ({ id: c.id, rel: crmRel(s, c.id) })).filter(x => x.rel >= r.recommendLow && x.rel < r.recommendHigh && !s.career61?.crm?.recruited?.[x.id]).sort((a, b) => b.rel - a.rel || a.id.localeCompare(b.id))
   return pool[0]?.id
 }
 export type RecruitState = 'real' | 'notLeader' | 'done' | 'needMeet' | 'needTrust' | 'ready'
 export function recruitState(s: GameState, id: string): RecruitState {
-  const ct = contactOf(id); if (!ct || ct.real || C61.recruit.noCats.includes(ct.cat)) return 'real'
+  const ct = contactOf(s, id); if (!ct || ct.real || C61.recruit.noCats.includes(ct.cat)) return 'real'
   if (s.career61?.crm?.recruited?.[id] !== undefined) return 'done'
   if (!leaderParty(s)) return 'notLeader'
   if (!hasMet(s, id)) return 'needMeet'
   return crmRel(s, id) >= C61.recruit.trust ? 'ready' : 'needTrust'
 }
 export function recruitAction(s: GameState, a: { contactId: string }) {
-  const { k } = need(s); const ct = contactOf(a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
+  const { k } = need(s); const ct = contactOf(s, a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
   const st = recruitState(s, ct.id); const r = C61.recruit
   if (st === 'real') throw new GameError('אי אפשר לגייס איש קשר זה.', 'NO_RECRUIT')
   if (st === 'done') throw new GameError('כבר שוריין ברשימה.', 'ALREADY')
@@ -103,11 +102,12 @@ export function recruitAction(s: GameState, a: { contactId: string }) {
   spend(s); n.capital = round1(n.capital - r.capital)
   const crm = crmOf(s); (crm.recruited ??= {})[ct.id] = k.month; applyFx(s, r.fx); note(s, ct.id, 'recruit', 0)
   logEvent(s, 'player', 'crm', `${ct.name} שוריין/ה ברשימת המפלגה`)
+  replaceContactWithFictionalSuccessor(s, ct.id, 'entered_politics') // the recruit leaves the contact list; a fictional successor takes the slot
 }
 export const crmRel = (s: GameState, id: string) => s.career61?.crm?.rel[id] ?? P67.crm.startRel
 export function callsLeft(s: GameState) { const k = s.career61!; const st = s.career61?.crm; return P67.crm.callsPerMonth - (st && st.callsMonth === k.month ? st.callsUsed : 0) }
 export function crmAction(s: GameState, a: { contactId: string; act: 'call' | 'meet' }) {
-  const { k, c } = need(s); const ct = contactOf(a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
+  const { k, c } = need(s); const ct = contactOf(s, a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
   const st = crmOf(s); if (st.callsMonth !== k.month) { st.callsMonth = k.month; st.callsUsed = 0 }
   const rng = new Rng(s); const p = s.parties.find(x => x.id === c.partyId); const fit = p ? clamp(1 - Math.abs(p.spectrum - ct.lean) / 100, 0, 1) : 0.5
   const before = crmRel(s, ct.id)
@@ -165,4 +165,4 @@ export function brewMonth(s: GameState) {
   }
   while (list.length > P67.brewing.keep + P67.brewing.max) { const i = list.findIndex(b => b.done); if (i < 0) break; list.splice(i, 1) }
 }
-export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s) }
+export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s); contactsMonth(s) }

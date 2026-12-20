@@ -40,8 +40,8 @@ for(const [w,h] of [[360,800],[412,915]]){
  // priority filter
  await p.getByTestId('pr-ready').click();const n=await p.getByTestId('crm-card').count();ok(await p.getByTestId('crm-card').evaluateAll(e=>e.every(x=>Number(x.dataset.rel)>=45)),`${w} ready filter (${n})`);await p.getByTestId('pr-ready').click()
  // empty search
- await p.getByTestId('crm-search').fill('כהן');await p.waitForTimeout(250)
- ok(await p.getByTestId('crm-empty').count()===1&&/לא נמצאו אנשי קשר עבור "כהן"/.test(await p.getByTestId('crm-empty').innerText()),`${w} empty state`)
+ await p.getByTestId('crm-search').fill('צצצק');await p.waitForTimeout(250)
+ ok(await p.getByTestId('crm-empty').count()===1&&/לא נמצאו אנשי קשר עבור "צצצק"/.test(await p.getByTestId('crm-empty').innerText()),`${w} empty state`)
  await p.screenshot({path:`test-results/p23-empty-${w}.png`})
  await p.getByTestId('crm-reset').click();await p.waitForTimeout(200);ok(await p.getByTestId('crm-card').count()>10&&(await p.getByTestId('crm-search').inputValue())==='',`${w} reset restores list`)
  // bottom clearance

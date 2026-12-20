@@ -3,17 +3,18 @@ import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, F
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import type { GameState } from '../types'
-import { ALL_CONTACTS, C61 as CC, P67, callsLeft, crmRel, hasMet, recruitState, type Contact } from '../engine/phase67'
+import { C61 as CC, P67, callsLeft, crmRel, hasMet, recruitState, type Contact } from '../engine/phase67'
+import { contactsOf, MEDIA_OUTLETS, OUTLET_KIND_LABEL } from '../engine/contactsRoster'
 import { OUT, canAsk, fit, relOf } from '../engine/outside'
 import { nationOf } from '../engine/nation'
 
-const SATIRE = 'המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.'
+const SATIRE = 'דמות סאטירית לצורכי סימולציה בלבד · אינה מייצגת את האדם האמיתי'
+const TAG_REAL = 'דמות ציבורית · סאטירה'
 const CATS: { id: string; label: string; icon: LucideIcon; color: string }[] = [
   { id: 'all', label: 'הכול', icon: Filter, color: '#38bdf8' },
   { id: 'mayor', label: 'ראשי עיר', icon: Landmark, color: '#f59e0b' },
   { id: 'journalist', label: 'עיתונאים', icon: Mic, color: '#38bdf8' },
   { id: 'donor', label: 'תורמים', icon: HandCoins, color: '#10b981' },
-  { id: 'orgLeader', label: 'מנהיגי ארגונים', icon: Flag, color: '#a855f7' },
   { id: 'chair', label: 'יו"ר ועדים', icon: Gavel, color: '#ec4899' },
   { id: 'business', label: 'אנשי עסקים', icon: Briefcase, color: '#6366f1' },
   { id: 'influencer', label: 'משפיענים', icon: Radio, color: '#f43f5e' },
@@ -58,14 +59,13 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
         <div className="flex items-center gap-2.5">
           <span className="w-8 h-8 rounded-lg grid place-items-center border shrink-0" style={tint(cat.color)} aria-hidden><I size={17} strokeWidth={1.75} /></span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5"><b className="text-[15px] truncate">{ct.name}</b>{!ct.real && <span className="text-[10px] px-1.5 rounded-full border border-line text-tx2 whitespace-nowrap shrink-0">בדיוני</span>}</span>
-            <span className="block text-[12px] text-tx2 truncate">{ct.role} · {ct.sector}</span>
+            <span className="flex items-center gap-1.5"><b className="text-[15px] truncate">{ct.name}</b><span className="text-[10px] px-1.5 rounded-full border border-line text-tx2 whitespace-nowrap shrink-0" data-testid="crm-tag">{ct.real ? TAG_REAL : 'בדיוני'}</span></span>
+            <span className="block text-[12px] text-tx2 truncate">{ct.cat === 'journalist' ? ct.role : `${ct.role} · ${ct.sector}`}</span>
           </span>
           {status}<ChevronDown size={18} strokeWidth={1.75} className={`text-tx2 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden />
         </div>
         <Trust rel={rel} label />
       </button>
-      {ct.real && <p className="text-[10px] text-tx2" data-testid="satire-note">{SATIRE}</p>}
       {open && <div className="grid gap-2" data-testid="crm-expanded">
         <div className="rounded-xl bg-[#0b1120] border border-line p-2.5 grid gap-1 text-[13px] leading-snug"><div><b className="text-tx2 font-semibold">רוצה: </b>{ct.want}</div><div><b className="text-tx2 font-semibold">מה ישכנע: </b>{ct.persuade}</div></div>
         <div className="grid grid-cols-2 gap-1.5">
@@ -73,6 +73,7 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
           <Btn variant="primary" className="min-h-[52px] text-[13px]" disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'meet' })} data-testid="crm-meet">{met ? <><Check size={14} aria-hidden />נפגשתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><CalendarCheck size={14} aria-hidden />פגישה (פעולה)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.meet}</span> אמון</span></span>}</Btn>
         </div>
         <button type="button" className="min-h-[44px] rounded-lg text-[13px] font-bold text-sky-300 inline-flex items-center justify-center gap-1.5 border border-line" onClick={onDossier} data-testid="crm-dossier"><FileText size={14} aria-hidden />לתיק המלא{rs === 'ready' ? ' · ניתן לגייס' : ''}</button>
+        {ct.real && <p className="text-[11px] text-tx2" data-testid="satire-note">{SATIRE}</p>}
       </div>}
     </div>)
 }
@@ -94,8 +95,9 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
   return (
     <Modal open onClose={onClose} title={<span className="flex items-center gap-2"><cat.icon size={18} strokeWidth={1.75} style={{ color: cat.color }} aria-hidden />{ct.name}</span>}>
       <div className="grid gap-3" data-testid="dossier"><div className="mx-auto -mt-2 w-10 h-1 rounded-full bg-slate-600" aria-hidden />
-        <p className="text-sm text-tx2">{ct.role} · {ct.sector}{!ct.real && ' · בדיוני'}</p>
-        {ct.real && <p className="text-[11px] text-tx2 border border-line rounded-lg p-2" data-testid="satire-note">{SATIRE} השיוך לגוף התקשורת נלקח מהמפרט ולא אומת (verified:false).</p>}
+        <p className="text-sm text-tx2">{ct.cat === 'journalist' ? ct.role : `${ct.role} · ${ct.sector}`} · {ct.real ? TAG_REAL : 'בדיוני'}</p>
+        {ct.politicalAffinity && <p className="text-[11px] text-tx2" data-testid="affinity">שיוך מפלגתי (לא מאומת): {ct.politicalAffinity}</p>}
+        {ct.real && <p className="text-[11px] text-tx2 border border-line rounded-lg p-2" data-testid="satire-note">{SATIRE}. הפרטים הם שיוך מהמפרט ולא אומתו (verified:false).</p>}
         <Trust rel={rel} big />
         <ul className="grid gap-1.5 text-[12px]" aria-label="אבני דרך">{([[R.trust, 'גיוס לרשימה', 'bg-amber-400'], [R.support, 'תמיכה פעילה', 'bg-emerald-400'], [R.ally, 'בעל ברית אסטרטגי', 'bg-violet-400']] as [number, string, string][]).map(([v, l, col]) =>
           <li key={v} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${col}`} aria-hidden /><span className="num" dir="ltr">{v}</span><span>{l}</span>{rel >= v ? <Check size={12} className="text-emerald-300" aria-hidden /> : <span className="text-tx2">· עוד {Math.ceil(v - rel)} נק׳</span>}</li>)}</ul>
@@ -105,6 +107,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
         <div><h4 className="text-xs font-bold text-tx2 mb-1">היסטוריית קשר</h4>
           {hist.length === 0 ? <p className="text-xs text-tx2" data-testid="hist-empty">עוד לא היה קשר.</p> :
             <ul className="grid gap-1 text-xs" data-testid="hist">{hist.map((h, i) => <li key={i} className="flex justify-between border-b border-line/50 pb-1"><span>{h.t === 'call' ? 'שיחת טלפון' : h.t === 'meet' ? 'פגישה' : 'שוריין ברשימה'}</span><span className="text-tx2">חודש {h.m}{h.d ? ` · +${h.d} אמון` : ''}</span></li>)}</ul>}</div>
+        {rs === 'real' && <div className="rounded-xl border border-line p-3 flex gap-2 text-xs text-tx2" data-testid="recruit-locked-real"><Lock size={14} className="shrink-0 mt-0.5" aria-hidden /><span>{ct.declineKnessetRecruitment ? 'בעולם המשחק הדמות הסאטירית נשארת בעירייה, ואי אפשר לגייס אותה לכנסת.' : 'דמויות ציבוריות אינן ניתנות לגיוס במשחק.'}</span></div>}
         {rs !== 'real' && (
           <div className={`rounded-xl border p-3 grid gap-2 ${rs === 'ready' ? 'border-amber-400/70 bg-amber-400/5' : 'border-line'}`} data-testid="recruit-box">
             {rs === 'notLeader' && <p className="text-xs text-tx2 flex gap-1.5"><Lock size={14} className="shrink-0" aria-hidden />גיוס לרשימה או לארגון נפתח כשתעמוד בראש מפלגה או ארגון.</p>}
@@ -124,20 +127,21 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
     </Modal>)
 }
 
-function PeopleTab() {
+function PeopleTab({ outlet, onOutlet }: { outlet: string | null; onOutlet: (o: string | null) => void }) {
   const { game: g } = useGame(); const k = g.career61!
   const [cat, setCat] = useState('all'); const [q, setQ] = useState(''); const [open, setOpen] = useState<string | null>(null); const [exp, setExp] = useState<string | null>(null); const [pr, setPr] = useState<'ready' | 'attention' | null>(null)
   const ready = useGame(s => s.ready)
   const left = callsLeft(g); const total = P67.crm.callsPerMonth
-  const counts = useMemo(() => { const m: Record<string, number> = { all: ALL_CONTACTS.length }; for (const x of ALL_CONTACTS) m[x.cat] = (m[x.cat] ?? 0) + 1; return m }, [])
+  const all = useMemo(() => contactsOf(g), [g])
+  const counts = useMemo(() => { const m: Record<string, number> = { all: all.length }; for (const x of all) m[x.cat] = (m[x.cat] ?? 0) + 1; return m }, [all])
   const nq = q.trim()
   const relOfC = (id: string) => crmRel(g, id)
-  const base = ALL_CONTACTS.filter(x => (cat === 'all' || x.cat === cat) && (!nq || `${x.name} ${x.role} ${x.sector}`.includes(nq)))
+  const base = all.filter(x => (cat === 'all' || x.cat === cat) && (!outlet || x.outletId === outlet) && (!nq || `${x.name} ${x.role} ${x.sector} ${x.city ?? ''} ${x.outletName ?? ''} ${x.beat ?? ''}`.includes(nq)))
   const nReady = base.filter(x => relOfC(x.id) >= PRIORITY.ready).length; const nAttn = base.filter(x => relOfC(x.id) < PRIORITY.attention).length
   const list = base.filter(x => pr === 'ready' ? relOfC(x.id) >= PRIORITY.ready : pr === 'attention' ? relOfC(x.id) < PRIORITY.attention : true)
     .map((x, i) => ({ x, i })).sort((a, b) => relOfC(b.x.id) - relOfC(a.x.id) || a.i - b.i).map(o => o.x) // ready-to-recruit / highest trust first, stable
   const meetsDone = Object.values(k.crm?.lastMeet ?? {}).filter(m => m === k.month).length
-  const ct = ALL_CONTACTS.find(x => x.id === open)
+  const ct = all.find(x => x.id === open)
   return (
     <div className="grid gap-3 pb-28" data-testid="crm">
       <div className="flex items-center justify-between gap-2 text-xs" data-testid="crm-strip">
@@ -154,6 +158,7 @@ function PeopleTab() {
             <I size={14} strokeWidth={1.75} style={on ? undefined : { color: cc.color }} aria-hidden />{cc.label}<span className="num opacity-80">{counts[cc.id] ?? 0}</span></button>) })}</div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-8" style={{ background: 'linear-gradient(to right, #0b1120, transparent)' }} aria-hidden data-testid="crm-fade" />
       </div>
+      {outlet && <button type="button" className="min-h-[44px] px-3 rounded-full border border-sky-500/50 bg-sky-500/10 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 justify-self-start" data-testid="outlet-filter" onClick={() => onOutlet(null)}><X size={14} aria-hidden />{MEDIA_OUTLETS.find(o => o.id === outlet)?.name}</button>}
       <div className="flex flex-wrap gap-2" data-testid="crm-priority">
         <button type="button" aria-pressed={pr === 'ready'} data-testid="pr-ready" onClick={() => setPr(pr === 'ready' ? null : 'ready')} className={`min-h-[44px] px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${pr === 'ready' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'}`}><i className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden />מוכנים לגיוס · <span className="num">{nReady}</span></button>
         <button type="button" aria-pressed={pr === 'attention'} data-testid="pr-attn" onClick={() => setPr(pr === 'attention' ? null : 'attention')} className={`min-h-[44px] px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${pr === 'attention' ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-amber-400/10 border-amber-400/40 text-amber-300'}`}><i className="w-2 h-2 rounded-full bg-amber-400" aria-hidden />דורשים טיפול · <span className="num">{nAttn}</span></button>
@@ -163,7 +168,7 @@ function PeopleTab() {
         <span className="w-14 h-14 rounded-full grid place-items-center border border-sky-500/40 bg-sky-500/10 text-sky-300" aria-hidden><SearchX size={26} strokeWidth={1.75} /></span>
         <b className="text-base">{nq ? `לא נמצאו אנשי קשר עבור "${nq}"` : 'לא נמצאו אנשי קשר'}</b>
         <p className="text-sm text-tx2">נסו לחפש לפי תפקיד, עיר או גוף, או אפסו את הסינון.</p>
-        <Btn className="min-h-[44px]" data-testid="crm-reset" onClick={() => { setQ(''); setCat('all'); setPr(null) }}><RotateCcw size={14} aria-hidden />נקה חיפוש</Btn></div>}
+        <Btn className="min-h-[44px]" data-testid="crm-reset" onClick={() => { setQ(''); setCat('all'); setPr(null); onOutlet(null) }}><RotateCcw size={14} aria-hidden />נקה חיפוש</Btn></div>}
       {ready && list.map(x => <ContactCard key={x.id} ct={x} open={exp === x.id} onToggle={() => setExp(exp === x.id ? null : x.id)} onDossier={() => setOpen(x.id)} />)}
       {cat === 'journalist' || cat === 'all' ? <p className="text-[11px] text-tx2 text-center" data-testid="media-disclaimer">דמויות תקשורתיות משולבות לצורכי סימולציה סאטירית בלבד.</p> : null}
       {ct && <Dossier ct={ct} onClose={() => setOpen(null)} />}
@@ -180,7 +185,7 @@ const GROUPS: { id: string; label: string; kinds: string[] }[] = [
 const stance = (rel: number) => rel >= 55 ? { t: 'אוהד', c: 'text-emerald-300 border-emerald-500/50 bg-emerald-500/10' } : rel >= 35 ? { t: 'נייטרלי', c: 'text-slate-300 border-line bg-slate-500/10' } : { t: 'מתוח', c: 'text-amber-300 border-amber-500/50 bg-amber-500/10' }
 const KIND_ICON: Record<string, LucideIcon> = { business: Briefcase, media: Radio, labor: Gavel, community: Landmark, civil: Flag, academia: Sparkles, veterans: Star, diaspora: Handshake }
 
-function OrgTab() {
+function OrgTab({ onOutlet }: { onOutlet: (o: string) => void }) {
   const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!; const canAct = k.actionsLeft > 0 && !c.legacy
   const [grp, setGrp] = useState('all'); const [open, setOpen] = useState<string | null>(null)
   const kinds = GROUPS.find(x => x.id === grp)!.kinds
@@ -193,7 +198,7 @@ function OrgTab() {
       <Btn variant="primary" className="min-h-[44px] text-[13px]" disabled={!canAct || !ask.ok} data-testid="org-ask" onClick={() => act(e, 'ask')}>{ask.ok ? <><Handshake size={14} aria-hidden />בקשת תמיכה</> : <><Lock size={14} aria-hidden />תמיכה ב-{OUT.askNeed}+</>}</Btn>
     </div>) }
   return (
-    <div className="grid gap-3" data-testid="org-tab">
+    <div className="grid gap-3 pb-28" data-testid="org-tab">
       <div className="chip-scroll" role="tablist" aria-label="תחום גוף" data-testid="org-groups">{GROUPS.map(x => <button key={x.id} type="button" role="tab" aria-selected={grp === x.id} data-testid={`org-grp-${x.id}`} onClick={() => setGrp(x.id)} className={`shrink-0 min-h-[40px] px-3 rounded-full border text-xs font-bold ${grp === x.id ? 'bg-accent text-slate-950 border-accent' : 'bg-black/20 border-line'}`}>{x.label}</button>)}</div>
       {list.length === 0 && <p className="text-sm text-tx2 text-center py-6">אין גופים בתחום הזה.</p>}
       {list.map(e => { const rel = relOf(g, e.id); const s = stance(rel); const I = KIND_ICON[e.kind] ?? Briefcase; return (
@@ -206,6 +211,14 @@ function OrgTab() {
           </button>
           <Btns e={e} />
         </div>) })}
+      <section className="grid gap-2 mt-2" data-testid="outlets" aria-label="כלי תקשורת">
+        <h3 className="font-extrabold text-sm inline-flex items-center gap-1.5"><Radio size={16} strokeWidth={1.75} className="text-sky-300" aria-hidden />כלי תקשורת <span className="num text-tx2 font-normal">{MEDIA_OUTLETS.length}</span></h3>
+        {(['tv', 'paper', 'radio', 'sectoral'] as const).map(kind => <div key={kind} className="grid gap-1.5"><span className="text-[11px] text-tx2">{OUTLET_KIND_LABEL[kind]}</span>
+          {MEDIA_OUTLETS.filter(o => o.kind === kind).map(o => { const n = contactsOf(g).filter(c => c.outletId === o.id).length
+            return <div key={o.id} className="card p-2.5 flex items-center gap-2" data-testid="outlet-card"><span className="w-8 h-8 rounded-lg grid place-items-center border border-sky-500/30 bg-sky-500/10 text-sky-300 shrink-0" aria-hidden><Mic size={16} strokeWidth={1.75} /></span>
+              <span className="min-w-0 flex-1"><b className="block text-[14px] truncate">{o.name}</b><span className="block text-[11px] text-tx2"><span className="num">{n}</span> עיתונאים ברשימה</span></span>
+              <Btn size="sm" className="min-h-[44px] shrink-0" disabled={!n} data-testid="outlet-show" onClick={() => onOutlet(o.id)}>הצג</Btn></div> })}</div>)}
+      </section>
       {ent && <Modal open onClose={() => setOpen(null)} title={ent.name}>
         <div className="grid gap-3" data-testid="org-sheet">
           <p className="text-sm text-tx2">{OUT.kindLabel[ent.kind]} · {ent.blurb} · בדיוני</p>
@@ -218,11 +231,11 @@ function OrgTab() {
 }
 
 export function ContactsScreen() {
-  const [tab, setTab] = useState<'people' | 'orgs'>('people')
+  const [tab, setTab] = useState<'people' | 'orgs'>('people'); const [outlet, setOutlet] = useState<string | null>(null)
   return (
     <div className="grid gap-3" data-testid="outside-list">
       <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="ctab-rail">{([['people', 'אנשי קשר'], ['orgs', 'גופים וארגונים']] as const).map(([id, l]) =>
         <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`ctab-${id}`} onClick={() => setTab(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${tab === id ? 'bg-accent text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>
-      {tab === 'people' ? <PeopleTab /> : <OrgTab />}
+      {tab === 'people' ? <PeopleTab outlet={outlet} onOutlet={setOutlet} /> : <OrgTab onOutlet={o => { setOutlet(o); setTab('people') }} />}
     </div>)
 }

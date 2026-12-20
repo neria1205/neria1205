@@ -1,0 +1,1177 @@
+{
+ "_doc": "Phase 89: expanded contacts roster. Real mayors/journalists: verified:false, role-based generic wants, lean neutral 50, no behaviour claims; the party affinity strings come from the project owner's brief and are NOT verified.",
+ "verified": false,
+ "outlets": [
+  {
+   "id": "o-kan11",
+   "name": "כאן 11",
+   "kind": "tv"
+  },
+  {
+   "id": "o-n12",
+   "name": "חדשות 12",
+   "kind": "tv"
+  },
+  {
+   "id": "o-n13",
+   "name": "רשת 13",
+   "kind": "tv"
+  },
+  {
+   "id": "o-c14",
+   "name": "ערוץ 14",
+   "kind": "tv"
+  },
+  {
+   "id": "o-i24",
+   "name": "i24NEWS (ערוץ 15)",
+   "kind": "tv"
+  },
+  {
+   "id": "o-ynet",
+   "name": "ידיעות אחרונות / ynet",
+   "kind": "paper"
+  },
+  {
+   "id": "o-israelhayom",
+   "name": "ישראל היום",
+   "kind": "paper"
+  },
+  {
+   "id": "o-haaretz",
+   "name": "הארץ",
+   "kind": "paper"
+  },
+  {
+   "id": "o-maariv",
+   "name": "מעריב",
+   "kind": "paper"
+  },
+  {
+   "id": "o-galatz",
+   "name": "גלי צה\"ל",
+   "kind": "radio"
+  },
+  {
+   "id": "o-103fm",
+   "name": "103FM",
+   "kind": "radio"
+  },
+  {
+   "id": "o-kanb",
+   "name": "כאן ב'",
+   "kind": "radio"
+  },
+  {
+   "id": "o-kikar",
+   "name": "כיכר השבת",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-mishpacha",
+   "name": "מגזין משפחה",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-kolhai",
+   "name": "רדיו קול חי",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-annas",
+   "name": "רדיו א-נאס",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-makor",
+   "name": "מקור ראשון / ערוץ 7",
+   "kind": "sectoral"
+  }
+ ],
+ "mayors": [
+  {
+   "id": "m-01",
+   "name": "משה ליאון",
+   "city": "ירושלים",
+   "regionId": "jerusalem",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed",
+   "declineKnessetRecruitment": true
+  },
+  {
+   "id": "m-02",
+   "name": "רון חולדאי",
+   "city": "תל אביב-יפו",
+   "regionId": "telaviv",
+   "politicalAffinity": "מרכז-שמאל",
+   "profile": "secular",
+   "declineKnessetRecruitment": true,
+   "retireYear": 2028
+  },
+  {
+   "id": "m-03",
+   "name": "יונה יהב",
+   "city": "חיפה",
+   "regionId": "haifa",
+   "politicalAffinity": "מרכז",
+   "profile": "mixed",
+   "retireYear": 2028
+  },
+  {
+   "id": "m-04",
+   "name": "רז קינסטליך",
+   "city": "ראשון לציון",
+   "regionId": "center",
+   "politicalAffinity": "עצמאי",
+   "profile": "secular"
+  },
+  {
+   "id": "m-05",
+   "name": "רמי גרינברג",
+   "city": "פתח תקווה",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-06",
+   "name": "יחיאל לסרי",
+   "city": "אשדוד",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-07",
+   "name": "אבי סלמה",
+   "city": "נתניה",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-08",
+   "name": "רוביק דנילוביץ'",
+   "city": "באר שבע",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-09",
+   "name": "חנוך זייברט",
+   "city": "בני ברק",
+   "regionId": "telaviv",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-10",
+   "name": "שי קינן",
+   "city": "חולון",
+   "regionId": "telaviv",
+   "politicalAffinity": "עצמאי",
+   "profile": "secular"
+  },
+  {
+   "id": "m-11",
+   "name": "כרמל שאמה הכהן",
+   "city": "רמת גן",
+   "regionId": "telaviv",
+   "politicalAffinity": "ליכוד",
+   "profile": "secular"
+  },
+  {
+   "id": "m-12",
+   "name": "תומר גלאם",
+   "city": "אשקלון",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-13",
+   "name": "מתן דיל",
+   "city": "רחובות",
+   "regionId": "center",
+   "politicalAffinity": "דתי-לאומי / ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-14",
+   "name": "חיים ביבס",
+   "city": "מודיעין-מכבים-רעות",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "secular"
+  },
+  {
+   "id": "m-15",
+   "name": "שמואל גרינברג",
+   "city": "בית שמש",
+   "regionId": "jerusalem",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-16",
+   "name": "אלון דוידי",
+   "city": "שדרות",
+   "regionId": "south",
+   "politicalAffinity": "הציונות הדתית",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-17",
+   "name": "אביחי שטרן",
+   "city": "קריית שמונה",
+   "regionId": "north",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-18",
+   "name": "צביקה ברוט",
+   "city": "בת ים",
+   "regionId": "telaviv",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-19",
+   "name": "יאיר רביבו",
+   "city": "לוד",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-20",
+   "name": "טלאל אל-קרינאווי",
+   "city": "רהט",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "arab"
+  },
+  {
+   "id": "m-21",
+   "name": "יהודה בוטבול",
+   "city": "אלעד",
+   "regionId": "center",
+   "politicalAffinity": "ש\"ס",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-22",
+   "name": "יעקב גוטרמן",
+   "city": "מודיעין עילית",
+   "regionId": "center",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-23",
+   "name": "מאזן גנאים",
+   "city": "סכנין",
+   "regionId": "north",
+   "politicalAffinity": "רע\"מ",
+   "profile": "arab"
+  },
+  {
+   "id": "m-24",
+   "name": "סמיר מחאמיד",
+   "city": "אום אל-פחם",
+   "regionId": "north",
+   "politicalAffinity": "עצמאי",
+   "profile": "arab"
+  },
+  {
+   "id": "m-25",
+   "name": "הייתם טאהא",
+   "city": "כפר קאסם",
+   "regionId": "center",
+   "politicalAffinity": "רע\"מ / עצמאי",
+   "profile": "arab"
+  }
+ ],
+ "journalists": [
+  {
+   "id": "j-01",
+   "name": "איתי בלומנטל",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-02",
+   "name": "טל ברמן",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-03",
+   "name": "יפעת גליק",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-04",
+   "name": "עמית סגל",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-05",
+   "name": "דנה וייס",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-06",
+   "name": "יונית לוי",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-07",
+   "name": "ברק רביד",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-08",
+   "name": "רביב דרוקר",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-09",
+   "name": "מוריה אסרף",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-10",
+   "name": "לוסי אהריש",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-11",
+   "name": "אור הלר",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-12",
+   "name": "ינון מגל",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-13",
+   "name": "מגי טביבי",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-14",
+   "name": "שמעון ריקלין",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-15",
+   "name": "איילה חסון",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-16",
+   "name": "נוה דרומי",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-17",
+   "name": "עמיחי שטיין",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-18",
+   "name": "צבי יחזקאלי",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-19",
+   "name": "עמוס הראל",
+   "outletId": "o-haaretz",
+   "outletName": "הארץ"
+  },
+  {
+   "id": "j-20",
+   "name": "גדעון לוי",
+   "outletId": "o-haaretz",
+   "outletName": "הארץ"
+  },
+  {
+   "id": "j-21",
+   "name": "בן כספית",
+   "outletId": "o-maariv",
+   "outletName": "מעריב"
+  },
+  {
+   "id": "j-22",
+   "name": "אלון בן דוד",
+   "outletId": "o-maariv",
+   "outletName": "מעריב"
+  },
+  {
+   "id": "j-23",
+   "name": "נחום ברנע",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-24",
+   "name": "רונן ברגמן",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-25",
+   "name": "נדב איל",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-26",
+   "name": "יואב לימור",
+   "outletId": "o-israelhayom",
+   "outletName": "ישראל היום"
+  },
+  {
+   "id": "j-27",
+   "name": "שירית אביטן כהן",
+   "outletId": "o-israelhayom",
+   "outletName": "ישראל היום"
+  },
+  {
+   "id": "j-28",
+   "name": "רינו צרור",
+   "outletId": "o-galatz",
+   "outletName": "גלי צה\"ל"
+  },
+  {
+   "id": "j-29",
+   "name": "גדעון אוקו",
+   "outletId": "o-103fm",
+   "outletName": "103FM"
+  },
+  {
+   "id": "j-30",
+   "name": "קלמן ליבסקינד",
+   "outletId": "o-kanb",
+   "outletName": "כאן ב'"
+  },
+  {
+   "id": "j-31",
+   "name": "ישי כהן",
+   "outletId": "o-kikar",
+   "outletName": "כיכר השבת / חדשות 12"
+  },
+  {
+   "id": "j-32",
+   "name": "אריה ארליך",
+   "outletId": "o-mishpacha",
+   "outletName": "מגזין משפחה / כאן ב'"
+  },
+  {
+   "id": "j-33",
+   "name": "אבי מימרן",
+   "outletId": "o-kolhai",
+   "outletName": "רדיו קול חי"
+  },
+  {
+   "id": "j-34",
+   "name": "ידידיה מאיר",
+   "outletId": "o-kolhai",
+   "outletName": "רדיו קול חי"
+  },
+  {
+   "id": "j-35",
+   "name": "יקי אדמקר",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-36",
+   "name": "מוחמד מג'אדלה",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12 / רדיו א-נאס"
+  },
+  {
+   "id": "j-37",
+   "name": "סולימאן מסוודה",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-38",
+   "name": "עמיחי אתאלי",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet / 103FM"
+  },
+  {
+   "id": "j-39",
+   "name": "חגי סגל",
+   "outletId": "o-makor",
+   "outletName": "מקור ראשון / ערוץ 7"
+  }
+ ],
+ "fictional": [
+  {
+   "id": "c-donor-1",
+   "name": "אילנה ברזילי",
+   "role": "משקיעת אנג'ל בהייטק",
+   "cat": "donor",
+   "sector": "הייטק",
+   "lean": 55,
+   "want": "סביבה רגולטורית יציבה לסטארטאפים",
+   "persuade": "תוכנית מדיניות כתובה עם יעדים מדידים"
+  },
+  {
+   "id": "c-donor-2",
+   "name": "מרדכי פלדמן",
+   "role": "נדל\"ניסט ופילנתרופ",
+   "cat": "donor",
+   "sector": "נדל\"ן",
+   "lean": 60,
+   "want": "האצת היתרי בנייה",
+   "persuade": "הצגת נתונים על חסמי תכנון"
+  },
+  {
+   "id": "c-donor-3",
+   "name": "סטלה גרינשטיין",
+   "role": "תורמת מהתפוצות",
+   "cat": "donor",
+   "sector": "תפוצות",
+   "lean": 45,
+   "want": "חיבור הקהילה היהודית בחו\"ל למדינה",
+   "persuade": "פגישה אישית וקשר קבוע"
+  },
+  {
+   "id": "c-donor-4",
+   "name": "עוזי קורן",
+   "role": "תעשיין, מפעלי מזון",
+   "cat": "donor",
+   "sector": "תעשייה",
+   "lean": 58,
+   "want": "הקלות מס ליצואנים",
+   "persuade": "מספרים על הגנה על מקומות עבודה"
+  },
+  {
+   "id": "c-donor-5",
+   "name": "תמר נבון",
+   "role": "קרן השפעה חברתית",
+   "cat": "donor",
+   "sector": "חברה",
+   "lean": 40,
+   "want": "מימון לתוכניות חינוך בפריפריה",
+   "persuade": "תוכנית פעולה עם מדדי הצלחה"
+  },
+  {
+   "id": "c-donor-6",
+   "name": "שלמה אביטל",
+   "role": "יזם סייבר לשעבר",
+   "cat": "donor",
+   "sector": "סייבר",
+   "lean": 52,
+   "want": "הגנה על חופש היזמות",
+   "persuade": "שקיפות ותכנון ארוך טווח"
+  },
+  {
+   "id": "c-donor-7",
+   "name": "רונית אשכול",
+   "role": "בעלת קרן הון סיכון",
+   "cat": "donor",
+   "sector": "הייטק",
+   "lean": 50,
+   "want": "גיוס כוח אדם מיומן",
+   "persuade": "פתרון קונקרטי לחסם הגיוס"
+  },
+  {
+   "id": "c-donor-8",
+   "name": "בני גולדמן",
+   "role": "בעל רשת בתי מלון",
+   "cat": "donor",
+   "sector": "תיירות",
+   "lean": 57,
+   "want": "הטבות לתיירות נכנסת",
+   "persuade": "תוכנית שיווק מדינה"
+  },
+  {
+   "id": "c-donor-9",
+   "name": "נעמי רוזן",
+   "role": "תורמת לחינוך ולתרבות",
+   "cat": "donor",
+   "sector": "תרבות",
+   "lean": 42,
+   "want": "הכרה בתרומות ושיתוף בקביעת יעדים",
+   "persuade": "מפגש עם מוסדות שנתמכים"
+  },
+  {
+   "id": "c-donor-10",
+   "name": "אריאל ששון",
+   "role": "בעל חברת בנייה",
+   "cat": "donor",
+   "sector": "בנייה",
+   "lean": 62,
+   "want": "פינוי חסמים בתשתיות",
+   "persuade": "לוחות זמנים מחייבים מצד הממשלה"
+  },
+  {
+   "id": "c-donor-11",
+   "name": "דליה אופיר",
+   "role": "משקיעה בחקלאות מתקדמת",
+   "cat": "donor",
+   "sector": "חקלאות",
+   "lean": 48,
+   "want": "מים וקרקע לחקלאות חדשנית",
+   "persuade": "הצגת תוכנית מים ארוכת טווח"
+  },
+  {
+   "id": "c-donor-12",
+   "name": "ירון הלוי",
+   "role": "נאמן קרן משפחתית",
+   "cat": "donor",
+   "sector": "פילנתרופיה",
+   "lean": 47,
+   "want": "שקיפות בשימוש בכספי תרומות",
+   "persuade": "דוח מסודר ויעדים ברורים"
+  },
+  {
+   "id": "c-biz-1",
+   "name": "אורנה כהן-צדק",
+   "role": "מנכ\"לית רשת קמעונאות",
+   "cat": "business",
+   "sector": "קמעונאות",
+   "lean": 54,
+   "want": "הוזלת עלויות ייבוא",
+   "persuade": "מספרים על יוקר המחיה"
+  },
+  {
+   "id": "c-biz-2",
+   "name": "גיל שפיר",
+   "role": "מייסד חברת סייבר",
+   "cat": "business",
+   "sector": "סייבר",
+   "lean": 50,
+   "want": "גישה לשוק הממשלתי",
+   "persuade": "פיילוט עם משרד ממשלתי"
+  },
+  {
+   "id": "c-biz-3",
+   "name": "מיכל דורון",
+   "role": "מנכ\"לית חברת ביטוח",
+   "cat": "business",
+   "sector": "ביטוח",
+   "lean": 56,
+   "want": "ודאות רגולטורית",
+   "persuade": "שיח קבוע עם הרגולטור"
+  },
+  {
+   "id": "c-biz-4",
+   "name": "אבי מנדלסון",
+   "role": "מנכ\"ל חברת אנרגיה",
+   "cat": "business",
+   "sector": "אנרגיה",
+   "lean": 58,
+   "want": "תוכנית לאומית לתשתיות חשמל",
+   "persuade": "לוח זמנים ותקציב מאושר"
+  },
+  {
+   "id": "c-biz-5",
+   "name": "שרון בן-דוד",
+   "role": "מנהלת בכירה בבנק",
+   "cat": "business",
+   "sector": "בנקאות",
+   "lean": 55,
+   "want": "יציבות מקרו-כלכלית",
+   "persuade": "הצגת תחזית ותוכנית פיסקלית"
+  },
+  {
+   "id": "c-biz-6",
+   "name": "עומר ניר",
+   "role": "מייסד סטארטאפ בינה מלאכותית",
+   "cat": "business",
+   "sector": "בינה מלאכותית",
+   "lean": 48,
+   "want": "הסדרה חכמה של AI",
+   "persuade": "שיתוף בכתיבת הרגולציה"
+  },
+  {
+   "id": "c-biz-7",
+   "name": "יעל וקנין",
+   "role": "מנכ\"לית חברת תעופה",
+   "cat": "business",
+   "sector": "תעופה",
+   "lean": 52,
+   "want": "הסכמי תעופה והנחות אגרות",
+   "persuade": "תוכנית פתיחת שמיים"
+  },
+  {
+   "id": "c-biz-8",
+   "name": "נתן ברגר",
+   "role": "בעל חברת בנייה ותשתיות",
+   "cat": "business",
+   "sector": "בנייה",
+   "lean": 60,
+   "want": "מכרזים שקופים וצפויים",
+   "persuade": "שינוי נהלי מכרזים"
+  },
+  {
+   "id": "c-biz-9",
+   "name": "רחל סעדון",
+   "role": "מובילת חקלאות ומשק",
+   "cat": "business",
+   "sector": "חקלאות",
+   "lean": 50,
+   "want": "הגנה על תוצרת מקומית",
+   "persuade": "הצגת תוכנית תמיכה בחקלאים"
+  },
+  {
+   "id": "c-biz-10",
+   "name": "דורון אלמוג",
+   "role": "מנכ\"ל חברת תיירות",
+   "cat": "business",
+   "sector": "תיירות",
+   "lean": 53,
+   "want": "חיזוק התיירות הנכנסת",
+   "persuade": "קמפיין לאומי משותף"
+  },
+  {
+   "id": "c-biz-11",
+   "name": "ליאת צור",
+   "role": "מנהלת רשת מרכזי קניות",
+   "cat": "business",
+   "sector": "קמעונאות",
+   "lean": 56,
+   "want": "הקלות בתכנון ובארנונה",
+   "persuade": "הצעה קונקרטית לבעיית החנייה"
+  },
+  {
+   "id": "c-biz-12",
+   "name": "אמיר שגב",
+   "role": "מנכ\"ל קבוצת מים ואנרגיה",
+   "cat": "business",
+   "sector": "תשתיות",
+   "lean": 57,
+   "want": "יציבות במכרזי תשתית",
+   "persuade": "מסגרת זמן ותקציב ברורה"
+  },
+  {
+   "id": "c-chair-1",
+   "name": "רוני אשר",
+   "role": "יו\"ר ועד המורים",
+   "cat": "chair",
+   "sector": "חינוך",
+   "lean": 40,
+   "want": "העלאת שכר ותנאי עבודה",
+   "persuade": "הצעה לשיפור מבני בשכר"
+  },
+  {
+   "id": "c-chair-2",
+   "name": "חגית פרלמן",
+   "role": "יו\"ר ארגון האחיות",
+   "cat": "chair",
+   "sector": "בריאות",
+   "lean": 38,
+   "want": "תקני כוח אדם בבתי חולים",
+   "persuade": "תוכנית גיוס והכשרה"
+  },
+  {
+   "id": "c-chair-3",
+   "name": "אילן ממן",
+   "role": "יו\"ר ועד הרופאים",
+   "cat": "chair",
+   "sector": "בריאות",
+   "lean": 42,
+   "want": "קיצור תורים ושיפור תנאים",
+   "persuade": "נתוני עומס מבתי החולים"
+  },
+  {
+   "id": "c-chair-4",
+   "name": "יוסי עמר",
+   "role": "יו\"ר ועד עובדי הנמלים",
+   "cat": "chair",
+   "sector": "נמלים",
+   "lean": 45,
+   "want": "הבטחת מקומות עבודה ברפורמות",
+   "persuade": "שיתוף בעיצוב הרפורמה"
+  },
+  {
+   "id": "c-chair-5",
+   "name": "שולמית נחמיאס",
+   "role": "יו\"ר ועד עובדי הרכבת",
+   "cat": "chair",
+   "sector": "תחבורה",
+   "lean": 43,
+   "want": "ביטחון תעסוקתי והשקעות",
+   "persuade": "תוכנית השקעות מסודרת"
+  },
+  {
+   "id": "c-chair-6",
+   "name": "גדי ברק",
+   "role": "יו\"ר ועד חברת החשמל",
+   "cat": "chair",
+   "sector": "תשתיות",
+   "lean": 44,
+   "want": "שמירה על זכויות עובדים",
+   "persuade": "הסכם מסגרת מסודר"
+  },
+  {
+   "id": "c-chair-7",
+   "name": "סיגלית דהן",
+   "role": "יו\"ר ארגון עובדי העירייה",
+   "cat": "chair",
+   "sector": "שלטון מקומי",
+   "lean": 41,
+   "want": "קליטת עובדים והסדרת שכר",
+   "persuade": "תקציב מותאם לרשויות"
+  },
+  {
+   "id": "c-chair-8",
+   "name": "אלי כץ",
+   "role": "יו\"ר ועד עובדי המדינה",
+   "cat": "chair",
+   "sector": "שירות המדינה",
+   "lean": 46,
+   "want": "שכר אחיד והתקדמות",
+   "persuade": "הסכם שכר רב-שנתי"
+  },
+  {
+   "id": "c-chair-9",
+   "name": "הדס קלמן",
+   "role": "נציגת עובדי ההייטק והתעשייה",
+   "cat": "chair",
+   "sector": "תעשייה",
+   "lean": 50,
+   "want": "הגנה על עובדים בשינויים טכנולוגיים",
+   "persuade": "תוכנית הכשרה מחדש"
+  },
+  {
+   "id": "c-chair-10",
+   "name": "מוטי אביב",
+   "role": "יו\"ר ועד עובדי המים",
+   "cat": "chair",
+   "sector": "תשתיות",
+   "lean": 44,
+   "want": "השקעה בתשתיות מים",
+   "persuade": "תוכנית עשר שנים לתשתיות"
+  },
+  {
+   "id": "c-inf-1",
+   "name": "נדב ירון",
+   "role": "מגיש פודקאסט פוליטי",
+   "cat": "influencer",
+   "sector": "פודקאסטים",
+   "lean": 48,
+   "want": "גישה ישירה למקורות",
+   "persuade": "ראיון בלעדי ומידע לא רשמי"
+  },
+  {
+   "id": "c-inf-2",
+   "name": "שני בן-חיים",
+   "role": "פרשנית ויראלית בטיקטוק",
+   "cat": "influencer",
+   "sector": "רשתות חברתיות",
+   "lean": 46,
+   "want": "סיפורים שמעניינים צעירים",
+   "persuade": "קטע וידאו קצר ומעורר עניין"
+  },
+  {
+   "id": "c-inf-3",
+   "name": "אורי טל",
+   "role": "יו\"ר אגודת הסטודנטים הארצית",
+   "cat": "influencer",
+   "sector": "סטודנטים",
+   "lean": 42,
+   "want": "שכר לימוד ודיור לסטודנטים",
+   "persuade": "התחייבות לשינוי קונקרטי"
+  },
+  {
+   "id": "c-inf-4",
+   "name": "הילה בר-לב",
+   "role": "מנהיגת מחאת מילואימניקים",
+   "cat": "influencer",
+   "sector": "מילואים",
+   "lean": 52,
+   "want": "הכרה ותגמול למשרתי מילואים",
+   "persuade": "הצעת חוק לתגמול מילואים"
+  },
+  {
+   "id": "c-inf-5",
+   "name": "איתמר גבע",
+   "role": "פעיל אזרחי בתנועה חברתית",
+   "cat": "influencer",
+   "sector": "חברה אזרחית",
+   "lean": 47,
+   "want": "שקיפות ושינוי מדיניות",
+   "persuade": "פעולה פומבית ומדידה"
+  },
+  {
+   "id": "c-inf-6",
+   "name": "מיכל זכאי",
+   "role": "יוצרת תוכן באינסטגרם",
+   "cat": "influencer",
+   "sector": "רשתות חברתיות",
+   "lean": 49,
+   "want": "סיפור אישי אמיתי",
+   "persuade": "פגישה בשטח וצילום משותף"
+  },
+  {
+   "id": "c-inf-7",
+   "name": "ערן שמעוני",
+   "role": "מנהיג תנועת נוער אזורית",
+   "cat": "influencer",
+   "sector": "נוער",
+   "lean": 45,
+   "want": "מתקנים ופעילות לנוער",
+   "persuade": "תקציב לפעילות בפריפריה"
+  },
+  {
+   "id": "c-inf-8",
+   "name": "דנה כרמלי",
+   "role": "מגישת פודקאסט כלכלה",
+   "cat": "influencer",
+   "sector": "פודקאסטים",
+   "lean": 51,
+   "want": "נתונים שאפשר להסביר",
+   "persuade": "מסמך נתונים בפורמט פתוח"
+  },
+  {
+   "id": "c-inf-9",
+   "name": "רועי הדר",
+   "role": "מנהיג קהילה עירונית",
+   "cat": "influencer",
+   "sector": "קהילה",
+   "lean": 50,
+   "want": "שירותים לשכונה",
+   "persuade": "ביקור בשכונה והבטחה לביצוע"
+  },
+  {
+   "id": "c-inf-10",
+   "name": "סיוון מועלם",
+   "role": "יוצרת תוכן על חיי משפחה",
+   "cat": "influencer",
+   "sector": "רשתות חברתיות",
+   "lean": 48,
+   "want": "הקלות למשפחות צעירות",
+   "persuade": "הצעה לשיפור יוקר המחיה"
+  },
+  {
+   "id": "c-inf-11",
+   "name": "אחמד ח'ורי",
+   "role": "מנהיג צעיר מהמגזר הערבי",
+   "cat": "influencer",
+   "sector": "קהילה",
+   "lean": 44,
+   "want": "תקציבי פיתוח ותעסוקה לצעירים",
+   "persuade": "תוכנית תעסוקה אזורית"
+  },
+  {
+   "id": "c-inf-12",
+   "name": "יעקב לנדאו",
+   "role": "פעיל קהילה חרדית צעירה",
+   "cat": "influencer",
+   "sector": "קהילה",
+   "lean": 47,
+   "want": "שילוב בתעסוקה ובשוק העבודה",
+   "persuade": "שיתוף פעולה בהכשרות"
+  }
+ ],
+ "mayorWants": [
+  [
+   "תקציב לתחבורה ולתשתיות",
+   "הצעה קונקרטית לתקציב עירוני"
+  ],
+  [
+   "תוספת למעונות ולחינוך",
+   "תוכנית חינוך עם מימון"
+  ],
+  [
+   "מענקי איזון לרשות",
+   "הצגת נתוני הפער התקציבי"
+  ],
+  [
+   "הסדרת תכנון ובנייה",
+   "קיצור תהליכי רישוי"
+  ],
+  [
+   "שיפור ביטחון אישי ברחובות",
+   "תוכנית משותפת עם המשטרה"
+  ],
+  [
+   "פיתוח אזורי תעסוקה",
+   "השקעה בפארק תעשייה"
+  ]
+ ],
+ "profiles": {
+  "haredi": [
+   "יהדות התורה",
+   "ש\"ס",
+   "עצמאי"
+  ],
+  "arab": [
+   "רע\"מ",
+   "חד\"ש-תע\"ל",
+   "עצמאי"
+  ],
+  "secular": [
+   "מרכז",
+   "מרכז-שמאל",
+   "עצמאי"
+  ],
+  "mixed": [
+   "ליכוד",
+   "מרכז",
+   "עצמאי"
+  ],
+  "periphery": [
+   "עצמאי",
+   "ליכוד",
+   "מרכז"
+  ]
+ },
+ "names": {
+  "m": [
+   "איתן",
+   "נועם",
+   "יובל",
+   "אסף",
+   "רועי",
+   "גל",
+   "עידו",
+   "אורן",
+   "ליאור",
+   "דור",
+   "שחר",
+   "עומר",
+   "תומר",
+   "אלון",
+   "מתן",
+   "רן",
+   "גיא",
+   "ארז",
+   "אביב",
+   "יהונתן",
+   "דניאל",
+   "ניר",
+   "עמית",
+   "אלי",
+   "שי",
+   "בועז",
+   "זיו",
+   "קובי",
+   "רפי",
+   "מאור"
+  ],
+  "f": [
+   "נועה",
+   "תמר",
+   "שירה",
+   "הילה",
+   "ענבר",
+   "מיכל",
+   "רוני",
+   "יעל",
+   "דנה",
+   "ליאת",
+   "מור",
+   "אורית",
+   "קרן",
+   "טל",
+   "סתיו",
+   "עדי",
+   "נגה",
+   "מירב",
+   "אביגיל",
+   "שרון",
+   "רותם",
+   "גילי",
+   "אפרת",
+   "לימור",
+   "מעיין",
+   "ספיר",
+   "אדוה",
+   "ורד",
+   "חן",
+   "נילי"
+  ],
+  "last": [
+   "אלמוג",
+   "שדה",
+   "גבע",
+   "אופק",
+   "נחמני",
+   "בן-שושן",
+   "אריאל",
+   "רוזנברג",
+   "פרץ",
+   "מלכה",
+   "דגן",
+   "שחר",
+   "נוי",
+   "אשכנזי",
+   "סבג",
+   "הרשקוביץ",
+   "בן-עמי",
+   "טולדנו",
+   "לוין",
+   "גרוס",
+   "קדוש",
+   "וולף",
+   "אברהמי",
+   "רחמים",
+   "ממן",
+   "זכאי",
+   "אורבך",
+   "שטרית",
+   "פינטו",
+   "חביב",
+   "ברוכי",
+   "אלקיים",
+   "שלום",
+   "עזריה",
+   "קורן",
+   "יוגב",
+   "מימון",
+   "סלע",
+   "כרמי",
+   "הררי"
+  ]
+ },
+ "municipal": {
+  "startYear": 2028,
+  "cycle": 4,
+  "month": 10,
+  "loseChance": 0.4,
+  "trustBoostFrom": 60,
+  "loseChanceBoosted": 0.28,
+  "successorTrust": [
+   20,
+   30
+  ],
+  "regionBonusTrust": 50,
+  "regionBonusPerMonth": 0.25,
+  "regionBonusCap": 6,
+  "headlineCities": 2
+ },
+ "newsOutletKinds": [
+  "tv",
+  "paper",
+  "radio"
+ ]
+}

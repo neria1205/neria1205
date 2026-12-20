@@ -99,3 +99,6 @@ Header -> 3 mode cards (64px, Check badge) -> from_scratch sub-toggle -> gender 
 
 ## קשרים (Phase 88)
 Strip (free calls, meetings) -> search -> category chips (left fade) -> priority toggles -> compact accordion cards (one expanded) -> "לתיק המלא" opens the solid bottom sheet. Empty state with reset; `pb-28`.
+
+## קשרים (Phase 89)
+Chips: הכול, ראשי עיר (25), עיתונאים (39), תורמים (12), אנשי עסקים (12), יו"ר ועדים (10), משפיענים (12). Tags "בדיוני" / "דמות ציבורית · סאטירה". "גופים וארגונים" now lists 17 media outlets with a journalist filter.

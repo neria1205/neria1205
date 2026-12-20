@@ -370,3 +370,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Phase 87 — biography traits (`config/biography.json`)
 `traits[].mods` are the per-trait modifiers (viral, security/economy speech, legislation, committee, field, fundraising, veteran/defense MK trust, start stats/funds). `startMap` converts start modifiers into career stats (with factor); `fundsPerShekel` converts shekels to the K-shekel funds unit; `meeting.scale` converts MK-trust deltas into meeting-score points (`veteranAge` 50, `defenseSpectrum` 35–70, `leaderOfficialBonus` 4); `speech.chanceScale`, `committee.*`, `field.effectScale` scale the in-game effects; `maxTraits` 4, `maxChars` 280; `orientations` map the new-party orientation to spectrum.
+
+## Contacts roster & municipal cycle (Phase 89 — `config/contactsRoster.json` → `municipal`)
+`startYear` 2028, `cycle` 4 years, `month` 10; `loseChance` 0.4 (0.28 when trust >= `trustBoostFrom` 60); `successorTrust` [20,30]; `regionBonusTrust` 50, `regionBonusPerMonth` 0.25, `regionBonusCap` 6; `headlineCities` 2 named in the recap.
