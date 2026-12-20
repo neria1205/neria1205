@@ -90,3 +90,6 @@ Bottom sheet: target-party chips → "תמורות קואליציוניות מו
 
 ## השולחן שלך (Phase 84)
 Header row (title + back pill) → PM-only ministry switcher → hero (icon, name, subtitle, budget and score pills) → KPI grid (2 columns, 4 or 6 tiles) → pipeline card → monthly lever cards → dilemmas and shortcuts.
+
+## Onboarding flow (Phase 86)
+Home (kicker, Landmark badge, hero hemicycle with `61 / 120` below the arc, single footer disclaimer) → New career sheet (opening-mode 2x2 cards, gender hidden for real MK, real-MK picker with list position and in-card satire strip, sticky footer) → 2-step full-screen ceremony → 4-step spotlight tour (`data-tour-id`) → "החודש שלי" (inline role badge, `pb-28`).

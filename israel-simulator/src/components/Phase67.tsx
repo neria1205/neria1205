@@ -124,22 +124,38 @@ export function Spotlight({ onDone }: { onDone: () => void }) {
 }
 function SpotlightInner({ onDone }: { onDone: () => void }) {
   const STEPS = [
-    { t: 'grp-public', h: '1. פגישה עם חבר כנסת', b: 'פתחו "אנשים ותקשורת" ובחרו עם מי להיפגש. פגישה בונה אמון ויוצרת הבטחות.' },
-    { t: 'grp-knesset', h: '2. חוק או הצבעה', b: 'ב"בכנסת" אפשר לנסח הצעת חוק או להצביע על הצעות של אחרים. ההצבעה חינמית.' },
-    { t: 'grp-public', h: '3. פוסט חינמי', b: 'ברשתות חברתיות הפוסט החודשי לא עולה פעולה. הוא מגדיל את ההכרות והעוקבים.' },
-    { t: 'end-month-bar', h: '4. סיום החודש', b: 'כשסיימתם את הפעולות, לחצו "סיום החודש" כדי לקבל דוח ולהתקדם.' },
+    { t: 'people-media', h: '1. פגישה עם חבר כנסת', b: 'פתחו "אנשים ותקשורת" ובחרו עם מי להיפגש. פגישה בונה אמון ויוצרת הבטחות.' },
+    { t: 'knesset', h: '2. חוק או הצבעה', b: 'ב"בכנסת" אפשר לנסח הצעת חוק או להצביע על הצעות של אחרים. ההצבעה חינמית.' },
+    { t: 'people-media', h: '3. פוסט חינמי', b: 'ברשתות חברתיות הפוסט החודשי לא עולה פעולה. הוא מגדיל את ההכרות והעוקבים.' },
+    { t: 'end-month', h: '4. סיום החודש', b: 'כשסיימתם את הפעולות, לחצו "סיום החודש" כדי לקבל דוח ולהתקדם.' },
   ]
-  const [i, setI] = useState(0); const [r, setR] = useState<DOMRect | null>(null); const st = STEPS[i]
+  const [i, setI] = useState(0); const [r, setR] = useState<{ top: number; left: number; width: number; height: number } | null>(null); const st = STEPS[i]
   useEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-testid="${st.t}"]`); el?.scrollIntoView({ block: 'center' })
-    const upd = () => setR(document.querySelector<HTMLElement>(`[data-testid="${st.t}"]`)?.getBoundingClientRect() ?? null); const t = setTimeout(upd, 250); window.addEventListener('resize', upd); return () => { clearTimeout(t); window.removeEventListener('resize', upd) }
-  }, [st.t])
+    const find = () => document.querySelector<HTMLElement>(`[data-tour-id="${st.t}"]`)
+    const pad = 6
+    const measure = () => { const e = find(); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top - pad, left: b.left - pad, width: b.width + pad * 2, height: b.height + pad * 2 } }
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setR(null)
+    find()?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    // wait for layout to settle: re-measure each frame until the rect is unchanged for several frames, then keep it live on scroll/resize
+    let raf = 0; let last = ''; let stable = 0; let live = false
+    const tick = () => { const m = measure(); const k = m ? `${Math.round(m.top)}|${Math.round(m.left)}|${Math.round(m.width)}|${Math.round(m.height)}` : ''; if (k === last) stable++; else { stable = 0; last = k }; if (stable >= 6) { live = true; setR(m) } else raf = requestAnimationFrame(tick) }
+    raf = requestAnimationFrame(tick)
+    const upd = () => { if (live) setR(measure()) }
+    window.addEventListener('resize', upd); window.addEventListener('scroll', upd, true)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null; const el = find(); if (el && ro) ro.observe(el)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd, true); ro?.disconnect() }
+  }, [st.t, i])
   const low = r ? r.top > window.innerHeight / 2 : false
+  const arrowX = r ? Math.min(Math.max(r.left + r.width / 2, 28), window.innerWidth - 28) : 0
   return (
-    <div className="fixed inset-0 z-[75]" role="dialog" aria-label="הדרכה" data-testid="spotlight">
-      {r && <div className="absolute rounded-xl pointer-events-none spot-ring" style={{ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 }} />}
-      <div className="absolute inset-x-3 card p-3 grid gap-2 border-accent" style={low ? { top: 12 } : { bottom: 'calc(8rem + env(safe-area-inset-bottom))' }}>
-        <div className="text-[11px] text-tx2">הדרכה {i + 1} מתוך {STEPS.length}</div><b>{st.h}</b><p className="text-sm text-tx2">{st.b}</p>
+    <div className="fixed inset-0 z-[75]" role="dialog" aria-label="הדרכה" data-testid="spotlight" data-overlay="onboarding">
+      {r ? <div className="absolute rounded-xl pointer-events-none spot-ring" data-testid="spot-ring" style={{ top: r.top, left: r.left, width: r.width, height: r.height, boxShadow: '0 0 0 3px #38bdf8, 0 0 0 9999px rgba(7,12,24,.78)' }} /> : <div className="absolute inset-0 bg-[#070c18]/78" />}
+      <div className="absolute inset-x-3 rounded-2xl p-3 grid gap-2 bg-[#131c31] border-2 border-[#38bdf8] shadow-2xl shadow-black/60" data-testid="spot-card" style={low ? { top: 'max(12px, env(safe-area-inset-top))' } : { bottom: 'calc(8rem + env(safe-area-inset-bottom))' }}>
+        {r && <span aria-hidden className="absolute w-3 h-3 rotate-45 bg-[#131c31] border-[#38bdf8]" style={low ? { bottom: -8, left: arrowX - 12 - 6, borderRightWidth: 2, borderBottomWidth: 2 } : { top: -8, left: arrowX - 12 - 6, borderLeftWidth: 2, borderTopWidth: 2 }} />}
+        <div className="flex items-center justify-between gap-2"><span className="text-[11px] text-tx2" data-testid="spot-progress">הדרכה <span className="num">{i + 1}</span> מתוך <span className="num">{STEPS.length}</span></span>
+          <span className="flex gap-1" aria-hidden>{STEPS.map((_, j) => <i key={j} className={`w-2 h-2 rounded-full ${j === i ? 'bg-[#38bdf8]' : 'bg-white/20'}`} />)}</span></div>
+        <b>{st.h}</b><p className="text-sm text-tx2">{st.b}</p>
         <div className="flex gap-2 justify-end"><Btn size="sm" className="min-h-[44px]" onClick={onDone} data-testid="spot-dismiss">סגירה</Btn>
           <Btn size="sm" variant="primary" className="min-h-[44px]" onClick={() => (i + 1 >= STEPS.length ? onDone() : setI(i + 1))} data-testid="spot-next">{i + 1 >= STEPS.length ? 'סיום' : 'הבא'}</Btn></div>
       </div>

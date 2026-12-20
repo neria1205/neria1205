@@ -152,3 +152,6 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 
 /* docked launch panels (tour / interview) replace the floating end-month pill while visible */
 body:has([data-dock]) [data-testid="end-month-bar"] { display: none; }
+
+/* Phase 86: while a full-screen onboarding overlay (ceremony / spotlight tour) is up, the toast stack and floating month pill stay hidden */
+body:has([data-overlay="onboarding"]) [data-testid="toasts"] { display: none !important; }

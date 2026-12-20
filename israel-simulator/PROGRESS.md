@@ -1,5 +1,19 @@
 # PROGRESS
 
+## Phase 86 — Home + new-career onboarding flow unified (UI/UX only; no game data or sim math changed)
+- **Emojis removed app-wide (UI code):** Israel flag replaced by Lucide `Landmark` in a rounded blueprint badge (Home header, top-bar home pill, opening ceremony, swearing-in); `⚠`/`🏅`/`🔒` glyphs removed (`TriangleAlert` icon in WarRoom). Left as-is, listed in the report: emoji strings inside `config/feed.json`, `config/social.json`, `config/decisions.json` (game content data, not touched per "do not alter game data"); `✓/✗` are plain typographic marks.
+- **Home:** gold `#f59e0b` only on the kicker (hemicycle lit dots use the same gold); `61 / 120` is now an `.num` `dir=ltr` caption below the arc (no overlap); duplicate disclaimer removed from hero and from the old footer, ONE muted footer notice with `Info`; "אתגר השבוע" is a pill with `Trophy`.
+- **New career form:** header `UserPlus`; "מסלול פתיחה" 2x2 cards with icons; visible selected state (2px `#38bdf8` border, tint, Check badge) on mode cards, gender buttons and the selected MK card; gender toggle hidden for real MK; sticky footer "התחל קריירה"/"ביטול" never covers the last fields (checked at 360/412).
+- **Real MK picker:** party strip with left fade; card = initials, name, `{party} · מקום #N ברשימה`, gendered role badge (`gnd`), permanent satire strip inside the selected card.
+- **Ceremony:** 2 steps ("שלב N מתוך 2", 44px "דילוג" = `ceremony-skip`, `ceremony-next`, `ceremony-enter`), opaque `#0b1120` full-screen, `data-overlay="onboarding"`, role pill, `27 / 120`-style seats caption, one muted disclaimer; `realMkHistory(…, gender)` returns natural gendered Hebrew (no `נכנס/ת`).
+- **Toasts:** hidden by CSS (`body:has([data-overlay=onboarding])`) while ceremony or tour is active.
+- **Spotlight tour:** `data-tour-id` targets (`people-media`, `knesset`, `end-month`); smooth scroll (auto under reduced motion) then per-frame settle detection + scroll/resize/ResizeObserver re-measure, 6px padding, opaque tooltip with progress dots and a pointer arrow.
+- **"החודש שלי":** removed the redundant role bar; role is inline in the title badge ("ראש הממשלה · חודש 1"); `pb-28`.
+- **Trust sync (bug):** `publicTrust` moved to `engine/progress61.ts` (re-exported from `career61.ts`); the career ladder (goals/achievements) now uses the same selector as the top HUD. No formula change.
+- **Tests:** `tests/phase86.test.ts`; `scripts/phase21ui.cjs` (home, 4 modes, MK search/select, ceremony 2 steps, 4 tour steps with ring-vs-target rect assertions, month page) passes at 360/412.
+- **Results:** typecheck OK, build OK, vitest 70 files / 566 tests, 30y sim 0 violations, UI phase13–21 pass. (`phase61a`/`phase62c` are old scripts with stale tab labels and were failing before this phase.)
+- **Next:** awaiting direction.
+
 ## Phase 85 — השולחן שלך: unified components, bespoke 24 ministries, generator for new ministries
 - **UI (`MinistryDesk.tsx`):** split into `MinistrySwitcherBar` ("משרדי הממשלה" + "X מתוך N", own-ministry dot, left fade), `OnboardingBanner` (once, `localStorage` flag, device-local), hero in two rows (name never wraps; budget + score pills `whitespace-nowrap`), `KpiTile` (most critical KPI highlighted with "דורש טיפול", monthly delta, "בצנרת" only when a project targets it), `PipelineProjectCard` (expected-impact chips), `MinistryLeverCard` (effects row + timing/risk row; done/locked states; locked shows "חסרים N נק׳ · זמין בעוד M חודשים"), `LockedMkDesk` (`mk-locked`: 3 steps, camp power, CTAs to coalition talks and to the party). Container `pb-28`. Units use the Hebrew geresh (נק׳, דק׳); signed values and ratings are `dir="ltr"`.
 - **Config:** all 24 ministries rewritten to the requested KPI lists (PM 6 KPIs / 6 levers, Finance 6 / 9, others 4 / 4); every lever cost fits within the ministry's budget cap. New `templates` (13 keyword themes) in `config/ministryDesk.json`.

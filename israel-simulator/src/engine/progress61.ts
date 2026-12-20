@@ -2,6 +2,7 @@ import type { GameState } from '../types'
 import cfg from '../../config/progress.json'
 import { STAGE_ORDER, STAGE_LABEL } from './career'
 import { logEvent } from './log'
+import { clamp } from '../utils/misc'
 
 /** Phase C8: stage bar, near-term goals and achievements, all derived from live state (no new randomness). */
 export const PRG = cfg as { lawLadder: number[]; pledgeLadder: number[]; trustTarget: number; maxGoals: number; achievements: { id: string; label: string; text: string }[]; veteranMonths: number; cleanMonths: number }
@@ -12,7 +13,9 @@ export const stageBar = (s: GameState) => {
   return { index: i, total: STAGE_ORDER.length, label: c ? STAGE_LABEL[c.subStage] : '', next: STAGE_ORDER[i + 1] ? STAGE_LABEL[STAGE_ORDER[i + 1]] : '', pct: Math.round((i / (STAGE_ORDER.length - 1)) * 100) }
 }
 const passed = (s: GameState) => s.bills.filter(b => b.author === 'player' && b.stage === 'passed').length
-const trust = (s: GameState) => Math.round(s.indicators.publicTrust)
+/** Public trust shown in the HUD: reputation + integrity + recognition blended, 0-100. Single selector shared by the HUD and the career ladder. */
+export const publicTrust = (s: GameState) => { const c = s.career; return c ? Math.round(clamp(c.reputation * 0.35 + c.integrity * 0.4 + c.recognition * 0.25)) : 0 }
+const trust = publicTrust
 const nextRung = (ladder: number[], v: number) => ladder.find(x => x > v)
 
 export function goalsOf(s: GameState): Goal[] {

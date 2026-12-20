@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Lock } from 'lucide-react'
+import { Lock, TriangleAlert } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Field, Modal, Tabs, Prompt } from './ui'
 import { MemberList, MemberSheet } from './MemberViews'
@@ -63,7 +63,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
           <Field label="צבע"><input type="color" aria-label="צבע" className="input !p-1 h-11" value={p.color} onChange={e => mutate(s => { setPartyColor(s, p.id, e.target.value) }, { silent: true })} /></Field></div>
         <Btn disabled={!name || name === p.hebrewName} onClick={() => mutate(s => { renameParty(s, p.id, name); setName(''); return 'שם המפלגה עודכן' })}>שמירת שם</Btn></fieldset></div>}
       {tab === 'politics' && <div><p className="text-xs text-tx2 mb-2">סיכון עריקה מחושב מהשאפתנות, הנאמנות ליו"ר והאחדות הפנימית – מאפייני סימולציה, לא נתונים על אנשים.</p>
-        {(() => { const hi = risks.filter(r => r.risk >= 50).length; return <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm mb-2"><span aria-hidden>⚠</span><span className="font-bold text-amber-300">{hi} ח"כים בסיכון גבוה</span><span className="text-[11px] text-tx2">• נאמנות ליו"ר ואחדות פנימית במבחן</span></div> })()}
+        {(() => { const hi = risks.filter(r => r.risk >= 50).length; return <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm mb-2"><TriangleAlert size={15} strokeWidth={1.75} aria-hidden /><span className="font-bold text-amber-300">{hi} ח"כים בסיכון גבוה</span><span className="text-[11px] text-tx2">• נאמנות ליו"ר ואחדות פנימית במבחן</span></div> })()}
         <ul className="grid gap-1">{risks.slice(0, 12).map(r => { const lv = r.risk >= 50 ? ['סיכון גבוה', '#ef4444'] : r.risk >= 38 ? ['סיכון בינוני', '#f59e0b'] : ['סיכון נמוך', '#22c55e']; return (<li key={r.member.id} className="border-b border-line/60 last:border-0"><button className="w-full py-2 tap text-start grid gap-1" onClick={() => setMem(r.member.id)}>
           <span className="flex items-center gap-2"><b className="flex-1 truncate">{r.member.fullName}</b><span className="text-xs font-semibold" style={{ color: lv[1] }}>{lv[0]} ●</span></span>
           <span className="flex items-center gap-2"><span className="num text-sm font-black w-10" style={{ color: lv[1] }}>{r.risk}%</span><span className="flex-1"><Bar value={r.risk} semantic="risk" showNum={false} /></span></span></button></li>) })}</ul></div>}

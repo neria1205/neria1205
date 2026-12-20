@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Landmark } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Modal } from './ui'
 import { EC, capOf, getEl } from '../engine/dirElection'
@@ -49,7 +50,7 @@ export function SwornPreview() {
   return (<Card title="אם הממשלה תושבע עכשיו" className="mb-4"><div className="grid gap-1.5 text-sm" data-testid="sworn-preview">
     <div className="flex flex-wrap gap-1.5"><Badge tone={sw.minority ? 'warn' : 'ok'}>{sw.seats} מנדטים</Badge><Badge tone="mute">{sw.vacant} משרדים פנויים</Badge></div>
     <div className="flex flex-wrap gap-1.5 text-xs">{rows.map(r => <span key={r.p!.id} className="px-2 py-0.5 rounded-full border border-line" style={{ borderColor: r.p!.color }}>{r.p!.shortName}: {r.n} תיקים</span>)}</div>
-    {sw.warnings.map((w, i) => <div key={i} className="text-xs text-warn border border-warn/40 rounded-lg px-2 py-1" role="note" data-testid="sworn-warning">⚠ {w}</div>)}
+    {sw.warnings.map((w, i) => <div key={i} className="text-xs text-warn border border-warn/40 rounded-lg px-2 py-1" role="note" data-testid="sworn-warning">{w}</div>)}
     {!sw.warnings.length && <div className="text-xs text-emerald-300">אין אזהרות.</div>}
   </div></Card>)
 }
@@ -69,7 +70,7 @@ export function SwearingIn() {
   const colors = sw.colors.map((c, i) => (i < lit ? c : '#1e293b'))
   return (<div className="fixed inset-0 z-[80] bg-bg/95 backdrop-blur grid place-items-center p-4 fade-in" role="dialog" aria-modal="true" aria-label="השבעת הממשלה" data-testid="swearing-in">
     <div className="card p-5 w-full max-w-md grid gap-3 text-center">
-      <div className="text-5xl" aria-hidden>🇮🇱</div><h2 className="font-extrabold text-xl">הממשלה הושבעה</h2>
+      <div aria-hidden className="w-14 h-14 mx-auto rounded-2xl grid place-items-center bg-sky-500/10 border border-sky-500/40 text-sky-300"><Landmark size={30} strokeWidth={1.75} /></div><h2 className="font-extrabold text-xl">הממשלה הושבעה</h2>
       <p className="text-sm text-tx2">בראשות {sw.pm} · {sw.seats} מנדטים בקואליציה</p>
       <Hemicycle colors={colors} label="מושבי הקואליציה" />
       <Btn variant="primary" className="min-h-[48px]" onClick={() => setSw(null)} data-testid="swear-skip">{lit >= sw.colors.length ? 'להמשך' : 'דילוג'}</Btn>

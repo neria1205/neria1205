@@ -1,7 +1,7 @@
 import { ROSTER_LABEL, type RosterMode } from '../engine/roster'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useRef, useState } from 'react'
-import { Copy, Dices, Download, FolderOpen, Info, Pencil, Play, Plus, Settings, Trash2, Upload, Wrench } from 'lucide-react'
+import { Copy, Dices, Download, FolderOpen, Info, Landmark, Pencil, Play, Plus, TrendingUp, User, UserCheck, UserPlus, Check, Settings, Trash2, Trophy, Upload, Wrench } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
 import { go } from '../utils/useRoute'
@@ -19,12 +19,15 @@ import { newDefaultGame } from '../engine/scenario38'
 function Hemi61() {
   const pts = hemicycle(120, 300, 150).sort((a, b) => a.angle - b.angle)
   return (
-    <svg viewBox="-8 -8 316 166" className="w-full max-w-[340px] mx-auto" role="img" aria-label="120 מושבים בכנסת, 61 נדרשים לרוב" data-testid="hemi61">
-      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={5} fill={i < 61 ? '#f5c451' : '#2a3a57'} />)}
-      <text x="150" y="132" textAnchor="middle" fontSize="34" fontWeight="900" fill="#fff" direction="ltr" style={{ unicodeBidi: 'bidi-override' }}>61 / 120</text>
-    </svg>)
+    <div data-testid="hemi61">
+      <svg viewBox="-8 -8 316 166" className="w-full max-w-[340px] mx-auto block" role="img" aria-label="120 מושבים בכנסת, 61 נדרשים לרוב">
+        {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={5} fill={i < 61 ? '#f59e0b' : '#2a3a57'} />)}
+      </svg>
+      <div className="num text-3xl font-black text-center mt-1" dir="ltr">61 / 120</div>
+    </div>)
 }
 
+const OPEN_ICON = { backbench: User, founder: Landmark, realMk: UserCheck, activist: TrendingUp } as const
 const SCENARIOS: { id: NewGameOptions['scenario']; title: string; desc: string }[] = [
   { id: 'gov38', title: 'הממשלה ה-38', desc: 'התחלה מהירה: ממשלה פעילה לפי המצב ב-2026, כולל כל התיקים והסיעות.' },
   { id: 'blank', title: 'בחירות ריקות', desc: 'כנסת ה-26 לפני הרכבת ממשלה: מגדירים תוצאות, מרכיבים קואליציה ומתחילים.' },
@@ -52,8 +55,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
     <div className="h-full overflow-y-auto" style={{ background: 'radial-gradient(1200px 600px at 80% -10%, #1b2c4a 0%, #0b1220 55%, #070b14 100%)' }}>
       <div className="max-w-3xl mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] grid gap-4">
         <header className="pt-4">
-          <div className="text-[11px] tracking-[.25em] text-[#d6b25e] font-bold">THE POLITICAL SIMULATOR</div>
-          <h1 className="text-4xl sm:text-5xl font-black mt-1 flex items-center gap-2">ישראל <span aria-hidden className="text-3xl">🇮🇱</span></h1>
+          <div className="text-[11px] tracking-[.25em] text-[#f59e0b] font-bold">THE POLITICAL SIMULATOR</div>
+          <h1 className="text-4xl sm:text-5xl font-black mt-1 flex items-center gap-2.5">ישראל <span aria-hidden className="w-10 h-10 rounded-xl grid place-items-center bg-sky-500/10 border border-sky-500/40 text-sky-300"><Landmark size={22} strokeWidth={1.75} /></span></h1>
           <p className="text-tx2 text-sm mt-1">סימולטור פוליטי חי: אתם האדריכלים, והעולם מגיב.</p>
         </header>
 
@@ -67,7 +70,6 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <Hemi61 />
           <p className="text-center text-sm text-tx2">אספו 61 ח"כים. בנו קריירה פוליטית חודש אחרי חודש.</p>
           <button className="btn btn-primary w-full min-h-[60px] text-xl font-black" data-testid="start-career" onClick={() => setCOpen(true)}><Play size={22} />קריירה ל-61</button>
-          <p className="text-[11px] text-tx2 text-center" data-testid="disclaimer-top">{DISCLAIMER}</p>
         </section>
 
         <button className="card p-3 flex items-center gap-3 text-start active:scale-[.98] transition min-h-[64px]" data-testid="start-sandbox" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>
@@ -78,7 +80,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           {([[FolderOpen, 'טעינה', () => setLoadOpen(true), 'open-load'], [Plus, 'עולם חדש', () => setNewOpen(true), 'open-new'], [Settings, 'הגדרות', () => { onEnter(); go('settings') }, 'open-settings'], [Info, 'אודות', () => setInfo(true), 'open-about']] as const).map(([Ic, t, fn, id]) => (
             <button key={t} data-testid={id} onClick={fn} className="card min-h-[64px] p-2 flex flex-col items-center justify-center gap-1 text-[12px] font-bold active:scale-[.97] transition"><Ic size={18} strokeWidth={1.75} className="text-sky-300" />{t}</button>))}
         </div>
-        <button className="text-[12px] text-tx2 underline underline-offset-4 justify-self-center min-h-[40px]" data-testid="weekly-open" onClick={() => setWOpen(true)}>אתגר השבוע</button>
+        <button className="inline-flex items-center gap-1.5 justify-self-center min-h-[44px] px-4 rounded-full border border-line text-[12px] font-bold text-tx2 active:scale-[.97] transition" data-testid="weekly-open" onClick={() => setWOpen(true)}><Trophy size={14} strokeWidth={1.75} aria-hidden />אתגר השבוע</button>
+        <p className="flex items-start gap-2 rounded-xl border border-line/60 bg-black/20 p-3 text-[11px] text-tx2" data-testid="disclaimer-top"><Info size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden />{DISCLAIMER}</p>
       </div>
 
       <Modal open={loadOpen} onClose={() => setLoadOpen(false)} title={`עולמות שמורים (${worlds.length})`}>
@@ -104,19 +107,20 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
         </div>
       </Modal>
 
-      <Modal open={cOpen} onClose={() => setCOpen(false)} title="קריירה חדשה" full>
-        <div className="grid gap-3 text-sm">
-          <div className="grid gap-1.5" role="radiogroup" aria-label="מגדר"><span className="text-xs text-tx2">פנייה אליכם</span><div className="flex gap-2">{([['m', 'זכר'], ['f', 'נקבה']] as const).map(([id, l]) => <button key={id} role="radio" aria-checked={cf.gender === id} data-testid={`gender-${id}`} className={`card p-2.5 min-h-[48px] flex-1 font-bold ${cf.gender === id ? 'border-accent bg-accent/10' : ''}`} onClick={() => setCf({ ...cf, gender: id })}>{l}</button>)}</div></div>
+      <Modal open={cOpen} onClose={() => setCOpen(false)} title={<span className="inline-flex items-center gap-2"><UserPlus size={18} strokeWidth={1.75} className="text-sky-300" aria-hidden />קריירה חדשה</span>} full>
+        <div className="grid gap-3 text-sm pb-2" data-testid="career-form">
+          <div className="grid gap-1.5" data-testid="opening-modes"><span className="text-xs text-tx2">מסלול פתיחה</span><div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="פתיחה">{OPENINGS.map(o => { const Ic = OPEN_ICON[o.id]; const on = cf.opening === o.id; return <button key={o.id} role="radio" aria-checked={on} data-testid={`opening-${o.id}`} onClick={() => setCf({ ...cf, opening: o.id })} className={`relative text-start card p-3 min-h-[96px] grid content-start gap-1 ${on ? '!border-2 !border-[#38bdf8] bg-[#38bdf8]/10' : ''}`}><Ic size={18} strokeWidth={1.75} className="text-sky-300" aria-hidden /><b className="text-[13px] leading-tight">{o.label}</b><span className="text-[10.5px] text-tx2 leading-snug">{o.blurb}</span>{on && <span aria-hidden className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-[#38bdf8] text-[#0b1120] grid place-items-center"><Check size={13} strokeWidth={3} /></span>}</button> })}</div></div>
+          {cf.opening !== 'realMk' && <div className="grid gap-1.5" role="radiogroup" aria-label="מגדר"><span className="text-xs text-tx2">פנייה אליכם</span><div className="flex gap-2">{([['m', 'זכר'], ['f', 'נקבה']] as const).map(([id, l]) => <button key={id} role="radio" aria-checked={cf.gender === id} data-testid={`gender-${id}`} className={`relative card p-2.5 min-h-[48px] flex-1 font-bold ${cf.gender === id ? '!border-2 !border-[#38bdf8] bg-[#38bdf8]/10' : ''}`} onClick={() => setCf({ ...cf, gender: id })}>{cf.gender === id && <span aria-hidden className="absolute top-1 left-1 w-4 h-4 rounded-full bg-[#38bdf8] text-[#0b1120] grid place-items-center"><Check size={11} strokeWidth={3} /></span>}{l}</button>)}</div></div>}
           {cf.opening !== 'realMk' && <Field label="שם הדמות שלך"><div className="flex gap-2"><input aria-label="שם הדמות שלך" className="input flex-1" value={cf.name} onChange={e => setCf({ ...cf, name: e.target.value })} /><Btn aria-label="שם אקראי" data-testid="random-name" className="min-h-[44px] min-w-[48px]" onClick={() => setCf({ ...cf, name: `${RANDOM_FIRST[cf.gender][Math.floor(Math.random() * 10)]} ${RANDOM_LAST[Math.floor(Math.random() * 10)]}`, age: String(28 + Math.floor(Math.random() * 35)), city: RANDOM_CITY[Math.floor(Math.random() * RANDOM_CITY.length)] })}><Dices size={16} strokeWidth={1.75} aria-hidden /></Btn></div></Field>}
-          <div className="grid gap-2" role="radiogroup" aria-label="פתיחה">{OPENINGS.map(o => <button key={o.id} role="radio" aria-checked={cf.opening === o.id} onClick={() => setCf({ ...cf, opening: o.id })} className={`text-start card p-3 min-h-[56px] ${cf.opening === o.id ? 'border-accent bg-accent/10' : ''}`}><b>{o.label}</b><span className="block text-[11px] text-tx2">{o.blurb}</span></button>)}</div>
+          
           {cf.opening !== 'realMk' && <div className="grid gap-2" data-testid="bio-setup"><div className="grid grid-cols-2 gap-2"><Field label="גיל"><input aria-label="גיל" inputMode="numeric" className="input" maxLength={3} placeholder="למשל 42" value={cf.age} onChange={e => setCf({ ...cf, age: e.target.value.replace(/\D/g, '') })} /></Field><Field label="עיר / אזור מגורים"><input aria-label="עיר או אזור מגורים" className="input" maxLength={40} placeholder="למשל חיפה" value={cf.city} onChange={e => setCf({ ...cf, city: e.target.value })} /></Field></div>
             <Field label="רקע אישי קצר (לא חובה)"><textarea aria-label="רקע אישי קצר" className="input min-h-[64px]" maxLength={300} placeholder="משפט או שניים על הדרך שלכם" value={cf.why} onChange={e => setCf({ ...cf, why: e.target.value })} /></Field></div>}
           {cf.opening === 'realMk' ? <RealMkPicker rows={realRows} value={cf.personId} onPick={r => setCf({ ...cf, personId: r.id, name: r.name, partyId: r.partyId, gender: r.female ? 'f' : 'm' })} /> : <Field label="רקע" hint={gnd(C61.backgrounds[cf.background].blurb, cf.gender)}><select aria-label="רקע" className="input" value={cf.background} onChange={e => setCf({ ...cf, background: e.target.value as Background61 })}>{PICKER_BACKGROUNDS.map(b => <option key={b} value={b}>{gnd(C61.backgrounds[b].label, cf.gender)}</option>)}</select></Field>}
           {cf.opening === 'backbench' && <Field label="מפלגה"><select aria-label="מפלגה" className="input" value={cf.partyId} onChange={e => setCf({ ...cf, partyId: e.target.value })}><option value="">בחרו מפלגה…</option>{actives.map(p => <option key={p.id} value={p.id}>{p.hebrewName} ({p.seats})</option>)}</select></Field>}
           <Field label="רמת קושי" hint={`${C61.difficulty[cf.difficulty].actionsPerMonth} פעולות בחודש`}><select aria-label="רמת קושי" className="input" value={cf.difficulty} onChange={e => setCf({ ...cf, difficulty: e.target.value as Difficulty61 })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>
           <p className="text-[11px] text-tx2">התקופה: הכנסת ה-{g.currentKnesset} הנוכחית. העולם הנוכחי נשמר ברשימה.</p>
-          <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2"><Btn onClick={() => setCOpen(false)}>ביטול</Btn>
-            <Btn variant="primary" className="min-h-[48px]" data-testid="confirm-career" disabled={cf.opening === 'realMk' ? !cf.personId : cf.name.trim().length < 2 || (cf.opening === 'backbench' && !cf.partyId)} onClick={async () => { await saveNow(); if (await startCareer61({ ...cf, name: cf.name.trim(), partyId: cf.opening === 'backbench' ? cf.partyId : undefined, personId: cf.opening === 'realMk' ? cf.personId : undefined, bio: cf.opening === 'realMk' ? undefined : { age: cf.age || undefined, city: cf.city.trim() || undefined, why: cf.why.trim() || undefined } })) { setCOpen(false); onEnter(); go('month') } }}>התחל</Btn></div>
+          <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2 -mx-1 px-1 z-10 border-t border-line"><Btn className="min-h-[48px]" onClick={() => setCOpen(false)}>ביטול</Btn>
+            <Btn variant="primary" className="min-h-[48px]" data-testid="confirm-career" disabled={cf.opening === 'realMk' ? !cf.personId : cf.name.trim().length < 2 || (cf.opening === 'backbench' && !cf.partyId)} onClick={async () => { await saveNow(); if (await startCareer61({ ...cf, name: cf.name.trim(), partyId: cf.opening === 'backbench' ? cf.partyId : undefined, personId: cf.opening === 'realMk' ? cf.personId : undefined, bio: cf.opening === 'realMk' ? undefined : { age: cf.age || undefined, city: cf.city.trim() || undefined, why: cf.why.trim() || undefined } })) { setCOpen(false); onEnter(); go('month') } }}>התחל קריירה</Btn></div>
         </div>
       </Modal>
       <Modal open={wOpen} onClose={() => setWOpen(false)} title={`אתגר השבוע · \u2066${week}\u2069`}>
@@ -145,11 +149,10 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
             <Field label="רמת קושי"><select className="input" value={nf.difficulty} onChange={e => setNf({ ...nf, difficulty: e.target.value as NewGameOptions['difficulty'] })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>
             <Field label="אורך תור"><select className="input" value={nf.turnLength} onChange={e => setNf({ ...nf, turnLength: e.target.value as NewGameOptions['turnLength'] })}><option value="week">שבוע</option><option value="month">חודש</option><option value="quarter">רבעון</option><option value="halfyear">חצי שנה</option></select></Field>
             <Field label="אוטונומיית דמויות" hint="אוטונומי: הדמויות פועלות לבד. מכוון: לפי הנחיותיכם. בשליטתכם: לא פועלות לבד."><select className="input" value={nf.autonomy} onChange={e => setNf({ ...nf, autonomy: e.target.value as NewGameOptions['autonomy'] })}><option value="auto">אוטונומי</option><option value="directed">מכוון</option><option value="player">בשליטת השחקן</option></select></Field></div>
-          <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2"><Btn onClick={() => setNewOpen(false)}>ביטול</Btn><Btn variant="primary" onClick={async () => { await saveNow(); setNewOpen(false); await startScenario({ ...nf, startDate: nf.startDate || undefined }); onEnter() }}>התחל עולם חדש</Btn></div>
+          <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2 -mx-1 px-1 z-10 border-t border-line"><Btn onClick={() => setNewOpen(false)}>ביטול</Btn><Btn variant="primary" onClick={async () => { await saveNow(); setNewOpen(false); await startScenario({ ...nf, startDate: nf.startDate || undefined }); onEnter() }}>התחל עולם חדש</Btn></div>
           <p className="text-[11px] text-tx2">העולם הנוכחי נשמר ונשאר ברשימה. כל עולם עצמאי לחלוטין.</p>
         </div>
       </Modal>
-      <p className="text-[11px] text-tx2 text-center mt-4 px-3" data-testid="disclaimer">{DISCLAIMER}</p>
       <Modal open={!!ren} onClose={() => setRen(null)} title="שינוי שם">
         {ren && <div className="grid gap-3"><input aria-label="שם חדש" className="input" value={ren.name} onChange={e => setRen({ ...ren, name: e.target.value })} /><div className="flex gap-2 justify-end"><Btn onClick={() => setRen(null)}>ביטול</Btn><Btn variant="primary" onClick={() => { if (ren.name.trim()) void renameSave(ren.id, ren.name.trim()); setRen(null) }}>שמור</Btn></div></div>}
       </Modal>

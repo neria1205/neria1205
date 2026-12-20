@@ -31,7 +31,7 @@ function NarrativeCard() {
         <div className="flex gap-2 flex-wrap"><Btn onClick={() => void test()} disabled={busy || !c.apiKey}>בדיקת חיבור</Btn><Btn onClick={() => { void clearNarrativeKey().then(() => { setC({ ...c, apiKey: '', enabled: false }); toast('success', 'המפתח נמחק מהמכשיר') }) }}>מחק מפתח</Btn></div>
         {out && <p className="text-xs" role="status">{out}</p>}
       </div>
-      <p className="text-xs text-warn border border-warn/40 rounded-lg p-2 mt-2" role="note" data-testid="byok-warning">⚠ אבטחה: המפתח נשמר בדפדפן במכשיר זה בלבד (IndexedDB, לא בשמירות ולא בייצוא) ונשלח ישירות מהדפדפן אל Anthropic, בלי שרת ביניים. כל קוד שרץ בדף הזה, או תוסף דפדפן, יכול לקרוא אותו. השתמשו במפתח ייעודי עם מגבלת הוצאה, לא במכשיר משותף, ומחקו אותו כשסיימתם. בלי מפתח המשחק פועל במלואו עם טקסט מובנה.</p>
+      <p className="text-xs text-warn border border-warn/40 rounded-lg p-2 mt-2" role="note" data-testid="byok-warning"> אבטחה: המפתח נשמר בדפדפן במכשיר זה בלבד (IndexedDB, לא בשמירות ולא בייצוא) ונשלח ישירות מהדפדפן אל Anthropic, בלי שרת ביניים. כל קוד שרץ בדף הזה, או תוסף דפדפן, יכול לקרוא אותו. השתמשו במפתח ייעודי עם מגבלת הוצאה, לא במכשיר משותף, ומחקו אותו כשסיימתם. בלי מפתח המשחק פועל במלואו עם טקסט מובנה.</p>
       <p className="text-[11px] text-tx2 mt-2">פלט מודל השפה עובר אימות סכמה (פעם שנייה אם נכשל), סינון בטיחות לאנשים אמיתיים, ומטמון מקומי. בכל כשל – חוזרים לתבנית.</p>
     </Card>
   )

@@ -30,9 +30,9 @@ export function CabinetPanel() {
           {dist.map(d => { const p = g.parties.find(x => x.id === d.partyId); return (
             <div key={d.partyId} className="flex items-center gap-2 py-1.5 border-b border-line/50 text-sm"><span className="w-28 shrink-0"><PartyChip party={p} /></span><span className="num text-tx2 w-8">{d.seats}</span>
               <div className="flex-1"><Bar value={d.ministries} max={Math.max(6, ...dist.map(x => x.ministries))} color={p?.color} showNum={false} /></div>
-              <span className="num w-16 text-end">{d.ministries} משרדים{d.warn && <span title="פער מהיחס" aria-label="אזהרה"> ⚠</span>}</span></div>) })}</div>
+              <span className="num w-16 text-end">{d.ministries} משרדים{d.warn && <span title="פער מהיחס" aria-label="אזהרה"> </span>}</span></div>) })}</div>
         <div><div className="label">בדיקת הקבינט</div>
-          {rev.errors.map(e => <p key={e} className="text-sm text-red-300">✗ {e}</p>)}{rev.warnings.map(e => <p key={e} className="text-sm text-orange-300">⚠ {e}</p>)}
+          {rev.errors.map(e => <p key={e} className="text-sm text-red-300">✗ {e}</p>)}{rev.warnings.map(e => <p key={e} className="text-sm text-orange-300"> {e}</p>)}
           {!rev.errors.length && !rev.warnings.length && <p className="text-sm text-emerald-300">✓ אין בעיות.</p>}</div></div>
       <div className="grid sm:grid-cols-2 gap-3 mt-4 items-end">
         <Field label="תבנית קואליציה" hint="מחליפה את הרכב הקואליציה; שרים ממפלגות שיוצאות יוסרו. ניתן להמשיך לערוך ידנית."><select aria-label="תבנית קואליציה" className="input" value={preset} onChange={e => setPreset(e.target.value)}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { fmtMoney } from '../utils/money'
-import { Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
+import { Landmark, Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Confirm, Modal } from './ui'
 import { publicTrust, withYou } from '../engine/career61'
@@ -11,6 +11,9 @@ import { followersOf, NETS } from '../engine/social'
 import { gnd } from '../utils/gender'
 import { Hemicycle, reducedMotion } from './Hemicycle'
 import { playerRealRole, realMkHistory } from '../engine/realmk'
+import { getPlayerCabinetRole } from '../engine/cabinet24'
+import { STAGE_LABEL } from '../engine/career'
+import { DISCLAIMER } from '../utils/disclaimer'
 
 const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass }
 
@@ -95,12 +98,13 @@ function useDeltas() {
 const PILL_TONE = { ok: 'bg-emerald-500/25 text-emerald-200 border-emerald-500/60', bad: 'bg-red-500/25 text-red-200 border-red-500/60' } as const
 const PillStack = ({ pills, slot }: { pills: Pill[]; slot: Slot }) => { const mine = pills.filter(p => p.slot === slot); return mine.length ? <div className="absolute top-full inset-x-0 z-[60] flex flex-col items-center gap-1 pointer-events-none mt-0.5" aria-hidden data-testid={`delta-pills-${slot}`}>{mine.map(p => <span key={p.id} className={`hud-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap ${PILL_TONE[p.tone]}`}>{p.text}</span>)}</div> : null }
 
-/** Skippable swearing-in / career-launch ceremony, shown once per career. */
+/** Skippable two-step opening ceremony, shown once per career. True full-screen: nothing underneath (nav, floating buttons, toasts) shows through. */
 function Ceremony() {
   const { game: g } = useGame()
   const k = g.career61!; const c = g.career!
   const key = `ceremony:${g.id}`
   const [open, setOpen] = useState(() => { try { return k.month === 0 && !!c.personId && localStorage.getItem(key) == null } catch { return false } })
+  const [step, setStep] = useState(1)
   const party = g.parties.find(p => p.id === c.partyId)
   const mine = party?.seats ?? 0
   const [lit, setLit] = useState(reducedMotion() ? mine : 0)
@@ -108,17 +112,32 @@ function Ceremony() {
   if (!open) return null
   const close = () => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setOpen(false); window.dispatchEvent(new Event('ceremony-done')) }
   const colors = Array.from({ length: 120 }, (_, i) => (i < lit ? (party?.color || '#3b82f6') : '#1e293b'))
-  const conf = Array.from({ length: 24 }, (_, i) => ({ left: `${(i * 37) % 100}%`, delay: `${(i % 8) * 0.18}s`, bg: i % 2 ? '#3b82f6' : '#f8fafc' }))
+  const role = playerRealRole(g)
+  const roleLabel = k.opening !== 'realMk' ? gnd(STAGE_LABEL[c.subStage], k.gender) : role === 'pm' ? `ראש הממשלה · הכנסת ה-${g.currentKnesset}` : role === 'minister' ? `${gnd(getPlayerCabinetRole(g).roleTitle, k.gender)} · הכנסת ה-${g.currentKnesset}` : `${gnd('חבר/ת כנסת', k.gender)} · הכנסת ה-${g.currentKnesset}`
+  const line = k.opening === 'realMk' ? realMkHistory(g, role, c.name, party?.hebrewName ?? '', k.gender) : `${party ? `${gnd('מצטרף/ת', k.gender)} לכנסת מטעם ${party.hebrewName}` : 'הקריירה מתחילה'}.`
   return (
-    <div className="fixed inset-0 z-[80] bg-bg/95 backdrop-blur grid place-items-center p-4 overflow-hidden fade-in" role="dialog" aria-modal="true" aria-label="טקס השבעה" data-testid="ceremony">
-      {conf.map((x, i) => <i key={i} className="confetti" style={{ left: x.left, animationDelay: x.delay, background: x.bg }} aria-hidden />)}
-      <div className="card p-5 w-full max-w-md grid gap-3 text-center relative">
-        <div className="text-5xl" aria-hidden>🇮🇱</div>
-        <h2 className="font-extrabold text-xl">{c.name}</h2>
-        <p className="text-sm text-tx2" data-testid="ceremony-line">{k.opening === 'realMk' ? realMkHistory(g, playerRealRole(g), c.name, party?.hebrewName ?? '') : <>{party ? `${gnd('מצטרף/ת', k.gender)} לכנסת מטעם ${party.hebrewName}` : 'הקריירה מתחילה'}.</>} {mine ? `${mine} מושבים בסיעה.` : ''}</p>
-        <Hemicycle colors={colors} label="מושבי הסיעה במליאה" />
-        <Btn variant="primary" className="min-h-[48px]" onClick={close} data-testid="ceremony-skip">{lit >= mine ? 'מתחילים' : 'דילוג'}</Btn>
+    <div className="fixed inset-0 z-[80] bg-[#0b1120] flex flex-col overflow-hidden fade-in" role="dialog" aria-modal="true" aria-label="טקס פתיחה" data-testid="ceremony" data-overlay="onboarding">
+      <div className="flex items-center justify-between gap-2 px-4 pt-[max(.75rem,env(safe-area-inset-top))] pb-2">
+        <span className="text-[12px] font-bold text-tx2" data-testid="ceremony-step">שלב <span className="num">{step}</span> מתוך <span className="num">2</span></span>
+        <button className="min-h-[44px] min-w-[44px] px-3 rounded-lg text-sm font-bold text-tx2 border border-line active:scale-[.97]" onClick={close} data-testid="ceremony-skip">דילוג</button>
       </div>
+      <div className="flex-1 min-h-0 overflow-y-auto grid place-items-center p-4">
+        <div className="card p-5 w-full max-w-md grid gap-3 text-center">
+          <div aria-hidden className="w-14 h-14 mx-auto rounded-2xl grid place-items-center bg-sky-500/10 border border-sky-500/40 text-sky-300"><Landmark size={30} strokeWidth={1.75} /></div>
+          <span className="justify-self-center rounded-full border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 text-[12px] font-bold px-3 py-1 whitespace-nowrap" data-testid="ceremony-role">{roleLabel}</span>
+          <h2 className="font-extrabold text-xl">{c.name}</h2>
+          {step === 1 ? <>
+            <p className="text-sm text-tx2" data-testid="ceremony-line">{line}</p>
+            <Hemicycle colors={colors} label="מושבי הסיעה במליאה" />
+            <div className="num text-2xl font-black" dir="ltr" data-testid="ceremony-seats">{mine} / 120</div>
+            <Btn variant="primary" className="min-h-[48px]" onClick={() => setStep(2)} data-testid="ceremony-next">המשך לשלב הבא</Btn>
+          </> : <>
+            <p className="text-sm text-tx2" data-testid="ceremony-line2">{party ? `${party.hebrewName} · ${mine} מושבים בכנסת.` : ''} המטרה: לאסוף 61 ח"כים ולבנות קריירה חודש אחרי חודש.</p>
+            <Btn variant="primary" className="min-h-[48px]" onClick={close} data-testid="ceremony-enter">{k.opening === 'realMk' && (role === 'pm' || role === 'minister') ? 'כניסה ללשכה' : 'כניסה למשחק'}</Btn>
+          </>}
+        </div>
+      </div>
+      <p className="text-[11px] text-tx2 text-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{DISCLAIMER}</p>
     </div>)
 }
 
@@ -189,7 +208,7 @@ export function EndMonthBar() {
   }
   return (
     <div>
-      <Btn data-testid="end-month-bar" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 left-1/2 -translate-x-1/2 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.7rem)] lg:bottom-4 min-h-[44px] px-6 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-sky-400/50 shadow-[0_0_14px_rgba(56,189,248,.25)]' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
+      <Btn data-testid="end-month-bar" data-tour-id="end-month" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 left-1/2 -translate-x-1/2 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.7rem)] lg:bottom-4 min-h-[44px] px-6 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-sky-400/50 shadow-[0_0_14px_rgba(56,189,248,.25)]' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`מהדורה · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <MonthEdition r={k.report} onClose={() => setOpen(false)} />}

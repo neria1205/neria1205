@@ -27,14 +27,14 @@ export default function Knesset() {
   const v = validateMembers(g)
   return (<>
     <PageTitle title={`הכנסת ה-${g.currentKnesset} • 120 חברי כנסת`} sub="לחצו על מפלגה או מושב לפירוט"
-      right={<div className="flex gap-2"><Btn size="sm" onClick={() => setReport(true)}>{v.ok ? '✓ אימות מאגר' : '⚠ אימות מאגר'}</Btn></div>} />
+      right={<div className="flex gap-2"><Btn size="sm" onClick={() => setReport(true)}>{v.ok ? '✓ אימות מאגר' : ' אימות מאגר'}</Btn></div>} />
     {showCo && <div className="card px-4 py-3 mb-3 sticky top-[3.4rem] z-10" aria-label="רוב פרלמנטרי">
       <div className="flex items-center justify-between gap-2 flex-wrap"><span className="text-lg font-extrabold text-blue-400">קואליציה: <span className="num">{m.paper}</span></span>
-        <Badge tone={m.hasMajority ? 'ok' : 'warn'}>{m.hasMajority ? `רוב (+${m.margin})` : '⚠ ממשלת מיעוט'}</Badge>
+        <Badge tone={m.hasMajority ? 'ok' : 'warn'}>{m.hasMajority ? `רוב (+${m.margin})` : ' ממשלת מיעוט'}</Badge>
         <span className="text-lg font-extrabold text-red-400">אופוזיציה: <span className="num">{m.opposition}</span></span></div>
       <div className="relative mt-2 h-3 rounded-full overflow-hidden bg-red-500/70" dir="ltr"><div className="h-full bg-blue-500" style={{ width: `${(m.paper / 120) * 100}%` }} /><div className="absolute top-[-2px] bottom-[-2px] border-l-2 border-dashed border-white" style={{ left: `${(61 / 120) * 100}%` }} /></div>
       <div className="text-center text-[11px] text-tx2 mt-1">רוב (<span className="num">61</span>)</div>
-      <div className="flex items-center justify-between gap-2 mt-1 text-xs"><span>תמיכה אמינה: <b className="num">{m.reliable}</b></span><Badge tone="bad">⚠ מורדים משוערים: <span className="num">{m.rebels}</span></Badge></div>
+      <div className="flex items-center justify-between gap-2 mt-1 text-xs"><span>תמיכה אמינה: <b className="num">{m.reliable}</b></span><Badge tone="bad"> מורדים משוערים: <span className="num">{m.rebels}</span></Badge></div>
     </div>}
     <div className="grid lg:grid-cols-3 gap-4">
       <Card className="lg:col-span-2 min-w-0" title="חברי הכנסת" pad>

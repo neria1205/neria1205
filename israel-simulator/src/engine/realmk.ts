@@ -1,3 +1,4 @@
+import { gnd, type Gender } from '../utils/gender'
 import type { GameState, KnessetMember } from '../types'
 import cfgRaw from '../../config/realmk.json'
 import { W1219 } from '../data/world1219'
@@ -63,11 +64,12 @@ export function realMkStart(s: GameState, id: string, m?: KnessetMember) {
   return { role, badge, stats: { recognition: out('recognition'), influence: out('influence'), network: out('network'), closeness: out('closeness'), reputation: out('reputation'), localStanding: out('localStanding'), activity: out('activity') }, camp: out('camp'), funds: Math.round(out('funds')), followers: Math.round(out('followers')) }
 }
 
-export function realMkHistory(s: GameState, role: string, name: string, party: string): string {
-  if (role === 'pm') return `${name} נכנס/ת ללשכת ראש הממשלה בראש הממשלה ה-38.`
-  if (role === 'minister') return `${name} נכנס/ת לתפקיד ${getPlayerCabinetRole(s).roleTitle} בממשלה ה-38.`
-  if (role === 'oppLeader') return `${name} מוביל/ה את האופוזיציה בכנסת ה-26.`
-  return `${name} פותח/ת קדנציה בכנסת ה-26 מטעם ${party}.`
+export function realMkHistory(s: GameState, role: string, name: string, party: string, gender?: Gender): string {
+  const t = role === 'pm' ? `${name} נכנס/ת ללשכת ראש הממשלה בראש הממשלה ה-38.`
+    : role === 'minister' ? `${name} נכנס/ת לתפקיד ${getPlayerCabinetRole(s).roleTitle} בממשלה ה-38.`
+    : role === 'oppLeader' ? `${name} מוביל/ה את האופוזיציה בכנסת ה-26.`
+    : `${name} פותח/ת קדנציה בכנסת ה-26 מטעם ${party}.`
+  return gender ? gnd(t, gender) : t
 }
 
 /** Role of the current player (realMk careers), re-derived live so the ceremony text matches the real standing. */

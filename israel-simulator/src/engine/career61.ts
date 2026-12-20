@@ -2,7 +2,8 @@ import { recordNewsSnap } from './newsHist'
 import { fieldMonth, movementJoinBonus, statesmanBonus } from './field61'
 import { committeeMonth } from './committee61'
 import { releaseStalled } from './bills61'
-import { progressMonth, legacyOf } from './progress61'
+import { progressMonth, legacyOf, publicTrust } from './progress61'
+export { publicTrust }
 import { agreementsMonth } from './commitments'
 import { cabinetMonth } from './cabinet24'
 import { mdeskMonth } from './ministryDesk'
@@ -149,7 +150,7 @@ export function startCareer61(s: GameState, o: Start61) {
   if (real) { // followers scale with the real standing; the cabinet key is recorded so a role you START with raises no "appointed!" popup
     const f = real.followers; s.career61.social = { gained: { x: Math.round(f * 0.4), instagram: Math.round(f * 0.3), tiktok: Math.round(f * 0.2), youtube: Math.round(f * 0.1) }, last: {}, visits: {} }
     s.career61.lastCabinetKey = getPlayerCabinetRole(s).key
-    c.history.unshift({ date: s.currentDate, text: realMkHistory(s, real.role, c.name, s.parties.find(p => p.id === c.partyId)?.hebrewName ?? '') })
+    c.history.unshift({ date: s.currentDate, text: realMkHistory(s, real.role, c.name, s.parties.find(p => p.id === c.partyId)?.hebrewName ?? '', s.career61.gender) })
   }
   brewMonth(s); seedOpening(s)
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
@@ -175,8 +176,6 @@ export function withYou(s: GameState): { count: number; missing: number; own: nu
   const count = own + allies
   return { count, missing: Math.max(0, 61 - count), own, allies }
 }
-/** Public trust shown in the HUD: reputation + integrity + recognition blended, 0-100. */
-export const publicTrust = (s: GameState) => { const c = s.career; return c ? Math.round(clamp(c.reputation * 0.35 + c.integrity * 0.4 + c.recognition * 0.25)) : 0 }
 
 /* ───────── actions (budget: actions per month, not AP per week) ───────── */
 export interface Act61 { id: string; label: string; blocked: string; kind: 'career' | 'background' | 'talk'; /** C2: what it does and when (printed on the card) */ when: string }
@@ -305,7 +304,7 @@ export function endMonth(input: GameState): GameState {
   for (const key of STATS) { const d = round1(c[key] - before.stats[key]); if (Math.abs(d) >= 0.1) ch.push(`${STAT_HE[key]} ${sgn(d)}`) }
   if (after.funds !== before.funds) ch.push(`כסף ${sgn(after.funds - before.funds)}`)
   cards.push({ kind: 'stats', title: 'שינויים בנתונים', lines: ch.length ? ch : ['ללא שינוי משמעותי'] })
-  if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => `🏅 ${x}`) })
+  if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => x) })
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []
