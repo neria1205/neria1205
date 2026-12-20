@@ -62,3 +62,6 @@
 
 ## קשרים אחרי השדרוג (p10-*.png)
 - p10-people, p10-journalists, p10-dossier, p10-orgs, p10-orgsheet (360px ו-412px).
+
+## חדשות אחרי השטחה (p11-*.png)
+- p11-news, p11-polls1 (חודש 1), p11-polls2 (עם גרף), p11-outlets, p11-chron (360px ו-412px).

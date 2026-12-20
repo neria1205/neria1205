@@ -8,9 +8,9 @@ await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-
 const ovf=async n=>ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1)),`${w}px ${n}: no horizontal overflow`)
 const small=async n=>{const bad=await p.evaluate(()=>[...document.querySelectorAll('main button:not([disabled]), [role=tab]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<39.5}).map(e=>e.textContent.trim().slice(0,20)+':'+Math.round(e.getBoundingClientRect().height)));ok(bad.length===0,`${w}px ${n}: tap targets >=40 ${bad.slice(0,4)}`)}
 await p.goto(U+'#/month');await p.waitForTimeout(700);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();await ovf('month')
-await p.goto(U+'#/news');await p.getByTestId('news-tab-media').click();await p.waitForSelector('[data-testid=mtab-rail]');await ovf('media');await small('media')
-const rail=await p.getByTestId('mtab-rail').evaluate(e=>({sw:e.scrollWidth,cw:e.clientWidth}));console.log('rail',JSON.stringify(rail))
-await p.getByTestId('mtab-polls').click();await p.waitForTimeout(600);ok(await p.getByTestId('mtab-polls').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}),`${w}px: active tab (סקרים) fully visible`)
+await p.goto(U+'#/news');await p.getByTestId('ntab-outlets').click();await p.waitForSelector('[data-testid=ntab-rail]');await ovf('media');await small('media')
+const rail=await p.getByTestId('ntab-rail').evaluate(e=>({sw:e.scrollWidth,cw:e.clientWidth}));console.log('rail',JSON.stringify(rail))
+await p.getByTestId('ntab-polls').click();await p.waitForTimeout(600);ok(await p.getByTestId('ntab-polls').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1}),`${w}px: active tab (סקרים) fully visible`)
 await p.screenshot({path:`test-results/p1-media-${w}.png`})
 await p.goto(U+'#/m-party');await p.waitForSelector('[data-testid=org-tab]');await ovf('party');ok(await p.locator('[data-testid=org-tab] .card').count()===1&&await p.getByTestId('org-card').count()===5,`${w}px: org tab = 1 card, 5 flat rows`);await p.screenshot({path:`test-results/p1-party-${w}.png`})
 await p.goto(U+'#/m-field');await p.waitForSelector('[data-testid=field-page]');await ovf('field');ok(await p.getByTestId('flagship-chips').count()===1,`${w}px: flagship chip rows`);await p.screenshot({path:`test-results/p1-field-${w}.png`})

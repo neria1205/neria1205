@@ -135,7 +135,7 @@ function PeopleTab() {
         <div className="chip-scroll pe-8" role="tablist" aria-label="סוג איש קשר" data-testid="crm-cats">{CATS.map(cc => { const I = cc.icon; const on = cat === cc.id; return (
           <button key={cc.id} type="button" role="tab" aria-selected={on} data-testid={`crm-cat-${cc.id}`} onClick={() => setCat(cc.id)} className={`shrink-0 min-h-[40px] px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 ${on ? 'text-slate-950' : 'bg-black/20 border-line text-tx'}`} style={on ? { background: cc.color, borderColor: cc.color } : undefined}>
             <I size={14} strokeWidth={1.75} style={on ? undefined : { color: cc.color }} aria-hidden />{cc.label}<span className="num opacity-80">{counts[cc.id] ?? 0}</span></button>) })}</div>
-        <div className="pointer-events-none absolute inset-y-0 start-0 w-8" style={{ background: 'linear-gradient(to right, #0b1120, transparent)' }} aria-hidden data-testid="crm-fade" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8" style={{ background: 'linear-gradient(to right, #0b1120, transparent)' }} aria-hidden data-testid="crm-fade" />
       </div>
       {list.length === 0 && <p className="text-sm text-tx2 text-center py-6" data-testid="crm-empty">לא נמצאו אנשי קשר.</p>}
       {list.map(x => <ContactCard key={x.id} ct={x} onOpen={() => setOpen(x.id)} />)}

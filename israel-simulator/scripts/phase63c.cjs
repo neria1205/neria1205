@@ -16,7 +16,7 @@ const NAV = 'nav[aria-label="ניווט מהיר"]'
     ok(await p.locator('[data-testid=tour-groups]').count() === 0, `${w} tour done, picker closed`)
     await p.getByTestId('back-month').click(); await p.getByTestId('grp-public').click(); await p.getByTestId('pub-social').click(); await p.getByTestId('social-post').click(); await p.waitForTimeout(300); await p.getByTestId('back-month').click(); await p.waitForTimeout(200)
     await p.locator(NAV).getByText('חדשות', { exact: true }).click(); await p.waitForTimeout(400)
-    await p.getByTestId('news-tab-feed').click(); await p.waitForSelector('[data-testid=feed]')
+    await p.getByTestId('ncat-feed').click(); await p.waitForSelector('[data-testid=feed]')
     ok(await p.getByTestId('feed-post').count() === 8, `${w} feed shows 8 posts`)
     await p.screenshot({ path: `${OUT}/63c-feed-${w}.png` })
     await p.getByTestId('feed-tab-mine').click(); await p.waitForTimeout(200)

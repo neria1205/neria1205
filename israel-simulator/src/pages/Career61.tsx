@@ -1,22 +1,18 @@
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
-import { lazy, Suspense } from 'react'
-const MediaPage = lazy(() => import('./Media'))
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
-import { FEED, makeFeed, myPosts } from '../engine/feed'
-import { SEGMENTS } from '../engine/electorate'
 import { LOB } from '../engine/lobby'
 import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { MessageSquareQuote, Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
+import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
-import { Newspaper } from '../components/Newspaper'
+import { NewsHub } from '../components/NewsHub'
 import { ContactsScreen } from '../components/Contacts'
 import { CampCard, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
@@ -27,7 +23,6 @@ import { MeetPicker } from '../components/MeetPicker'
 import { Bar } from '../components/ui'
 import { INTENT_HINT, INTENT_LABEL, openBills } from '../engine/meetings'
 import { projectVote } from '../engine/parliament'
-import { outletNameFor } from '../engine/media'
 import { ivPick } from '../store/ivPick'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
@@ -40,7 +35,7 @@ import { talk } from '../ai/talk'
 import { MeetChat } from '../components/MeetChat'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
-import { ChronicleCard, FiscalCard, InstitutionsCard } from '../components/Phase71'
+import { InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
 import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
@@ -52,7 +47,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
+  const [tourOpen, setTourOpen] = useState(false); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState('');
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
   const seenKey = `role:${g.id}`
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
@@ -124,22 +119,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Modal open={showRep} onClose={() => setShowRep(false)} title={`דוח חודש ${k.report?.month}`} full>{k.report && <ReportView r={k.report} />}</Modal>
   </>)
 
-  if (tab === 'news') return (
-    <div className="grid gap-3"><PageTitle title="חדשות" sub="כותרות העולם הפוליטי" />
-      <PillTabs tabs={[{ id: 'news', label: 'חדשות' }, { id: 'feed', label: 'הפיד' }, { id: 'media', label: 'סקרים ותקשורת' }, { id: 'chron', label: 'כרוניקה' }] as const} value={newsTab} onChange={setNewsTab} label="חדשות או פיד" testPrefix="news-tab" />
-      {newsTab === 'feed' && (<div className="grid gap-2" data-testid="feed">
-        <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
-        <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
-        {(feedTab === 'foryou' ? makeFeed(g) : myPosts(g)).map(p => (
-          <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span className="inline-flex items-center gap-1"><Heart size={12} strokeWidth={1.75} aria-hidden />{p.likes}</span><span className="inline-flex items-center gap-1"><Repeat2 size={12} strokeWidth={1.75} aria-hidden />{p.reposts}</span><span className="inline-flex items-center gap-1"><MessageCircle size={12} strokeWidth={1.75} aria-hidden />{p.replies}</span></div></article>))}
-        {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
-      </div>)}
-      {newsTab === 'chron' && <><FiscalCard /><ChronicleCard /></>}
-      {newsTab === 'media' && <Suspense fallback={<div className="py-10 text-center text-tx2">טוען…</div>}><MediaPage /></Suspense>}
-      {newsTab === 'news' && <Newspaper g={g} />}
-      {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
-      {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{outletNameFor(n)} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
-    </div>)
+  if (tab === 'news') return <NewsHub />
 
   if (tab === 'people') return (
     <div className="grid gap-3"><Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('m-public')} data-testid="back-public">‹ אנשים ותקשורת</Btn><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`}  />

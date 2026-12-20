@@ -7,6 +7,6 @@ await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-
 await p.goto(U+'#/month');await p.waitForTimeout(800);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();await shot('month')
 await p.goto(U+'#/m-field');await p.waitForSelector('[data-testid=field-page]');await shot('field')
 await p.goto(U+'#/m-party');await p.waitForSelector('[data-testid=party-header]');await shot('party')
-await p.goto(U+'#/news');await p.getByTestId('news-tab-media').click();await p.getByTestId('mtab-outlets').click();await p.waitForSelector('[data-testid=outlet-card]');await shot('media')
+await p.goto(U+'#/news');await p.getByTestId('ntab-outlets').click();await p.waitForSelector('[data-testid=outlet-card]');await shot('media')
 await p.goto(U+'#/m-staff');await p.waitForTimeout(600);await shot('staff')
 await b.close()})()

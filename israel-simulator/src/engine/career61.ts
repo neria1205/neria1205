@@ -1,3 +1,4 @@
+import { recordNewsSnap } from './newsHist'
 import { fieldMonth, movementJoinBonus, statesmanBonus } from './field61'
 import { committeeMonth } from './committee61'
 import { releaseStalled } from './bills61'
@@ -235,6 +236,7 @@ const sgn = (n: number) => (n > 0 ? '+' : '') + n
 export function endMonth(input: GameState): GameState {
   const k0 = input.career61; if (!input.career || !k0) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   let s = input; const before = snapshot(s)
+  if (!k0.newsHist?.length) recordNewsSnap(s)
   const df = C61.difficulty[k0.difficulty]
   let ticks = 0
   for (let i = 0; i < C61.ticksPerMonth; i++) {
@@ -254,6 +256,7 @@ export function endMonth(input: GameState): GameState {
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
   const landed = [...delayedMonth(s), ...fieldMonth(s)]
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
+  recordNewsSnap(s)
   decisionMonth(s, new Rng(s))
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s); trackTick(s); const unlocked = progressMonth(s); weeklyCheck(s)

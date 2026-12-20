@@ -478,6 +478,8 @@ export interface Career61State {
   /** cabinet role key at career start (realMk): suppresses a false first-turn appointment popup */
   lastCabinetKey?: string
   /** monthly personal popularity snapshots for the trend chart */
+  /** monthly snapshots for the news hub trends: seats poll, public-opinion groups, macro KPIs */
+  newsHist?: { month: number; seats: Record<string, number>; groups: Record<string, number>; eco: { infl: number; unemp: number; deficit: number; rate: number } }[]
   popHistory?: { month: number; recognition: number; trust: number }[]
   /** relation (0-100) with fictional party activists, by id */
   activists?: Record<string, number>

@@ -334,3 +334,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 ## קשרים: recruitment (config/contacts61.json, verified:false)
 - recruit.trust 45 (gold tick), support 50 (emerald), ally 75 (violet); capital 3 + 1 action; fx reputation +2, network +1.5, localStanding +1; noCats: journalist. recommend window [40,50). histMax 8 entries per contact.
 - Real media figures use lean 50 and generic want/persuade; no recruitment.
+
+## News hub trends
+- No tunables: `career61.newsHist` is a display snapshot (max 24 months); opinion colour bands 40/55 and stance/severity colours are UI constants only.

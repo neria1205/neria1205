@@ -1,5 +1,16 @@
 # PROGRESS
 
+## News hub flatten (חדשות) (done)
+- `src/components/NewsHub.tsx` replaces the nested news/media screens in career mode: ONE header (Newspaper icon + "חדשות" + "סימולציה בדיונית" pill) and ONE 4-tab bar `חדשות | סקרים | כלי תקשורת | כרוניקה` (`ntab-*`). The standalone `/media` page (non-career) is unchanged.
+- חדשות: slim collapsible summary bar (weather + top-2 poll, expands to the full masthead/weather/poll), topic strip with left fade (הכול, הפיד, ביטחון, פוליטיקה, כלכלה, חברה, חוץ; "הפיד" shows the feed), headline cards with outlet pill, topic, severity, dd.mm.yy date, 2-line summary.
+- סקרים: month-1 dashed placeholder (no flat lines), trend chart from month 2 with a single-row scrollable legend, sorted seat table (delta vs previous poll, own party highlighted "(שלך)"), then "דעת קהל" bars coloured red <40 / amber <55 / emerald, number + monthly trend inline, dashed average line.
+- כלי תקשורת: search with clear, one combined chip strip, ~115px cards (stance pill red/slate/emerald, inline exposure, labelled "בקש ראיון" and "לאתר" buttons), disclaimer line.
+- כרוניקה: 2x2 KPI tiles with trend badges (lower is good for inflation/unemployment/deficit/rate), 3 bullets, "הרחב נתונים מלאים" toggle, then the chronicle list.
+- New additive optional state `career61.newsHist` (opening snapshot + one per month end, max 24: seats, opinion groups, macro KPIs; `src/engine/newsHist.ts`). No schema bump. Trend badges show 0 until a second snapshot exists.
+- Strip fades now sit on the left edge (RTL scroll direction) here and on the קשרים screen.
+- Not changed: global toast position (still under the top chrome, dismissible and short-lived).
+- Checks: tsc, vitest, sim 0 violations, `scripts/phase11ui.cjs` ALL PASS at 360x800 and 412x915. Old scripts updated for new testids (phase71, phase63c, media, shots, phase1ui). Pre-existing unrelated failures: phase71 "institutions + security cabinet", phase63c (hub tile `grp-public`), phase73 checklist rows.
+
 ## "קשרים" (formerly "בחוץ") upgrade (done)
 - Bottom nav + header renamed to **קשרים** (Handshake icon). Two tabs: `אנשי קשר` | `גופים וארגונים` (`src/components/Contacts.tsx`, replaces `CrmPanel` + inline org cards).
 - People tab: free-calls strip with 3 dots + meetings pill, search (name/role/outlet) with clear, single-row 8 category chips with live counts and left fade, compact ~150px cards (one trust bar with ticks at 45 gold / 50 emerald, max 2 truncated want/persuade chips, call + meeting buttons with done-this-month pills, "מומלץ השבוע" for the highest-trust non-real contact in [40,50), "בדיוני" pill only on fictional ones). Tap opens a dossier bottom sheet: full gauge + milestones 45/50/75 with points remaining, want/persuade, call/meeting impact preview, contact history, recruitment box, sticky actions.

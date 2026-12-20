@@ -30,7 +30,7 @@ describe('קשרים: contacts + recruitment', () => {
   it('recruit: needs party leadership, an in-person meeting, trust 45+, capital; then is done', () => {
     let w = begin(); const id = mayor(); const c = w.career!
     expect(recruitState(w, id)).toBe('notLeader'); expect(() => applyAction(w, { type: 'CAREER61_RECRUIT', contactId: id })).toThrow()
-    w.parties.find(p => p.id === c.partyId)!.leaderId = c.personId
+    w.parties.find(p => p.id === c.partyId)!.leaderId = c.personId ?? null
     w.career61!.crm = { rel: { [id]: 60 }, callsMonth: w.career61!.month, callsUsed: 0, lastMeet: {} }
     expect(recruitState(w, id)).toBe('needMeet'); expect(() => applyAction(w, { type: 'CAREER61_RECRUIT', contactId: id })).toThrow()
     w.career61!.crm.met = { [id]: 0 }; w.career61!.crm.rel[id] = C61.recruit.trust - 1; expect(recruitState(w, id)).toBe('needTrust')
