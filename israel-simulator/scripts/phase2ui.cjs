@@ -14,7 +14,7 @@ await p.goto(U+'#/month');await p.waitForTimeout(700);if(await p.getByTestId('sp
 ok(/3\/3/.test((await p.getByTestId('actions-left').innerText()).replace(/\s/g,'')),`${w}: action dots in top bar`)
 const hb=await p.locator('header').boundingBox();const ab=await p.getByTestId('actions-left').boundingBox();ok(ab.y>=hb.y&&ab.y+ab.height<=hb.y+hb.height+1,`${w}: dots inside header`)
 const eb=await p.getByTestId('end-month-bar').boundingBox();ok(eb.width<w*0.6&&eb.height>=44,`${w}: end-month is a pill ${Math.round(eb.width)}x${Math.round(eb.height)}`);await ovf('month');await p.screenshot({path:`test-results/p2-month-${w}.png`})
-await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(600)
+await p.goto(U+'#/news');await p.waitForTimeout(700);await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(600)
 const h0=(await p.getByTestId('hud61').boundingBox()).height
 await p.evaluate(()=>window.scrollTo(0,400));await p.waitForTimeout(800)
 const h1=(await p.getByTestId('hud61').boundingBox()).height;ok(h1<=40&&h1<h0,`${w}: HUD collapses on scroll ${Math.round(h0)}→${Math.round(h1)}`);await p.screenshot({path:`test-results/p2-slim-${w}.png`})

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty } from './ui'
 import { CHRON_LABEL, W1219, type ChronCat } from '../data/world1219'
@@ -44,16 +45,22 @@ export function FiscalCard() {
 
 /** Speaker, opposition leader, committee chairs, security cabinet, deputies. */
 export function InstitutionsCard() {
-  const I = W1219.institutions
+  const I = W1219.institutions; const [all, setAll] = useState(false)
+  const rows = all ? I.committees : I.committees.slice(0, 3)
   return (
     <Card title="הכנסת ה-26 והממשלה ה-38" id="institutions">
-      <div className="grid gap-2 text-sm" data-testid="institutions">
-        <div><b>יו"ר הכנסת:</b> {I.speaker.name} ({I.speaker.party})</div>
-        <div><b>יו"ר האופוזיציה:</b> {I.oppositionLeader.name} ({I.oppositionLeader.party})</div>
-        <div><b>יושבי ראש ועדות</b><ul className="mt-1 grid gap-0.5" data-testid="committee-chairs">{I.committees.map(c => <li key={c.name} className="flex justify-between gap-2 border-b border-line/50 py-0.5"><span>{c.name}</span><span className="text-tx2 text-end">{c.chair}</span></li>)}</ul></div>
-        <div><b>הקבינט המדיני-ביטחוני ({I.securityCabinet.length})</b><div className="flex flex-wrap gap-1 mt-1" data-testid="sec-cabinet">{I.securityCabinet.map(n => <Badge key={n} tone="info">{n}</Badge>)}</div></div>
-        <div><b>סגני שרים</b><ul className="mt-1 grid gap-0.5">{I.deputies.map(d => <li key={d.name}>{d.name} <span className="text-tx2">· {d.role}</span></li>)}</ul></div>
-        <p className="text-[11px] text-tx2">{NOTE}</p>
+      <div className="grid gap-3 text-sm" data-testid="institutions">
+        <div className="grid grid-cols-2 rounded-xl bg-black/20 border border-line divide-x divide-x-reverse divide-line text-[13px]">
+          <div className="p-2.5"><div className="text-[11px] text-tx2">יו"ר הכנסת</div><b>{I.speaker.name}</b><span className="text-tx2 text-xs"> ({I.speaker.party})</span></div>
+          <div className="p-2.5"><div className="text-[11px] text-tx2">יו"ר האופוזיציה</div><b>{I.oppositionLeader.name}</b><span className="text-tx2 text-xs"> ({I.oppositionLeader.party})</span></div>
+        </div>
+        <table className="w-full text-[13px]" data-testid="committee-chairs"><thead><tr className="text-[11px] text-tx2 text-start"><th className="text-start font-bold pb-1">ועדה</th><th className="text-end font-bold pb-1">יו"ר</th></tr></thead>
+          <tbody>{rows.map(c => <tr key={c.name} className="border-t border-line/60"><td className="py-1.5">{c.name}</td><td className="py-1.5 text-tx2 text-end">{c.chair}</td></tr>)}</tbody></table>
+        {all && <>
+          <div><b>הקבינט המדיני-ביטחוני ({I.securityCabinet.length})</b><div className="flex flex-wrap gap-1 mt-1" data-testid="sec-cabinet">{I.securityCabinet.map(n => <Badge key={n} tone="info">{n}</Badge>)}</div></div>
+          <div><b>סגני שרים</b><ul className="mt-1 grid gap-0.5">{I.deputies.map(d => <li key={d.name}>{d.name} <span className="text-tx2">· {d.role}</span></li>)}</ul></div>
+          <p className="text-[11px] text-tx2">{NOTE}</p></>}
+        <button className="w-full min-h-[44px] rounded-xl border border-line bg-white/[.03] text-xs font-bold text-tx2 flex items-center justify-center gap-1" aria-expanded={all} data-testid="inst-toggle" onClick={() => setAll(v => !v)}>{all ? <>הסתר <ChevronUp size={14} strokeWidth={1.75} aria-hidden /></> : <>הצג הכל (ועדות, קבינט וסגני שרים) <ChevronDown size={14} strokeWidth={1.75} aria-hidden /></>}</button>
       </div>
     </Card>)
 }

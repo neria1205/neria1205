@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Month + Knesset screens redesign (done)
+- HUD: icons in the four stat labels and a 61-segment bar toward 61 MKs (sky = with you, amber marker on the 61st) with the "חסרים X ל-61 · חודש Y" label under it (hidden when the HUD is slim).
+- `סיום החודש` pill is centered above the nav (sky glow border while actions remain, cobalt pulse at 0).
+- החודש שלי: flagship `מוקד החודש` (cyan border, corner accents, radial glow), `סולם קריירה` card with a segmented bar and check/dot goal rows, 2-column bento grid of 6 hubs with arena-coloured icons and live badges (open bills on `בכנסת`, open pledges on `הישגים`; no invented counters for the other tiles), slim muted `סטודיו במאי` row.
+- בכנסת (and every sub-screen): title and back pill on one row; `עבודה פרלמנטרית` label; featured `חוק או הצבעה` card with "N הצעות פתוחות"; `ועדות` + `שדולות` side by side; compact `נאום במליאה` (segmented tone + tone preview chips derived from `config/speech61.json`, topic + action on one row); `קואליציה` + `אופוזיציה` tiles; `הכנסת ה-26...` card with leadership strip, 3-row committee table and an expand toggle (cabinet, deputies, source note).
+- Bug found and fixed on the way: content wrappers in `.arena` had `z-index: 1`, trapping every full-screen sheet (meeting picker etc.) under the sticky HUD so the sheet's own title/close button were hidden. Sheets now cover the HUD properly.
+- Checks: tsc, 506 tests, `scripts/phase4ui.cjs` (360 and 412) all pass; phase2ui, phase3ui, phase3b updated and passing.
+
 ## Fixes after phone testing (done)
 - Top chrome (header + HUD) is now opaque with a soft shadow: scrolled content no longer shows through the HUD (was visible over the "חברי כנסת / פעילי מפלגה" tabs).
 - Meeting picker: "קבץ לפי" selector (ללא / מפלגה / רמת אמון / חשיבות; testids `mp-by-*`, sections `mp-group-section`). Party = by seats, trust = bands, importance = ministers > committee chairs > committee members > others; sorted by trust inside each group. Default stays flat.

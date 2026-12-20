@@ -159,16 +159,19 @@ export function Hud61() {
   const w = withYou(g); const { pills, flash } = useDeltas(); const slim = useSlimHud()
   const val = (slot: Slot, node: ReactNode) => <div key={`${slot}${flash[slot]?.n ?? 0}`} className={`font-extrabold text-sm leading-tight whitespace-nowrap ${flash[slot] ? `flash-${flash[slot]!.dir}` : ''}`}>{node}</div>
   const ICO: Record<string, LucideIcon> = { trust: ShieldCheck, influence: Crown, funds: Coins, withYou: Users }
-  const chip = (slot: Slot, label: string, value: string | number) => { const I = ICO[slot]; return <div className={`relative rounded-lg bg-white/5 border border-line px-2 min-w-0 ${slim ? 'py-0.5 flex items-center gap-1.5' : 'py-1'}`} data-hud={slot} aria-label={label}>{slim ? <I size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate">{label}</div>}{val(slot, value)}<PillStack pills={pills} slot={slot} /></div> }
+  const chip = (slot: Slot, label: string, value: string | number) => { const I = ICO[slot]; return <div className={`relative rounded-lg bg-white/5 border border-line px-2 min-w-0 ${slim ? 'py-0.5 flex items-center gap-1.5' : 'py-1'}`} data-hud={slot} aria-label={label}>{slim ? <I size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate flex items-center gap-1"><I size={11} strokeWidth={1.75} className="shrink-0" aria-hidden />{label}</div>}{val(slot, value)}<PillStack pills={pills} slot={slot} /></div> }
   return (
     <div className={`relative px-3 ${slim ? 'py-1' : 'py-2'} bg-bg2/95 border-b border-line grid gap-1.5 hud-wrap`} aria-label="מצב הקריירה" data-testid="hud61" data-slim={slim ? 1 : 0}>
       <div className="grid grid-cols-4 gap-1.5">
         {chip('trust', 'אמון הציבור', publicTrust(g))}
         {chip('influence', 'השפעה', Math.round(c.influence))}
         {chip('funds', 'כסף', fmtMoney(k.funds))}
-        <div className={`relative rounded-lg border px-2 py-1 min-w-0 ${slim ? 'flex items-center gap-1.5 ' : ''}${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`} data-hud="withYou">{slim ? <Users size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div>}{val('withYou', <span data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></span>)}<PillStack pills={pills} slot="withYou" /></div>
+        <div className={`relative rounded-lg border px-2 py-1 min-w-0 ${slim ? 'flex items-center gap-1.5 ' : ''}${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`} data-hud="withYou">{slim ? <Users size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate flex items-center gap-1"><Users size={11} strokeWidth={1.75} className="shrink-0" aria-hidden />ח"כים איתך</div>}{val('withYou', <span data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></span>)}<PillStack pills={pills} slot="withYou" /></div>
       </div>
-      <div className={`relative text-[11px] text-tx2 truncate ${slim ? 'hidden' : ''}`}>{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span><PillStack pills={pills} slot="other" /></div>
+      <div className={`grid gap-1 ${slim ? 'hidden' : ''}`} data-testid="mk-bar">
+        <div className="grid gap-px" style={{ gridTemplateColumns: 'repeat(61, minmax(0, 1fr))' }} role="progressbar" aria-valuemin={0} aria-valuemax={61} aria-valuenow={w.count} aria-label="ח&quot;כים איתך מתוך 61">{Array.from({ length: 61 }, (_, i) => <i key={i} className={`block h-2 rounded-[1px] ${i < w.count ? 'bg-sky-400' : i === 60 ? 'bg-amber-400/70' : 'bg-white/10'}`} />)}</div>
+        <div className={`relative text-[11px] text-tx2 truncate ${slim ? 'hidden' : ''}`}>{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span><PillStack pills={pills} slot="other" /></div>
+      </div>
       <Ceremony />
     </div>
   )
@@ -186,7 +189,7 @@ export function EndMonthBar() {
   }
   return (
     <div>
-      <Btn data-testid="end-month-bar" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 start-3 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.6rem)] lg:bottom-4 min-h-[44px] px-4 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-line' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
+      <Btn data-testid="end-month-bar" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 left-1/2 -translate-x-1/2 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.7rem)] lg:bottom-4 min-h-[44px] px-6 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-sky-400/50 shadow-[0_0_14px_rgba(56,189,248,.25)]' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`מהדורה · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <MonthEdition r={k.report} onClose={() => setOpen(false)} />}

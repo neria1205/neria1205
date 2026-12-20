@@ -137,7 +137,16 @@ main button[aria-label] { min-width: 32px; }
 .hud-wrap { transition: padding .18s ease }
 /* arena identity: a subtle top glow + header stripe in the arena's accent */
 .arena { --arena-accent: #38bdf8; position: relative }
-.arena::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 220px; pointer-events: none; background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--arena-accent) 16%, transparent), transparent 70%); z-index: 0 }
-.arena > * { position: relative; z-index: 1 }
+.arena::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 220px; pointer-events: none; background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--arena-accent) 16%, transparent), transparent 70%); z-index: -1 }
+.arena > * { position: relative }
 .arena-stripe { height: 2px; background: linear-gradient(90deg, transparent, var(--arena-accent), transparent); opacity: .8 }
 .sheet-full.card { background: #0f172a; backdrop-filter: none; -webkit-backdrop-filter: none }
+
+/* Phase 4 — flagship focus card + bento tiles */
+.focus-card { position: relative; border-color: rgb(56 189 248 / .5) !important; background: radial-gradient(120% 140% at 50% -30%, rgb(56 189 248 / .18), transparent 60%), rgba(19,28,49,.9) !important; box-shadow: 0 0 0 1px rgb(56 189 248 / .12), 0 8px 24px -12px rgb(56 189 248 / .45); }
+.focus-card::before, .focus-card::after { content: ""; position: absolute; width: 12px; height: 12px; border: 1.5px solid rgb(56 189 248 / .7); pointer-events: none; }
+.focus-card::before { top: 6px; right: 6px; border-left: 0; border-bottom: 0; border-top-right-radius: 5px; }
+.focus-card::after { bottom: 6px; left: 6px; border-right: 0; border-top: 0; border-bottom-left-radius: 5px; }
+.bento { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 72px; text-align: start; padding: .6rem; }
+.bento-badge { position: absolute; top: 6px; left: 6px; }
+.seg-bar { display: grid; gap: 4px; }

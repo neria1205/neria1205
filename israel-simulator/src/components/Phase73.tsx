@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Mic } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card } from './ui'
 import { SPEECH, TONES, speechBlocked, speechDone, type Tone } from '../engine/speech61'
@@ -9,9 +10,18 @@ import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { regionalPoll } from '../engine/regions'
 
 /** One speech per kind per month (1 action). Plenum speech has a topic; the effect is decided by the engine. */
-export function SpeechCard({ kind, hint }: { kind: 'plenum' | 'convention' | 'activists' | 'recruit'; hint: string }) {
+export function SpeechCard({ kind, hint, compact }: { kind: 'plenum' | 'convention' | 'activists' | 'recruit'; hint: string; compact?: boolean }) {
   const { game: g, apply } = useGame(); const d = SPEECH.kinds[kind]; const [topic, setTopic] = useState('economy'); const [tone, setTone] = useState<Tone>('state')
   const why = speechBlocked(g, kind); const done = speechDone(g, kind)
+  if (compact && kind === 'plenum') return (
+    <section id={`speech-${kind}`} className="card p-3 grid gap-2" data-testid={`speech-${kind}`}>
+      <h3 className="font-bold text-sm flex items-center gap-1.5"><Mic size={16} strokeWidth={1.75} aria-hidden />{d.label}<span className="text-tx2 font-normal text-xs">· פעם בחודש</span></h3>
+      <div className="seg !mb-0" role="radiogroup" aria-label="סגנון הנאום">{(Object.keys(TONES) as Tone[]).map(t => <button key={t} role="radio" aria-selected={tone === t} aria-checked={tone === t} data-testid={`tone-${t}`} onClick={() => setTone(t)}>{TONES[t].label}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5 text-[11px]" data-testid="tone-preview">{Object.keys(TONES[tone].extra).map(st => <span key={st} className="stat-chip border border-line bg-white/5 text-tx2">{STAT_HE[st] ?? st} {TONES[tone].extra[st][1] >= 0 ? '+' : '−'}</span>)}<span className="stat-chip border border-line bg-white/5 text-tx2">עוצמה ×{TONES[tone].mult}</span></div>
+      <div className="flex items-end gap-2"><label className="grid gap-1 text-[11px] text-tx2 flex-1 min-w-0">נושא<select aria-label="נושא הנאום" className="input" value={topic} onChange={e => setTopic(e.target.value)}>{Object.entries(SPEECH.topics).map(([id, l]) => <option key={id} value={id}>{l as string}</option>)}</select></label>
+        <Btn variant="primary" className="min-h-[44px] shrink-0 px-4" disabled={!!why} data-testid={`speech-go-${kind}`} onClick={() => apply({ type: 'CAREER61_SPEECH', kind, topic, tone })}><Mic size={15} strokeWidth={1.75} aria-hidden />{done ? 'נעשה החודש' : 'נאום (פעולה)'}</Btn></div>
+      {why && !done && <p className="text-[11px] text-warn">{why}</p>}
+    </section>)
   return (
     <Card title={d.label} id={`speech-${kind}`}>
       <div className="grid gap-2" data-testid={`speech-${kind}`}>
@@ -24,6 +34,7 @@ export function SpeechCard({ kind, hint }: { kind: 'plenum' | 'convention' | 'ac
     </Card>)
 }
 
+const STAT_HE: Record<string, string> = { reputation: 'מוניטין', influence: 'השפעה', recognition: 'הכרות', network: 'קשרים', integrity: 'יושרה', localStanding: 'מעמד מקומי' }
 const FIELDS: { id: 'age' | 'city' | 'family' | 'education' | 'job' | 'why'; label: string; ph: string; long?: boolean }[] = [
   { id: 'age', label: 'גיל', ph: 'למשל 42' }, { id: 'city', label: 'עיר מגורים', ph: 'למשל חיפה' }, { id: 'family', label: 'מצב משפחתי', ph: 'נשוי/אה + 2' },
   { id: 'education', label: 'השכלה', ph: 'תואר או מוסד' }, { id: 'job', label: 'קריירה קודמת', ph: 'במה עבדתם לפני הפוליטיקה' },

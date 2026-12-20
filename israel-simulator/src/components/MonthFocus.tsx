@@ -24,7 +24,7 @@ export function FocusCard({ onDecision }: { onDecision: () => void }) {
   const { game: g } = useGame(); const f = monthFocus(g)
   const click = () => { buzz('tap'); if (f.to === '#decision') onDecision(); else if (f.to) go(f.to) }
   return (
-    <button className={`card p-3 text-start min-h-[64px] flex items-center gap-3 border ${TONE[f.tone].split(' ')[0]}`} data-testid="month-focus" data-focus={f.id} onClick={click} disabled={!f.to && f.id !== 'end'}>
+    <button className={`card focus-card p-3 text-start min-h-[64px] flex items-center gap-3 border ${TONE[f.tone].split(" ")[0]}`} data-testid="month-focus" data-focus={f.id} onClick={click} disabled={!f.to && f.id !== 'end'}>
       <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${TONE[f.tone]}`} aria-hidden><Target size={18} strokeWidth={1.75} /></span>
       <span className="min-w-0 flex-1"><span className="block text-[11px] text-tx2 font-bold">מוקד החודש</span><b className="block text-[15px] leading-tight">{f.title}</b><span className="block text-xs text-tx2 truncate">{f.sub}</span></span>
       {f.to && <ChevronLeft size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden />}

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { Bell, Building2, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -324,29 +324,32 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const open2 = openBills(g)
-  const Back = () => <Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('month')} data-testid="back-month">‹ החודש שלי</Btn>
-  const Row = ({ icon, title, sub, to, onClick, tid }: { icon: LucideIcon; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
-    <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={() => (onClick ? onClick() : to && go(to))}>
-      <span className="w-9 h-9 rounded-xl grid place-items-center bg-accent/10 border border-accent/25 text-accent shrink-0" aria-hidden>{(() => { const I = icon; return <I size={18} strokeWidth={1.75} /> })()}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span><span className="text-tx2" aria-hidden>‹</span>
-    </button>)
+  const Back = () => <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={() => go('month')} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />החודש שלי</Btn>
   // live polling: seats projected from current popularity (not the seats won in the last election)
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
-  const sub = (title: string, body: React.ReactNode) => <div className="grid gap-3"><Back />{k.ending && <EndingCard />}<PageTitle title={title} />{body}{modals}</div>
+  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1><Back /></div>{k.ending && <EndingCard />}{body}{modals}</div>
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} />)
   if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
   if (view === 'knesset') return sub('בכנסת', <>
-    <h3 className="text-xs font-bold text-tx2 mt-1">אישי (יחיד)</h3>
-    <Row icon={ScrollText} title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
-    <Row icon={Handshake} title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
-    <Row icon={Folder} title="ועדות" sub="הועדה של ההצעה שלכם, דיונים ושכנוע חברי ועדה" to="m-bills" tid="grp-committees" />
-    <SpeechCard kind="plenum" hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
-    <h3 className="text-xs font-bold text-tx2 mt-2">מערכת הכנסת</h3>
-    <Row icon={Landmark} title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
-    <Row icon={Swords} title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
+    <h3 className="text-xs font-bold text-tx2 flex items-center gap-1.5"><Gavel size={14} strokeWidth={1.75} aria-hidden />עבודה פרלמנטרית</h3>
+    <button className="card focus-card p-3 flex items-center gap-3 text-start min-h-[72px]" data-testid="task-bills" onClick={() => go('m-bills')}>
+      <span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><ScrollText size={20} strokeWidth={1.75} /></span>
+      <span className="flex-1 min-w-0"><span className="flex items-center gap-2 flex-wrap"><b className="text-[15px]">חוק או הצבעה</b>{open2.length > 0 && <span className="stat-chip bg-sky-400 text-slate-950 font-extrabold">{open2.length} הצעות פתוחות</span>}</span><span className="block text-xs text-tx2">{open2.length ? 'להעלות הצעה או להצביע במליאה' : 'אין הצעות פתוחות. אפשר להעלות הצעה'}</span></span>
+      <ChevronLeft size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /></button>
+    <div className="grid grid-cols-2 gap-2.5">
+      {([[Folder, 'ועדות', 'דיונים ושכנוע חברי ועדה', 'm-bills', 'grp-committees', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30'], [Handshake, 'שדולות', 'קבוצות ח"כים סביב נושא', 'm-lobby', 'grp-lobby', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30']] as const).map(([I, t, d, to, id, tone]) => (
+        <button key={id} className="card bento" data-testid={id} onClick={() => go(to)}><span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}
+    </div>
+    <SpeechCard kind="plenum" compact hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
+    <h3 className="text-xs font-bold text-tx2">מערכת הכנסת</h3>
+    <div className="grid grid-cols-2 gap-2.5">
+      <button className="card bento" data-testid="knesset-coalition" onClick={() => go('coalition')}><span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-emerald-300 bg-emerald-500/10 border-emerald-500/30" aria-hidden><Landmark size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">קואליציה</b><span className="block text-[11px] text-tx2 leading-snug">הרכב והסכמים</span></span></button>
+      <button className="card bento" data-testid="knesset-opposition" onClick={() => go('opposition')}><span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-rose-300 bg-rose-500/10 border-rose-500/30" aria-hidden><Swords size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">אופוזיציה</b><span className="block text-[11px] text-tx2 leading-snug">מהלכים ואי-אמון</span></span></button>
+    </div>
     <InstitutionsCard />
-    <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>)
+    <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>, Landmark)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
   if (view === 'lobby') return sub('שדולות', <>{LOBBY}</>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)
@@ -375,15 +378,14 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
         return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn inline-flex items-center gap-1"><Bell size={12} strokeWidth={1.75} aria-hidden />אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
-      <section aria-label="נושאים" data-testid="month-groups">
-        <Row icon={Building2} title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
-        <Row icon={Users} title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
-        <Row icon={Megaphone} title="שטח ופעילות ציבורית" sub="קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת" to="m-field" tid="grp-field" />
-        <Row icon={Flag} title="המפלגה" sub="מחנה פנימי, כנס מפלגה ועבודה עם פעילים בפריימריז" to="m-party" tid="grp-party" />
-        <Row icon={BarChart3} title="צוות וסקרים" sub="שכירת עוזרים, פופולריות בארץ וסקרים אישיים" to="m-staff" tid="grp-staff" />
-        <Row icon={Medal} title="הישגים ורקע אישי" sub={k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה של הדמות שלכם' : 'ביוגרפיה מתעדכנת, פרטים אישיים והישגים'} to="m-ach" tid="grp-ach" />
+      <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
+        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, תקשורת וסיורים', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).map(([I, t, d, to, id, tone, badge]) => (
+          <button key={id} className="card bento" data-testid={id} onClick={() => go(to)}>
+            {badge && <span className="bento-badge stat-chip bg-sky-400 text-slate-950 font-extrabold" data-testid={`${id}-badge`}>{badge}</span>}
+            <span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={18} strokeWidth={1.75} /></span>
+            <span className="min-w-0"><b className="block text-sm leading-tight">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}
       </section>
-      {!k.weekly && <section aria-label="מצב במאי"><Row icon={Clapperboard} title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
+      {!k.weekly && <section aria-label="מצב במאי"><button className="w-full rounded-xl border border-line bg-white/[.03] px-3 py-2 min-h-[56px] flex items-center gap-3 text-start opacity-90" data-testid="open-studio" onClick={() => { enterArchitect(); go('architect') }}><Clapperboard size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /><span className="flex-1 min-w-0"><b className="block text-sm text-tx2">סטודיו במאי</b><span className="block text-[11px] text-tx2 truncate">{k.directed ? `שינית את העולם ${k.directed} פעמים` : 'כלי ארגז חול: משנים את העולם ובודקים'}</span></span><ChevronLeft size={16} strokeWidth={1.75} className="text-tx2" aria-hidden /></button></section>}
       {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
       {spotOn && <Spotlight onDone={() => { try { localStorage.setItem(`spot:${g.id}`, '1') } catch { /* ignore */ } setSpotOff(true) }} />}
       {modals}

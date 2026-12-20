@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Lock, Medal, Target } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Circle, Lock, Medal } from 'lucide-react'
 import { recordWeekly } from '../utils/weeklyHistory'
 import { Badge, Btn, Card } from '../components/ui'
 import { useGame } from '../store/gameStore'
@@ -11,10 +11,11 @@ import { goalsOf, stageBar, PRG } from '../engine/progress61'
 export function ProgressCard() {
   const { game: g } = useGame(); const b = stageBar(g); const goals = goalsOf(g)
   return (
-    <div data-testid="progress-card" className="card p-3">
-      <div className="flex items-center justify-between text-xs"><b data-testid="stage-label">{b.label}</b><span className="text-tx2">{b.next ? `הבא: ${b.next}` : 'פסגת הסולם'}</span></div>
-      <div className="h-2 rounded-full bg-white/10 mt-1.5 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} aria-label="התקדמות בסולם הקריירה"><div className="h-full bg-accent" style={{ width: `${Math.max(4, b.pct)}%` }} data-testid="stage-fill" /></div>
-      {goals.length > 0 && <ul className="mt-2 space-y-1 text-xs" data-testid="goals">{goals.map(x => <li key={x.id} className="flex gap-1.5"><Target size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden /><span>{x.text}</span></li>)}</ul>}
+    <div data-testid="progress-card" className="card p-3 grid gap-2">
+      <div className="text-[11px] text-tx2 font-bold">סולם קריירה</div>
+      <div className="flex items-center gap-2 text-sm font-extrabold flex-wrap"><span data-testid="stage-label">{b.label}</span>{b.next && <><ArrowLeft size={14} strokeWidth={1.75} className="text-accent" aria-hidden /><span className="text-tx2 font-bold">הבא: <span className="text-tx">{b.next}</span></span></>}{!b.next && <span className="text-tx2 font-bold">פסגת הסולם</span>}</div>
+      <div className="seg-bar" style={{ gridTemplateColumns: `repeat(${b.total}, minmax(0, 1fr))` }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} aria-label="התקדמות בסולם הקריירה">{Array.from({ length: b.total }, (_, i) => <i key={i} className={`block h-2 rounded-full ${i <= b.index ? 'bg-sky-400' : 'bg-white/10'}`} />)}</div>
+      {goals.length > 0 && <ul className="grid gap-1.5 text-[13px]" data-testid="goals">{goals.map(x => <li key={x.id} className="flex items-center gap-2">{x.remaining <= 0 ? <CheckCircle2 size={16} strokeWidth={1.75} className="text-sky-400 shrink-0" aria-hidden /> : <Circle size={9} strokeWidth={2} className="text-tx2 shrink-0 mx-[3.5px]" aria-hidden />}<span className={x.remaining <= 0 ? '' : 'text-tx2'}>{x.text}</span></li>)}</ul>}
     </div>)
 }
 export function AchievementsCard() {
