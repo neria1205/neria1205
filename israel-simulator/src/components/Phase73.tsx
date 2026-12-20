@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card } from './ui'
-import { SPEECH, TONES, speechBlocked, speechDone, type Tone } from '../engine/speech61'
+import { SPEECH, TONES, speechBlocked, speechDone, type Tone, type Kind } from '../engine/speech61'
 import { playerRealRole } from '../engine/realmk'
 import { followersOf, NETS } from '../engine/social'
 import { publicTrust } from '../engine/career61'
@@ -10,7 +10,7 @@ import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { regionalPoll } from '../engine/regions'
 
 /** One speech per kind per month (1 action). Plenum speech has a topic; the effect is decided by the engine. */
-export function SpeechCard({ kind, hint, compact }: { kind: 'plenum' | 'convention' | 'activists' | 'recruit'; hint: string; compact?: boolean }) {
+export function SpeechCard({ kind, hint, compact }: { kind: Kind; hint: string; compact?: boolean }) {
   const { game: g, apply } = useGame(); const d = SPEECH.kinds[kind]; const [topic, setTopic] = useState('economy'); const [tone, setTone] = useState<Tone>('state')
   const why = speechBlocked(g, kind); const done = speechDone(g, kind)
   if (compact && kind === 'plenum') return (

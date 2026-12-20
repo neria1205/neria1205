@@ -484,7 +484,7 @@ export interface Career61State {
   /** month index in which each of the 3 monthly checklist tasks was last done (meeting / law-or-vote / post) */
   tasks?: Partial<Record<'meet' | 'law' | 'post', number>>
   /** month index of the last speech of each kind (phase 73) */
-  speeches?: Partial<Record<'plenum' | 'convention' | 'activists' | 'recruit', number>>
+  speeches?: Partial<Record<'plenum' | 'convention' | 'activists' | 'recruit' | 'video' | 'article' | 'message', number>>
   /** the player's own biography (fictional characters; free text, local only) */
   bio?: { age?: string; city?: string; family?: string; education?: string; job?: string; why?: string }
   /** month index of the last free monthly social post */

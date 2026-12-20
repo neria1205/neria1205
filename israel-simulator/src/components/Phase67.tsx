@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../store/gameStore'
-import { Badge, Bar, Btn, Card, Empty } from './ui'
+import { Badge, Bar, Btn, Card, Empty, Modal } from './ui'
 import { factionChat } from '../engine/factionchat'
 import { P67, alignedMks, brewOf, brewTpl, callsLeft, campOf, crmRel, delegatablePledge } from '../engine/phase67'
 import { fmtMoney } from '../utils/money'
@@ -40,25 +40,34 @@ export function CampCard() {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!; const camp = campOf(g); const al = alignedMks(g)
   const canAct = k.actionsLeft > 0 && !c.legacy; const canMoney = k.funds >= P67.camp.rallyCostFunds
-  const method = camp.listMethod ?? 'committee'
+  const method = camp.listMethod ?? 'committee'; const [more, setMore] = useState(false)
+  const name = (id: string) => g.members.find(m => m.id === id)?.fullName ?? id
   return (
+    <>
     <Card title="המחנה שלך" id="camp-card">
       <div className="grid gap-2.5" data-testid="camp-card">
-        <div className="flex items-center justify-between text-sm"><span>כוח מיקוח פנימי</span><b dir="ltr" data-testid="camp-power">{Math.round(camp.power)}/100</b></div>
-        <Bar value={camp.power} label="כוח מיקוח פנימי" />
-        <div className="flex flex-wrap gap-1.5 text-[11px]">
-          <Badge tone={camp.power >= P67.camp.ministerPower ? 'ok' : 'mute'}>{camp.power >= P67.camp.ministerPower ? 'דרישת תיק שרים מובטחת במו"מ קואליציוני' : `תיק שרים מובטח מ-${P67.camp.ministerPower}`}</Badge>
-          <Badge tone={al.length >= P67.camp.ultimatumAligned ? 'ok' : 'mute'}>{al.length} חברי כנסת במחנה</Badge></div>
-        {al.length > 0 && <ul className="text-xs text-tx2 flex flex-wrap gap-x-3">{al.slice(0, 6).map(id => <li key={id}>{g.members.find(m => m.id === id)?.fullName} ({trustOf(g, id)})</li>)}</ul>}
-        <div className="grid gap-1.5">
-          <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !canMoney} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'rally' })} data-testid="camp-rally">כנס מחנה (פעולה + {fmtMoney(P67.camp.rallyCostFunds)})</Btn>
-          <Btn className="min-h-[48px]" disabled={!canAct || al.length < P67.camp.ultimatumAligned} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'ultimatum' })} data-testid="camp-ultimatum">אולטימטום פנימי (פעולה){al.length < P67.camp.ultimatumAligned ? ` · צריך ${P67.camp.ultimatumAligned} במחנה` : ''}</Btn>
+        <div className="flex items-center justify-between gap-2 text-sm"><Badge tone={al.length >= P67.camp.ultimatumAligned ? 'ok' : 'mute'}>{al.length} ח"כים במחנה</Badge><b dir="ltr" data-testid="camp-power" className="text-lg">{Math.round(camp.power)} / 100</b></div>
+        <div className="relative pt-4">
+          <span className="absolute top-0 text-[11px] font-bold text-amber-300 whitespace-nowrap" style={{ insetInlineStart: `${P67.camp.ministerPower}%`, transform: 'translateX(50%)' }}>{camp.power >= P67.camp.ministerPower ? 'תיק שר מובטח' : `תיק שר מובטח (${P67.camp.ministerPower})`}</span>
+          <Bar value={camp.power} label="כוח מיקוח פנימי" showNum={false} />
+          <i className="absolute bottom-0 w-0.5 h-3 bg-amber-300" style={{ insetInlineStart: `${P67.camp.ministerPower}%` }} aria-hidden />
         </div>
-        <div className="border-t border-line pt-2 grid gap-1.5"><b className="text-sm">שיטת בחירת הרשימה</b>
-          <p className="text-xs text-tx2">היום: {method === 'primaries' ? 'פריימריז (מעדיפים מוכרות)' : 'ועדה מסדרת (מעדיפה קשרים)'}.{camp.listProgress ? ` קמפיין בעיצומו: ${Math.round(camp.listProgress)}%.` : ''}</p>
-          <div className="grid grid-cols-2 gap-1.5">{(['primaries', 'committee'] as const).map(m => <Btn key={m} className="min-h-[48px]" disabled={!canAct || m === method} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'listCampaign', method: m })} data-testid={`camp-list-${m}`}>{m === 'primaries' ? 'לפריימריז' : 'לוועדה מסדרת'}</Btn>)}</div></div>
+        {al.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="camp-mks">{al.slice(0, 3).map(id => <span key={id} className="stat-chip border border-line bg-white/5 text-xs">{name(id)} <b className="tabular-nums">{trustOf(g, id)}</b></span>)}{al.length > 3 && <button type="button" className="stat-chip border border-accent/50 text-accent text-xs min-h-[32px]" onClick={() => setMore(true)} data-testid="camp-more">+{al.length - 3} נוספים</button>}</div>}
+        <div className="grid grid-cols-2 gap-2">
+          <Btn variant="primary" className="min-h-[48px] text-sm" disabled={!canAct || !canMoney} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'rally' })} data-testid="camp-rally">כנס מחנה ({fmtMoney(P67.camp.rallyCostFunds)})</Btn>
+          <Btn className="min-h-[48px] text-sm" disabled={!canAct || al.length < P67.camp.ultimatumAligned} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'ultimatum' })} data-testid="camp-ultimatum">אולטימטום פנימי</Btn>
+        </div>
+        {al.length < P67.camp.ultimatumAligned && <p className="text-[11px] text-tx2">אולטימטום דורש {P67.camp.ultimatumAligned} ח"כים במחנה. כל מהלך עולה פעולה.</p>}
       </div>
-    </Card>)
+    </Card>
+    <Card title="שיטת בחירת הרשימה" id="camp-list">
+      <div className="grid gap-2">
+        <div className="seg !mb-0" role="radiogroup" aria-label="שיטת בחירת הרשימה">{(['committee', 'primaries'] as const).map(m => <button key={m} role="radio" aria-checked={m === method} aria-selected={m === method} disabled={!canAct && m !== method} data-testid={`camp-list-${m}`} onClick={() => { if (m !== method) apply({ type: 'CAREER61_CAMP', act: 'listCampaign', method: m }) }}>{m === 'primaries' ? 'לפריימריז' : 'לוועדה מסדרת'}</button>)}</div>
+        <p className="text-xs text-tx2">היום: {method === 'primaries' ? 'פריימריז (מעדיפים מוכרות)' : 'ועדה מסדרת (מעדיפה קשרים)'}.{camp.listProgress ? ` קמפיין בעיצומו: ${Math.round(camp.listProgress)}%.` : ''}</p>
+      </div>
+    </Card>
+    <Modal open={more} onClose={() => setMore(false)} title="ח&quot;כים במחנה"><ul className="grid gap-1.5" data-testid="camp-list-all">{al.map(id => <li key={id} className="card p-2.5 flex justify-between min-h-[44px] items-center"><b>{name(id)}</b><span className="tabular-nums text-tx2">נאמנות {trustOf(g, id)}</span></li>)}</ul></Modal>
+    </>)
 }
 
 /** "מה מתבשל": 1-3 storylines that erupt in 2-4 months unless you intervene. */

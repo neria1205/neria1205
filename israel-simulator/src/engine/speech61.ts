@@ -5,9 +5,9 @@ import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
 import { logEvent } from './log'
 
-type Kind = 'plenum' | 'convention' | 'activists' | 'recruit'
+export type Kind = 'plenum' | 'convention' | 'activists' | 'recruit' | 'video' | 'article' | 'message'
 export type Tone = 'state' | 'firm' | 'viral'
-export const SPEECH = cfgRaw as unknown as { kinds: Record<Kind, { label: string; stat: Record<string, [number, number]>; camp?: [number, number]; flopFactor: number; base: number; influenceWeight: number; primariesMultiplier?: number }>; topics: Record<string, string> }
+export const SPEECH = cfgRaw as unknown as { kinds: Record<Kind, { label: string; stat: Record<string, [number, number]>; camp?: [number, number]; flopFactor: number; base: number; influenceWeight: number; primariesMultiplier?: number; funds?: number; free?: boolean }>; topics: Record<string, string> }
 const STATS = ['recognition', 'network', 'influence', 'reputation', 'closeness'] as const
 
 export const TONES = (cfgRaw as unknown as { tones: Record<Tone, { label: string; goodBonus: number; mult: number; extra: Record<string, [number, number]>; followersShare?: number; headline?: boolean }> }).tones
@@ -15,7 +15,9 @@ export const speechDone = (s: GameState, kind: Kind) => s.career61?.speeches?.[k
 export function speechBlocked(s: GameState, kind: Kind): string {
   const k = s.career61; const c = s.career; if (!k || !c) return 'אין קריירה פעילה'
   if (c.legacy) return 'הקריירה הסתיימה'
-  if (k.actionsLeft <= 0) return 'נגמרו הפעולות החודש'
+  const d = SPEECH.kinds[kind]
+  if (k.actionsLeft <= 0 && !d?.free) return 'נגמרו הפעולות החודש'
+  if (d?.funds && k.funds < -d.funds) return `צריך ₪${-d.funds}K`
   if (speechDone(s, kind)) return 'כבר נעשה החודש'
   if (kind === 'plenum' && !s.members.some(m => m.id === c.personId && m.status === 'active')) return 'רק ח"כ מכהן/ת נואם/ת במליאה'
   if (kind !== 'plenum' && !c.partyId) return 'דורש חברות במפלגה'
@@ -41,7 +43,8 @@ export function giveSpeech(s: GameState, kind: Kind, topic?: string, tone?: Tone
     s.news.unshift({ id: `news-speech-${k.month}`, date: s.currentDate, headline: `הנאום של ${c.name} במליאה הפך לוויראלי`, summary: 'קטעים מהנאום מופצים ברשתות. הסיפור בדיוני.', category: 'politics', severity: 'low', partyIds: [], outlet: 'המשחק' })
   }
   if (d.camp && k.camp) k.camp.power = round1(clamp(k.camp.power + rng.range(d.camp[0], d.camp[1]) * mult))
-  ;(k.speeches ??= {})[kind] = k.month; k.actionsLeft -= 1
+  ;(k.speeches ??= {})[kind] = k.month; if (!d.free) k.actionsLeft -= 1
+  if (d.funds) k.funds += d.funds
   const tl = topic && SPEECH.topics[topic] ? ` בנושא ${SPEECH.topics[topic]}` : ''
   const tt = tn ? ` · ${tn.label}` : ''
   c.history.unshift({ date: s.currentDate, text: `${d.label}${tl}${tt}: ${viral ? 'נאום ויראלי' : good ? 'נאום חזק' : 'נאום חלש'}.` }); c.history.length = Math.min(c.history.length, 60)

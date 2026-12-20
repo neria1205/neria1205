@@ -45,6 +45,7 @@ import { fmtMoney } from '../utils/money'
 import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
+import { PartyVoice } from '../components/PartyVoice'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' }) {
@@ -207,14 +208,12 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const leadP = leaderParty(g)
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
-      <PartyHeader />
-      <PillTabs tabs={[{ id: 'org', label: 'ארגון ומטה' }, { id: 'camp', label: 'מחנה ופריימריז' }, { id: 'voice', label: 'הסברה' }, { id: 'moves', label: 'מהלכים' }] as const} value={partyTab} onChange={setPartyTab} label="אזור מפלגה" testPrefix="ptab" />
+      <PartyHeader collapsed={partyTab !== 'org'} />
+      <div role="tablist" aria-label="אזור מפלגה" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="ptab-rail">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה'], ['moves', 'מהלכים']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-0 whitespace-nowrap tracking-tight ${partyTab === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
       {partyTab === 'org' && <OrgTab />}
       {partyTab === 'camp' && <>
       <CampCard />
-      <Card title="פריימריז ופעילים"><div className="grid gap-2 text-sm" data-testid="primaries-info">
-        <p>{(() => { const m = listState(g).method; return m === 'committee' ? 'הרשימה במפלגה נקבעת בוועדה מסדרת. כדי להשפיע צריך קשרים עם ההנהגה: פגישות עם יו"ר המפלגה וחברי הוועדה, ושכנוע לעבור לפריימריז.' : m === 'leader' ? 'הרשימה נקבעת על ידי היו"ר. אפשר לצבור כוח במחנה ובין הפעילים כדי להשפיע על המקום שלכם.' : 'הרשימה נקבעת בפריימריז: כל מתפקד/ת משפיע/ה. מפקד מתפקדים, פגישות עם פעילים ונאום בכנס מקדמים את המקום שלכם.' })()}</p>
-        <Btn className="min-h-[48px]" data-testid="meet-activists" onClick={() => setPickTalk(true)}>פגישה עם פעילי המפלגה</Btn></div></Card>
+      <button type="button" className="card p-3 flex items-center gap-3 min-h-[56px] text-start" data-testid="meet-activists" onClick={() => setPickTalk(true)}><span className="w-10 h-10 rounded-xl grid place-items-center border text-sky-300 bg-sky-500/10 border-sky-500/30 shrink-0" aria-hidden><Users size={20} strokeWidth={1.75} /></span><span className="min-w-0 flex-1" data-testid="primaries-info"><b className="block text-sm">פריימריז ופעילים</b><span className="block text-[11px] text-tx2 leading-snug">פגישה עם פעילי המפלגה · פעולה 1</span></span><ChevronLeft size={18} aria-hidden /></button>
       <FactionChat />
       {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked"><Lock size={14} className="inline me-1" strokeWidth={1.75} aria-hidden />בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
       {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
@@ -242,11 +241,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
           </div>
         </Card></>) })()}
       </>}
-      {partyTab === 'voice' && <>
-      <SpeechCard kind="convention" hint="נאום בכנס מפלגה: מחזק קרבה ליו&quot;ר ואת המחנה שלכם. פעם בחודש." />
-      <SpeechCard kind="recruit" hint="גיוס מתפקדים חדשים למפלגה. בעונת הפריימריז והבחירות האפקט גדול יותר." />
-      <SpeechCard kind="activists" hint="עבודה עם פעילי המפלגה בשטח. בעונת הפריימריז והבחירות האפקט גדול יותר." />
-      </>}
+      {partyTab === 'voice' && <PartyVoice />}
       {partyTab === 'moves' && ACTIONS}
       <Btn className="min-h-[48px]" onClick={() => go('parties')}>לשכת המפלגה המלאה</Btn>
     </div>
@@ -285,7 +280,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     </div>
     <InstitutionsCard />
     <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>, Landmark)
-  if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
+  if (view === 'party') return sub('המפלגה', <>{PARTY}</>, Flag)
   if (view === 'committees') return sub('ועדות הכנסת', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />, Gavel)
   if (view === 'lobby') return sub('שדולות', <LobbyScreen />, Handshake, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
   if (view === 'outside') return sub('בחוץ', <>{OUTSIDE}</>)

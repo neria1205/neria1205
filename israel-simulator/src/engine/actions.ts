@@ -64,7 +64,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
   z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
   z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
-  z.object({ type: z.literal('CAREER61_SPEECH'), kind: z.enum(['plenum', 'convention', 'activists', 'recruit']), topic: z.string().max(20).optional(), tone: z.enum(['state', 'firm', 'viral']).optional() }),
+  z.object({ type: z.literal('CAREER61_SPEECH'), kind: z.enum(['plenum', 'convention', 'activists', 'recruit', 'video', 'article', 'message']), topic: z.string().max(20).optional(), tone: z.enum(['state', 'firm', 'viral']).optional() }),
   z.object({ type: z.literal('CAREER61_ACTIVIST'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_BIO'), bio: z.object({ age: z.string().max(12), city: z.string().max(40), family: z.string().max(60), education: z.string().max(80), job: z.string().max(80), why: z.string().max(400) }).partial() }),
   z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),

@@ -327,3 +327,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 ## Field & briefing upgrade (verified:false)
 - New field acts (config/field.json): digital (recognition +5, funds -4K), crowdfund (reputation +1.5, funds +4K), policyForum (reputation +2.5, influence +1, funds -3K, statesman +1), movementLink (MK only; recognition +3, network +1; 15% risk of closeness -2), students (MK only; young segment +4), volunteers (MK only; network +1.5, camp power +2).
 - Briefing (config/tour61.json `brief`): bill goal influence +2 and a 6-month +0.06 bill boost; pressure influence +1, reputation -0.5; image reputation +2; 20% exposure: integrity -3, reputation -1.
+
+## Party voice upgrade (config/speech61.json, verified:false)
+- video: recognition +3..5, funds -3K, base 0.65. article: reputation +2..3, recognition +0.5..1, base 0.6. message: network +0.5..1, camp power +1..2, free (no action), once a month, base 0.8. Flop factors 0.5/0.4/0.6.

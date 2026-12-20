@@ -51,3 +51,15 @@ describe('field & briefing upgrade', () => {
     expect(r.career61!.actionsLeft).toBe(left - 1)
   })
 })
+
+describe('party voice upgrade', () => {
+  it('video costs an action and funds; message is free once a month; article costs an action', () => {
+    let w = career(); w.career61!.funds = 20; const left = w.career61!.actionsLeft; const f = w.career61!.funds
+    w = applyAction(w, { type: 'CAREER61_SPEECH', kind: 'video' }).world
+    expect(w.career61!.actionsLeft).toBe(left - 1); expect(w.career61!.funds).toBe(f - 3)
+    w = applyAction(w, { type: 'CAREER61_SPEECH', kind: 'message' }).world; expect(w.career61!.actionsLeft).toBe(left - 1)
+    expect(() => applyAction(w, { type: 'CAREER61_SPEECH', kind: 'message' })).toThrow()
+    w = applyAction(w, { type: 'CAREER61_SPEECH', kind: 'article' }).world; expect(w.career61!.actionsLeft).toBe(left - 2)
+  })
+  it('video needs money', () => { const w = career(); w.career61!.funds = 1; expect(() => applyAction(w, { type: 'CAREER61_SPEECH', kind: 'video' })).toThrow() })
+})

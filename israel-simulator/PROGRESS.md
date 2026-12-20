@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Party hub unification (done)
+- **המפלגה**: one-row header (Flag icon + back pill), adaptive summary (full ~90px strip on `ארגון ומטה`, one slim line on the other tabs), single-row 4-tab grid (unclipped at 360px).
+- `ארגון ומטה`: 2-column institution tiles with level dots, next-level bonus and a compact build button; unaffordable shows the missing capital.
+- `מחנה ופריימריז`: camp card with a gold "תיק שר מובטח (55)" marker, top-3 MK chips + `+N נוספים` bottom sheet, side-by-side rally/ultimatum, segmented list-method switch, compact primaries row.
+- `הסברה`: 5 uniform cards. New speech kinds `video` (₪3K), `article`, `message` (free, once a month, no action) in `config/speech61.json`; `speech61.ts` supports `funds` and `free`.
+- `מהלכים`: removed the duplicate `נותרו` badge and the field note; sections `זמין עכשיו` / `יעדים נעולים` with live requirement progress bars (influence 40, recognition 50).
+- Checks: tsc, 520 tests, `scripts/phase8ui.cjs` ALL PASS at 360x800 and 412x915, sim 0 violations. Known: `scripts/phase73.cjs` 'checklist rows' assertion already failed before this change (month tasks, unrelated).
+
 ## Field & public activity unification + briefing (done)
 - Toasts now sit below the sticky top chrome (`--chrome-h` via ResizeObserver) and never cover the player name / action counter.
 - **שטח ופעילות ציבורית**: one-row header with Megaphone icon, removed the `נותרו 3/3` badge; flagship card has a background-specific icon, is compact on `שטח וציבור` and collapses to a slim expandable bar on the other tabs.
