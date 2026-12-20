@@ -39,6 +39,7 @@ for(const [w,h] of [[360,800],[412,915]]){
  ok(!/\/ת/.test(await p.getByTestId('ceremony').innerText()),`${w} ceremony text gendered`)
  ok(await p.getByTestId('toasts').isHidden().catch(()=>true),`${w} toasts hidden under ceremony`)
  ok(await p.getByTestId('ceremony').evaluate(e=>getComputedStyle(e).backgroundColor)==='rgb(11, 17, 32)',`${w} ceremony opaque`)
+ ok(await p.evaluate(()=>[[.5,.97],[.5,.9],[.2,.95],[.8,.95]].every(([x,y])=>{const el=document.elementFromPoint(innerWidth*x,innerHeight*y);return !!el&&!!el.closest('[data-testid=ceremony]')})),`${w} nothing (nav / month pill) above the ceremony`)
  await discl(p,'ceremony',1);await noEmoji(p,'ceremony');await ovf(p,'ceremony')
  await p.getByTestId('ceremony-next').click();ok(/שלב 2 מתוך 2/.test(await p.getByTestId('ceremony-step').innerText()),`${w} ceremony step 2/2`)
  await p.getByTestId('ceremony-enter').click();await p.waitForTimeout(500)

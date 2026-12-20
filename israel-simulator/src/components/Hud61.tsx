@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { fmtMoney } from '../utils/money'
 import { Landmark, Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -115,7 +116,7 @@ function Ceremony() {
   const role = playerRealRole(g)
   const roleLabel = k.opening !== 'realMk' ? gnd(STAGE_LABEL[c.subStage], k.gender) : role === 'pm' ? `ראש הממשלה · הכנסת ה-${g.currentKnesset}` : role === 'minister' ? `${gnd(getPlayerCabinetRole(g).roleTitle, k.gender)} · הכנסת ה-${g.currentKnesset}` : `${gnd('חבר/ת כנסת', k.gender)} · הכנסת ה-${g.currentKnesset}`
   const line = k.opening === 'realMk' ? realMkHistory(g, role, c.name, party?.hebrewName ?? '', k.gender) : `${party ? `${gnd('מצטרף/ת', k.gender)} לכנסת מטעם ${party.hebrewName}` : 'הקריירה מתחילה'}.`
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[80] bg-[#0b1120] flex flex-col overflow-hidden fade-in" role="dialog" aria-modal="true" aria-label="טקס פתיחה" data-testid="ceremony" data-overlay="onboarding">
       <div className="flex items-center justify-between gap-2 px-4 pt-[max(.75rem,env(safe-area-inset-top))] pb-2">
         <span className="text-[12px] font-bold text-tx2" data-testid="ceremony-step">שלב <span className="num">{step}</span> מתוך <span className="num">2</span></span>
@@ -138,7 +139,7 @@ function Ceremony() {
         </div>
       </div>
       <p className="text-[11px] text-tx2 text-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{DISCLAIMER}</p>
-    </div>)
+    </div>, document.body)
 }
 
 /** Slim HUD: collapses to a 36px strip when the page scrolls down, expands on scroll up / at the top (hysteresis). */
