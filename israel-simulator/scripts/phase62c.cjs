@@ -8,7 +8,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(await p.getByLabel('אישור תנאים').count() === 0, `${w} no terms checkbox`)
     ok(/סאטירי ובדיוני/.test(await p.getByTestId('disclaimer-top').innerText()), `${w} disclaimer shown as text`)
     ok(await p.getByTestId('start-career').isEnabled(), `${w} start enabled without confirmation`)
-    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
+    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     await p.goto(U + '#/parties'); await p.waitForTimeout(700)
     ok(await p.getByTestId('office-locked').count() >= 1, `${w} party office locked for a non-leader`)

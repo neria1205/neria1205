@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Fixes after phone testing (done)
+- Top chrome (header + HUD) is now opaque with a soft shadow: scrolled content no longer shows through the HUD (was visible over the "חברי כנסת / פעילי מפלגה" tabs).
+- Meeting picker: "קבץ לפי" selector (ללא / מפלגה / רמת אמון / חשיבות; testids `mp-by-*`, sections `mp-group-section`). Party = by seats, trust = bands, importance = ministers > committee chairs > committee members > others; sorted by trust inside each group. Default stays flat.
+- `יומן החודש` strip removed from the month screen for now (component `MonthStrip` kept in `MonthFocus.tsx`); the monthly-tasks scripts that expect it (`phase62a`) are obsolete.
+- Checks: tsc, 506 tests, `scripts/phase3b.cjs` and `phase3ui.cjs` pass at 360 and 412. Old scripts `phase61a/62a/63a/63b` are stale against later UI changes and were not repaired.
+
 ## Emoji cleanup (done)
 - All remaining pictograph emojis in the UI replaced by lucide icons (1.75 stroke): locks, wrench, trophy/medal/target, coins, refresh, plane, dice, landmark, the three advisor fields, the six command categories and the political-weather glyphs (testid `weather` now has `data-wx`). Only 🇮🇱 remains (header, home, ceremonies). Plain typographic marks (✓ ✗ ⚠ ● ○) inside text strings were left as they are.
 - Checks: tsc clean, 506 tests, phase2ui/phase3ui pass, a 17-route scan at 360px finds no pictograph emoji in visible text and 0 console errors.

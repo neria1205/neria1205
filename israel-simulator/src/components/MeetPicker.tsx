@@ -8,13 +8,24 @@ import { activistsOf } from '../engine/activists61'
 const AXES: [keyof Party['positions'], string, string, string][] = [['security', 'ביטחון', 'מתון', 'נוקשה'], ['economy', 'כלכלה', 'חברתית', 'שוק חופשי'], ['religion', 'דת', 'חילונית', 'דתית'], ['judiciary', 'משפט', 'בית משפט חזק', 'מרסנת בג"ץ']]
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
 
+type GroupBy = 'none' | 'party' | 'trust' | 'imp'
+const GROUPS: [GroupBy, string][] = [['none', 'ללא'], ['party', 'מפלגה'], ['trust', 'רמת אמון'], ['imp', 'חשיבות']]
+const TRUST_BANDS: [string, (t: number) => boolean][] = [['אמון גבוה (25 ומעלה)', t => t >= 25], ['אמון בינוני (1 עד 24)', t => t >= 1 && t < 25], ['ניטרלי (0)', t => t === 0], ['אמון שלילי', t => t < 0]]
 export interface MkRow { m: KnessetMember; t: number; party?: Party }
 
 export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; onMeet: (m: KnessetMember) => void }) {
   const { apply } = useGame(); const [who, setWho] = useState<'mk' | 'act'>('mk'); const acts = useMemo(() => activistsOf(g), [g])
-  const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [dos, setDos] = useState<MkRow | null>(null)
+  const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [by, setBy] = useState<GroupBy>('none'); const [dos, setDos] = useState<MkRow | null>(null)
   const mine = g.parties.find(p => p.id === g.career?.partyId)
   const list = useMemo(() => rows.filter(r => !q.trim() || r.m.fullName.includes(q.trim()) || (r.party?.hebrewName ?? '').includes(q.trim())).slice(0, 130), [rows, q])
+  const chairs = useMemo(() => new Set(g.committees.map(c => c.chairId).filter(Boolean) as string[]), [g.committees])
+  const groups = useMemo((): { key: string; label: string; color?: string; rows: MkRow[] }[] => {
+    const byTrust = (a: MkRow, b: MkRow) => b.t - a.t
+    if (by === 'party') { const m = new Map<string, { key: string; label: string; color?: string; rows: MkRow[]; seats: number }>(); for (const r of list) { const id = r.party?.id ?? '?'; if (!m.has(id)) m.set(id, { key: id, label: r.party?.hebrewName ?? 'ללא מפלגה', color: r.party?.color, rows: [], seats: r.party?.seats ?? 0 }); m.get(id)!.rows.push(r) } return [...m.values()].sort((a, b) => b.seats - a.seats).map(x => ({ ...x, rows: x.rows.sort(byTrust) })) }
+    if (by === 'trust') return TRUST_BANDS.map(([label, f]) => ({ key: label, label, rows: list.filter(r => f(r.t)).sort(byTrust) })).filter(x => x.rows.length)
+    if (by === 'imp') { const tier = (r: MkRow) => (r.m.isMinister ? 0 : chairs.has(r.m.id) ? 1 : r.m.committeeAssignments.length ? 2 : 3); const L = ['שרים וראשי ממשלה', 'יושבי ראש ועדות', 'חברי ועדות', 'שאר חברי הכנסת']; return L.map((label, i) => ({ key: label, label, rows: list.filter(r => tier(r) === i).sort(byTrust) })).filter(x => x.rows.length) }
+    return [{ key: 'all', label: '', rows: list }]
+  }, [by, list, chairs])
   const align = (p?: Party) => (p && mine ? Math.round(100 - AXES.reduce((t, [a]) => t + Math.abs((p.positions[a] ?? 0) - (mine.positions[a] ?? 0)), 0) / AXES.length / 2) : null)
   if (dos) {
     const p = dos.party; const top = p ? [...AXES].sort((a, b) => Math.abs(p.positions[b[0]] ?? 0) - Math.abs(p.positions[a[0]] ?? 0))[0] : null
@@ -43,10 +54,15 @@ export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; o
           <Btn variant="primary" className="min-h-[44px]" data-testid="activist-meet" onClick={() => apply({ type: 'CAREER61_ACTIVIST', id: a.id })}>פגישה (פעולה)</Btn></li>))}</ul>) : <>
       <div className="flex gap-1.5" role="tablist" aria-label="מצב">{([['meet', 'פגישה'], ['bg', 'רקע']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={mode === id} data-testid={`mp-${id}`} variant={mode === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setMode(id)}>{l}</Btn>)}</div>
       <input className="input" type="search" aria-label="חיפוש לפי שם או מפלגה" placeholder="חיפוש לפי שם או מפלגה" value={q} onChange={e => setQ(e.target.value)} data-testid="mp-search" />
-      {list.length === 0 ? <Empty>לא נמצאו חברי כנסת.</Empty> : <ul className="grid gap-1.5">{list.map(r => (
+      <div className="flex items-center gap-2 min-w-0" role="group" aria-label="קיבוץ הרשימה"><span className="text-[11px] text-tx2 shrink-0">קבץ לפי</span>
+        <div className="seg flex-1 min-w-0 !mb-0" data-testid="mp-group">{GROUPS.map(([id, l]) => <button key={id} role="tab" aria-selected={by === id} data-testid={`mp-by-${id}`} onClick={() => setBy(id)}>{l}</button>)}</div></div>
+      {list.length === 0 ? <Empty>לא נמצאו חברי כנסת.</Empty> : groups.map(gr => (
+        <section key={gr.key} className="grid gap-1.5" data-testid="mp-group-section">
+          {gr.label && <h3 className="text-xs font-bold text-tx2 flex items-center gap-1.5 pt-1">{gr.color && <i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: gr.color }} aria-hidden />}{gr.label}<span className="stat-chip border border-line bg-white/5">{gr.rows.length}</span></h3>}
+          <ul className="grid gap-1.5">{gr.rows.map(r => (
         <li key={r.m.id}><button className="card w-full p-2.5 text-start flex items-center gap-2.5 min-h-[56px]" onClick={() => (mode === 'bg' ? setDos(r) : onMeet(r.m))}>
           <span className="w-10 h-10 rounded-full grid place-items-center font-extrabold text-white text-sm shrink-0" style={{ background: r.party?.color || '#475569' }} aria-hidden>{initials(r.m.fullName)}</span>
-          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span></span>
-          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul>}</>}
+          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : chairs.has(r.m.id) ? 'יו"ר ועדה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span></span>
+          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul></section>))}</>}
     </div>)
 }

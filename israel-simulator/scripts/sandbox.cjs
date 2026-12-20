@@ -10,7 +10,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
   await p.evaluate(h => { const f = document.getElementById('f'); f.setAttribute('sandbox', 'allow-scripts'); f.srcdoc = h }, html)
   const fr = p.frameLocator('#f'); await fr.getByTestId('start-career').waitFor({ timeout: 15000 })
   ok(true, 'app renders in a sandboxed iframe')
-  await fr.getByTestId('start-career').click(); await fr.getByLabel('שם הדמות שלך').fill('נועה'); await fr.getByLabel('מפלגה').selectOption({ index: 3 }); await fr.getByLabel('רקע').selectOption('media')
+  await fr.getByTestId('start-career').click(); await fr.getByLabel('שם הדמות שלך').fill('נועה'); await fr.getByLabel('מפלגה').selectOption({ index: 3 }); await fr.getByLabel('רקע',{exact:true}).selectOption('media')
   await fr.getByTestId('confirm-career').click(); await fr.getByTestId('hud61').waitFor({ timeout: 10000 }); ok(true, 'career starts')
   await fr.getByRole('button', { name: /סיום החודש/ }).click(); await fr.getByRole('button', { name: 'סיים חודש', exact: true }).click(); await fr.getByTestId('monthly-report').waitFor({ timeout: 15000 }).catch(() => {})
   ok(await fr.getByTestId('monthly-report').count() > 0, 'a month can be ended (report shown)')

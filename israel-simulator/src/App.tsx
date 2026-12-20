@@ -87,7 +87,7 @@ export default function App() {
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <div className="sticky top-0 z-20" data-testid="top-chrome">
+        <div className="sticky top-0 z-30 bg-[#0e1526] shadow-[0_6px_14px_-8px_rgba(0,0,0,.7)]" data-testid="top-chrome">
         <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
           <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><span aria-hidden>🇮🇱</span><span className="max-[400px]:hidden">ישראל</span></button>
           <div className="min-w-0 leading-tight flex-1 sm:flex-none">

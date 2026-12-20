@@ -4,7 +4,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 393, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
   let dialogs = 0; p.on('dialog', d => { dialogs++; d.dismiss() })
   await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]')
-  await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('media')
+  await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('media')
   await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
   ok(/₪\d+(\.\d)?K/.test(await p.getByTestId('hud61').innerText()), 'HUD money uses ₪..K')
   await p.getByTestId('grp-staff').click(); await p.waitForSelector('[data-testid=polls]')

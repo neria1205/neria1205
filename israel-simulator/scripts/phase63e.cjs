@@ -6,7 +6,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
     // 1. a backbencher: locked
     await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]')
-    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
+    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     await p.getByTestId('grp-party').click(); await p.waitForSelector('[data-testid=party-hub]')
     ok(await p.getByTestId('list-locked').count() === 1, `${w} a non-leader sees the list locked`)
@@ -15,7 +15,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     // 2. a founder: leader
     const c2 = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const q = await c2.newPage(); const e2 = []; q.on('pageerror', e => e2.push(String(e)))
     await q.goto(U + '#/home'); await q.waitForSelector('[data-testid=start-career]')
-    await q.getByTestId('start-career').click(); await q.getByLabel('שם הדמות שלך').fill('נועה'); await q.getByRole('radio').nth(1).click(); await q.getByLabel('רקע').selectOption('business')
+    await q.getByTestId('start-career').click(); await q.getByLabel('שם הדמות שלך').fill('נועה'); await q.getByRole('radio').nth(1).click(); await q.getByLabel('רקע',{exact:true}).selectOption('business')
     await q.getByTestId('confirm-career').click(); await q.waitForSelector('[data-testid=hud61]'); await q.waitForTimeout(500)
     await q.getByTestId('grp-party').click(); await q.waitForSelector('[data-testid=party-hub]')
     ok(await q.getByTestId('list-locked').count() === 0 && await q.locator('#list-method').count() === 1, `${w} a founder sees the list tools`)

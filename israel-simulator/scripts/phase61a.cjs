@@ -9,7 +9,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     ok(await p.getByTestId('disclaimer-top').count() === 1, `${w} disclaimer on home`)
     ok(await p.getByTestId('start-career').isEnabled() && await p.getByTestId('disclaimer-top').count() === 1, `${w} start enabled, disclaimer shown as plain text`); await p.screenshot({ path: `${OUT}/61a-home-${w}.png` })
     await p.getByTestId('start-career').click()
-    await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('media')
+    await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('media')
     await p.screenshot({ path: `${OUT}/61a-wizard-${w}.png` })
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(600)
     ok(/\/ 61/.test(await p.getByTestId('with-you').innerText()), `${w} HUD shows X / 61`)

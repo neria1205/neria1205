@@ -5,7 +5,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
   for (const w of [360, 393]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
     await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]')
-    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
+    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     await p.getByTestId('grp-knesset').click(); await p.waitForTimeout(500); for (const t of ['task-bills','grp-lobby','knesset-coalition','knesset-opposition','knesset-page']) ok(await p.getByTestId(t).count() === 1, `${w} knesset view has ${t}`); await p.getByTestId('grp-lobby').click(); await p.waitForSelector('[data-testid=lobby-list]')
     ok(await p.locator('[data-testid^=lob-l-]').count() >= 6, `${w} lobbies listed`)

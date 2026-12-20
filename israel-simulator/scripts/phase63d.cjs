@@ -5,7 +5,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
   for (const w of [360, 393]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 851 }, locale: 'he-IL', hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)))
     await p.goto(U + '#/home'); await p.waitForSelector('[data-testid=start-career]')
-    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע').selectOption('law')
+    await p.getByTestId('start-career').click(); await p.getByLabel('שם הדמות שלך').fill('נועה'); await p.getByLabel('מפלגה').selectOption({ index: 3 }); await p.getByLabel('רקע',{exact:true}).selectOption('law')
     await p.getByTestId('confirm-career').click(); await p.waitForSelector('[data-testid=hud61]'); await p.waitForTimeout(500)
     let n = 0
     while (n < 14 && await p.getByTestId('decision-open').count() === 0) { await p.getByRole('button', { name: 'סיום החודש' }).click(); const c = p.getByRole('button', { name: 'סיים חודש' }); if (await c.count()) await c.click(); await p.waitForSelector('[data-testid=monthly-report]'); await p.getByRole('button', { name: /המשך לחודש הבא/ }).first().click().catch(() => {}); await p.waitForTimeout(300); n++ }
