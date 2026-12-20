@@ -1,3 +1,5 @@
+import KnessetArea from './pages/KnessetArea'
+import type { KnTab } from './components/KnessetShell'
 import { SwearingIn } from './components/FormationGame'
 import { TimeControls } from './components/TimeControls'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -55,6 +57,8 @@ const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיי
 
 /** Scene identity: each arena gets its own accent (top glow + stripe). Sky = Knesset/month, crimson = government, red = news/media, amber = field/party, emerald = outside. */
 const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', 'm-bureau': '#f59e0b', more: '#38bdf8', state: '#38bdf8', 'm-split': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', 'm-committees': '#6366f1', 'm-bills': '#38bdf8', map: '#10b981' }
+const KN_BY_ROUTE: Record<string, KnTab> = { knesset: 'list', coalition: 'coalition', opposition: 'opposition' }
+function KnessetAreaRoute() { const [r] = useRoute(); return <KnessetArea tab={KN_BY_ROUTE[r] ?? 'list'} /> }
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
@@ -85,7 +89,7 @@ export default function App() {
   const primary = c61 ? NAV61X.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
-  const Routed = c61 && CAREER_HIDDEN.includes(route) ? pages.more : c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
+  const Routed = c61 && KN_BY_ROUTE[route] ? KnessetAreaRoute : c61 && CAREER_HIDDEN.includes(route) ? pages.more : c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">

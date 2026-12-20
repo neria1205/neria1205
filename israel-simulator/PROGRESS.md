@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Knesset area redesign (Phase 80, done)
+- Career mode only (architect/sandbox keep the legacy hub). One shared shell `src/components/KnessetShell.tsx`: single header row + 7-tab strip (מליאה | רשימה | קואליציה | אופוזיציה | חוקים | ועדות | שדולות), left-edge fade, active tab scrolled into view. Routes `m-knesset`, `knesset`, `coalition`, `opposition`, `m-bills`, `m-committees`, `m-lobby`.
+- `src/pages/KnessetArea.tsx`: plenum (status strip + 2x2 tiles with counters + speech + institutions), party-grouped accordion list (`#n` list-slot pills, first 5 + "הצג עוד", search auto-expands, list/map toggle, read-only), coalition (read-only PM card, majority bar with dashed 61, metrics, stacked party cards), opposition (multi-colour seat bar + stacked cards).
+- Coalition negotiation card: locked for a regular MK; PM / minister / coalition party chair get "פתח מו"מ" which only opens the government partners screen (`govPick.view`), final approval stays with the PM. PM select and coalition toggles exist only in Architect mode.
+- Bills: compact expandable cards (collapsed: stage pill + forecast bar; expanded: pipeline, pills, vote buttons, tools); first active bill open by default.
+- Committees: since `g.committees` is empty until the engine creates them lazily, the screen shows a non-mutating preview of the standing committees; "בקש להצטרף" is disabled (no join action in the engine, none added). Special-committee initiative locked under influence < `SP.committee.influenceMin`.
+- Lobbies: counter strip with 2 dots, support bar (share of the Knesset), 2-column grid on wide screens.
+- No engine/roster/seat data changed. Test: `scripts/phase16ui.cjs` (360x800, 412x915).
+
 ## "עוד" menu, State of the Nation, Architect hub (Phase 79, done)
 - Career mode: the bottom "עוד" button opens a real page (`src/pages/More.tsx`, route `more`): group "עיון ומוסדות" (הממשלה, הכנסת, המפלגה, מפלגות וח"כים, full-width "מצב המדינה") and "מערכת ושמירות" (שמירות וטעינה, הגדרות, amber "מצב ארכיטקט (עריכת עולם)" switch). "פוליטיקאים", "פוליטיקה ועלילות", "חקיקה וועדות" and "כלכלה וביטחון" are gone from every career menu and the desktop sidebar; a career deep link to any of them (`CAREER_HIDDEN` in `App.tsx`) lands on "עוד". Settings contain no world editors (no sliders).
 - "מצב המדינה" (`src/pages/StateOfNation.tsx`, route `state`): 100% read-only, 4 tabs (סקירה / כלכלה / ביטחון / חברה וחוץ), bound to `g.indicators`, `g.economy`, `nationOf(g).security`; monthly deltas from `indicatorHistory`; link to the government foreign-relations screen. The protest level is derived (100 - (cohesion + trust)/2), as on the government hub; colour thresholds reuse `config/cabinet24.json` `ui`.

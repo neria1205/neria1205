@@ -7,6 +7,7 @@ import { eligibleForPost } from '../components/ministers'
 import { go } from '../utils/useRoute'
 import { brewOf } from '../engine/phase67'
 import { BrewScreen, ForeignScreen, InstitutionsBar, LockedCard, Strip, Chip, SubHead, metricText, metricTone, relOf, ScoreBar } from '../components/GovParts'
+import { govPick } from '../store/partyPick'
 import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, ChevronDown, ChevronUp, Coins, Flame, FolderOpen, Globe2, Handshake, Landmark, Lock, Megaphone, Mic, PenLine, RefreshCw, Search, TrendingUp, Shield, Users, Wrench, Award, ExternalLink, Gauge as GaugeIcon, Layers } from 'lucide-react'
@@ -24,7 +25,7 @@ function Gauge({ v, label }: { v: number; label: string }) {
 
 export default function Government24() {
   const { game: g, apply } = useGame()
-  const [view, setView] = useState<'hub' | 'desk' | 'custom' | 'actions' | 'partners' | 'foreign' | 'brew' | 'cabinet' | 'policy'>('hub'); const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
+  const [view, setView] = useState<'hub' | 'desk' | 'custom' | 'actions' | 'partners' | 'foreign' | 'brew' | 'cabinet' | 'policy'>(() => { const v = govPick.view || 'hub'; govPick.view = ''; return v }); const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
   const [adv, setAdv] = useState(false); const [resign, setResign] = useState(false); const [openMin, setOpenMin] = useState<string | null>(null)
   const [rep, setRep] = useState<string | null>(null); const [custom, setCustom] = useState<Record<string, string>>({}); const [prop, setProp] = useState<Record<string, string>>({})
   if (!g.career61 || !g.career) return <Suspense fallback={null}><OldGovernment /></Suspense>

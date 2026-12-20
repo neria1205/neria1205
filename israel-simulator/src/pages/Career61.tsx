@@ -1,3 +1,5 @@
+import { KnessetShell, type KnTab } from '../components/KnessetShell'
+import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
@@ -7,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { MessageSquareQuote, Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, Bell, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -37,13 +39,12 @@ import { talk } from '../ai/talk'
 import { MeetChat } from '../components/MeetChat'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
-import { InstitutionsCard } from '../components/Phase71'
 import { fmtMoney } from '../utils/money'
 import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { PartyVoice } from '../components/PartyVoice'
-import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
+import { BioCard, PopularityCard } from '../components/Phase73'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' }) {
   const { game: g, apply, enterArchitect } = useGame()
@@ -219,35 +220,19 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
   const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-xl min-[400px]:text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const kn = (tab: KnTab, body: React.ReactNode, pill?: React.ReactNode) => <KnessetShell tab={tab} pill={pill}>{k.ending && <EndingCard />}{body}{modals}</KnessetShell>
   const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : view === 'field' ? 'שטח ופעילות ציבורית' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public' && view !== 'field') go('month') } }
   if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
   if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
   if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
   if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { setMeetWith(m); setShowRes(false); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} onTour={() => setTourOpen(true)} />, Megaphone)
-  if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />, ScrollText)
+  if (view === 'bills') return kn('bills', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
-  if (view === 'knesset') return sub('בכנסת', <>
-    <h3 className="text-xs font-bold text-tx2 flex items-center gap-1.5"><Gavel size={14} strokeWidth={1.75} aria-hidden />עבודה פרלמנטרית</h3>
-    <button className="card focus-card p-3 flex items-center gap-3 text-start min-h-[72px]" data-testid="task-bills" onClick={() => go('m-bills')}>
-      <span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><ScrollText size={20} strokeWidth={1.75} /></span>
-      <span className="flex-1 min-w-0"><span className="flex items-center gap-2 flex-wrap"><b className="text-[15px]">חוק או הצבעה</b>{open2.length > 0 && <span className="stat-chip bg-sky-400 text-slate-950 font-extrabold">{open2.length} הצעות פתוחות</span>}</span><span className="block text-xs text-tx2">{open2.length ? 'להעלות הצעה או להצביע במליאה' : 'אין הצעות פתוחות. אפשר להעלות הצעה'}</span></span>
-      <ChevronLeft size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /></button>
-    <div className="grid grid-cols-2 gap-2.5">
-      {([[Folder, 'ועדות', 'דיונים ושכנוע חברי ועדה', 'm-committees', 'grp-committees', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30'], [Handshake, 'שדולות', 'קבוצות ח"כים סביב נושא', 'm-lobby', 'grp-lobby', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30']] as const).map(([I, t, d, to, id, tone]) => (
-        <button key={id} className="card bento" data-testid={id} onClick={() => go(to)}><span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}
-    </div>
-    <SpeechCard kind="plenum" compact hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
-    <h3 className="text-xs font-bold text-tx2">מערכת הכנסת</h3>
-    <div className="grid grid-cols-2 gap-2.5">
-      <button className="card bento" data-testid="knesset-coalition" onClick={() => go('coalition')}><span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-emerald-300 bg-emerald-500/10 border-emerald-500/30" aria-hidden><Landmark size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">קואליציה</b><span className="block text-[11px] text-tx2 leading-snug">הרכב והסכמים</span></span></button>
-      <button className="card bento" data-testid="knesset-opposition" onClick={() => go('opposition')}><span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-rose-300 bg-rose-500/10 border-rose-500/30" aria-hidden><Swords size={18} strokeWidth={1.75} /></span><span className="min-w-0"><b className="block text-sm">אופוזיציה</b><span className="block text-[11px] text-tx2 leading-snug">מהלכים ואי-אמון</span></span></button>
-    </div>
-    <InstitutionsCard />
-    <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>, Landmark)
+  if (view === 'knesset') return kn('plenum', <PlenumBody />)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>, Flag)
-  if (view === 'committees') return sub('ועדות הכנסת', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />, Gavel)
-  if (view === 'lobby') return sub('שדולות', <LobbyScreen />, Handshake, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
+  if (view === 'committees') return kn('committees', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
+  if (view === 'lobby') return kn('lobby', <LobbyScreen />, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
   if (view === 'outside') return sub('קשרים', <ContactsScreen />, Handshake)
   const TwoTabs = <T extends string>({ tabs, value, onChange, pre }: { tabs: readonly [T, string][]; value: T; onChange: (v: T) => void; pre: string }) => <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid={`${pre}-rail`}>{tabs.map(([id, l]) => <button key={id} role="tab" aria-selected={value === id} data-testid={`${pre}-${id}`} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${value === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
   const maxSeats = Math.max(1, ...polls.map(p => p.seats))

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Mic2, Hourglass, Handshake } from 'lucide-react'
 import { go } from '../utils/useRoute'
 import { useGame } from '../store/gameStore'
@@ -83,6 +84,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
 
   const pillCls = 'min-h-[44px] rounded-xl border text-[11px] font-bold px-1 flex flex-col items-center justify-center gap-0.5 leading-tight disabled:opacity-40'
   const [aideHint, setAideHint] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const toolbar = (b: Bill) => (
     <div className="grid gap-1.5" data-testid="bill-tools">
       <div className="grid grid-cols-4 gap-1">
@@ -97,18 +99,22 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     const t = eff(b); const decl = k.votes[b.id]; const rule = evalDraftText(b.title, b.content ?? '').ruleChange
     const ratio = t ? t.for / Math.max(1, t.for + t.against) : 0
     const line = t ? lineOf(t) : null; const plen = !own && (b.stage === 'proposed' || b.stage === 'final')
+    const firstActive = (own ? mine : table).find(x => eff(x))?.id === b.id
+    const isOpen = expanded[b.id] ?? firstActive
     return (
-      <li key={b.id} className="card p-3 grid gap-2.5" data-testid="bill-card">
+      <li key={b.id} className="card p-3 grid gap-2.5" data-testid="bill-card" data-open={isOpen}>
         <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-tx2"><CommitteeBadge b={b} /><span>יוזם/ת: {name(b.sponsorId) || 'הממשלה'}{partyName(b.sponsorPartyId) ? ` · ${partyName(b.sponsorPartyId)}` : ''}</span>
           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">{TOPIC_LABEL[b.topic]}</span>{own && <Badge tone="info">שלי</Badge>}{rule && <Badge tone="warn">{rule}</Badge>}{b.filibuster && <Badge tone="bad">פיליבסטר</Badge>}</div>
         <b className="text-[15px] leading-snug">{b.title}</b>
-        <Pipeline stage={b.stage} />
+        <div className="flex items-center gap-2"><span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40" data-testid="stage-pill">{STEPS[STEP_OF[b.stage]]}</span>{isOpen && <div className="flex-1 min-w-0"><Pipeline stage={b.stage} /></div>}</div>
         {t && <>
           <SplitBar f={t.for} a={t.against} />
-          <div className="text-xs text-tx2" data-testid="forecast">צפי: <b className="text-emerald-300">{t.for} בעד</b> · <b className="text-rose-300">{t.against} נגד</b> · <b>{t.abstain} נמנעו</b></div>
-          <div className="flex gap-1.5 flex-wrap text-[11px]">{line && <Badge tone={line === 'for' ? 'ok' : line === 'against' ? 'bad' : 'mute'}>קו הסיעה: {LINE[line]}</Badge>}
-            <Badge tone={ratio > 0.6 ? 'ok' : ratio < 0.4 ? 'bad' : 'warn'}>בציבור: {ratio > 0.6 ? 'פופולרית' : ratio < 0.4 ? 'לא פופולרית' : 'שנויה במחלוקת'}</Badge></div></>}
+          <div className="text-xs text-tx2 num" data-testid="forecast"><b className="text-emerald-300">{t.for} בעד</b> · <b className="text-rose-300">{t.against} נגד</b> · <b>{t.abstain} נמנעו</b></div></>}
         {!t && <Badge tone={b.stage === 'passed' ? 'ok' : 'bad'}>{b.stage === 'passed' ? 'התקבל' : b.stage === 'failed' ? 'נפל' : 'נמשך'}</Badge>}
+        <button type="button" className="min-h-[44px] -mb-1 flex items-center justify-center gap-1 text-xs font-bold text-accent border-t border-line/60 pt-1" aria-expanded={isOpen} onClick={() => setExpanded({ ...expanded, [b.id]: !isOpen })} data-testid="bill-toggle">{isOpen ? 'סגור' : plen && isMk ? 'פתח להצבעה' : 'פתח פרטים'}<ChevronDown size={14} strokeWidth={1.75} aria-hidden className={isOpen ? 'rotate-180' : ''} /></button>
+        {isOpen && t && <>
+          <div className="flex gap-1.5 flex-wrap text-[11px]">{line && <Badge tone={line === 'for' ? 'ok' : line === 'against' ? 'bad' : 'mute'}>קו הסיעה: {LINE[line]}</Badge>}
+            <Badge tone={ratio > 0.6 ? 'ok' : ratio < 0.4 ? 'bad' : 'warn'}>בציבור: {ratio > 0.6 ? 'פופולרית' : ratio < 0.4 ? 'לא פופולרית' : 'שנויה במחלוקת'}</Badge></div>
         {t && own && <div className="grid gap-1.5">
           {b.stage === 'committee' ? <><div className="text-xs text-tx2" data-testid="ripe-mini">בשלות בוועדה: <b dir="ltr">{Math.round(b.committee?.ripe ?? 0)} / {CM.needed}</b></div>
             <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" onClick={() => setCm(b.id)} data-testid="open-committee">פתיחת הוועדה</Btn></> : <Btn variant="primary" className="w-full min-h-[48px] font-extrabold" disabled={!canAct} onClick={() => bring(b)} data-testid="bring-vote">להעלות להצבעה (פעולה)</Btn>}
@@ -120,6 +126,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
           ? voteButtons(b, decl)
           : <div className="grid grid-cols-3 gap-1.5" data-testid="vote-row">{VOTE_BTNS.map(([v, l, cls]) => <button key={v} type="button" aria-pressed={decl === v} className={`min-h-[44px] rounded-xl border font-extrabold text-sm ${cls} ${decl === v ? 'ring-2 ring-white/60' : ''}`} onClick={() => castVote(b, v)}>{l}</button>)}</div>)}
         {t && plen && isMk && toolbar(b)}
+        </>}
       </li>)
   }
 

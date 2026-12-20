@@ -23,7 +23,9 @@ export function LobbyScreen() {
   const parties = (id: string) => new Set(lobbyMembers(g, id).map(m => g.members.find(x => x.id === m)?.currentPartyId)).size
   const own = customLobbies(g)
   return (
-    <div className="grid gap-3 pb-24" data-testid="lobby-list">
+    <div className="grid gap-3" data-testid="lobby-list">
+      <div className="card p-3 flex items-center justify-between gap-2" data-testid="lobby-strip"><b className="text-sm">חבר/ה ב-<span className="num">{used}</span> מתוך <span className="num">{LOB.maxJoined}</span> שדולות</b>
+        <span className="flex gap-1.5" aria-hidden>{Array.from({ length: LOB.maxJoined }, (_, i) => <i key={i} className={`w-3 h-3 rounded-full border ${i < used ? 'bg-emerald-400 border-emerald-300' : 'border-line bg-transparent'}`} />)}</span></div>
       <p className="text-xs text-tx2">שדולה היא קבוצת ח"כים מכמה מפלגות סביב נושא. חברי שדולה שהצטרפת אליה נוטים לתמוך בהצעות שלך באותו נושא.</p>
       {!isMk && <p className="text-xs text-warn">רק חבר/ת כנסת מכהן/ת מצטרף/ת לשדולה.</p>}
 
@@ -38,6 +40,7 @@ export function LobbyScreen() {
           </section>)
       })}
 
+      <div className="grid gap-2 min-[700px]:grid-cols-2" data-testid="lobby-grid">
       {LOB.lobbies.map(l => {
         const joined = isJoined(g, l.id); const isRec = rec.includes(l.id); const I = ICONS[l.icon] ?? Users
         const mem = lobbyMembers(g, l.id); const poolList = g.members.filter(m => m.status === 'active' && m.id !== c.personId && !mem.includes(m.id)).slice(0, 400)
@@ -48,6 +51,7 @@ export function LobbyScreen() {
               <div className="min-w-0 flex-1"><b className="block text-[15px] leading-tight">{l.name}</b>{isRec && <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-slate-950" data-testid={`rec-${l.id}`}>מומלץ לרקע שלך</span>}</div>
             </div>
             <p className="text-xs text-tx2">{l.blurb}</p>
+            <div className="flex items-center gap-2 text-[11px] text-tx2" data-testid="support-bar"><span className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden block" dir="ltr"><span className="block h-full bg-cyan-400" style={{ width: `${Math.min(100, Math.round(mem.length / 120 * 100))}%` }} /></span><b className="num">{Math.round(mem.length / 120 * 100)}%</b> מהכנסת</div>
             <div className="flex gap-1.5 flex-wrap"><span className={chip}><Users size={12} aria-hidden />{mem.length} ח"כים · {parties(l.id)} מפלגות</span><span className={chip}>חוקי {TOPIC_LABEL[l.topic]} · {Math.round(LOB.flipShare * 100)}% מהחברים תומכים</span></div>
             {joined ? (<>
               <div className="flex items-center justify-between gap-2"><span className="text-emerald-300 font-bold text-sm">חבר/ה בשדולה ✓</span><button className="text-xs text-tx2 underline min-h-[44px] px-2" onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'leave' })}>עזיבה</button></div>
@@ -56,6 +60,7 @@ export function LobbyScreen() {
               : <Btn variant={isRec ? 'primary' : 'default'} className="min-h-[44px]" disabled={!canAct || full} onClick={() => apply({ type: 'CAREER61_LOBBY', lobbyId: l.id, act: 'join' })}>{isRec ? '+ הצטרפות · פעולה' : 'הצטרפות'}</Btn>}
           </section>)
       })}
+      </div>
 
       <Btn className="min-h-[44px] border-dashed" disabled={!canAct || full} onClick={() => setFound(true)} data-testid="found-lobby-open"><PlusCircle size={18} strokeWidth={1.75} aria-hidden />הקמת שדולה חדשה</Btn>
       {full && <p className="text-[11px] text-tx2" data-testid="lobby-full-note">מלאו {LOB.maxJoined}/{LOB.maxJoined} המקומות. עזבו שדולה כדי להקים חדשה.</p>}
