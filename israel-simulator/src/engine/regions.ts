@@ -4,7 +4,7 @@ import cfgRaw from '../../config/regions.json'
 /** Schematic regional view of the poll: the national poll share of each party is re-weighted by how close the party is to the region's lean
  *  (and its religiosity). A model for the map screen, not data: `verified:false` in config/regions.json. Pure, no rng. */
 export const REG = cfgRaw
-export interface RegionResult { id: string; name: string; short: string; points: string; label: [number, number]; top: { partyId: string; name: string; color: string; pct: number }; shares: { partyId: string; name: string; color: string; pct: number }[] }
+export interface RegionResult { id: string; name: string; short: string; points: string; label: [number, number]; top: { partyId: string; name: string; color: string; pct: number }; shares: { partyId: string; name: string; color: string; pct: number }[]; /** every party, not only the top five (additive) */ all?: { partyId: string; pct: number }[] }
 
 /** mode 'election' weighs parties by the seats of the last election in history (falls back to the poll when there is none). */
 export function regionalPoll(s: GameState, mode: 'poll' | 'election' = 'poll'): RegionResult[] {
@@ -20,6 +20,6 @@ export function regionalPoll(s: GameState, mode: 'poll' | 'election' = 'poll'): 
     })
     const tot = raw.reduce((t, x) => t + x.w, 0) || 1
     const shares = raw.map(x => ({ partyId: x.p.id, name: x.p.shortName, color: x.p.color, pct: Math.round((x.w / tot) * 1000) / 10 })).sort((a, b) => b.pct - a.pct || a.partyId.localeCompare(b.partyId))
-    return { id: r.id, name: r.name, short: r.short, points: r.points, label: r.label as [number, number], top: shares[0], shares: shares.slice(0, 5) }
+    return { id: r.id, name: r.name, short: r.short, points: r.points, label: r.label as [number, number], top: shares[0], shares: shares.slice(0, 5), all: shares.map(x => ({ partyId: x.partyId, pct: x.pct })) }
   })
 }

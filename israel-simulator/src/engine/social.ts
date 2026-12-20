@@ -104,7 +104,7 @@ export function visitAction(s: GameState, a: { kind: 'region' | 'site'; id: stri
 }
 export function regionSupport(s: GameState, regionId: string): { party: number; bonus: number } {
   const pid = s.career?.partyId; const row = regionalPoll(s).find(r => r.id === regionId)
-  const party = row?.shares.find(x => x.partyId === pid)?.pct ?? 0
+  const party = (row?.all ?? row?.shares ?? []).find(x => x.partyId === pid)?.pct ?? 0
   return { party: round1(party), bonus: round1(s.career61?.regionBonus?.[regionId] ?? 0) }
 }
 export function socialMonth(s: GameState) {

@@ -3,6 +3,7 @@ import type { GameState, KnessetMember, Party } from '../types'
 import { Badge, Btn, Empty } from './ui'
 import { useGame } from '../store/gameStore'
 import { activistsOf } from '../engine/activists61'
+import { C61 } from '../engine/career61'
 
 /** Phase 66: "עם מי להיפגש?" — segmented פגישה / רקע, live search, party-colored initials avatars, dossier in רקע mode. */
 const AXES: [keyof Party['positions'], string, string, string][] = [['security', 'ביטחון', 'מתון', 'נוקשה'], ['economy', 'כלכלה', 'חברתית', 'שוק חופשי'], ['religion', 'דת', 'חילונית', 'דתית'], ['judiciary', 'משפט', 'בית משפט חזק', 'מרסנת בג"ץ']]
@@ -15,10 +16,12 @@ export interface MkRow { m: KnessetMember; t: number; party?: Party }
 
 export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; onMeet: (m: KnessetMember) => void }) {
   const { apply } = useGame(); const [who, setWho] = useState<'mk' | 'act'>('mk'); const acts = useMemo(() => activistsOf(g), [g])
-  const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [by, setBy] = useState<GroupBy>('none'); const [dos, setDos] = useState<MkRow | null>(null)
+  const [mode, setMode] = useState<'meet' | 'bg'>('meet'); const [q, setQ] = useState(''); const [by, setBy] = useState<GroupBy>('none'); const [dos, setDos] = useState<MkRow | null>(null); const [qf, setQf] = useState<'all' | 'with' | 'co' | 'opp' | 'chair'>('all')
   const mine = g.parties.find(p => p.id === g.career?.partyId)
-  const list = useMemo(() => rows.filter(r => !q.trim() || r.m.fullName.includes(q.trim()) || (r.party?.hebrewName ?? '').includes(q.trim())).slice(0, 130), [rows, q])
   const chairs = useMemo(() => new Set(g.committees.map(c => c.chairId).filter(Boolean) as string[]), [g.committees])
+  const inCo = (r: MkRow) => !!r.party && g.government.coalitionPartyIds.includes(r.party.id)
+  const QF: [typeof qf, string, (r: MkRow) => boolean][] = [['all', 'הכול', () => true], ['with', 'איתך ב-61', r => r.t >= C61.withYouThreshold], ['co', 'קואליציה', inCo], ['opp', 'אופוזיציה', r => !inCo(r)], ['chair', 'יו"רי ועדות', r => chairs.has(r.m.id)]]
+  const list = useMemo(() => { const f = QF.find(x => x[0] === qf)![2]; return rows.filter(r => f(r) && (!q.trim() || r.m.fullName.includes(q.trim()) || (r.party?.hebrewName ?? '').includes(q.trim()))).slice(0, 130) }, [rows, q, qf, chairs, g.government.coalitionPartyIds]) // eslint-disable-line react-hooks/exhaustive-deps
   const groups = useMemo((): { key: string; label: string; color?: string; rows: MkRow[] }[] => {
     const byTrust = (a: MkRow, b: MkRow) => b.t - a.t
     if (by === 'party') { const m = new Map<string, { key: string; label: string; color?: string; rows: MkRow[]; seats: number }>(); for (const r of list) { const id = r.party?.id ?? '?'; if (!m.has(id)) m.set(id, { key: id, label: r.party?.hebrewName ?? 'ללא מפלגה', color: r.party?.color, rows: [], seats: r.party?.seats ?? 0 }); m.get(id)!.rows.push(r) } return [...m.values()].sort((a, b) => b.seats - a.seats).map(x => ({ ...x, rows: x.rows.sort(byTrust) })) }
@@ -54,6 +57,7 @@ export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; o
           <Btn variant="primary" className="min-h-[44px]" data-testid="activist-meet" onClick={() => apply({ type: 'CAREER61_ACTIVIST', id: a.id })}>פגישה (פעולה)</Btn></li>))}</ul>) : <>
       <div className="flex gap-1.5" role="tablist" aria-label="מצב">{([['meet', 'פגישה'], ['bg', 'רקע']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={mode === id} data-testid={`mp-${id}`} variant={mode === id ? 'primary' : 'default'} className="min-h-[44px] flex-1" onClick={() => setMode(id)}>{l}</Btn>)}</div>
       <input className="input" type="search" aria-label="חיפוש לפי שם או מפלגה" placeholder="חיפוש לפי שם או מפלגה" value={q} onChange={e => setQ(e.target.value)} data-testid="mp-search" />
+      <div className="flex gap-1.5 overflow-x-auto" role="tablist" aria-label="סינון מהיר" data-testid="mp-quick">{QF.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={qf === id} data-testid={`mp-q-${id}`} onClick={() => setQf(id)} className={`min-h-[40px] px-3.5 rounded-full border text-xs font-bold whitespace-nowrap ${qf === id ? 'bg-accent text-slate-950 border-accent' : 'border-line text-tx2'}`}>{l}</button>)}</div>
       <div className="flex items-center gap-2 min-w-0" role="group" aria-label="קיבוץ הרשימה"><span className="text-[11px] text-tx2 shrink-0">קבץ לפי</span>
         <div className="seg flex-1 min-w-0 !mb-0" data-testid="mp-group">{GROUPS.map(([id, l]) => <button key={id} role="tab" aria-selected={by === id} data-testid={`mp-by-${id}`} onClick={() => setBy(id)}>{l}</button>)}</div></div>
       {list.length === 0 ? <Empty>לא נמצאו חברי כנסת.</Empty> : groups.map(gr => (
@@ -62,7 +66,8 @@ export function MeetPicker({ g, rows, onMeet }: { g: GameState; rows: MkRow[]; o
           <ul className="grid gap-1.5">{gr.rows.map(r => (
         <li key={r.m.id}><button className="card w-full p-2.5 text-start flex items-center gap-2.5 min-h-[56px]" onClick={() => (mode === 'bg' ? setDos(r) : onMeet(r.m))}>
           <span className="w-10 h-10 rounded-full grid place-items-center font-extrabold text-white text-sm shrink-0" style={{ background: r.party?.color || '#475569' }} aria-hidden>{initials(r.m.fullName)}</span>
-          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : chairs.has(r.m.id) ? 'יו"ר ועדה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span></span>
-          <Badge tone={r.t > 0 ? 'ok' : r.t < 0 ? 'bad' : 'mute'}><bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></Badge></button></li>))}</ul></section>))}</>}
+          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{r.m.fullName}</b><span className="block text-[11px] text-tx2 truncate">{r.m.isMinister ? r.m.governmentRole ?? 'שר/ה' : chairs.has(r.m.id) ? 'יו"ר ועדה' : 'חבר/ת כנסת'} · {r.party?.hebrewName}</span>
+            <span className="flex gap-1 flex-wrap mt-0.5">{r.t >= C61.withYouThreshold && <span className="px-1.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40">איתך ב-61</span>}{chairs.has(r.m.id) && <span className="px-1.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40">יו"ר ועדה</span>}{r.m.isMinister && <span className="px-1.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">שר</span>}</span></span>
+          <span className={`shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-bold ${r.t >= C61.withYouThreshold ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : r.t > 0 ? 'bg-sky-500/15 text-sky-300 border-sky-500/40' : r.t < 0 ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-white/5 text-tx2 border-line'}`}>אמון <bdi dir="ltr">{r.t > 0 ? `+${r.t}` : r.t}</bdi></span></button></li>))}</ul></section>))}</>}
     </div>)
 }

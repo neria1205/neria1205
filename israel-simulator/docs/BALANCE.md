@@ -316,3 +316,10 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 - `committee.influenceMin` 10 and `influenceCost` 3; `maxSpecial` 2; odds = base 20 + coalition 35 + 0.35 per MK with you + 0.4 per influence point (+5 oversight / -5 fast), clamped 5..95, rolled with the seeded Rng. Rejection still costs the action and the influence.
 - Coalition demand: `demandRep` 40 (above deputy minister, below the minister gate of 50); granted when the government forms, only if the player's party is in the coalition.
 - Chair perks: accelerate = ripeness x2 (capped) once per own bill; bury = +2 delay turns, -1.5 reputation, -1 closeness, once per bill; emergency hearing: cooldown 3 months, recognition +3, reputation +1, trust +2 for members.
+
+## People & media upgrade (config/tour61.json, verified:false)
+- Tour modifier (applies to region, audience and site tours): quiet = local standing +1.5, reputation +0.5; with a media crew = recognition +3 and a 20% chance of a negative headline (reputation -1.5); the outlet named in the log is a seeded pick from the real outlets list.
+- Field missions (1 action each): emergency tour (reputation +4, recognition +3, integrity +1, 25% mishap -3), tour with a mayor (CRM relation +15, regional support +8 in a region derived from the mayor id, local standing +2), town hall (reputation +3, recognition +4, 30% hard question -2/-1), business roundtable (costs 2000, influence +4, network +3, reputation +1).
+- Feed reply: once per month, recognition +0.8, reputation +0.2, no action.
+- Regional support now reads the full regional poll (`all`) instead of the top five, which had shown 0% for parties outside a region's top five.
+- New tour sites (market, hospital, hi-tech park, campus, light-rail): effects are model values, not facts.

@@ -48,7 +48,7 @@ describe('phase 64-A: social networks, interviews, visits', () => {
     expect(siteLock(w, iai)).not.toBe(''); expect(() => applyAction(w, { type: 'CAREER61_VISIT', kind: 'site', id: iai.id })).toThrow()
     w.career!.recognition = 80; w.career!.reputation = 80; w = applyAction(w, { type: 'CAREER61_VISIT', kind: 'site', id: iai.id }).world
     expect(() => applyAction(w, { type: 'CAREER61_VISIT', kind: 'site', id: iai.id })).toThrow()
-    const kinds = new Set(SOC.visit.sites.map(x => x.kind)); expect([...kinds].sort()).toEqual(['base', 'defense', 'govcorp', 'port'])
+    const kinds = new Set(SOC.visit.sites.map(x => x.kind)); expect([...kinds].sort()).toEqual(['base', 'campus', 'defense', 'govcorp', 'health', 'infra', 'market', 'port', 'tech'])
   })
   it('deterministic', () => { const a = post(career(), 'tiktok').career!, b = post(career(), 'tiktok').career!; for (const k of Object.keys(a).filter(k => k !== 'personId')) expect([k, JSON.stringify((a as any)[k])]).toEqual([k, JSON.stringify((b as any)[k])]) })
 })

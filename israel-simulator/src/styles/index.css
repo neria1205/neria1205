@@ -150,3 +150,6 @@ main button[aria-label] { min-width: 32px; }
 .bento { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 72px; text-align: start; padding: .6rem; }
 .bento-badge { position: absolute; top: 6px; left: 6px; }
 .seg-bar { display: grid; gap: 4px; }
+
+/* docked launch panels (tour / interview) replace the floating end-month pill while visible */
+body:has([data-dock]) [data-testid="end-month-bar"] { display: none; }

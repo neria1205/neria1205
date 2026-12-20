@@ -529,7 +529,7 @@ export interface Career61State {
   list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
   lobby?: import('../engine/lobby').LobbyState
   /** a special-committee demand to raise in the next coalition talks */
-  committeeDemand?: { topicId: string; name: string }; committeeNote?: string
+  committeeDemand?: { topicId: string; name: string }; committeeNote?: string; /** month of the last feed reply */ feedReply?: number
   /** Phase C2: effects that land in a later month (additive; absent in older saves) */
   delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }

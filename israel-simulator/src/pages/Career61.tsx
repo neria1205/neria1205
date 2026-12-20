@@ -1,10 +1,9 @@
-import { socialFreeLeft, SOC, NETS, followersOf, hotness, canPostOn, siteLock, regionSupport } from '../engine/social'
+import { socialFreeLeft, NETS, followersOf } from '../engine/social'
 import { lazy, Suspense } from 'react'
 const MediaPage = lazy(() => import('./Media'))
-import { REG } from '../engine/regions'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
-import { FEED, groupSupport, makeFeed, myPosts } from '../engine/feed'
+import { FEED, makeFeed, myPosts } from '../engine/feed'
 import { SEGMENTS } from '../engine/electorate'
 import { LOB } from '../engine/lobby'
 import { OUT, relOf, canAsk, fit } from '../engine/outside'
@@ -12,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -22,15 +21,13 @@ import { Newspaper } from '../components/Newspaper'
 import { CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
 import { LobbyScreen } from '../components/Lobbies'
+import { NetFeed, TourPage, SocialPage, InterviewPage } from '../components/PeopleMedia'
 import { CommitteesScreen } from '../components/CommitteesScreen'
 import { MeetPicker } from '../components/MeetPicker'
-import { netFeed } from '../engine/netfeed'
 import { Bar } from '../components/ui'
 import { INTENT_HINT, INTENT_LABEL, openBills } from '../engine/meetings'
 import { projectVote } from '../engine/parliament'
-import { OUTLETS } from '../data/world'
-import { ATTITUDE_LABEL, attitudeTo, outletNameFor } from '../engine/media'
-import { ORIENTATION_LABEL, REAL_OUTLETS } from '../data/realMedia'
+import { outletNameFor } from '../engine/media'
 import { ivPick } from '../store/ivPick'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
@@ -54,7 +51,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false); const [tourTab, setTourTab] = useState<'region' | 'segment' | 'site'>('region'); const [socOpen, setSocOpen] = useState(false); const [socNet, setSocNet] = useState('x'); const [socFmt, setSocFmt] = useState(''); const [socTopic, setSocTopic] = useState('economy'); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [ivTone, setIvTone] = useState('calm'); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
+  const [tourOpen, setTourOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
   const seenKey = `role:${g.id}`
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
@@ -106,60 +103,8 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           </div>)
         })()}
       </Modal>
-      <Modal open={pickTalk} onClose={() => setPickTalk(false)} title="עם מי להיפגש?" full>
-        <MeetPicker g={g} rows={mks} onMeet={m => { setMeetWith(m); setShowRes(false); setPickTalk(false) }} />
-      </Modal>
       <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
         <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
-      </Modal>
-      <Modal open={tourOpen} onClose={() => setTourOpen(false)} title="לאן יוצאים לסיור?" full>
-        <div className="grid gap-2" data-testid="tour-sheet">
-          <p className="text-xs text-tx2">סיור עולה פעולה אחת. אפשר לבקר באזור, באוכלוסייה או באתר חשוב. ביקור באותו מקום חוזר רק אחרי {SOC.visit.cooldownMonths} חודשים.</p>
-          <div className="flex gap-1.5" role="tablist" aria-label="סוג סיור">{([['region', 'אזורים'], ['segment', 'אוכלוסיות'], ['site', 'אתרים']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={tourTab === id} data-testid={`tour-tab-${id}`} variant={tourTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setTourTab(id)}>{l}</Btn>)}</div>
-          {tourTab === 'segment' && <div className="grid gap-2" data-testid="tour-groups">
-            <Btn className="min-h-[48px]" onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'tour' }) }}>סיור כללי (בלי קבוצה)</Btn>
-            {SEGMENTS.map(sg => { const gs = groupSupport(g, sg.id); return (
-              <button key={sg.id} data-testid={`tour-${sg.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'tour', segmentId: sg.id }) }}>
-                <div className="font-bold text-sm">{FEED.emoji[sg.id]} {sg.name}</div>
-                <div className="text-xs text-tx2">תמיכה היום: <bdi dir="ltr" className="num">{gs.total}</bdi>{gs.bonus > 0 ? ` (כולל +${gs.bonus} מסיורים)` : ''} · {sg.size}% מהציבור</div>
-                <div className="text-[11px] text-tx2">{FEED.topics[sg.id]}</div>
-              </button>) })}</div>}
-          {tourTab === 'region' && <div className="grid gap-2" data-testid="tour-regions">
-            {REG.regions.map(r => { const rs = regionSupport(g, r.id); return (
-              <button key={r.id} data-testid={`tour-${r.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_VISIT', kind: 'region', id: r.id }) }}>
-                <div className="font-bold text-sm inline-flex items-center gap-1"><MapPin size={14} strokeWidth={1.75} aria-hidden />{r.name}</div>
-                <div className="text-xs text-tx2">המפלגה שלך באזור: <bdi dir="ltr" className="num">{rs.party}%</bdi>{rs.bonus > 0 ? ` · תמיכה אישית +${rs.bonus}` : ''}</div>
-              </button>) })}</div>}
-          {tourTab === 'site' && <div className="grid gap-2" data-testid="tour-sites">
-            {Object.entries(SOC.visit.kinds).map(([kind, kl]) => (<div key={kind} className="grid gap-1.5"><div className="text-xs font-bold text-tx2">{kl.icon} {kl.label}</div>
-              {SOC.visit.sites.filter(x => x.kind === kind).map(x => { const lock = siteLock(g, x); return (
-                <button key={x.id} data-testid={`site-${x.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct || !!lock} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_VISIT', kind: 'site', id: x.id }) }}>
-                  <div className="font-bold text-sm">{x.name}</div><div className="text-xs text-tx2">{x.blurb}</div>{lock && <div className="text-[11px] text-warn inline-flex items-center gap-1"><Lock size={12} strokeWidth={1.75} aria-hidden />{lock}</div>}
-                </button>) })}</div>))}
-            <p className="text-[11px] text-tx2">הביקורים הם מודל משחקי. המשחק אינו טוען דבר עובדתי על המקומות האלה.</p></div>}
-        </div>
-      </Modal>
-      <Modal open={socOpen} onClose={() => setSocOpen(false)} title="רשתות חברתיות" full>
-        <div className="grid gap-3" data-testid="social-sheet">
-          <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="רשת">{NETS.map(id => { const n = SOC.networks[id]; const can = canPostOn(g, id); return (
-            <button key={id} role="tab" aria-selected={socNet === id} data-testid={`net-${id}`} className={`card p-2.5 text-start min-h-[56px] ${socNet === id ? 'border-accent' : ''}`} onClick={() => { setSocNet(id); setSocFmt('') }}>
-              <div className="font-bold text-sm">{n.icon} {n.label}</div><div className="text-[11px] text-tx2">{followersOf(g, id).toLocaleString('he-IL')} עוקבים{!can.ok && can.why ? ` · ${can.why}` : ''}</div></button>) })}</div>
-          {(() => { const n = SOC.networks[socNet]; const can = canPostOn(g, socNet); const fmt = socFmt || Object.keys(n.formats)[0]; return (<>
-            <p className="text-xs text-tx2">{n.blurb}</p>
-            <div className="text-xs font-bold">פורמט</div>
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="פורמט">{Object.entries(n.formats).map(([id, f]) => <Btn key={id} role="radio" aria-checked={fmt === id} data-testid={`fmt-${id}`} variant={fmt === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setSocFmt(id)}>{f.label}</Btn>)}</div>
-            <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא" className="input" value={socTopic} onChange={e => setSocTopic(e.target.value)}>{Object.entries(SOC.topics).map(([id, l]) => <option key={id} value={id}>{l}{hotness(g, id) > 0.5 ? ' · נושא חם' : ''}</option>)}</select></label>
-            <Btn variant="primary" className="min-h-[48px]" data-testid="social-post" disabled={(!canAct && !socialFreeLeft(g)) || !can.ok} onClick={() => { setSocOpen(false); apply({ type: 'CAREER61_SOCIAL', net: socNet, format: fmt, topic: socTopic }) }}>{can.ok ? (socialFreeLeft(g) ? 'פרסום (חינם החודש)' : 'פרסום (פעולה אחת)') : can.why}</Btn></>) })()}
-        </div>
-      </Modal>
-      <Modal open={ivOpen} onClose={() => setIvOpen(false)} title="ראיון בתקשורת" full>
-        <div className="grid gap-3" data-testid="interview-sheet">
-          <p className="text-xs text-tx2">ערוצים וכלי תקשורת גדולים (אמיתיים; כל התוכן במשחק בדיוני). ראיון בערוץ ימין מחזק קהלי ימין, במרכז נותן חשיפה רחבה, בשמאל מחזק קהלי שמאל, ובערוץ לא מזוהה מחזק ממלכתיות. הסגנון קובע כמה תקבלו חשיפה ומה הסיכוי לפליטת פה.</p>
-          <div className="grid gap-2" role="radiogroup" aria-label="ערוץ">{OUTLETS.filter(o => o.reach >= SOC.interview.bigReach).map(o => (
-            <button key={o.id} role="radio" aria-checked={ivOutlet === o.id} data-testid={`iv-${o.id}`} className={`card p-2.5 text-start min-h-[52px] ${ivOutlet === o.id ? 'border-accent' : ''}`} onClick={() => setIvOutlet(o.id)}><div className="font-bold text-sm">{o.name}</div><div className="text-[11px] text-tx2">{o.medium} · {ORIENTATION_LABEL[o.orientation]} · חשיפה {o.reach} · יחס אליך: {ATTITUDE_LABEL[attitudeTo(g, REAL_OUTLETS.find(x => x.id === o.id)!)]}</div></button>))}</div>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="סגנון">{Object.entries(SOC.interview.tones).map(([id, t]) => <Btn key={id} role="radio" aria-checked={ivTone === id} data-testid={`tone-${id}`} variant={ivTone === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setIvTone(id)}>{t.label}</Btn>)}</div>
-          <Btn variant="primary" className="min-h-[48px]" data-testid="interview-go" disabled={!canAct || !ivOutlet} onClick={() => { setIvOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'interview', outletId: ivOutlet, tone: ivTone }) }}>לצאת לראיון (פעולה אחת)</Btn>
-        </div>
       </Modal>
       <Modal open={decOpen} onClose={() => { setDecOpen(false); setDecRes(null) }} title={decRes ? 'התוצאה' : scenarioOf(k.decision?.id ?? '')?.title ?? 'אירוע'}>
         {decRes ? (<div className="grid gap-2" data-testid="decision-result"><p className="text-sm">נקרא כסגנון: <b>{DEC.styleLabel[decRes.style]}</b></p><p className="text-xs text-tx2">{decRes.lines.join(' · ')}</p><Btn variant="primary" className="min-h-[48px]" onClick={() => { setDecOpen(false); setDecRes(null) }}>סגירה</Btn></div>) : (
@@ -217,19 +162,23 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
 const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
   const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
   const costPill = (free?: string) => free ? <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
-  const PubRow = ({ icon, title, sub, tid, onClick, pill }: { icon: LucideIcon; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
-    <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={onClick}><span className="w-9 h-9 rounded-xl grid place-items-center bg-accent/10 border border-accent/25 text-accent shrink-0" aria-hidden>{(() => { const I = icon; return <I size={18} strokeWidth={1.75} /> })()}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span>{pill}</button>)
+  const PubTile = ({ icon: I, tone, title, sub, tid, onClick, pill }: { icon: LucideIcon; tone: string; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
+    <button type="button" className="card bento relative" data-testid={tid} onClick={onClick}>
+      <span className="absolute top-2 end-2">{pill}</span>
+      <span className={`w-11 h-11 rounded-2xl grid place-items-center border shrink-0 mt-6 ${tone}`} aria-hidden><I size={22} strokeWidth={1.75} /></span>
+      <span className="min-w-0"><b className="block text-[15px]">{title}</b><span className="block text-[11px] text-tx2 leading-snug">{sub}</span></span>
+    </button>
+  )
+
   const PUB = () => (
-    <div className="grid gap-2" data-testid="public-menu">
-      <PubRow icon={Handshake} title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
-      <PubRow icon={Smartphone} title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)} עוקבים`) : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה · {fmtF(totalFol)} עוקבים</span>} />
-      <PubRow icon={Mic} title="ראיון בתקשורת" sub="אחד הערוצים הגדולים, בסגנון שתבחרו" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
-      <PubRow icon={Footprints} title="סיור בשטח" sub="אזורים, אוכלוסיות, בסיסים, נמלים ותעשיות" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
-      <section aria-label="ברשת" data-testid="net-feed" className="grid gap-2 mt-2">
-        <h3 className="font-extrabold text-sm">ברשת</h3>
-        <p className="text-[11px] text-tx2">פוסטים בדיוניים וסאטיריים שנוצרים בידי המשחק. המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
-        {netFeed(g, 5).map((p, i) => <article key={p.id} className="card p-3 stagger" style={{ animationDelay: `${i * 90}ms` }} data-testid="net-post"><div className="text-[11px] text-tx2 flex items-center gap-1.5"><span aria-hidden>{p.icon}</span><b className="text-tx">{p.who}</b><span className="truncate">· {p.party} · {p.when}</span></div><p className="text-sm mt-1">{p.text}</p><div className="text-[11px] text-tx2 mt-1"><Heart size={11} className="inline me-1" strokeWidth={1.75} aria-hidden /><bdi dir="ltr">{fmtF(p.likes)}</bdi></div></article>)}
-      </section>
+    <div className="grid gap-3" data-testid="public-menu">
+      <div className="grid grid-cols-2 gap-2.5" data-testid="pub-grid">
+        <PubTile icon={Handshake} tone="text-sky-300 bg-sky-500/10 border-sky-500/30" title="פגישה" sub={'שיחה עם ח"כ וסגירת עסקאות'} tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
+        <PubTile icon={Smartphone} tone="text-emerald-300 bg-emerald-500/10 border-emerald-500/30" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)}`) : costPill()} />
+        <PubTile icon={Mic} tone="text-rose-300 bg-rose-500/10 border-rose-500/30" title="ראיון בתקשורת" sub="הופעה בערוצי החדשות" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
+        <PubTile icon={MapPin} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="סיור בשטח" sub="אזורים, קהלים ואתרים" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
+      </div>
+      <NetFeed />
     </div>
   )
   const PLEDGES = <PledgesTwoSided />
@@ -308,10 +257,15 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   // live polling: seats projected from current popularity (not the seats won in the last election)
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
-  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}<Back /></div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public') go('month') } }
+  if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
+  if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
+  if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
+  if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { setMeetWith(m); setShowRes(false); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} />)
   if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />, ScrollText)
-  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
+  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
   if (view === 'knesset') return sub('בכנסת', <>
     <h3 className="text-xs font-bold text-tx2 flex items-center gap-1.5"><Gavel size={14} strokeWidth={1.75} aria-hidden />עבודה פרלמנטרית</h3>
     <button className="card focus-card p-3 flex items-center gap-3 text-start min-h-[72px]" data-testid="task-bills" onClick={() => go('m-bills')}>

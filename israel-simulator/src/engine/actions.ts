@@ -9,6 +9,7 @@ import { decide } from './decision'
 import { lobbyAction, foundLobby, conveneLobby } from './lobby'
 import { proposeSpecial, setDemand, accelerate, bury, emergency } from './special61'
 import { Rng } from './rng'
+import { tourModifier, missionAction, feedReply } from './missions61'
 import { REAL_OUTLETS } from '../data/realMedia'
 import { outsideAction } from './outside'
 import { assertGovern } from './access'
@@ -85,7 +86,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('LAW61'), act: z.enum(['aide', 'support', 'delay', 'reserve', 'flood', 'cosponsor', 'pair', 'roll', 'petition']), billId: z.string().min(1).max(60), mkId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_FILIBUSTER'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
-  z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional() }),
+  z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
@@ -94,7 +95,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_SOCIAL'), net: z.string().max(20), format: z.string().max(20), topic: z.string().max(20) }),
-  z.object({ type: z.literal('CAREER61_VISIT'), kind: z.enum(['region', 'site']), id: z.string().max(40) }),
+  z.object({ type: z.literal('CAREER61_VISIT'), kind: z.enum(['region', 'site']), id: z.string().max(40), media: z.boolean().optional() }),
+  z.object({ type: z.literal('CAREER61_FEED_REPLY') }),
+  z.object({ type: z.literal('CAREER61_MISSION'), id: z.string().min(1).max(20), mayorId: z.string().max(30).optional() }),
   z.object({ type: z.literal('CAREER61_PLEDGE'), id: z.string().min(1), keep: z.boolean() }),
   z.object({ type: z.literal('CAREER_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional() }),
 ])
@@ -171,7 +174,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'LAW61': lawAction(w, a); break
     case 'CAREER61_FILIBUSTER': filibusterBill(w, a.billId); break
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
-    case 'CAREER61_PUBLIC': publicAction(w, a); break
+    case 'CAREER61_PUBLIC': publicAction(w, a); if (a.kind === 'tour') tourModifier(w, !!a.media); break
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break
     case 'CAREER61_LOBBY': lobbyAction(w, a); break
     case 'CAREER61_LOBBY_FOUND': foundLobby(w, a); break
@@ -187,7 +190,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_SOCIAL': socialAction(w, a); break
-    case 'CAREER61_VISIT': visitAction(w, a); break
+    case 'CAREER61_VISIT': visitAction(w, a); tourModifier(w, !!a.media); break
+    case 'CAREER61_MISSION': missionAction(w, a); break
+    case 'CAREER61_FEED_REPLY': feedReply(w); break
     case 'CAREER61_PLEDGE': {
       const pl = w.career61?.pledges.find(x => x.id === a.id)
       if (!pl || pl.status !== 'open' || pl.dir !== 'mine') throw new GameError('אין הבטחה פתוחה כזו.', 'NO_PLEDGE')

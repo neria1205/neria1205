@@ -1,34 +1,485 @@
 {
-  "_note": "Phase 64-A: four social networks with different mechanics, interview tones and visit sites. Numbers are tuning assumptions (verified:false). Named institutions are used only as visit destinations with generic effects; the game makes no factual claim about them.",
-  "verified": false,
-  "networks": {
-    "x": { "label": "X", "icon": "𝕏", "blurb": "מהיר וקצר. מי שמדבר על הנושא החם מקבל חשיפה, אבל גם הסערות מתפרצות כאן.", "recognition": 2.5, "reputation": 0.5, "variance": 0.6, "backfire": 0.2, "backfireRep": -3, "hotBonus": 1.5, "pop": 0.1, "groups": { "sg-secular-urban": 2, "sg-hightech": 1.5 }, "followers": 1200,
-      "formats": { "take": { "label": "ציוץ חד", "mult": 1.3, "risk": 1.6 }, "thread": { "label": "שרשור מסודר", "mult": 1.0, "risk": 0.7 }, "react": { "label": "תגובה לאקטואליה", "mult": 1.1, "risk": 1.0 } } },
-    "tiktok": { "label": "טיקטוק", "icon": "🎵", "blurb": "וידאו קצר לקהל צעיר. יכול להתפוצץ ויכול להיעלם.", "recognition": 1.5, "reputation": 0, "variance": 1.2, "backfire": 0.15, "backfireRep": -2, "hotBonus": 0.5, "viralChance": 0.18, "viralRecognition": 7, "pop": 0.15, "groups": { "sg-young": 5, "sg-hightech": 1.5 }, "followers": 800,
-      "formats": { "trend": { "label": "טרנד", "mult": 1.2, "risk": 1.4 }, "humor": { "label": "סרטון הומור", "mult": 1.0, "risk": 1.0 }, "explain": { "label": "הסבר ב-30 שניות", "mult": 0.9, "risk": 0.6 } } },
-    "instagram": { "label": "אינסטגרם", "icon": "📸", "blurb": "אישי וחם. בונה אהדה ויציבות, בלי דרמות גדולות.", "recognition": 1, "reputation": 1.2, "variance": 0.25, "backfire": 0.05, "backfireRep": -1.5, "hotBonus": 0.2, "pop": 0.1, "groups": { "sg-traditional": 2.5, "sg-periphery": 2 }, "localStanding": 1, "followers": 1500,
-      "formats": { "family": { "label": "רגע משפחתי", "mult": 1.0, "risk": 0.8 }, "behind": { "label": "מאחורי הקלעים", "mult": 1.1, "risk": 0.9 }, "field": { "label": "מהשטח", "mult": 1.2, "risk": 1.0 } } },
-    "youtube": { "label": "יוטיוב", "icon": "▶️", "blurb": "תוכן ארוך ומעמיק. איטי, אבל בונה יושרה ואמון אצל מי שמקשיב.", "recognition": 1, "reputation": 1.5, "integrity": 1.5, "variance": 0.3, "backfire": 0.06, "backfireRep": -2, "hotBonus": 0.3, "pop": 0.12, "groups": { "sg-hightech": 3, "sg-secular-urban": 2 }, "needRecognition": 15, "followers": 600,
-      "formats": { "explainer": { "label": "הסבר מעמיק", "mult": 1.2, "risk": 0.6 }, "longtalk": { "label": "שיחה ארוכה", "mult": 1.0, "risk": 1.1 }, "qa": { "label": "שאלות ותשובות", "mult": 1.1, "risk": 1.2 } } }
+ "_note": "Phase 64-A: four social networks with different mechanics, interview tones and visit sites. Numbers are tuning assumptions (verified:false). Named institutions are used only as visit destinations with generic effects; the game makes no factual claim about them.",
+ "verified": false,
+ "networks": {
+  "x": {
+   "label": "X",
+   "icon": "𝕏",
+   "blurb": "מהיר וקצר. מי שמדבר על הנושא החם מקבל חשיפה, אבל גם הסערות מתפרצות כאן.",
+   "recognition": 2.5,
+   "reputation": 0.5,
+   "variance": 0.6,
+   "backfire": 0.2,
+   "backfireRep": -3,
+   "hotBonus": 1.5,
+   "pop": 0.1,
+   "groups": {
+    "sg-secular-urban": 2,
+    "sg-hightech": 1.5
+   },
+   "followers": 1200,
+   "formats": {
+    "take": {
+     "label": "ציוץ חד",
+     "mult": 1.3,
+     "risk": 1.6
+    },
+    "thread": {
+     "label": "שרשור מסודר",
+     "mult": 1.0,
+     "risk": 0.7
+    },
+    "react": {
+     "label": "תגובה לאקטואליה",
+     "mult": 1.1,
+     "risk": 1.0
+    }
+   }
   },
-  "topics": { "economy": "כלכלה ויוקר המחיה", "security": "ביטחון", "religion": "דת ומדינה", "judiciary": "שלטון החוק", "society": "חברה ושירותים" },
-  "followersPerRecognition": 40, "followersMonthlyDecay": 0.01,
-  "interview": { "bigReach": 60, "tones": {
-    "calm": { "label": "רגוע ועניני", "recMult": 0.9, "gaffeMult": 0.6, "repBonus": 0.5 },
-    "sharp": { "label": "חד ותוקפני", "recMult": 1.4, "gaffeMult": 1.5, "repBonus": 0 },
-    "personal": { "label": "אישי ופתוח", "recMult": 1.1, "gaffeMult": 1.0, "repBonus": 0.8 } } },
-  "visit": { "cooldownMonths": 2, "regionBonus": 5, "regionCap": 20, "regionDecay": 1, "regionPop": 0.4, "mishap": 0.1, "mishapRep": -2, "siteMishap": 0.12,
-    "kinds": { "base": { "label": "בסיסי צה\"ל", "icon": "🪖" }, "port": { "label": "נמלים", "icon": "⚓" }, "govcorp": { "label": "חברות ממשלתיות", "icon": "🏭" }, "defense": { "label": "תעשיות ביטחוניות", "icon": "🛡️" } },
-    "sites": [
-      { "id": "v-base-south", "kind": "base", "name": "בסיס חיל האוויר בדרום", "blurb": "ביקור בטייסת ושיחה עם הצוותים.", "need": { "recognition": 20 }, "fx": { "reputation": 2, "recognition": 1.5 }, "groups": { "sg-periphery": 1.5, "sg-religious-zionist": 1 } },
-      { "id": "v-base-training", "kind": "base", "name": "בסיס הכשרה של חיל הרגלים", "blurb": "ליווי טירונים ותרגיל שטח.", "need": { "recognition": 15 }, "fx": { "reputation": 1.5, "localStanding": 1.5 }, "groups": { "sg-young": 1.5, "sg-traditional": 1 } },
-      { "id": "v-base-navy", "kind": "base", "name": "בסיס חיל הים", "blurb": "ביקור על ספינה ושיחה עם הצוות.", "need": { "recognition": 25 }, "fx": { "reputation": 2, "recognition": 1 }, "groups": { "sg-hightech": 1 } },
-      { "id": "v-port-ashdod", "kind": "port", "name": "נמל אשדוד", "blurb": "סיור בנמל ושיחה עם ועד העובדים והמנהלים.", "need": { "recognition": 25 }, "fx": { "reputation": 1, "localStanding": 2, "network": 1 }, "groups": { "sg-periphery": 1.5 } },
-      { "id": "v-port-haifa", "kind": "port", "name": "נמל חיפה", "blurb": "סיור במסופי המטענים.", "need": { "recognition": 25 }, "fx": { "reputation": 1, "localStanding": 2, "network": 1 }, "groups": { "sg-secular-urban": 1 } },
-      { "id": "v-port-eilat", "kind": "port", "name": "נמל אילת", "blurb": "סיור ושיחה על תיירות ותחבורה בדרום.", "need": { "recognition": 20 }, "fx": { "localStanding": 2.5, "recognition": 1 }, "groups": { "sg-periphery": 2 } },
-      { "id": "v-gov-rail", "kind": "govcorp", "name": "רכבת ישראל", "blurb": "סיור בתחנה מרכזית ושיחה עם עובדים ונוסעים.", "need": { "recognition": 20 }, "fx": { "localStanding": 2, "recognition": 1.5 }, "groups": { "sg-young": 1, "sg-secular-urban": 1 } },
-      { "id": "v-gov-power", "kind": "govcorp", "name": "חברת החשמל", "blurb": "סיור באתר ייצור ושיחה על אנרגיה.", "need": { "recognition": 30 }, "fx": { "reputation": 1.5, "integrity": 0.5, "network": 1 }, "groups": { "sg-hightech": 1 } },
-      { "id": "v-def-iai", "kind": "defense", "name": "התעשייה האווירית", "blurb": "ביקור במפעל ושיחה עם מהנדסים ועובדים.", "need": { "recognition": 35, "reputation": 35 }, "fx": { "reputation": 2.5, "recognition": 2, "network": 1.5 }, "groups": { "sg-hightech": 2, "sg-religious-zionist": 1 } },
-      { "id": "v-def-rafael", "kind": "defense", "name": "רפאל", "blurb": "ביקור במעבדות פיתוח ושיחה עם חוקרים.", "need": { "recognition": 35, "reputation": 35 }, "fx": { "reputation": 2.5, "recognition": 2, "network": 1.5 }, "groups": { "sg-hightech": 2, "sg-religious-zionist": 1 } }
-    ] }
+  "tiktok": {
+   "label": "טיקטוק",
+   "icon": "🎵",
+   "blurb": "וידאו קצר לקהל צעיר. יכול להתפוצץ ויכול להיעלם.",
+   "recognition": 1.5,
+   "reputation": 0,
+   "variance": 1.2,
+   "backfire": 0.15,
+   "backfireRep": -2,
+   "hotBonus": 0.5,
+   "viralChance": 0.18,
+   "viralRecognition": 7,
+   "pop": 0.15,
+   "groups": {
+    "sg-young": 5,
+    "sg-hightech": 1.5
+   },
+   "followers": 800,
+   "formats": {
+    "trend": {
+     "label": "טרנד",
+     "mult": 1.2,
+     "risk": 1.4
+    },
+    "humor": {
+     "label": "סרטון הומור",
+     "mult": 1.0,
+     "risk": 1.0
+    },
+    "explain": {
+     "label": "הסבר ב-30 שניות",
+     "mult": 0.9,
+     "risk": 0.6
+    }
+   }
+  },
+  "instagram": {
+   "label": "אינסטגרם",
+   "icon": "📸",
+   "blurb": "אישי וחם. בונה אהדה ויציבות, בלי דרמות גדולות.",
+   "recognition": 1,
+   "reputation": 1.2,
+   "variance": 0.25,
+   "backfire": 0.05,
+   "backfireRep": -1.5,
+   "hotBonus": 0.2,
+   "pop": 0.1,
+   "groups": {
+    "sg-traditional": 2.5,
+    "sg-periphery": 2
+   },
+   "localStanding": 1,
+   "followers": 1500,
+   "formats": {
+    "family": {
+     "label": "רגע משפחתי",
+     "mult": 1.0,
+     "risk": 0.8
+    },
+    "behind": {
+     "label": "מאחורי הקלעים",
+     "mult": 1.1,
+     "risk": 0.9
+    },
+    "field": {
+     "label": "מהשטח",
+     "mult": 1.2,
+     "risk": 1.0
+    }
+   }
+  },
+  "youtube": {
+   "label": "יוטיוב",
+   "icon": "▶️",
+   "blurb": "תוכן ארוך ומעמיק. איטי, אבל בונה יושרה ואמון אצל מי שמקשיב.",
+   "recognition": 1,
+   "reputation": 1.5,
+   "integrity": 1.5,
+   "variance": 0.3,
+   "backfire": 0.06,
+   "backfireRep": -2,
+   "hotBonus": 0.3,
+   "pop": 0.12,
+   "groups": {
+    "sg-hightech": 3,
+    "sg-secular-urban": 2
+   },
+   "needRecognition": 15,
+   "followers": 600,
+   "formats": {
+    "explainer": {
+     "label": "הסבר מעמיק",
+     "mult": 1.2,
+     "risk": 0.6
+    },
+    "longtalk": {
+     "label": "שיחה ארוכה",
+     "mult": 1.0,
+     "risk": 1.1
+    },
+    "qa": {
+     "label": "שאלות ותשובות",
+     "mult": 1.1,
+     "risk": 1.2
+    }
+   }
+  }
+ },
+ "topics": {
+  "economy": "כלכלה ויוקר המחיה",
+  "security": "ביטחון",
+  "religion": "דת ומדינה",
+  "judiciary": "שלטון החוק",
+  "society": "חברה ושירותים"
+ },
+ "followersPerRecognition": 40,
+ "followersMonthlyDecay": 0.01,
+ "interview": {
+  "bigReach": 60,
+  "tones": {
+   "calm": {
+    "label": "רגוע וענייני",
+    "recMult": 0.9,
+    "gaffeMult": 0.6,
+    "repBonus": 0.5
+   },
+   "sharp": {
+    "label": "חד ותוקפני",
+    "recMult": 1.4,
+    "gaffeMult": 1.5,
+    "repBonus": 0
+   },
+   "personal": {
+    "label": "אישי ופתוח",
+    "recMult": 1.1,
+    "gaffeMult": 1.0,
+    "repBonus": 0.8
+   }
+  }
+ },
+ "visit": {
+  "cooldownMonths": 2,
+  "regionBonus": 5,
+  "regionCap": 20,
+  "regionDecay": 1,
+  "regionPop": 0.4,
+  "mishap": 0.1,
+  "mishapRep": -2,
+  "siteMishap": 0.12,
+  "kinds": {
+   "base": {
+    "label": "בסיסי צה\"ל",
+    "icon": "Shield"
+   },
+   "port": {
+    "label": "נמלים",
+    "icon": "Anchor"
+   },
+   "govcorp": {
+    "label": "חברות ממשלתיות",
+    "icon": "Factory"
+   },
+   "defense": {
+    "label": "תעשיות ביטחוניות",
+    "icon": "Shield"
+   },
+   "market": {
+    "label": "שוק וקהילה",
+    "icon": "Store"
+   },
+   "health": {
+    "label": "בריאות",
+    "icon": "Activity"
+   },
+   "tech": {
+    "label": "טכנולוגיה",
+    "icon": "Cpu"
+   },
+   "campus": {
+    "label": "אקדמיה",
+    "icon": "GraduationCap"
+   },
+   "infra": {
+    "label": "תשתיות",
+    "icon": "TrainFront"
+   }
+  },
+  "sites": [
+   {
+    "id": "v-base-south",
+    "kind": "base",
+    "name": "בסיס חיל האוויר בדרום",
+    "blurb": "ביקור בטייסת ושיחה עם הצוותים.",
+    "need": {
+     "recognition": 20
+    },
+    "fx": {
+     "reputation": 2,
+     "recognition": 1.5
+    },
+    "groups": {
+     "sg-periphery": 1.5,
+     "sg-religious-zionist": 1
+    }
+   },
+   {
+    "id": "v-base-training",
+    "kind": "base",
+    "name": "בסיס הכשרה של חיל הרגלים",
+    "blurb": "ליווי טירונים ותרגיל שטח.",
+    "need": {
+     "recognition": 15
+    },
+    "fx": {
+     "reputation": 1.5,
+     "localStanding": 1.5
+    },
+    "groups": {
+     "sg-young": 1.5,
+     "sg-traditional": 1
+    }
+   },
+   {
+    "id": "v-base-navy",
+    "kind": "base",
+    "name": "בסיס חיל הים",
+    "blurb": "ביקור על ספינה ושיחה עם הצוות.",
+    "need": {
+     "recognition": 25
+    },
+    "fx": {
+     "reputation": 2,
+     "recognition": 1
+    },
+    "groups": {
+     "sg-hightech": 1
+    }
+   },
+   {
+    "id": "v-port-ashdod",
+    "kind": "port",
+    "name": "נמל אשדוד",
+    "blurb": "סיור בנמל ושיחה עם ועד העובדים והמנהלים.",
+    "need": {
+     "recognition": 25
+    },
+    "fx": {
+     "reputation": 1,
+     "localStanding": 2,
+     "network": 1
+    },
+    "groups": {
+     "sg-periphery": 1.5
+    }
+   },
+   {
+    "id": "v-port-haifa",
+    "kind": "port",
+    "name": "נמל חיפה",
+    "blurb": "סיור במסופי המטענים.",
+    "need": {
+     "recognition": 25
+    },
+    "fx": {
+     "reputation": 1,
+     "localStanding": 2,
+     "network": 1
+    },
+    "groups": {
+     "sg-secular-urban": 1
+    }
+   },
+   {
+    "id": "v-port-eilat",
+    "kind": "port",
+    "name": "נמל אילת",
+    "blurb": "סיור ושיחה על תיירות ותחבורה בדרום.",
+    "need": {
+     "recognition": 20
+    },
+    "fx": {
+     "localStanding": 2.5,
+     "recognition": 1
+    },
+    "groups": {
+     "sg-periphery": 2
+    }
+   },
+   {
+    "id": "v-gov-rail",
+    "kind": "govcorp",
+    "name": "רכבת ישראל",
+    "blurb": "סיור בתחנה מרכזית ושיחה עם עובדים ונוסעים.",
+    "need": {
+     "recognition": 20
+    },
+    "fx": {
+     "localStanding": 2,
+     "recognition": 1.5
+    },
+    "groups": {
+     "sg-young": 1,
+     "sg-secular-urban": 1
+    }
+   },
+   {
+    "id": "v-gov-power",
+    "kind": "govcorp",
+    "name": "חברת החשמל",
+    "blurb": "סיור באתר ייצור ושיחה על אנרגיה.",
+    "need": {
+     "recognition": 30
+    },
+    "fx": {
+     "reputation": 1.5,
+     "integrity": 0.5,
+     "network": 1
+    },
+    "groups": {
+     "sg-hightech": 1
+    }
+   },
+   {
+    "id": "v-def-iai",
+    "kind": "defense",
+    "name": "התעשייה האווירית",
+    "blurb": "ביקור במפעל ושיחה עם מהנדסים ועובדים.",
+    "need": {
+     "recognition": 35,
+     "reputation": 35
+    },
+    "fx": {
+     "reputation": 2.5,
+     "recognition": 2,
+     "network": 1.5
+    },
+    "groups": {
+     "sg-hightech": 2,
+     "sg-religious-zionist": 1
+    }
+   },
+   {
+    "id": "v-def-rafael",
+    "kind": "defense",
+    "name": "רפאל",
+    "blurb": "ביקור במעבדות פיתוח ושיחה עם חוקרים.",
+    "need": {
+     "recognition": 35,
+     "reputation": 35
+    },
+    "fx": {
+     "reputation": 2.5,
+     "recognition": 2,
+     "network": 1.5
+    },
+    "groups": {
+     "sg-hightech": 2,
+     "sg-religious-zionist": 1
+    }
+   },
+   {
+    "id": "v-mkt-carmel",
+    "kind": "market",
+    "name": "שוק מחנה יהודה / הכרמל",
+    "blurb": "מפגש בלתי אמצעי עם תושבים וסוחרים.",
+    "need": {
+     "recognition": 5
+    },
+    "fx": {
+     "recognition": 2.5,
+     "reputation": 1.5
+    },
+    "groups": {
+     "sg-traditional": 1.5,
+     "sg-periphery": 1
+    }
+   },
+   {
+    "id": "v-hosp",
+    "kind": "health",
+    "name": "בית חולים מרכזי",
+    "blurb": "ביקור מחלקות ופגישה עם צוותי רפואה.",
+    "need": {
+     "recognition": 15
+    },
+    "fx": {
+     "reputation": 2,
+     "integrity": 0.5
+    },
+    "groups": {
+     "sg-secular-urban": 1,
+     "sg-traditional": 1
+    }
+   },
+   {
+    "id": "v-ht-park",
+    "kind": "tech",
+    "name": "פארק הייטק ותעשייה",
+    "blurb": "שיחה עם יזמים, משקיעים ועובדים.",
+    "need": {
+     "recognition": 25
+    },
+    "fx": {
+     "network": 2,
+     "recognition": 1.5
+    },
+    "groups": {
+     "sg-hightech": 2
+    }
+   },
+   {
+    "id": "v-campus",
+    "kind": "campus",
+    "name": "קמפוס אוניברסיטאי",
+    "blurb": "מפגש עם סטודנטים וסגל.",
+    "need": {
+     "recognition": 15
+    },
+    "fx": {
+     "recognition": 2,
+     "reputation": 1
+    },
+    "groups": {
+     "sg-young": 2,
+     "sg-hightech": 0.5
+    }
+   },
+   {
+    "id": "v-lightrail",
+    "kind": "infra",
+    "name": "אתר תשתיות ורכבת קלה",
+    "blurb": "סיור באתר עבודות ושיחה עם מתכננים.",
+    "need": {
+     "recognition": 10
+    },
+    "fx": {
+     "localStanding": 2,
+     "recognition": 1
+    },
+    "groups": {
+     "sg-secular-urban": 1,
+     "sg-periphery": 0.5
+    }
+   }
+  ]
+ }
 }
