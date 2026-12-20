@@ -141,3 +141,10 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
   return <div role="tablist" className="seg">{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>{t.label}</button>)}</div>
 }
 export function Scroll({ children }: { children: ReactNode }) { return <div className="overflow-x-auto -mx-1 px-1">{children}</div> }
+
+/** Scrollable pill rail for 4+ tabs: snap scrolling, edge fade masks, the active tab is scrolled into view. */
+export function PillTabs<T extends string>({ tabs, value, onChange, label, testPrefix }: { tabs: readonly { id: T; label: string }[]; value: T; onChange: (t: T) => void; label?: string; testPrefix?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-selected=true]'); el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, [value])
+  return <div ref={ref} role="tablist" aria-label={label} className="seg" data-testid={testPrefix ? `${testPrefix}-rail` : undefined}>{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} data-testid={testPrefix ? `${testPrefix}-${t.id}` : undefined} onClick={() => onChange(t.id)}>{t.label}</button>)}</div>
+}

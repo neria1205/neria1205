@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { fmtMoney } from '../utils/money'
 import { CalendarCheck } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -35,30 +35,33 @@ export function ReportView({ r }: { r: MonthlyReport }) {
 const PILL_STATS: [string, string][] = [['influence', 'השפעה'], ['recognition', 'הכרות'], ['network', 'קשרים'], ['reputation', 'מוניטין'], ['integrity', 'יושרה'], ['localStanding', 'מעמד מקומי'], ['closeness', 'קרבה ליו"ר']]
 const fmtFollowers = (n: number) => Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`
 
-/** Floating "+3 אמון" / "-₪15K" / "+1.2K עוקבים" pills after every state change. */
-function DeltaPills() {
+type Slot = 'trust' | 'influence' | 'funds' | 'withYou' | 'other'
+interface Pill { id: number; text: string; tone: 'ok' | 'bad'; slot: Slot }
+/** "what changed" after every state change: pills anchored under the HUD stat that moved + a 400ms colour flash on its number. */
+function useDeltas() {
   const { game: g } = useGame()
   const c = g.career
   const snap = () => ({ trust: publicTrust(g), funds: g.career61?.funds ?? 0, fol: NETS.reduce((t, n) => t + followersOf(g, n), 0), id: g.id, wy: g.career61 ? withYou(g).count : 0, st: Object.fromEntries(PILL_STATS.map(([k]) => [k, (c as unknown as Record<string, number> | null)?.[k] ?? 0])) as Record<string, number> })
-  const prev = useRef(snap()); const [pills, setPills] = useState<{ id: number; text: string; tone: string }[]>([]); const seq = useRef(0)
+  const prev = useRef(snap()); const [pills, setPills] = useState<Pill[]>([]); const [flash, setFlash] = useState<Partial<Record<Slot, { dir: 'up' | 'dn'; n: number }>>>({}); const seq = useRef(0)
   const cur = snap()
   useEffect(() => {
     const p = prev.current; prev.current = cur; if (p.id !== cur.id) return
-    // C1: "what changed" after every action: at most 3 changes, biggest first, with arrows
-    const add: { text: string; tone: string; w: number }[] = []
+    const add: { text: string; tone: 'ok' | 'bad'; w: number; slot: Slot }[] = []
     const arrow = (d: number) => (d > 0 ? '↑' : '↓')
-    const dt = Math.round(cur.trust - p.trust); if (dt) add.push({ text: `${arrow(dt)} אמון ${dt > 0 ? '+' : ''}${dt}`, tone: dt > 0 ? 'ok' : 'bad', w: Math.abs(dt) / 3 })
-    const df = cur.funds - p.funds; if (Math.abs(df) >= 1) add.push({ text: `${arrow(df)} ${df > 0 ? '+' : '-'}${fmtMoney(Math.abs(df))}`, tone: df > 0 ? 'ok' : 'bad', w: Math.abs(df) / 5 })
-    const dl = cur.fol - p.fol; if (Math.abs(dl) >= 50) add.push({ text: `${arrow(dl)} ${dl > 0 ? '+' : '-'}${fmtFollowers(Math.abs(dl))} עוקבים`, tone: dl > 0 ? 'ok' : 'bad', w: Math.abs(dl) / 500 })
-    const dw = cur.wy - p.wy; if (dw) add.push({ text: `${arrow(dw)} ח"כים איתך ${dw > 0 ? '+' : ''}${dw}`, tone: dw > 0 ? 'ok' : 'bad', w: Math.abs(dw) })
-    for (const [k, label] of PILL_STATS) { const d = Math.round((cur.st[k] - p.st[k]) * 10) / 10; if (Math.abs(d) >= 0.5) add.push({ text: `${arrow(d)} ${label} ${d > 0 ? '+' : ''}${d}`, tone: d > 0 ? 'ok' : 'bad', w: Math.abs(d) / 2 }) }
+    const dt = Math.round(cur.trust - p.trust); if (dt) add.push({ text: `${arrow(dt)} אמון ${dt > 0 ? '+' : ''}${dt}`, tone: dt > 0 ? 'ok' : 'bad', w: Math.abs(dt) / 3, slot: 'trust' })
+    const df = cur.funds - p.funds; if (Math.abs(df) >= 1) add.push({ text: `${arrow(df)} ${df > 0 ? '+' : '-'}${fmtMoney(Math.abs(df))}`, tone: df > 0 ? 'ok' : 'bad', w: Math.abs(df) / 5, slot: 'funds' })
+    const dl = cur.fol - p.fol; if (Math.abs(dl) >= 50) add.push({ text: `${arrow(dl)} ${dl > 0 ? '+' : '-'}${fmtFollowers(Math.abs(dl))} עוקבים`, tone: dl > 0 ? 'ok' : 'bad', w: Math.abs(dl) / 500, slot: 'other' })
+    const dw = cur.wy - p.wy; if (dw) add.push({ text: `${arrow(dw)} ${dw > 0 ? '+' : ''}${dw}`, tone: dw > 0 ? 'ok' : 'bad', w: Math.abs(dw), slot: 'withYou' })
+    for (const [k, label] of PILL_STATS) { const d = Math.round((cur.st[k] - p.st[k]) * 10) / 10; if (Math.abs(d) >= 0.5) add.push({ text: `${arrow(d)} ${label} ${d > 0 ? '+' : ''}${d}`, tone: d > 0 ? 'ok' : 'bad', w: Math.abs(d) / 2, slot: k === 'influence' ? 'influence' : 'other' }) }
     if (!add.length) return
-    const items = add.sort((x, y) => y.w - x.w).slice(0, 3).map(a => ({ text: a.text, tone: a.tone, id: ++seq.current })); setPills(x => [...x, ...items].slice(-5))
-    const t = setTimeout(() => setPills(x => x.filter(y => !items.some(i => i.id === y.id))), 2600); return () => clearTimeout(t)
+    const items = add.sort((x, y) => y.w - x.w).slice(0, 4).map(a => ({ text: a.text, tone: a.tone, slot: a.slot, id: ++seq.current })); setPills(x => [...x, ...items].slice(-6))
+    setFlash(f => { const nf = { ...f }; for (const i of items) if (i.slot !== 'other') nf[i.slot] = { dir: i.tone === 'ok' ? 'up' : 'dn', n: (f[i.slot]?.n ?? 0) + 1 }; return nf })
+    const t = setTimeout(() => setPills(x => x.filter(y => !items.some(i => i.id === y.id))), 2300); return () => clearTimeout(t)
   })
-  if (!pills.length) return null
-  return <div className="fixed z-[60] inset-x-0 top-24 flex flex-wrap justify-center gap-1.5 pointer-events-none" aria-hidden data-testid="delta-pills">{pills.map(p => <span key={p.id} className={`delta-pill px-2.5 py-1 rounded-full text-xs font-extrabold border ${p.tone === 'ok' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-red-500/20 text-red-300 border-red-500/50'}`}>{p.text}</span>)}</div>
+  return { pills, flash }
 }
+const PILL_TONE = { ok: 'bg-emerald-500/25 text-emerald-200 border-emerald-500/60', bad: 'bg-red-500/25 text-red-200 border-red-500/60' } as const
+const PillStack = ({ pills, slot }: { pills: Pill[]; slot: Slot }) => { const mine = pills.filter(p => p.slot === slot); return mine.length ? <div className="absolute top-full inset-x-0 z-[60] flex flex-col items-center gap-1 pointer-events-none mt-0.5" aria-hidden data-testid={`delta-pills-${slot}`}>{mine.map(p => <span key={p.id} className={`hud-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap ${PILL_TONE[p.tone]}`}>{p.text}</span>)}</div> : null }
 
 /** Skippable swearing-in / career-launch ceremony, shown once per career. */
 function Ceremony() {
@@ -91,18 +94,19 @@ function Ceremony() {
 export function Hud61() {
   const { game: g } = useGame()
   const k = g.career61!; const c = g.career!
-  const w = withYou(g)
-  const chip = (label: string, value: string | number, tone = '') => <div className={`rounded-lg bg-white/5 border border-line px-2 py-1 min-w-0 ${tone}`}><div className="text-[10px] text-tx2 leading-tight truncate">{label}</div><div className="font-extrabold text-sm leading-tight">{value}</div></div>
+  const w = withYou(g); const { pills, flash } = useDeltas()
+  const val = (slot: Slot, node: ReactNode) => <div key={`${slot}${flash[slot]?.n ?? 0}`} className={`font-extrabold text-sm leading-tight ${flash[slot] ? `flash-${flash[slot]!.dir}` : ''}`}>{node}</div>
+  const chip = (slot: Slot, label: string, value: string | number) => <div className="relative rounded-lg bg-white/5 border border-line px-2 py-1 min-w-0" data-hud={slot}><div className="text-[10px] text-tx2 leading-tight truncate">{label}</div>{val(slot, value)}<PillStack pills={pills} slot={slot} /></div>
   return (
-    <div className="px-3 py-2 bg-bg2/95 border-b border-line grid gap-1.5" aria-label="מצב הקריירה" data-testid="hud61">
+    <div className="relative px-3 py-2 bg-bg2/95 border-b border-line grid gap-1.5" aria-label="מצב הקריירה" data-testid="hud61">
       <div className="grid grid-cols-4 gap-1.5">
-        {chip('אמון הציבור', publicTrust(g))}
-        {chip('השפעה', Math.round(c.influence))}
-        {chip('כסף', fmtMoney(k.funds))}
-        <div className={`rounded-lg border px-2 py-1 min-w-0 ${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`}><div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div><div className="font-extrabold text-sm leading-tight" data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></div></div>
+        {chip('trust', 'אמון הציבור', publicTrust(g))}
+        {chip('influence', 'השפעה', Math.round(c.influence))}
+        {chip('funds', 'כסף', fmtMoney(k.funds))}
+        <div className={`relative rounded-lg border px-2 py-1 min-w-0 ${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`} data-hud="withYou"><div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div>{val('withYou', <span data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></span>)}<PillStack pills={pills} slot="withYou" /></div>
       </div>
-      <div className="text-[11px] text-tx2 truncate">{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span></div>
-      <DeltaPills /><Ceremony />
+      <div className="relative text-[11px] text-tx2 truncate">{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span><PillStack pills={pills} slot="other" /></div>
+      <Ceremony />
     </div>
   )
 }

@@ -10,7 +10,7 @@ ok(await p.getByTestId('end-month-bar').isVisible(),'C1: end-of-month bar visibl
 await p.goto(U+'#/m-party');await p.getByTestId('ptab-moves').click();await p.waitForSelector('#career-moves');const whens=await p.getByTestId('act-when').allInnerTexts();ok(whens.length>=2&&whens.every(t=>t.trim().length>3),'C2: '+whens.length+' action cards print effect+timing; e.g. '+whens[0])
 // action -> change toast
 const first=p.locator('#career-moves button:not([disabled])').first();await first.click();await p.waitForTimeout(500)
-const pills=await p.getByTestId('delta-pills').count()?await p.getByTestId('delta-pills').innerText():'';ok(/[↑↓]/.test(pills)&&pills.split('\n').filter(Boolean).length<=3,'C1: change toast with arrows (≤3): '+pills.replace(/\n/g,' | '))
+const pills=(await p.locator('[data-testid^=delta-pills]').allInnerTexts()).join('\n');ok(/[↑↓]/.test(pills)&&pills.split('\n').filter(Boolean).length<=3,'C1: change toast with arrows (≤3): '+pills.replace(/\n/g,' | '))
 await p.screenshot({path:'test-results/phaseC123-actions.png'})
 // end month -> short summary first, decision waiting (C3)
 await p.goto(U+'#/m-month').catch(()=>{});await p.getByRole('button',{name:'סיום החודש'}).click();await p.waitForTimeout(300)

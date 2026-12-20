@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Coins, FileText, Flag, Flame, Gavel, Handshake, Heart, HeartHandshake, Home, Landmark, Megaphone, ScrollText, Users, type LucideIcon } from 'lucide-react'
+import { Clock, Coins, FileText, Flag, Flame, Gavel, Handshake, Heart, HeartHandshake, Home, Landmark, Megaphone, ScrollText, Users, type LucideIcon } from 'lucide-react'
 import { Badge, Btn, Modal } from './ui'
 import { C61, type Act61 } from '../engine/career61'
 import { DLY, FX_HE, splitFx } from '../engine/delayed'
@@ -10,8 +10,8 @@ import type { GameState } from '../types'
 
 /** "שטח ופעילות ציבורית": its own category on the month screen. Flagship (background) action + three segmented tabs. */
 type Tone = 'up' | 'down' | 'warn' | 'mute'
-const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${tone === 'up' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40' : tone === 'down' ? 'bg-red-500/10 text-red-300 border-red-500/40' : tone === 'warn' ? 'bg-amber-500/10 text-amber-300 border-amber-500/40' : 'bg-white/5 text-tx2 border-line'}`}>{children}</span>
-const fxTags = (m: Record<string, number>, money?: number) => <>{Object.entries(m).map(([key, v]) => <Tag key={key} tone={v >= 0 ? 'up' : 'down'}>{FX_HE[key] ?? key} {v >= 0 ? '+' : '−'}{Math.abs(v)}</Tag>)}{!!money && <Tag tone={money > 0 ? 'up' : 'down'}>כסף {money > 0 ? '+' : '−'}{Math.abs(money)}</Tag>}</>
+const Tag = ({ tone, children, dashed }: { tone: Tone; children: ReactNode; dashed?: boolean }) => <span className={`stat-chip ${dashed ? 'border-dashed' : ''} ${tone === 'up' ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40' : tone === 'down' ? 'bg-red-500/10 text-red-300 border-red-500/40' : tone === 'warn' ? 'bg-amber-500/10 text-amber-300 border-amber-500/40' : 'bg-white/5 text-tx2 border-line'}`}>{children}</span>
+const fxTags = (m: Record<string, number>, money?: number, delayed?: boolean) => <>{Object.entries(m).map(([key, v]) => <Tag key={key} tone={v >= 0 ? 'up' : 'down'} dashed={delayed}>{FX_HE[key] ?? key} {v >= 0 ? '+' : '−'}{Math.abs(v)}</Tag>)}{!!money && <Tag tone={money > 0 ? 'up' : 'down'} dashed={delayed}>כסף {money > 0 ? '+' : '−'}{Math.abs(money)}</Tag>}</>
 const COLORS = { orange: 'text-orange-300 bg-orange-500/10 border-orange-500/30', green: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', sky: 'text-sky-300 bg-sky-500/10 border-sky-500/30', indigo: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30' }
 const IconBox = ({ Icon, tone }: { Icon: LucideIcon; tone: keyof typeof COLORS }) => <span className={`w-12 h-12 rounded-xl grid place-items-center border shrink-0 ${COLORS[tone]}`} aria-hidden><Icon size={24} /></span>
 const BG_DESC: Record<string, string> = {
@@ -61,11 +61,12 @@ export function FieldPage({ g, acts, canAct, onPickParty }: { g: GameState; acts
       <div className="flex items-start justify-between gap-2"><p className="text-xs text-tx2 flex-1">קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת</p>
         <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${left > 0 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/10 text-amber-300 border-amber-500/50'}`} data-testid="field-left">נותרו {left}/{k.actionsMax}</span></div>
       {c.legacy && <p className="text-sm text-tx2">הקריירה הסתיימה: {c.legacy.text}</p>}
-      {bg && <div className="rounded-2xl border border-accent/50 bg-gradient-to-b from-accent/10 to-transparent p-3.5 grid gap-3 border-t-2 border-t-accent" data-testid="bg-flagship">
+      {bg && <div className={`relative overflow-hidden rounded-2xl border border-accent/50 bg-gradient-to-b from-accent/10 to-transparent p-3.5 pt-4 grid gap-3 ${canAct ? '' : 'opacity-[.72]'}`} data-testid="bg-flagship">
+        <i className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#38bdf8,#2563eb)' }} aria-hidden />
         <div className="flex items-start gap-3"><IconBox Icon={Megaphone} tone="sky" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b className="text-lg leading-tight">{bgAct.label}</b><Badge tone="info">ייחודי לרקע</Badge></div><p className="text-xs text-tx2 leading-snug mt-1">{BG_DESC[bgAct.id] ?? ''}</p></div></div>
-        <div className="rounded-xl border border-line bg-black/20 p-2.5 grid gap-2">
-          <div className="flex flex-wrap items-center gap-1.5"><span className="text-xs text-tx2 me-1">השפעה מיידית:</span>{fxTags(now, bgAct.funds)}</div>
-          {Object.keys(later).length > 0 && <div className="flex flex-wrap items-center gap-1.5"><span className="text-xs text-tx2 me-1">בעוד {DLY.background.months} חודשים:</span>{fxTags(later)}</div>}
+        <div className="grid gap-2" data-testid="flagship-chips">
+          <div className="flex items-start gap-2"><span className="text-[11px] font-bold text-tx2 w-[88px] shrink-0 leading-[26px]">עכשיו</span><div className="flex flex-wrap gap-1.5 flex-1 min-w-0">{fxTags(now, bgAct.funds)}</div></div>
+          {Object.keys(later).length > 0 && <div className="flex items-start gap-2"><span className="text-[11px] font-bold text-tx2 w-[88px] shrink-0 inline-flex items-center gap-1 leading-[26px]"><Clock size={12} aria-hidden />בעוד {DLY.background.months === 2 ? 'חודשיים' : `${DLY.background.months} חודשים`}</span><div className="flex flex-wrap gap-1.5 flex-1 min-w-0">{fxTags(later, 0, true)}</div></div>}
         </div>
         <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !!bg.blocked} onClick={() => apply({ type: 'CAREER61_ACT', act: bg.id })} data-testid="bg-act">פעולה 1</Btn></div>}
       <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/20 p-1" role="tablist" aria-label="קטגוריות">

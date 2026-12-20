@@ -13,7 +13,7 @@ import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
+import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { STAGE_LABEL, stageGoal } from '../engine/career'
 import { ReportView } from '../components/Hud61'
@@ -177,7 +177,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
 
   if (tab === 'news') return (
     <div className="grid gap-3"><PageTitle title="חדשות" sub="כותרות העולם הפוליטי" />
-      <div className="flex gap-1.5" role="tablist" aria-label="חדשות או פיד">{([['news', 'חדשות'], ['feed', 'הפיד'], ['media', 'סקרים ותקשורת'], ['chron', 'כרוניקה']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={newsTab === id} data-testid={`news-tab-${id}`} variant={newsTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setNewsTab(id)}>{l}</Btn>)}</div>
+      <PillTabs tabs={[{ id: 'news', label: 'חדשות' }, { id: 'feed', label: 'הפיד' }, { id: 'media', label: 'סקרים ותקשורת' }, { id: 'chron', label: 'כרוניקה' }] as const} value={newsTab} onChange={setNewsTab} label="חדשות או פיד" testPrefix="news-tab" />
       {newsTab === 'feed' && (<div className="grid gap-2" data-testid="feed">
         <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
         <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
@@ -278,7 +278,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PARTY = (
     <div className="grid gap-3" data-testid="party-hub">
       <PartyHeader />
-      <div role="tablist" className="seg" aria-label="אזור מפלגה">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה'], ['moves', 'מהלכים']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)}>{l}</button>)}</div>
+      <PillTabs tabs={[{ id: 'org', label: 'ארגון ומטה' }, { id: 'camp', label: 'מחנה ופריימריז' }, { id: 'voice', label: 'הסברה' }, { id: 'moves', label: 'מהלכים' }] as const} value={partyTab} onChange={setPartyTab} label="אזור מפלגה" testPrefix="ptab" />
       {partyTab === 'org' && <OrgTab />}
       {partyTab === 'camp' && <>
       <CampCard />

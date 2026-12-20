@@ -1,5 +1,14 @@
 # PROGRESS
 
+## UI/UX upgrade, Phase 1: mobile polish (done)
+- Tokens: `.btn` 44px (btn-sm 40), `.chip` and every `.seg` tab 40-44px; display-only tags use the new compact `.stat-chip` (26px, 11px bold, `@layer components` so utility colours win).
+- `PillTabs` (`ui.tsx`): scrollable rail with snap, edge fade mask and auto-scroll of the active tab into view. Used for `מדיה וסקרים` (4 tabs), the party area (4) and the news area (4). At 360 and 412 px all labels are fully visible (testids unchanged: `mtab-*`, `ptab-*`, `news-tab-*`).
+- Flat lists: `ארגון ומטה` is now one card with divider rows (was a card per institution). Other screens were audited by eye; no other nested-card case found that justified a change.
+- Flagship card: 3px gradient top stripe, labelled chip rows (עכשיו / ⏱ בעוד חודשיים with dashed chips), disabled state keeps text readable (opacity .72) with only the button disabled + amber banner.
+- Delta pills: anchored under the HUD box that changed (אמון / השפעה / כסף / ח"כים איתך; other stats under the strip), 400ms emerald/rose flash on the number, reduced-motion safe; the floating `top-24` pills are gone.
+- Not reproduced: a "clipped strip under the sticky header" on `מדיה וסקרים` (nothing visible at 360/412).
+- Checks: `scripts/phase1ui.cjs` (360x800 and 412x915: no overflow, tap targets, org tab = 1 card, tab visibility, HUD pills) all pass; 501 tests; `export/design-guide.html` updated (flagship example, touch sizes). Phases 2-3 not started.
+
 ## "מדיה וסקרים": real outlets only (done)
 The fictional outlets are gone. `src/data/realMedia.ts` is now the single source (id `r-*`, type, orientation, reach 33-92: tuning assumptions, `verified:false`); `OUTLETS` in `src/data/world.ts` derives from it. `src/engine/media.ts` + `config/media.json`: live attitude toward the player (`attitudeTo`: friendly/balanced/hostile from the player's party spectrum vs the outlet's orientation; unaffiliated = balanced), `govBiasFor` (outlet vs the governing coalition, used for headline tone), `outletNameFor` (every news item shows a real outlet; old/system items get a deterministic real one by category). Interviews: right outlet lifts right-leaning groups, center gives wider recognition, left lifts left groups, unaffiliated adds reputation (statesmanlike); friendly/hostile now follows the player's attitude.
 - Schema 18→19 (`validate.ts` migration + test): fictional outlet names/ids in old saves (news, headlines, `nation.media.credibility`) map to real ones (channel→חדשות 12, paper→הארץ, patriotic channel→ערוץ 14, web→ynet, social→וואלה, radio→כאן 11).

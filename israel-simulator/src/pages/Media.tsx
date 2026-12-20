@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ExternalLink, Newspaper as PaperIcon, Globe, Tv, Mic } from 'lucide-react'
 import { useGame } from '../store/gameStore'
-import { Badge, Bar, Card, Empty, PageTitle, PartyChip, SevBadge } from '../components/ui'
+import { Badge, Bar, Card, Empty, PageTitle, PartyChip, PillTabs, SevBadge } from '../components/ui'
 import { GROUPS } from '../data/world'
 import { formatDate } from '../utils/misc'
 import { ORIENTATION_LABEL, REAL_OUTLETS, type Orientation, type RealOutlet } from '../data/realMedia'
@@ -37,9 +37,7 @@ export default function Media() {
   const count = (o: Orientation | '') => REAL_OUTLETS.filter(x => !o || x.orientation === o).length
   return (<>
     <PageTitle title="מדיה וסקרים" sub="הערוצים אמיתיים, אך כל הכותרות, הסיקור והנתונים במשחק הם סימולציה בדיונית בלבד." />
-    <div role="tablist" className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-white/[0.03] p-1 mb-3" data-testid="media-tabs">
-      {TABS.map(([id, l]) => <button key={id} role="tab" aria-selected={tab === id} data-testid={`mtab-${id}`} onClick={() => setTab(id)} className={`min-h-[44px] rounded-xl text-[13px] font-bold px-1 truncate ${tab === id ? 'bg-accent/25 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}
-    </div>
+    <PillTabs tabs={TABS.map(([id, label]) => ({ id, label }))} value={tab} onChange={setTab} label="מדיה וסקרים" testPrefix="mtab" />
     {tab === 'news' && <><div className="flex gap-1 flex-wrap mb-3"><button className={`btn btn-sm ${!cat ? 'btn-primary' : ''}`} onClick={() => setCat('')}>הכול</button>{(Object.keys(CAT) as (keyof typeof CAT)[]).map(k => <button key={k} className={`btn btn-sm ${cat === k ? 'btn-primary' : ''}`} onClick={() => setCat(k)}>{CAT[k]}</button>)}</div>
       {news.length === 0 ? <Empty>אין חדשות.</Empty> : <div className="grid md:grid-cols-2 gap-3">{news.slice(0, 40).map(n => (
         <article key={n.id} className={`card p-3 border-s-4 ${CATCOL[n.category]}`}><div className="flex flex-wrap gap-2 items-center mb-1"><Badge tone="info">{outletNameFor(n)}</Badge><Badge tone="mute">{CAT[n.category]}</Badge><SevBadge s={n.severity} /><span className="text-[11px] text-tx2">{formatDate(n.date)}</span></div>

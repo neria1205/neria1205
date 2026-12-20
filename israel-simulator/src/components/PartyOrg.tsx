@@ -32,10 +32,11 @@ export function OrgTab() {
   return (
     <div className="grid gap-2.5" data-testid="org-tab">
       <div><h2 className="font-extrabold text-base">מוסדות המפלגה</h2><p className="text-xs text-tx2">השקעה במוסדות מגדילה חודשית הכנסה של הון פוליטי וכוח שטח</p></div>
+      <div className="card px-3">
       {Object.entries(BUILDINGS).map(([id, label]) => {
         const m = META[id]; const Icon = m.icon; const lvl = n.org[id] ?? 0; const cost = o.buildingCost * (lvl + 1); const maxed = lvl >= o.maxLevel; const lack = Math.max(0, cost - n.capital)
         return (
-          <div key={id} data-testid="org-card" data-level={lvl} className={`rounded-2xl border p-3 grid gap-2 ${lvl > 0 ? 'border-accent/50 bg-accent/5' : 'border-line bg-white/[0.03]'}`}>
+          <div key={id} data-testid="org-card" data-level={lvl} className="py-3 grid gap-2 border-b border-slate-800/70 last:border-b-0">
             <div className="flex items-start gap-3"><span className={`w-11 h-11 rounded-xl grid place-items-center border shrink-0 ${m.tone}`} aria-hidden><Icon size={22} /></span>
               <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b className="text-base">{label}</b><Badge tone={lvl > 0 ? 'info' : 'mute'}>רמה {lvl}/{o.maxLevel}</Badge></div><p className="text-xs text-tx2 leading-snug mt-0.5">{m.text}</p></div>
               <Btn size="sm" variant={maxed || lack > 0 ? 'default' : 'primary'} className="min-h-[44px] shrink-0" disabled={maxed || lack > 0} onClick={() => apply({ type: 'NATION_ACT', act: 'build', target: id }, label)}>{maxed ? 'מקסימום' : `${lvl === 0 ? 'הקם' : 'שדרג'} (${cost})`}</Btn></div>
@@ -43,5 +44,6 @@ export function OrgTab() {
             <div className="flex justify-between gap-2 text-[11px]"><span className="text-tx2">{maxed ? 'הושלם' : `רמה ${lvl + 1} תיתן: ${m.gain(o)}`}</span>{!maxed && (lack > 0 ? <b className="text-amber-300" data-testid="lack">חסרים {Number(lack.toFixed(1))} הון</b> : <b className="text-emerald-300">אפשר לבצע עכשיו</b>)}</div>
           </div>)
       })}
+      </div>
     </div>)
 }
