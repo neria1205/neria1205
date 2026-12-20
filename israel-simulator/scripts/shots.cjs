@@ -1,0 +1,12 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage()
+const shot=async n=>p.screenshot({path:`test-results/ds-${n}.jpg`,type:'jpeg',quality:70})
+await p.goto(U+'#/home');await shot('home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+await p.goto(U+'#/month');await p.waitForTimeout(800);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();await shot('month')
+await p.goto(U+'#/m-field');await p.waitForSelector('[data-testid=field-page]');await shot('field')
+await p.goto(U+'#/m-party');await p.waitForSelector('[data-testid=party-header]');await shot('party')
+await p.goto(U+'#/news');await p.getByTestId('news-tab-media').click();await p.getByTestId('mtab-outlets').click();await p.waitForSelector('[data-testid=outlet-card]');await shot('media')
+await p.goto(U+'#/m-staff');await p.waitForTimeout(600);await shot('staff')
+await b.close()})()
