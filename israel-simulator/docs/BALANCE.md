@@ -364,3 +364,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 ## Phase 84 — ministerial desk (`config/ministryDesk.json`)
 - `budgetRefillPct` 0.5 (of the ministry's base budget per month), `budgetCapMult` 2 (savings cap), `scoreBoostPerCost` 0.08 (ministry score per budget point spent), `riskScoreHit` 3, `localRevert` 0.05 (desk-local KPIs drift back to start), `inheritChance` 0.5 and `inheritMinDelay` 6 (a predecessor's project, derived from the seed).
 - Per ministry: `budget`, `kpis[]` (4; Finance 6), `levers[]` (4; Finance 9) each with `cost`, `delay` (months), `fx` (KPI deltas), `pol` (deficit/trust/coalition) and optional `risk` {chance, pol}.
+
+## Phase 85 — desk templates (`config/ministryDesk.json` → `templates`)
+13 themes (tech, housing, transport, health, edu, security, economy, social, env, periphery, heritage, culture), each with `kw` (Hebrew keywords matched against the ministry name), a budget of 20–30 points, 4 KPIs and 4 levers (one immediate, two medium-delay, one long-delay with a political risk). Unmatched names use `fallback`. Locked levers show the wait: `ceil(missing / (budget × budgetRefillPct))` months, or "מעל תקרת התקציב" when the cost exceeds `budget × budgetCapMult`.

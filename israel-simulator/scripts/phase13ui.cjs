@@ -32,7 +32,7 @@ const back=async()=>{await p.getByTestId('gov-back').click();await p.waitForTime
 const heads=async n=>ok(await p.locator('h1').count()===1&&(await p.getByTestId('gov-back').boundingBox()).height>=43&&(await p.getByTestId('gov-head').boundingBox()).height<=60,`${T} ${n}: one compact header`)
 // desk
 await p.getByTestId('tile-desk').click();await p.waitForTimeout(300);await heads('desk')
-if(mode==='mk'){ok(await p.getByTestId('locked-card').count()===1&&/מתוך 55/.test(await p.getByTestId('camp-power').innerText()),`${T} desk: locked card with camp progress`);ok(await p.getByTestId('to-camp').count()===1&&await p.getByTestId('to-cabinet').count()===1,`${T} desk: 2 CTAs`)}
+if(mode==='mk'){ok(await p.getByTestId('locked-card').count()===1&&/מתוך 55/.test(await p.getByTestId('camp-power').innerText()),`${T} desk: locked card with camp progress`);ok(await p.getByTestId('to-camp').count()===1&&await p.getByTestId('to-coalition').count()===1,`${T} desk: 2 CTAs`)}
 else{ok(await p.getByTestId('mdesk-hero').count()===1,`${T} desk: ministry hero`);ok(await p.getByTestId('dilemma').count()>=1,`${T} desk: dilemma on the desk`);ok((await p.getByTestId('dilemma').first().innerText()).includes('דחוף'),`${T} desk: urgent dilemma tag`)}
 await ovf('desk');await shot('desk')
 if(mode==='mk'){await p.getByTestId('to-camp').click();await p.waitForTimeout(700);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click();ok(await p.getByTestId('ptab-camp').getAttribute('aria-selected')==='true',`${T} desk: "לחזק מחנה" opens the camp tab`);await p.goto(U+'#/government');await p.waitForTimeout(600)}

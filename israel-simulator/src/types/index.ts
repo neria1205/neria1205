@@ -152,7 +152,11 @@ export interface Cabinet24 {
   mdesk?: MDesk
 }
 export interface MDeskProject { id: string; unit: string; lever: number; label: string; left: number; total: number; fx: Record<string, number> }
-export interface MDesk { budget: Record<string, number>; local: Record<string, number>; used: Record<string, number>; pipe: MDeskProject[]; inhDone: Record<string, boolean>; month: number }
+export interface MDesk { budget: Record<string, number>; local: Record<string, number>; used: Record<string, number>; pipe: MDeskProject[]; inhDone: Record<string, boolean>; month: number
+  /** generated desks of newly created ministries, keyed by ministry id (persisted so they stay stable) */
+  gen?: Record<string, unknown>
+  /** KPI values at the last month end, for the monthly delta */
+  snap?: Record<string, number> }
 export interface Ministry { id: string; /** A4: stable portfolio id (config/ministries24.json domain); names are display only */ domainId?: string; name: string; ministerId: string | null; deputyIds: string[]; /** Phase 83: deputies (also listed in deputyIds) holding "סגן שר במעמד שר" (additive, optional) */ ministerialDeputyIds?: string[]; active: boolean }
 export type PositionKind = 'withoutPortfolio' | 'committeeChair' | 'whip' | 'coalitionChair' | 'govCommittee'
 export interface ExtraPosition { id: string; kind: PositionKind; title: string; holderId: string | null }
