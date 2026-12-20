@@ -24,6 +24,13 @@ export function mkInitials(name: string): string {
   const w = name.replace(/\([^)]*\)/g, ' ').replace(/[^א-תA-Za-z\s]/g, '').split(/\s+/).filter(Boolean)
   return w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] ?? '').slice(0, 2)
 }
+/** Display name of the party chair: the recorded leader, otherwise the head of the party's own list (kept even if they left the Knesset seat, e.g. under the Norwegian Law). Read-only. */
+export function partyChairName(s: Pick<GameState, 'politicians' | 'members'>, p: { id: string; leaderId: string | null }): string {
+  const rec = s.politicians.find(x => x.id === p.leaderId)?.name ?? s.members.find(x => x.id === p.leaderId)?.fullName
+  if (rec) return rec
+  const own = s.members.filter(m => m.originalElectoralList === p.id); const pool = own.length ? own : s.members.filter(m => m.currentPartyId === p.id)
+  return pool.slice().sort((a, b) => listSlot(a) - listSlot(b) || a.id.localeCompare(b.id))[0]?.fullName ?? '—'
+}
 export const partyMembers = (s: GameState, partyId: string) => activeMembers(s).filter(m => m.currentPartyId === partyId)
 const party = (s: GameState, id: string): Party => {
   const p = s.parties.find(x => x.id === id); if (!p) throw new GameError('המפלגה לא נמצאה.', 'MISSING_PARTY'); return p

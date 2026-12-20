@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Coalition talks with portfolio offers + Yesh Atid chair (Phase 82, done)
+- "משא ומתן לחיזוק הקואליציה" (renamed everywhere). The button opens a sheet (`src/components/CoalitionTalks.tsx`): pick an opposition/external party, offer up to 3 cabinet portfolios (vacant ones, or held by someone other than the PM, which are reassigned), live deal preview (`+N מנדטים לקואליציה`, offered portfolios, acceptance chance, PM approval gate), sticky one-line summary + submit.
+- New engine action `CAREER61_STRENGTHEN` (`src/engine/strengthen.ts`, `config/strengthen.json`, docs/BALANCE.md): costs 1 action; only PM / minister / chair of a coalition party (others see the lock text). Non-PM must pass the PM approval roll, then the party rolls (seeded `Rng`). On success the party joins the coalition (leaves external support), offered portfolios go to its most influential members (current holders are dismissed, their party loses satisfaction), authority agreements are signed, event logged. No schema change.
+- Yesh Atid showed `יו"ר: —` because its recorded `leaderId` is empty in the roster. Display now uses `partyChairName` (recorded leader, else head of the party's own list even if no longer an active MK) = יאיר לפיד. Roster data untouched.
+- Tests: `tests/strengthen.test.ts` (access lock, chance cap, join + portfolio transfer, determinism, chair name), `scripts/phase18ui.cjs` (360/412, MK and PM paths).
+
 ## Architect mode UI rebuild (Phase 81, done)
 - Shared shell `src/components/ArchitectShell.tsx`: `ArchitectTopBar` (one 48px amber row: wrench + "מצב ארכיטקט" + "הקריירה מושהית" + undo/redo + "חזרה לשחקן", replaces the 3-line hazard banner), `ArchitectModuleTabs` (11 one-tap tabs, left fade), `ArchitectPendingBar` (floating "N שינויים ממתינים · בטל · שחזר", tap opens the change log), `ArchitectBottomSheet`, `ArchitectEditCard` (slider + steppers + delta), `ArchitectMetricEditor` (draft metrics applied with one "החל").
 - Architect bottom nav is now 5 items (ארכיטקט, כנסת, ממשלה, מפלגות, עוד); `pb-28`-equivalent clearance; hub tabs hidden in architect (the module strip replaces them).

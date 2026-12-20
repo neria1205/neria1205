@@ -349,3 +349,8 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Legal split (config/legalsplit.json, Phase 77, game assumptions, verified:false)
 - `fractionDen` 3 and `minMks` 2: a split needs max(2, ceil(seats/3)) MKs (Knesset Law s.59(1), as modelled). `newColor`, `nameMin` 2, `nameMax` 40. Costs 1 monthly action; at least one MK must stay in the mother faction.
+
+## Coalition strengthening offers (Phase 82, `config/strengthen.json`)
+- `base` 0.30 acceptance + ideology term (`alignWeight` 0.3 x closeness to the PM party) + `portfolioBonus` 0.10 per offered portfolio (max 3) - `reassignPenalty` 0.04 per portfolio taken from a holder + `minorityBonus` 0.08 when the coalition lacks 61. Clamped to 0.05–0.92.
+- PM approval (non-PM negotiator): `pm.base` 0.55 + 0.25 if the deal creates a majority - 0.12 per portfolio taken from the PM's own party - 0.05 per portfolio.
+- A displaced minister's party loses `displacedSatisfactionPenalty` (8) satisfaction.

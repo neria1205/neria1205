@@ -50,16 +50,16 @@ export function ArchitectPendingBar() {
 }
 
 /** Reusable mobile bottom sheet for any architect edit (party, MK, ministry, bill...). */
-export function ArchitectBottomSheet({ open, onClose, title, icon: I = Wrench, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; icon?: typeof Wrench; children: ReactNode; footer?: ReactNode }) {
+export function ArchitectBottomSheet({ open, onClose, title, icon: I = Wrench, children, footer, tone = 'amber' }: { tone?: 'amber' | 'sky'; open: boolean; onClose: () => void; title: ReactNode; icon?: typeof Wrench; children: ReactNode; footer?: ReactNode }) {
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [open, onClose])
   if (!open) return null
   return (<div className="fixed inset-0 z-[70] flex items-end" role="dialog" aria-modal="true" data-testid="arch-sheet">
     <button type="button" className="absolute inset-0 bg-black/60" aria-label="סגור" onClick={onClose} />
-    <div className="relative w-full max-h-[88vh] overflow-y-auto rounded-t-2xl border-t border-amber-500/50 bg-[#0f1729] p-4 grid gap-3" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+    <div className={`relative w-full max-h-[88vh] overflow-y-auto rounded-t-2xl border-t ${tone === 'sky' ? 'border-sky-400/60' : 'border-amber-500/50'} bg-[#0f1729] p-4 grid gap-3`} style={{ paddingBottom: footer ? 0 : 'calc(1rem + env(safe-area-inset-bottom))' }}>
       <span className="mx-auto h-1 w-10 rounded-full bg-white/20" aria-hidden />
       <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 font-extrabold text-base min-w-0"><I size={18} strokeWidth={1.75} className="text-amber-400 shrink-0" aria-hidden /><span className="truncate">{title}</span></h2>
         <button type="button" className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-line" onClick={onClose} aria-label="סגור"><X size={18} strokeWidth={1.75} aria-hidden /></button></div>
-      {children}{footer}</div></div>)
+      {children}{footer && <div className="sticky bottom-0 -mx-4 px-4 pt-2 bg-[#0f1729] border-t border-line/50" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>{footer}</div>}</div></div>)
 }
 
 /** Editor card: tabular readout, delta badge, slider and - / + steppers. */

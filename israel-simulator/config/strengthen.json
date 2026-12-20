@@ -1,0 +1,12 @@
+{
+  "base": 0.3,
+  "alignWeight": 0.3,
+  "portfolioBonus": 0.1,
+  "maxPortfolios": 3,
+  "minorityBonus": 0.08,
+  "reassignPenalty": 0.04,
+  "displacedSatisfactionPenalty": 8,
+  "chance": { "min": 0.05, "max": 0.92 },
+  "pm": { "base": 0.55, "majorityBonus": 0.25, "perPmPortfolioPenalty": 0.12, "perPortfolioPenalty": 0.05 },
+  "levels": [{ "min": 0, "label": "נמוך" }, { "min": 0.3, "label": "בינוני" }, { "min": 0.55, "label": "גבוה" }, { "min": 0.75, "label": "גבוה מאוד" }]
+}
