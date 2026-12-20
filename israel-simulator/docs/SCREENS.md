@@ -68,3 +68,7 @@
 
 ## מפה אחרי השדרוג (p12-*.png)
 - p12-lead, p12-pin, p12-mine, p12-battle (360px ו-412px).
+
+## הממשלה אחרי השדרוג (p13-*.png)
+Hub, desk (locked card / minister desk), custom decision (templates + preview), office actions, partners, foreign relations (18 countries + sheet), cabinet (compact rows) and brew, all with the shared one-row header. Captured by `scripts/phase13ui.cjs` at 360x800 and 412x915 for an MK and a minister.
+

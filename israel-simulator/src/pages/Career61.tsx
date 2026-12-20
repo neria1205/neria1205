@@ -1,3 +1,4 @@
+import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
@@ -58,7 +59,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
-  const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>(() => { const t = partyPick.tab || 'org'; partyPick.tab = ''; return t }); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
@@ -144,12 +145,11 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const ACTIONS = <CareerMoves g={g} acts={acts} canAct={canAct} run={id => run(id)} onPickTalk={() => setPickTalk(true)} />
 const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
   const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
-  const costPill = (free?: string) => free ? <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
+  const costPill = (free?: string) => free ? <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
   const PubTile = ({ icon: I, tone, title, sub, tid, onClick, pill }: { icon: LucideIcon; tone: string; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
-    <button type="button" className="card bento relative" data-testid={tid} onClick={onClick}>
-      <span className="absolute top-2 end-2">{pill}</span>
-      <span className={`w-11 h-11 rounded-2xl grid place-items-center border shrink-0 mt-6 ${tone}`} aria-hidden><I size={22} strokeWidth={1.75} /></span>
-      <span className="min-w-0"><b className="block text-[15px]">{title}</b><span className="block text-[11px] text-tx2 leading-snug">{sub}</span></span>
+    <button type="button" className="card bento" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '.5rem' }} data-testid={tid} onClick={onClick}>
+      <span className="flex items-center justify-between gap-2 w-full"><span className={`w-11 h-11 rounded-2xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={22} strokeWidth={1.75} /></span><span className="min-w-0">{pill}</span></span>
+      <span className="min-w-0"><b className="block text-[15px] leading-snug">{title}</b><span className="block text-[11px] text-tx2 leading-snug">{sub}</span></span>
     </button>
   )
 
@@ -159,7 +159,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <PubTile icon={Handshake} tone="text-sky-300 bg-sky-500/10 border-sky-500/30" title="פגישה" sub={'שיחה עם ח"כ וסגירת עסקאות'} tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
         <PubTile icon={Smartphone} tone="text-emerald-300 bg-emerald-500/10 border-emerald-500/30" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)}`) : costPill()} />
         <PubTile icon={Mic} tone="text-rose-300 bg-rose-500/10 border-rose-500/30" title="ראיון בתקשורת" sub="הופעה בערוצי החדשות" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
-        <PubTile icon={MessageSquareQuote} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="תדרוך / הדלפה לעיתונאי" sub={'שיחה "שלא לייחוס" לקידום סדר יום או לחץ על יריב'} tid="pub-brief" onClick={() => setBriefOpen(true)} pill={<span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה</span>} />
+        <PubTile icon={MessageSquareQuote} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="תדרוך / הדלפה לעיתונאי" sub={'שיחה "שלא לייחוס" לקידום סדר יום או לחץ על יריב'} tid="pub-brief" onClick={() => setBriefOpen(true)} pill={<span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה</span>} />
       </div>
       <NetFeed />
       <BriefSheet open={briefOpen} onClose={() => setBriefOpen(false)} />

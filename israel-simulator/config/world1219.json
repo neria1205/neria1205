@@ -76,7 +76,7 @@
     "אירלנד: שגרירות ישראל בדרך לפתיחה מחדש.",
     "ספרד: השגריר חוזר."
   ],
-  "foreignBoost": { "f-eu": { "relation": 5, "trust": 4 }, "f-superpower": { "coop": 2 } },
+  "foreignBoost": { "c-us": { "coop": 2 } },
   "liveBrews": [
     { "id": "live-budget", "title": "תקציב 2027 וגירעון הביטחון (185 מיליארד ₪)", "blurb": "הגשה עד 6.3.2027, אישור עד 9.5.2027, אחרת הכנסת מתפזרת ב-10.5.2027. חיכוך סביב קיצוץ של כ-300 מיליון ₪ בשיקום הצפון והדרום ומאבק בין האוצר לביטחון.", "kind": "crisis", "eruptIn": 3, "act": "מו\"מ תקציבי בין האוצר לביטחון", "erupt": { "coalitionStability": -6, "publicTrust": -3 }, "defuse": { "coalitionStability": 4, "publicTrust": 2 } },
     { "id": "live-hamas", "title": "אולטימטום 4 החודשים לחמאס ושוטרי עזה במצרים", "blurb": "עד אפריל 2027: פירוק נשק או מבצע בעזה. צריך להחליט אם לאשר יציאת כ-5,000 מתאמני משטרה לעזה דרך מצרים.", "kind": "crisis", "eruptIn": 4, "act": "דיון בקבינט המדיני-ביטחוני", "erupt": { "securityCondition": -5, "intlRelations": -3 }, "defuse": { "securityCondition": 3, "intlRelations": 2 } },

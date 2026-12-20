@@ -8,6 +8,7 @@ import { makeEnding } from './career61'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1, uid } from '../utils/misc'
+import { ensureNation, FOREIGN_ACTORS } from './nation'
 
 /** Phase 68: the 24 portfolio domains of the 38th government, layered over the game's ministry list (each existing ministry maps to a domain by exact name). */
 export interface DomainAction { label: string; cost: number; score: number; p: number; q: number }
@@ -23,6 +24,7 @@ export const T24 = tune as unknown as {
   meeting: { aiPerMonth: number; aiChance: number; forAbove: number; againstBelow: number; supportPartySat: number; pullPartySat: number }
   custom: { perHit: number; maxScore: number; pPerHit: number; costDef: number; noHit: { score: number; trust: number }; negFactor: number; pos: string[]; neg: string[]; cost: string[] }
   levers: { id: string; label: string; fx: Record<string, number>; free?: boolean }[]
+  ui: { metricGood: number; metricMid: number; protestBad: number; protestMid: number; countryGood: number; countryMid: number; countryLow: number; urgentBrewMonths: number }
 }
 export const domainById = (id: string) => C24.domains.find(d => d.id === id)
 const LEGACY = (C24 as unknown as { legacyAliases: Record<string, string> }).legacyAliases
@@ -114,6 +116,15 @@ export function customDecision(s: GameState, domain: string, text: string) {
   if (!hits) { addScore(s, domain, K.noHit.score); fx(s, 'publicTrust', K.noHit.trust, d.name) }
   else { const f = neg ? K.negFactor : 1; addScore(s, domain, Math.min(K.maxScore, hits * K.perHit) * f); fx(s, d.p, hits * K.pPerHit * f, d.name); fx(s, 'deficit', costHits * K.costDef, d.name) }
   headline(s, d, `החלטת ממשלה: ${t.slice(0, 60)}`); logEvent(s, 'player', 'cabinet', `${d.name}: החלטה עצמאית "${t.slice(0, 60)}"`)
+}
+/** Same maths as customDecision, without touching the world: lets the composer preview a decision before it is spent. */
+export function previewCustom(domain: string, text: string) {
+  const d = domainById(domain); const t = text.trim(); const K = T24.custom
+  if (!d || t.length < 6) return null
+  const hits = d.kw.filter(w => t.includes(w)).length; const neg = K.neg.some(w => t.includes(w)); const costHits = K.cost.filter(w => t.includes(w)).length
+  if (!hits) return { hits, score: K.noHit.score, p: 0, def: 0, trust: K.noHit.trust }
+  const f = neg ? K.negFactor : 1
+  return { hits, score: Math.min(K.maxScore, hits * K.perHit) * f, p: hits * K.pPerHit * f, def: costHits * K.costDef, trust: 0 }
 }
 export function submitProposal(s: GameState, domain: string, title: string) {
   const d = assertDomain(s, domain); const t = title.trim(); if (t.length < 6) throw new GameError('נסחו כותרת להצעה.', 'SHORT')
@@ -223,7 +234,7 @@ export function pressGovernor(s: GameState) {
 }
 export function officialVisit(s: GameState, actorId: string) {
   if (!playerDomains(s).includes('foreign') && !isPM(s)) throw new GameError('ביקור רשמי שמור לשר החוץ ולראש הממשלה.', 'NOT_YOURS')
-  const rel = s.nation?.foreign[actorId]; if (!rel) throw new GameError('גורם לא מוכר.', 'NO_TARGET'); const c = cabOf(s); const last = c.visits[actorId]
+  if (FOREIGN_ACTORS.find(a => a.id === actorId)?.noVisit) throw new GameError('אין יחסים דיפלומטיים: אי אפשר לבקר.', 'NO_RELATIONS'); const rel = ensureNation(s).foreign[actorId]; if (!rel) throw new GameError('גורם לא מוכר.', 'NO_TARGET'); const c = cabOf(s); const last = c.visits[actorId]
   if (last !== undefined && c.month - last < T24.visit.cooldownMonths) throw new GameError(`אפשר שוב בעוד ${T24.visit.cooldownMonths - (c.month - last)} חודשים.`, 'COOLDOWN')
   spend(s); c.visits[actorId] = c.month; rel.relation = clamp(rel.relation + T24.visit.relation); rel.trust = clamp(rel.trust + T24.visit.trust); fx(s, 'intlRelations', T24.visit.intl, 'ביקור רשמי'); addScore(s, 'foreign', 4)
   headline(s, domainById('foreign')!, 'ביקור רשמי בחו"ל'); logEvent(s, 'player', 'cabinet', 'ביקור רשמי')

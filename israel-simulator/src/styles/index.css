@@ -96,9 +96,8 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 @layer components { .stat-chip { display: inline-flex; align-items: center; gap: .25rem; height: 26px; padding: 0 .55rem; border-radius: 999px; border: 1px solid var(--color-line); font-size: 11px; font-weight: 700; white-space: nowrap; } }
 
 /* Phase 7 accessibility: comfortable touch targets for every control inside pages */
-:where(main button) { min-height: 32px; }
-@media (pointer: coarse) { :where(main button) { min-height: 40px; } }
-main button[aria-label] { min-width: 32px; }
+/* in @layer base so Tailwind utilities (min-h-[44px] …) can override the defaults */
+@layer base { :where(main button) { min-height: 32px; } @media (pointer: coarse) { :where(main button) { min-height: 40px; } } main button[aria-label] { min-width: 32px; } }
 
 /* Phase 66: vote overlay, ceremony, delta pills, action dots, month flip */
 @keyframes votepulse { 0% { transform: scale(.94); box-shadow: 0 0 0 0 currentColor; } 60% { transform: scale(1.03); } 100% { transform: none; box-shadow: 0 0 22px 0 transparent; } }

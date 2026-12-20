@@ -68,9 +68,9 @@ describe('security, economy config and actions', () => {
     expect(w.nation!.security.reserves).toBe(0) // input never mutated
   })
   it('foreign negotiation can end in an agreement or a failure', () => {
-    let w = act(newDefaultGame('t', 6), 'negotiate', 'f-eu'); expect(w.nation!.foreign['f-eu'].negotiating).toBeGreaterThan(0)
+    let w = act(newDefaultGame('t', 6), 'negotiate', 'c-de'); expect(w.nation!.foreign['c-de'].negotiating).toBeGreaterThan(0)
     for (let i = 0; i < 6; i++) w = advanceTurn(w, { force: true }).state
-    expect(w.nation!.foreign['f-eu'].negotiating).toBe(0)
+    expect(w.nation!.foreign['c-de'].negotiating).toBe(0)
   })
 })
 

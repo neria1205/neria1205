@@ -12,7 +12,7 @@ import { worldRules } from './rules'
 
 /** National systems (docs/spec/09–12). All coefficients live in config/nation.json; design data in data/*.json (unverified). */
 export const ncfg = cfgAll
-export const FOREIGN_ACTORS = foreignData.actors as { id: string; name: string; kind: string; relation: number; trade: number; coop: number; trust: number; weight: number }[]
+export const FOREIGN_ACTORS = foreignData.actors as { id: string; name: string; iso: string; region: "west" | "me" | "asia"; tag: string; noVisit?: boolean; kind: string; relation: number; trade: number; coop: number; trust: number; weight: number }[]
 export interface LocalityDef { id: string; name: string; kind: string; pop: number; x: number; y: number; leaning: Record<Axis, number>; challenge: string; mayor: string; budget: number }
 export const LOCALITIES = localData.localities as LocalityDef[]
 export const FRONT_LABEL: Record<string, string> = { north: 'חזית צפונית', south: 'חזית דרומית', east: 'חזית מזרחית', cyber: 'סייבר', distant: 'איום רחוק' }
@@ -45,7 +45,12 @@ export function defaultNation(seed: number, date: string): NationState {
 }
 /** read-only accessor for UI: never mutates the game */
 export function nationOf(s: GameState): NationState { return s.nation ?? defaultNation(s.seed, s.currentDate) }
-export function ensureNation(s: GameState): NationState { if (!s.nation) s.nation = defaultNation(s.seed, s.currentDate); return s.nation }
+export function ensureNation(s: GameState): NationState {
+  if (!s.nation) s.nation = defaultNation(s.seed, s.currentDate)
+  // additive back-fill: saves made before the 18-country list get the missing actors at their baseline (no schema bump)
+  for (const a of FOREIGN_ACTORS) if (!s.nation.foreign[a.id]) s.nation.foreign[a.id] = { relation: a.relation, trade: a.trade, coop: a.coop, trust: a.trust, pressure: 0, agreement: false, dispute: false, negotiating: 0 } as ForeignRel
+  return s.nation
+}
 
 export const PLATFORMS: Record<string, string> = { 'p-short': 'קצרצר (פלטפורמה בדיונית)', 'p-video': 'סרטוני (פלטפורמה בדיונית)', 'p-forum': 'פורום הקהילה (בדיוני)' }
 export const FIELD_LABEL: Record<string, string> = { politics: 'פוליטיקה', media: 'תקשורת', strategy: 'אסטרטגיה פוליטית' }

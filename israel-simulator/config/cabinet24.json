@@ -216,5 +216,6 @@
   "supportPartySat": 2,
   "pullPartySat": -1,
   "_doc": "Phase C4: AI ministers bring proposals; the whip is each minister's lean from party satisfaction + coalition stability + a deterministic hash. Tuning assumptions (verified:false)."
- }
+ },
+  "ui": { "metricGood": 60, "metricMid": 45, "protestBad": 50, "protestMid": 35, "countryGood": 65, "countryMid": 50, "countryLow": 35, "urgentBrewMonths": 2, "_note": "Phase 76 government screens: colour thresholds for national metrics, protest (inverted) and country relations; a crisis erupting within urgentBrewMonths counts as urgent. Game assumptions." }
 }

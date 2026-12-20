@@ -340,3 +340,9 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## מוקדי קרב (config/regions.json `battle`, verified:false)
 - gapPct 5 (swing when top-2 gap is below it), multiplier 1.5 (regional tour support in swing/tension regions), tensionSeverity high/critical (region has such a pinned headline), per-region issue labels are neutral topic tags.
+
+## Government screens thresholds (config/cabinet24.json `ui`, game assumptions)
+- National metrics: emerald ≥ 60, amber 45–59, red < 45. Protest (inverted): red ≥ 50, amber 35–49, emerald < 35.
+- Country relations: emerald ≥ 65, sky 50–64, amber 35–49, red < 35. `urgentBrewMonths` = 2 (a crisis erupting within 2 months is "דחוף").
+- Foreign actors (data/foreign.json): 18 states, all relation/trade/coop/trust/weight values and status tags are gameplay assumptions (verified:false). Weighted average drives `indicators.intlRelations` as before.
+
