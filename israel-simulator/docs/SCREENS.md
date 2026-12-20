@@ -96,3 +96,6 @@ Home (kicker, Landmark badge, hero hemicycle with `61 / 120` below the arc, sing
 
 ## New career form (Phase 87)
 Header -> 3 mode cards (64px, Check badge) -> from_scratch sub-toggle -> gender + name -> age/city -> featured biography card (textarea, counter, chips with left fade, live trait preview) -> background -> party dropdown (backbench/activist) or new-party name + orientation (founder) -> difficulty -> sticky footer. Real MK: mode cards + picker only.
+
+## קשרים (Phase 88)
+Strip (free calls, meetings) -> search -> category chips (left fade) -> priority toggles -> compact accordion cards (one expanded) -> "לתיק המלא" opens the solid bottom sheet. Empty state with reset; `pb-28`.

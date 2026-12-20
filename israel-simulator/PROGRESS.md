@@ -1,5 +1,17 @@
 # PROGRESS
 
+## Phase 88 — "קשרים" screen: compact accordion cards, priority strip, solid sheet
+- **Cards:** collapsed ~85px (icon, name + "בדיוני", role · sector, monthly status pill "נפגשתם"/"שוחחתם" or priority badge "מוכן לגיוס"/"דורש טיפול", chevron; row 2 = milestone label + 3-tier trust bar + `25/100`). Tap expands ONE card: full "רוצה / מה ישכנע" in a `#0b1120` inset (no ellipsis), "שיחה (חינם) +N" / "פגישה (פעולה) +N" buttons (52px), "לתיק המלא". Real-person cards keep the permanent satire note.
+- **Trust tiers:** <35 amber, 35–69 sky, 70+ emerald (`Trust` component; dossier keeps the 3 labeled milestone markers).
+- **Priority strip:** toggle pills "מוכנים לגיוס · N" (trust >= 45) and "דורשים טיפול · N" (trust < 30); default sort = trust desc (stable), so ready contacts surface first.
+- **Empty search:** `SearchX` card with the query, hint and "נקה חיפוש" (resets query, category and priority); `ContactSkeleton` (4 collapsed-height cards, `motion-safe:animate-pulse`) shown while the store is not ready.
+- **Sheets (all `Modal`s app-wide):** solid `#131c31` surface + `bg-black/75` scrim (the old `.card` was 88% opaque, so list cards bled through); dossier has a drag-handle bar, 48px pinned footer buttons.
+- **Other:** `pb-28` on the contacts list; toasts dismiss on tap (auto-dismiss already 3.5s).
+- **Tests:** `scripts/phase23ui.cjs` (360/412: 4+ cards visible, height, accordion single-open, full text, 44/48px targets, status pill after meeting, solid sheet, empty state + reset, bottom clearance, toast auto-dismiss). `phase10ui.cjs` adapted to the accordion.
+- **Results:** typecheck OK, vitest 71 files / 579 tests, 30y sim 0 violations, UI phase10, 13–15, 18–23 pass. `phase67`/`phase73`/`phase61a`/`phase62c` are old scripts with stale selectors (8 backgrounds, tab names) and fail independently of this phase.
+- **Deviation:** the skeleton is wired to `ready` but contacts are static data, so it essentially never shows; "momentum" sort is trust-based (no decay model exists).
+- **Next:** awaiting direction.
+
 ## Phase 87 — New career: 3 modes + personal biography trait system
 - **Modes:** 4 cards -> 3 vertical cards (`bottom_of_list` = engine `backbench`, `from_scratch`, `real_mk` = `realMk`). `from_scratch` reveals a 44px segmented toggle: "פעיל שטח במפלגה" (engine `activist`, optional party dropdown, stored as `career61.prefPartyId` — preference only) / "הקמת מפלגה חדשה" (engine `founder`, new fields: party name + orientation; `Start61.newParty`). Engine ids and saves unchanged.
 - **Biography card** (fictional modes only; hidden for real MK together with gender): `FileText` header + pill, 280-char textarea with `.num` counter, 6 quick-add chips (no duplicates, left-edge fade), live "השפעות שזוהו מהביוגרפיה" panel (`BioPreview`/`TraitRows`, emerald/sky/amber pills, one hint line when empty).
