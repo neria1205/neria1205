@@ -9,6 +9,7 @@ import { brewOf } from '../engine/phase67'
 import { BrewScreen, ForeignScreen, InstitutionsBar, LockedCard, Strip, Chip, SubHead, metricText, metricTone, relOf, ScoreBar } from '../components/GovParts'
 import { govPick } from '../store/partyPick'
 import { ArchitectBottomSheet } from '../components/ArchitectShell'
+import { MinistryDesk } from '../components/MinistryDesk'
 import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, ChevronDown, ChevronUp, Coins, Flame, FolderOpen, Globe2, Handshake, Landmark, Lock, Megaphone, Mic, PenLine, RefreshCw, Search, TrendingUp, Shield, Users, Wrench, Award, ExternalLink, Gauge as GaugeIcon, Layers } from 'lucide-react'
@@ -171,9 +172,7 @@ export default function Government24() {
         </div>
         {!unlocked && <section className="grid gap-2" aria-label="נעול לשרים ורה״מ" data-testid="locked-section"><h2 className="flex items-center gap-1.5 text-xs font-bold text-tx2"><Lock size={13} strokeWidth={1.75} aria-hidden />נעול לשרים ורה"מ</h2><div className="grid grid-cols-2 gap-2.5">{lockedTiles}</div></section>}
       </>}
-      {view === 'desk' && <><SubHead icon={FolderOpen} title="השולחן שלך" onBack={back} />{unlocked ? <>
-        <div className="card p-3 flex items-center justify-between gap-2 flex-wrap" data-testid="desk-banner"><span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-sm font-extrabold bg-emerald-500/15 text-emerald-300 border-emerald-500/40"><Award size={14} strokeWidth={1.75} aria-hidden />{role.isPM ? (k.gender === 'f' ? 'ראשת הממשלה' : 'ראש הממשלה') : role.roleTitle}</span><span className="flex items-center gap-3 text-xs text-tx2">{mainDom && <span>ציון משרד: <b className={`num ${metricText(metricTone(scoreOf(g, mainDom)))}`} dir="ltr">{scoreOf(g, mainDom)}/100</b></span>}<span>פעולות: <b className="num" dir="ltr">{k.actionsLeft}</b></span></span></div>
-        {mine.map(id => deskFor(id, 'dil'))}{shortcuts}</> : <LockedCard kind="desk" onCabinet={() => setView('cabinet')} />}</>}
+      {view === 'desk' && (unlocked || pm ? <><MinistryDesk onBack={back} dilemmas={du => (du.domain && (mine.includes(du.domain.id)) ? deskFor(du.domain.id, 'dil') : null)} />{shortcuts}</> : <><SubHead icon={FolderOpen} title="השולחן שלך" onBack={back} /><LockedCard kind="desk" onCabinet={() => setView('cabinet')} /></>)}
       {view === 'custom' && <><SubHead icon={PenLine} title="החלטה משלך" onBack={back} />{unlocked ? mine.map(id => deskFor(id, 'custom')) : <LockedCard kind="custom" onCabinet={() => setView('cabinet')} />}</>}
       {view === 'actions' && <><SubHead icon={Landmark} title="פעולות המשרד" onBack={back} />{unlocked ? mine.map(id => deskFor(id, 'act')) : <LockedCard kind="actions" onCabinet={() => setView('cabinet')} />}</>}
       {view === 'policy' && <><SubHead icon={Landmark} title="מדיניות" onBack={back} /><PolicyDesk /></>}

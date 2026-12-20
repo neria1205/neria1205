@@ -35,9 +35,9 @@ export function cabOf(s: GameState): Cabinet24 {
   return s.cabinet24 ?? (s.cabinet24 = { scores: Object.fromEntries(C24.domains.map(d => [d.id, T24.startScore])), month: 0, used: {}, proposals: [], size: 'full', funds: {}, fundsMonth: 0, visits: {} })
 }
 const need = (s: GameState) => { const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED'); return { k, c } }
-const spend = (s: GameState) => { const { k } = need(s); if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS'); k.actionsLeft -= 1 }
+export const spend = (s: GameState) => { const { k } = need(s); if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS'); k.actionsLeft -= 1 }
 const pol = (s: GameState, id: string | null) => s.politicians.find(p => p.id === id) ?? null
-const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+export const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 
 export const domainOfMin = (s: GameState, m: Ministry) => { const o = m.domainId ?? s.cabinet24?.map?.[m.id]; return o ? domainById(o) : domainOfMinistry(m.name) }
 export const holdersOf = (s: GameState, d: Domain): Ministry[] => s.government.ministries.filter(m => m.active && domainOfMin(s, m)?.id === d.id)
@@ -67,8 +67,8 @@ const assertDomain = (s: GameState, id: string) => { const d = domainById(id); i
 const assertPM = (s: GameState) => { need(s); if (!isPM(s)) throw new GameError('הפעולה שמורה לראש הממשלה.', 'NOT_PM') }
 
 export function scoreOf(s: GameState, id: string) { return Math.round(s.cabinet24?.scores[id] ?? T24.startScore) }
-function addScore(s: GameState, id: string, d: number) { const c = cabOf(s); c.scores[id] = round1(clamp((c.scores[id] ?? T24.startScore) + d)) }
-function fx(s: GameState, key: string, delta: number, reason: string) {
+export function addScore(s: GameState, id: string, d: number) { const c = cabOf(s); c.scores[id] = round1(clamp((c.scores[id] ?? T24.startScore) + d)) }
+export function fx(s: GameState, key: string, delta: number, reason: string) {
   if (!delta) return
   if (key === 'creditScore') { s.economy.creditScore = clamp(round1(s.economy.creditScore + delta)); return }
   applyEffect(s, { key: key as EffectKey, delta, reason })

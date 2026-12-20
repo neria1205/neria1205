@@ -1,0 +1,2789 @@
+{
+ "budgetRefillPct": 0.5,
+ "budgetCapMult": 2,
+ "minBudgetToAct": 0,
+ "localRevert": 0.05,
+ "inheritChance": 0.5,
+ "inheritMinDelay": 6,
+ "scoreBoostPerCost": 0.08,
+ "riskScoreHit": 3,
+ "fiscalRate": {
+  "min": 0,
+  "max": 10
+ },
+ "fallback": {
+  "icon": "Building2",
+  "sub": "משרד חדש בממשלה",
+  "budget": 20,
+  "kpis": [
+   {
+    "id": "perf",
+    "label": "ביצועי הממשלה",
+    "icon": "Gauge",
+    "src": "ind:governmentPerformance",
+    "good": 1,
+    "max": 100
+   },
+   {
+    "id": "trust",
+    "label": "אמון הציבור",
+    "icon": "ThumbsUp",
+    "src": "ind:publicTrust",
+    "good": 1,
+    "max": 100
+   },
+   {
+    "id": "cohesion",
+    "label": "לכידות חברתית",
+    "icon": "Users",
+    "src": "ind:socialCohesion",
+    "good": 1,
+    "max": 100
+   },
+   {
+    "id": "own",
+    "label": "התקדמות יעדי המשרד",
+    "icon": "Target",
+    "src": "local",
+    "good": 1,
+    "start": 35,
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "dec": 0
+   }
+  ],
+  "levers": [
+   {
+    "label": "הגדרת יעדי המשרד",
+    "icon": "Target",
+    "cost": 10,
+    "delay": 0,
+    "fx": {
+     "own": 6
+    },
+    "pol": {}
+   },
+   {
+    "label": "תוכנית עבודה רבעונית",
+    "icon": "FileText",
+    "cost": 20,
+    "delay": 6,
+    "fx": {
+     "own": 12,
+     "perf": 2
+    },
+    "pol": {
+     "def": 0.2
+    }
+   },
+   {
+    "label": "קמפיין הסברה למשרד",
+    "icon": "Megaphone",
+    "cost": 15,
+    "delay": 3,
+    "fx": {
+     "trust": 2,
+     "own": 3
+    },
+    "pol": {}
+   },
+   {
+    "label": "פעילות לקידום שיתוף פעולה",
+    "icon": "Handshake",
+    "cost": 15,
+    "delay": 2,
+    "fx": {
+     "cohesion": 2,
+     "own": 3
+    },
+    "pol": {},
+    "risk": {
+     "label": "שותפה כועסת",
+     "chance": 0.15,
+     "pol": {
+      "coal": -2
+     }
+    }
+   }
+  ]
+ },
+ "domains": {
+  "fin": {
+   "icon": "Landmark",
+   "sub": "ניהול המדיניות הפיסקלית",
+   "budget": 40,
+   "kpis": [
+    {
+     "id": "inflation",
+     "label": "אינפלציה",
+     "icon": "TrendingUp",
+     "src": "econ:inflation",
+     "good": -1,
+     "unit": "%",
+     "min": 0,
+     "max": 8,
+     "dec": 1
+    },
+    {
+     "id": "unemployment",
+     "label": "אבטלה",
+     "icon": "Users",
+     "src": "econ:unemployment",
+     "good": -1,
+     "unit": "%",
+     "min": 2,
+     "max": 10,
+     "dec": 1
+    },
+    {
+     "id": "deficit",
+     "label": "גירעון",
+     "icon": "Wallet",
+     "src": "econ:deficit",
+     "good": -1,
+     "unit": "%",
+     "min": 0,
+     "max": 8,
+     "dec": 1
+    },
+    {
+     "id": "housing",
+     "label": "מחירי הדיור",
+     "icon": "Home",
+     "src": "econ:housingIndex",
+     "good": -1,
+     "unit": "",
+     "min": 80,
+     "max": 160,
+     "dec": 0
+    },
+    {
+     "id": "rate",
+     "label": "ריבית בנק ישראל",
+     "icon": "Percent",
+     "src": "fiscal:interestRate",
+     "good": -1,
+     "unit": "%",
+     "min": 0,
+     "max": 8,
+     "dec": 2
+    },
+    {
+     "id": "credit",
+     "label": "דירוג אשראי",
+     "icon": "Award",
+     "src": "credit",
+     "good": 1,
+     "unit": "",
+     "min": 30,
+     "max": 95,
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "הורדת מע\"מ ומס הכנסה",
+     "icon": "Percent",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "inflation": 0.2,
+      "unemployment": -0.2
+     },
+     "pol": {
+      "trust": 2,
+      "def": 0.4
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.15,
+      "pol": {
+       "coal": -3
+      }
+     }
+    },
+    {
+     "label": "הגדלת תקציב בריאות/חינוך/ביטחון",
+     "icon": "Landmark",
+     "cost": 25,
+     "delay": 0,
+     "fx": {},
+     "pol": {
+      "trust": 2.5,
+      "coal": 2,
+      "def": 0.5
+     }
+    },
+    {
+     "label": "תוכנית דיור: מכרזי קרקע",
+     "icon": "Home",
+     "cost": 30,
+     "delay": 9,
+     "fx": {
+      "housing": -6
+     },
+     "pol": {
+      "trust": 1
+     }
+    },
+    {
+     "label": "תוכנית תעסוקה והכשרה",
+     "icon": "Briefcase",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "unemployment": -0.5
+     },
+     "pol": {
+      "def": 0.2
+     }
+    },
+    {
+     "label": "קיצוץ בדמי אבטלה",
+     "icon": "Scissors",
+     "cost": 10,
+     "delay": 0,
+     "fx": {
+      "unemployment": -0.2,
+      "deficit": -0.3
+     },
+     "pol": {
+      "trust": -2.5
+     },
+     "risk": {
+      "label": "סיכון: מחאה",
+      "chance": 0.25,
+      "pol": {
+       "trust": -3
+      }
+     }
+    },
+    {
+     "label": "הקלות רגולציה לעסקים",
+     "icon": "FileCheck",
+     "cost": 10,
+     "delay": 3,
+     "fx": {
+      "unemployment": -0.2,
+      "inflation": -0.1
+     },
+     "pol": {
+      "trust": 0.5
+     },
+     "risk": {
+      "label": "עתירה",
+      "chance": 0.1,
+      "pol": {
+       "trust": -1
+      }
+     }
+    },
+    {
+     "label": "פרויקטי תשתית",
+     "icon": "Hammer",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "unemployment": -0.3,
+      "housing": -2
+     },
+     "pol": {
+      "def": 0.5,
+      "trust": 1
+     }
+    },
+    {
+     "label": "קיצוץ רוחבי",
+     "icon": "Scissors",
+     "cost": 15,
+     "delay": 0,
+     "fx": {
+      "deficit": -0.6
+     },
+     "pol": {
+      "trust": -2,
+      "coal": -3
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.35,
+      "pol": {
+       "coal": -4
+      }
+     }
+    },
+    {
+     "label": "לחץ על הנגיד להוריד ריבית",
+     "icon": "Megaphone",
+     "cost": 10,
+     "delay": 3,
+     "fx": {
+      "rate": -0.25,
+      "inflation": 0.1
+     },
+     "pol": {
+      "coal": -1
+     },
+     "risk": {
+      "label": "פגיעה באמון בנק ישראל",
+      "chance": 0.25,
+      "pol": {
+       "trust": -2
+      }
+     }
+    }
+   ]
+  },
+  "police": {
+   "icon": "Shield",
+   "sub": "משרד ממשלתי · שר ממונה",
+   "budget": 30,
+   "kpis": [
+    {
+     "id": "crime",
+     "label": "פשיעה",
+     "icon": "ShieldAlert",
+     "src": "local",
+     "good": -1,
+     "start": 55,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "trust",
+     "label": "אמון במשטרה",
+     "icon": "ShieldCheck",
+     "src": "local",
+     "good": 1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "response",
+     "label": "זמן תגובה",
+     "icon": "Timer",
+     "src": "local",
+     "good": -1,
+     "start": 18,
+     "min": 5,
+     "max": 40,
+     "unit": " דק'",
+     "dec": 0
+    },
+    {
+     "id": "staff",
+     "label": "איוש שוטרים",
+     "icon": "Users",
+     "src": "local",
+     "good": 1,
+     "start": 85,
+     "min": 40,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "תגבור לאזור בצפון",
+     "icon": "MapPin",
+     "cost": 15,
+     "delay": 1,
+     "fx": {
+      "crime": -5
+     },
+     "pol": {},
+     "risk": {
+      "label": "תלונות אלימות",
+      "chance": 0.3,
+      "pol": {
+       "trust": -1.5
+      }
+     }
+    },
+    {
+     "label": "גיוס שוטרים",
+     "icon": "UserPlus",
+     "cost": 25,
+     "delay": 9,
+     "fx": {
+      "staff": 12,
+      "response": -3
+     },
+     "pol": {}
+    },
+    {
+     "label": "תוכנית ארוכת טווח נגד פשיעה",
+     "icon": "Target",
+     "cost": 30,
+     "delay": 9,
+     "fx": {
+      "crime": -12,
+      "trust": 4
+     },
+     "pol": {
+      "def": 0.2
+     },
+     "grad": true
+    },
+    {
+     "label": "שיטור קהילתי",
+     "icon": "Handshake",
+     "cost": 10,
+     "delay": 3,
+     "fx": {
+      "trust": 6
+     },
+     "pol": {},
+     "grad": true
+    }
+   ]
+  },
+  "transport": {
+   "icon": "Car",
+   "sub": "כבישים, רכבות ובטיחות",
+   "budget": 30,
+   "kpis": [
+    {
+     "id": "load",
+     "label": "עומס בכבישים",
+     "icon": "Gauge",
+     "src": "local",
+     "good": -1,
+     "start": 62,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "deaths",
+     "label": "הרוגים בכבישים (בשנה)",
+     "icon": "ShieldAlert",
+     "src": "local",
+     "good": -1,
+     "start": 340,
+     "min": 200,
+     "max": 500,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "fare",
+     "label": "מחיר נסיעה",
+     "icon": "Coins",
+     "src": "local",
+     "good": -1,
+     "start": 5.5,
+     "min": 3,
+     "max": 9,
+     "unit": " ₪",
+     "dec": 1
+    },
+    {
+     "id": "sat",
+     "label": "שביעות רצון מהתחבורה הציבורית",
+     "icon": "ThumbsUp",
+     "src": "local",
+     "good": 1,
+     "start": 48,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "כביש חדש",
+     "icon": "Route",
+     "cost": 35,
+     "delay": 18,
+     "fx": {
+      "load": -10
+     },
+     "pol": {
+      "def": 0.4
+     },
+     "risk": {
+      "label": "עתירה סביבתית",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    },
+    {
+     "label": "נתיבי תחבורה ציבורית",
+     "icon": "Bus",
+     "cost": 20,
+     "delay": 3,
+     "fx": {
+      "sat": 7,
+      "load": -4
+     },
+     "pol": {}
+    },
+    {
+     "label": "מבצע בטיחות בכבישים",
+     "icon": "ShieldCheck",
+     "cost": 15,
+     "delay": 2,
+     "fx": {
+      "deaths": -35
+     },
+     "pol": {}
+    },
+    {
+     "label": "הוזלת התחבורה הציבורית",
+     "icon": "Coins",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "fare": -1,
+      "sat": 5
+     },
+     "pol": {
+      "def": 0.3,
+      "trust": 1.5
+     }
+    }
+   ]
+  },
+  "edu": {
+   "icon": "GraduationCap",
+   "sub": "מערכת החינוך",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "pisa",
+     "label": "הישגים במבחן בינלאומי",
+     "icon": "Award",
+     "src": "local",
+     "good": 1,
+     "start": 472.5,
+     "min": 380,
+     "max": 560,
+     "unit": "",
+     "dec": 1
+    },
+    {
+     "id": "short",
+     "label": "מחסור במורים (אלפים)",
+     "icon": "AlertTriangle",
+     "src": "local",
+     "good": -1,
+     "start": 6.1,
+     "min": 0,
+     "max": 12,
+     "unit": " אלף",
+     "dec": 1
+    },
+    {
+     "id": "class",
+     "label": "תלמידים בכיתה",
+     "icon": "Users",
+     "src": "local",
+     "good": -1,
+     "start": 30.7,
+     "min": 22,
+     "max": 38,
+     "unit": "",
+     "dec": 1
+    },
+    {
+     "id": "par",
+     "label": "שביעות רצון הורים",
+     "icon": "ThumbsUp",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "הסכם שכר מורים",
+     "icon": "Handshake",
+     "cost": 35,
+     "delay": 12,
+     "fx": {
+      "short": -2.5,
+      "par": 4
+     },
+     "pol": {
+      "def": 0.5,
+      "coal": 1
+     }
+    },
+    {
+     "label": "רפורמה בתוכנית הלימודים",
+     "icon": "BookOpen",
+     "cost": 10,
+     "delay": 24,
+     "fx": {
+      "pisa": 12
+     },
+     "pol": {},
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.3,
+      "pol": {
+       "coal": -3
+      }
+     }
+    },
+    {
+     "label": "בניית כיתות",
+     "icon": "Hammer",
+     "cost": 25,
+     "delay": 18,
+     "fx": {
+      "class": -3,
+      "short": -0.5
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "תוכנית לפריפריה",
+     "icon": "MapPin",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "par": 4
+     },
+     "pol": {
+      "trust": 1.5,
+      "def": 0.2
+     }
+    }
+   ]
+  },
+  "foreign": {
+   "icon": "Globe2",
+   "sub": "דיפלומטיה וקשרי חוץ",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "image",
+     "label": "תדמית בעולם",
+     "icon": "Globe2",
+     "src": "ind:intlRelations",
+     "good": 1,
+     "unit": "",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "id": "votes",
+     "label": "תמיכה בהצבעות בינלאומיות",
+     "icon": "Flag",
+     "src": "local",
+     "good": 1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "trade",
+     "label": "משלחות סחר",
+     "icon": "Plane",
+     "src": "local",
+     "good": 1,
+     "start": 40,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "ties",
+     "label": "יציבות קשרים אסטרטגיים",
+     "icon": "Handshake",
+     "src": "local",
+     "good": 1,
+     "start": 60,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "ביקור בבירה ידידותית",
+     "icon": "Plane",
+     "cost": 10,
+     "delay": 0,
+     "fx": {
+      "image": 2,
+      "ties": 3
+     },
+     "pol": {}
+    },
+    {
+     "label": "קמפיין הסברה",
+     "icon": "Megaphone",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "image": 4,
+      "votes": 5
+     },
+     "pol": {},
+     "risk": {
+      "label": "ביקורת בתקשורת",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     },
+     "grad": true
+    },
+    {
+     "label": "משלחת סחר",
+     "icon": "Briefcase",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "trade": 10
+     },
+     "pol": {
+      "trust": 0.5
+     }
+    },
+    {
+     "label": "הסכם שיתוף פעולה",
+     "icon": "FileSignature",
+     "cost": 25,
+     "delay": 9,
+     "fx": {
+      "ties": 12,
+      "votes": 5
+     },
+     "pol": {
+      "coal": 1
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -3
+      }
+     }
+    }
+   ]
+  },
+  "pm": {
+   "icon": "Landmark",
+   "sub": "ראש הממשלה · ניהול הממשלה",
+   "budget": 40,
+   "kpis": [
+    {
+     "id": "perf",
+     "label": "ביצועי הממשלה",
+     "icon": "Gauge",
+     "src": "ind:governmentPerformance",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "coal",
+     "label": "יציבות הקואליציה",
+     "icon": "Handshake",
+     "src": "ind:coalitionStability",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "trust",
+     "label": "אמון הציבור",
+     "icon": "ThumbsUp",
+     "src": "ind:publicTrust",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "tension",
+     "label": "מתח קואליציוני",
+     "icon": "Flame",
+     "src": "ind:coalitionTension",
+     "good": -1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "ישיבת קואליציה מיוחדת",
+     "icon": "Handshake",
+     "cost": 15,
+     "delay": 0,
+     "fx": {
+      "coal": 3,
+      "tension": -3
+     },
+     "pol": {}
+    },
+    {
+     "label": "נאום לאומה",
+     "icon": "Megaphone",
+     "cost": 15,
+     "delay": 0,
+     "fx": {
+      "trust": 3
+     },
+     "pol": {
+      "coal": -1
+     },
+     "risk": {
+      "label": "ביקורת בתקשורת",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    },
+    {
+     "label": "תוכנית ממשלתית רב-שנתית",
+     "icon": "FileText",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "perf": 6,
+      "trust": 3
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "שיחות פיוס עם שותפות",
+     "icon": "Users",
+     "cost": 20,
+     "delay": 2,
+     "fx": {
+      "tension": -6,
+      "coal": 2
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "aliyah": {
+   "icon": "Users",
+   "sub": "עלייה, קליטה ותפוצות",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "olim",
+     "label": "עולים חדשים (בשנה)",
+     "icon": "UserPlus",
+     "src": "local",
+     "good": 1,
+     "start": 28,
+     "min": 5,
+     "max": 80,
+     "unit": " אלף",
+     "dec": 0
+    },
+    {
+     "id": "abs",
+     "label": "שיעור קליטה בתעסוקה",
+     "icon": "Briefcase",
+     "src": "local",
+     "good": 1,
+     "start": 62,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "diaspora",
+     "label": "קשר עם התפוצות",
+     "icon": "Globe2",
+     "src": "local",
+     "good": 1,
+     "start": 55,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "cohesion",
+     "label": "לכידות חברתית",
+     "icon": "Users",
+     "src": "ind:socialCohesion",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "סל קליטה מורחב",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "abs": 4
+     },
+     "pol": {
+      "def": 0.2,
+      "trust": 1
+     }
+    },
+    {
+     "label": "קמפיין עלייה בתפוצות",
+     "icon": "Megaphone",
+     "cost": 15,
+     "delay": 6,
+     "fx": {
+      "olim": 6,
+      "diaspora": 5
+     },
+     "pol": {}
+    },
+    {
+     "label": "תוכנית תעסוקה לעולים",
+     "icon": "Briefcase",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "abs": 8
+     },
+     "pol": {}
+    },
+    {
+     "label": "כנס תפוצות",
+     "icon": "Globe2",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "diaspora": 7
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "energy": {
+   "icon": "Zap",
+   "sub": "אנרגיה ותשתיות",
+   "budget": 30,
+   "kpis": [
+    {
+     "id": "power",
+     "label": "יציבות אספקת חשמל",
+     "icon": "Zap",
+     "src": "local",
+     "good": 1,
+     "start": 82,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "price",
+     "label": "מחיר חשמל",
+     "icon": "Coins",
+     "src": "local",
+     "good": -1,
+     "start": 100,
+     "min": 70,
+     "max": 140,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "green",
+     "label": "אנרגיה מתחדשת",
+     "icon": "Leaf",
+     "src": "local",
+     "good": 1,
+     "start": 12,
+     "min": 0,
+     "max": 60,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "infra",
+     "label": "תשתיות",
+     "icon": "Hammer",
+     "src": "ind:infrastructure",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "הקמת חוות סולאריות",
+     "icon": "Sun",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "green": 6,
+      "price": -4
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "הוזלת תעריף חשמל",
+     "icon": "Coins",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "price": -8
+     },
+     "pol": {
+      "def": 0.3,
+      "trust": 1.5
+     }
+    },
+    {
+     "label": "חיזוק רשת החשמל",
+     "icon": "Zap",
+     "cost": 25,
+     "delay": 9,
+     "fx": {
+      "power": 7,
+      "infra": 3
+     },
+     "pol": {}
+    },
+    {
+     "label": "הסכם גז חדש",
+     "icon": "Flame",
+     "cost": 30,
+     "delay": 18,
+     "fx": {
+      "price": -6,
+      "power": 4
+     },
+     "pol": {
+      "coal": 1
+     },
+     "risk": {
+      "label": "עתירה סביבתית",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    }
+   ]
+  },
+  "defense": {
+   "icon": "Shield",
+   "sub": "צה\"ל וביטחון המדינה",
+   "budget": 45,
+   "kpis": [
+    {
+     "id": "sec",
+     "label": "מצב ביטחוני",
+     "icon": "ShieldCheck",
+     "src": "ind:securityCondition",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "ready",
+     "label": "כוננות הצבא",
+     "icon": "Gauge",
+     "src": "local",
+     "good": 1,
+     "start": 70,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "morale",
+     "label": "מורל חיילים",
+     "icon": "Users",
+     "src": "local",
+     "good": 1,
+     "start": 66,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "procure",
+     "label": "רכש וחימוש",
+     "icon": "Hammer",
+     "src": "local",
+     "good": 1,
+     "start": 58,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "תגבור כוחות בגבול",
+     "icon": "Shield",
+     "cost": 25,
+     "delay": 1,
+     "fx": {
+      "sec": 3,
+      "ready": 4
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "רכש אמצעי הגנה",
+     "icon": "Hammer",
+     "cost": 35,
+     "delay": 12,
+     "fx": {
+      "procure": 10,
+      "sec": 3
+     },
+     "pol": {
+      "def": 0.6
+     }
+    },
+    {
+     "label": "תוכנית תגמול למילואימניקים",
+     "icon": "Wallet",
+     "cost": 25,
+     "delay": 0,
+     "fx": {
+      "morale": 7
+     },
+     "pol": {
+      "def": 0.4,
+      "trust": 1.5
+     }
+    },
+    {
+     "label": "תרגיל לאומי",
+     "icon": "Target",
+     "cost": 15,
+     "delay": 2,
+     "fx": {
+      "ready": 7,
+      "morale": 2
+     },
+     "pol": {},
+     "risk": {
+      "label": "תקרית בטחונית",
+      "chance": 0.15,
+      "pol": {
+       "trust": -1.5
+      }
+     }
+    }
+   ]
+  },
+  "housing": {
+   "icon": "Home",
+   "sub": "בינוי ושיכון",
+   "budget": 30,
+   "kpis": [
+    {
+     "id": "price",
+     "label": "מחירי הדיור",
+     "icon": "Home",
+     "src": "econ:housingIndex",
+     "good": -1,
+     "min": 80,
+     "max": 160
+    },
+    {
+     "id": "starts",
+     "label": "התחלות בנייה",
+     "icon": "Hammer",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "rent",
+     "label": "מחירי שכירות",
+     "icon": "Coins",
+     "src": "local",
+     "good": -1,
+     "start": 110,
+     "min": 80,
+     "max": 160,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "young",
+     "label": "דיור לזוגות צעירים",
+     "icon": "Users",
+     "src": "local",
+     "good": 1,
+     "start": 40,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "מכרזי קרקע מוגברים",
+     "icon": "Map",
+     "cost": 30,
+     "delay": 9,
+     "fx": {
+      "price": -5,
+      "starts": 10
+     },
+     "pol": {}
+    },
+    {
+     "label": "דיור מוזל לזוגות צעירים",
+     "icon": "Home",
+     "cost": 25,
+     "delay": 6,
+     "fx": {
+      "young": 10
+     },
+     "pol": {
+      "def": 0.4,
+      "trust": 1
+     }
+    },
+    {
+     "label": "פשיטת רגולציה בתכנון",
+     "icon": "FileCheck",
+     "cost": 15,
+     "delay": 6,
+     "fx": {
+      "starts": 8
+     },
+     "pol": {},
+     "risk": {
+      "label": "עתירה",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    },
+    {
+     "label": "בקרת שכירות",
+     "icon": "Scale",
+     "cost": 15,
+     "delay": 0,
+     "fx": {
+      "rent": -6
+     },
+     "pol": {
+      "coal": -1.5
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -3
+      }
+     }
+    }
+   ]
+  },
+  "health": {
+   "icon": "HeartPulse",
+   "sub": "מערכת הבריאות",
+   "budget": 30,
+   "kpis": [
+    {
+     "id": "care",
+     "label": "שירותי בריאות",
+     "icon": "HeartPulse",
+     "src": "ind:healthcare",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "wait",
+     "label": "זמני המתנה לניתוח (שבועות)",
+     "icon": "Timer",
+     "src": "local",
+     "good": -1,
+     "start": 22,
+     "min": 5,
+     "max": 50,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "beds",
+     "label": "תפוסת בתי חולים",
+     "icon": "Hospital",
+     "src": "local",
+     "good": -1,
+     "start": 96,
+     "min": 60,
+     "max": 130,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "docs",
+     "label": "מחסור ברופאים",
+     "icon": "Users",
+     "src": "local",
+     "good": -1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "תוספת מיטות אשפוז",
+     "icon": "Hospital",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "beds": -8,
+      "wait": -3
+     },
+     "pol": {
+      "def": 0.4
+     }
+    },
+    {
+     "label": "מענקי רופאים בפריפריה",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "docs": -8
+     },
+     "pol": {}
+    },
+    {
+     "label": "מבצע ניתוחים",
+     "icon": "HeartPulse",
+     "cost": 20,
+     "delay": 2,
+     "fx": {
+      "wait": -5,
+      "care": 2
+     },
+     "pol": {
+      "def": 0.2
+     }
+    },
+    {
+     "label": "חיזוק רפואה מונעת",
+     "icon": "Leaf",
+     "cost": 15,
+     "delay": 12,
+     "fx": {
+      "care": 4
+     },
+     "pol": {},
+     "grad": true
+    }
+   ]
+  },
+  "env": {
+   "icon": "Leaf",
+   "sub": "הגנת הסביבה",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "air",
+     "label": "איכות אוויר",
+     "icon": "Wind",
+     "src": "local",
+     "good": 1,
+     "start": 58,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "waste",
+     "label": "מיחזור פסולת",
+     "icon": "Recycle",
+     "src": "local",
+     "good": 1,
+     "start": 28,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "co2",
+     "label": "פליטות גזי חממה",
+     "icon": "Factory",
+     "src": "local",
+     "good": -1,
+     "start": 72,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "coast",
+     "label": "ניקיון חופים",
+     "icon": "Waves",
+     "src": "local",
+     "good": 1,
+     "start": 62,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "אכיפה נגד מזהמים",
+     "icon": "ShieldCheck",
+     "cost": 15,
+     "delay": 2,
+     "fx": {
+      "air": 5,
+      "co2": -4
+     },
+     "pol": {},
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -2
+      }
+     }
+    },
+    {
+     "label": "תוכנית מיחזור ארצית",
+     "icon": "Recycle",
+     "cost": 20,
+     "delay": 9,
+     "fx": {
+      "waste": 10
+     },
+     "pol": {}
+    },
+    {
+     "label": "הפחתת פליטות בתעשייה",
+     "icon": "Factory",
+     "cost": 25,
+     "delay": 12,
+     "fx": {
+      "co2": -10
+     },
+     "pol": {
+      "trust": 0.5
+     }
+    },
+    {
+     "label": "ניקוי חופים",
+     "icon": "Waves",
+     "cost": 10,
+     "delay": 1,
+     "fx": {
+      "coast": 8
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "innov": {
+   "icon": "Cpu",
+   "sub": "חדשנות, מדע וטכנולוגיה",
+   "budget": 25,
+   "kpis": [
+    {
+     "id": "hitech",
+     "label": "תעסוקה בהייטק",
+     "icon": "Cpu",
+     "src": "local",
+     "good": 1,
+     "start": 58,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "rd",
+     "label": "השקעות מו\"פ",
+     "icon": "Microscope",
+     "src": "local",
+     "good": 1,
+     "start": 48,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "startups",
+     "label": "סטארט-אפים חדשים",
+     "icon": "Rocket",
+     "src": "local",
+     "good": 1,
+     "start": 40,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "invest",
+     "label": "השקעות (ציון)",
+     "icon": "TrendingUp",
+     "src": "econ:investment",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "קרן השקעה בסטארט-אפים",
+     "icon": "Rocket",
+     "cost": 25,
+     "delay": 6,
+     "fx": {
+      "startups": 10,
+      "invest": 1
+     },
+     "pol": {}
+    },
+    {
+     "label": "תוכנית מו\"פ לאומית",
+     "icon": "Microscope",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "rd": 12
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "מענקי הכשרה בהייטק",
+     "icon": "GraduationCap",
+     "cost": 20,
+     "delay": 9,
+     "fx": {
+      "hitech": 8
+     },
+     "pol": {}
+    },
+    {
+     "label": "אירוע חדשנות בינלאומי",
+     "icon": "Sparkles",
+     "cost": 10,
+     "delay": 1,
+     "fx": {
+      "invest": 1,
+      "startups": 4
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "agri": {
+   "icon": "Wheat",
+   "sub": "חקלאות וביטחון המזון",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "food",
+     "label": "מחירי מזון",
+     "icon": "Wheat",
+     "src": "local",
+     "good": -1,
+     "start": 108,
+     "min": 80,
+     "max": 150,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "farm",
+     "label": "יצוא חקלאי",
+     "icon": "Truck",
+     "src": "local",
+     "good": 1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "water",
+     "label": "אספקת מים",
+     "icon": "Droplets",
+     "src": "local",
+     "good": 1,
+     "start": 70,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "farmers",
+     "label": "שביעות רצון חקלאים",
+     "icon": "Users",
+     "src": "local",
+     "good": 1,
+     "start": 50,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "פתיחת יבוא תחרותי",
+     "icon": "Truck",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "food": -6
+     },
+     "pol": {},
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.3,
+      "pol": {
+       "coal": -3
+      }
+     }
+    },
+    {
+     "label": "מענקי חקלאים",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "farmers": 8
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "תוכנית השקיה מתקדמת",
+     "icon": "Droplets",
+     "cost": 25,
+     "delay": 12,
+     "fx": {
+      "water": 8
+     },
+     "pol": {}
+    },
+    {
+     "label": "קידום יצוא חקלאי",
+     "icon": "Plane",
+     "cost": 15,
+     "delay": 6,
+     "fx": {
+      "farm": 8
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "periphery": {
+   "icon": "MapPin",
+   "sub": "ירושלים, הנגב, הגליל והפריפריה",
+   "budget": 25,
+   "kpis": [
+    {
+     "id": "gap",
+     "label": "פער הפריפריה",
+     "icon": "Scale",
+     "src": "local",
+     "good": -1,
+     "start": 58,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "jobs",
+     "label": "תעסוקה בפריפריה",
+     "icon": "Briefcase",
+     "src": "local",
+     "good": 1,
+     "start": 50,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "pop",
+     "label": "צמיחה דמוגרפית",
+     "icon": "Users",
+     "src": "local",
+     "good": 1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "cohesion",
+     "label": "לכידות חברתית",
+     "icon": "Users",
+     "src": "ind:socialCohesion",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "מענקי יישובים בפריפריה",
+     "icon": "Wallet",
+     "cost": 25,
+     "delay": 3,
+     "fx": {
+      "gap": -5,
+      "pop": 4
+     },
+     "pol": {
+      "def": 0.4,
+      "trust": 1
+     }
+    },
+    {
+     "label": "אזור תעשייה חדש",
+     "icon": "Factory",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "jobs": 10,
+      "gap": -4
+     },
+     "pol": {
+      "def": 0.4
+     }
+    },
+    {
+     "label": "רכבת לנגב ולגליל",
+     "icon": "Train",
+     "cost": 35,
+     "delay": 18,
+     "fx": {
+      "gap": -8,
+      "jobs": 4
+     },
+     "pol": {
+      "def": 0.6
+     }
+    },
+    {
+     "label": "ועידה לפיתוח הצפון",
+     "icon": "Megaphone",
+     "cost": 10,
+     "delay": 1,
+     "fx": {
+      "pop": 3
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "economy": {
+   "icon": "Factory",
+   "sub": "כלכלה ותעשייה",
+   "budget": 25,
+   "kpis": [
+    {
+     "id": "gdp",
+     "label": "צמיחה",
+     "icon": "TrendingUp",
+     "src": "econ:gdpGrowth",
+     "good": 1,
+     "unit": "%",
+     "min": -1,
+     "max": 6,
+     "dec": 1
+    },
+    {
+     "id": "export",
+     "label": "יצוא תעשייתי",
+     "icon": "Truck",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "small",
+     "label": "עסקים קטנים",
+     "icon": "Store",
+     "src": "local",
+     "good": 1,
+     "start": 48,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "cost",
+     "label": "יוקר המחיה",
+     "icon": "Coins",
+     "src": "econ:costOfLiving",
+     "good": -1,
+     "min": 80,
+     "max": 160
+    }
+   ],
+   "levers": [
+    {
+     "label": "מענקי עסקים קטנים",
+     "icon": "Store",
+     "cost": 20,
+     "delay": 2,
+     "fx": {
+      "small": 8
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "תוכנית יצוא",
+     "icon": "Truck",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "export": 8,
+      "gdp": 0.2
+     },
+     "pol": {}
+    },
+    {
+     "label": "הורדת מכסים על מוצרי יסוד",
+     "icon": "Coins",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "cost": -3
+     },
+     "pol": {
+      "def": 0.2
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -2
+      }
+     }
+    },
+    {
+     "label": "השקעה באזורי תעשייה",
+     "icon": "Factory",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "gdp": 0.3,
+      "export": 5
+     },
+     "pol": {
+      "def": 0.4
+     }
+    }
+   ]
+  },
+  "heritage": {
+   "icon": "Flag",
+   "sub": "מורשת וחוסן לאומי",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "cohesion",
+     "label": "לכידות חברתית",
+     "icon": "Users",
+     "src": "ind:socialCohesion",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "res",
+     "label": "חוסן אזרחי",
+     "icon": "ShieldCheck",
+     "src": "local",
+     "good": 1,
+     "start": 55,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "sites",
+     "label": "אתרי מורשת פעילים",
+     "icon": "Landmark",
+     "src": "local",
+     "good": 1,
+     "start": 40,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "trust",
+     "label": "אמון הציבור",
+     "icon": "ThumbsUp",
+     "src": "ind:publicTrust",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "תוכנית חוסן קהילתי",
+     "icon": "Users",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "res": 8,
+      "cohesion": 2
+     },
+     "pol": {}
+    },
+    {
+     "label": "שימור אתרי מורשת",
+     "icon": "Landmark",
+     "cost": 20,
+     "delay": 9,
+     "fx": {
+      "sites": 10
+     },
+     "pol": {}
+    },
+    {
+     "label": "אירוע לאומי משותף",
+     "icon": "Flag",
+     "cost": 15,
+     "delay": 1,
+     "fx": {
+      "cohesion": 3,
+      "trust": 1
+     },
+     "pol": {}
+    },
+    {
+     "label": "כנס שיח בין מגזרים",
+     "icon": "Handshake",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "cohesion": 3
+     },
+     "pol": {},
+     "risk": {
+      "label": "סיכון: ביקורת",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    }
+   ]
+  },
+  "justice": {
+   "icon": "Scale",
+   "sub": "משפטים ומערכת המשפט",
+   "budget": 25,
+   "kpis": [
+    {
+     "id": "perf",
+     "label": "ביצועי הממשלה",
+     "icon": "Gauge",
+     "src": "ind:governmentPerformance",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "backlog",
+     "label": "עומס בתיקי בית משפט",
+     "icon": "FileText",
+     "src": "local",
+     "good": -1,
+     "start": 60,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "trustc",
+     "label": "אמון במערכת המשפט",
+     "icon": "Scale",
+     "src": "local",
+     "good": 1,
+     "start": 50,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "reform",
+     "label": "התקדמות רפורמות",
+     "icon": "Gavel",
+     "src": "local",
+     "good": 1,
+     "start": 35,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "תוספת שופטים ודיינים",
+     "icon": "Gavel",
+     "cost": 25,
+     "delay": 9,
+     "fx": {
+      "backlog": -10
+     },
+     "pol": {}
+    },
+    {
+     "label": "דיגיטציה של בתי המשפט",
+     "icon": "Cpu",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "backlog": -6,
+      "perf": 2
+     },
+     "pol": {}
+    },
+    {
+     "label": "רפורמה במינוי שופטים",
+     "icon": "Scale",
+     "cost": 20,
+     "delay": 12,
+     "fx": {
+      "reform": 12
+     },
+     "pol": {
+      "coal": 1
+     },
+     "risk": {
+      "label": "סיכון: עתירה",
+      "chance": 0.35,
+      "pol": {
+       "trust": -2
+      }
+     }
+    },
+    {
+     "label": "תוכנית נגישות משפטית",
+     "icon": "Users",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "trustc": 5
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "labor": {
+   "icon": "Briefcase",
+   "sub": "עבודה ורווחה",
+   "budget": 25,
+   "kpis": [
+    {
+     "id": "unemp",
+     "label": "אבטלה",
+     "icon": "Users",
+     "src": "econ:unemployment",
+     "good": -1,
+     "unit": "%",
+     "min": 2,
+     "max": 10,
+     "dec": 1
+    },
+    {
+     "id": "poverty",
+     "label": "שיעור עוני",
+     "icon": "HandCoins",
+     "src": "local",
+     "good": -1,
+     "start": 21,
+     "min": 5,
+     "max": 40,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "minw",
+     "label": "שכר מינימום (יחס לממוצע)",
+     "icon": "Wallet",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 30,
+     "max": 80,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "welfare",
+     "label": "פניות לשירותי רווחה",
+     "icon": "HeartHandshake",
+     "src": "local",
+     "good": -1,
+     "start": 50,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    }
+   ],
+   "levers": [
+    {
+     "label": "העלאת שכר מינימום",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 3,
+     "fx": {
+      "minw": 3,
+      "poverty": -1
+     },
+     "pol": {
+      "def": 0.2
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -2
+      }
+     }
+    },
+    {
+     "label": "הכשרה מקצועית",
+     "icon": "GraduationCap",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "unemp": -0.3
+     },
+     "pol": {}
+    },
+    {
+     "label": "קצבאות לעוני קיצוני",
+     "icon": "HandCoins",
+     "cost": 25,
+     "delay": 0,
+     "fx": {
+      "poverty": -2
+     },
+     "pol": {
+      "def": 0.4,
+      "trust": 1.5
+     }
+    },
+    {
+     "label": "תוכנית לשילוב בתעסוקה",
+     "icon": "Briefcase",
+     "cost": 20,
+     "delay": 9,
+     "fx": {
+      "unemp": -0.4,
+      "welfare": -6
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "interior": {
+   "icon": "Building2",
+   "sub": "פנים ורשויות מקומיות",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "perf",
+     "label": "ביצועי הממשלה",
+     "icon": "Gauge",
+     "src": "ind:governmentPerformance",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "lg",
+     "label": "תקינות רשויות מקומיות",
+     "icon": "Building2",
+     "src": "local",
+     "good": 1,
+     "start": 58,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "queue",
+     "label": "זמני המתנה בלשכות",
+     "icon": "Timer",
+     "src": "local",
+     "good": -1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "infra",
+     "label": "תשתיות",
+     "icon": "Hammer",
+     "src": "ind:infrastructure",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "דיגיטציה של לשכות הרישוי",
+     "icon": "Cpu",
+     "cost": 20,
+     "delay": 6,
+     "fx": {
+      "queue": -12,
+      "perf": 2
+     },
+     "pol": {}
+    },
+    {
+     "label": "מענקי איזון לרשויות",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 2,
+     "fx": {
+      "lg": 6
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "ביקורת על רשויות חריגות",
+     "icon": "ShieldCheck",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "lg": 6
+     },
+     "pol": {
+      "coal": -1
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.25,
+      "pol": {
+       "coal": -2
+      }
+     }
+    },
+    {
+     "label": "תוכנית תשתיות עירוניות",
+     "icon": "Hammer",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "infra": 4
+     },
+     "pol": {
+      "def": 0.4
+     }
+    }
+   ]
+  },
+  "religion": {
+   "icon": "Church",
+   "sub": "שירותי דת",
+   "budget": 15,
+   "kpis": [
+    {
+     "id": "kash",
+     "label": "שירותי כשרות",
+     "icon": "FileCheck",
+     "src": "local",
+     "good": 1,
+     "start": 60,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "marriage",
+     "label": "שירותי נישואין",
+     "icon": "Heart",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "cohesion",
+     "label": "לכידות חברתית",
+     "icon": "Users",
+     "src": "ind:socialCohesion",
+     "good": 1,
+     "max": 100
+    },
+    {
+     "id": "coal",
+     "label": "יציבות הקואליציה",
+     "icon": "Handshake",
+     "src": "ind:coalitionStability",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "רפורמה בכשרות",
+     "icon": "FileCheck",
+     "cost": 15,
+     "delay": 9,
+     "fx": {
+      "kash": 10
+     },
+     "pol": {
+      "coal": -1
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.35,
+      "pol": {
+       "coal": -4
+      }
+     }
+    },
+    {
+     "label": "נישואין אזרחיים חלקיים",
+     "icon": "Heart",
+     "cost": 15,
+     "delay": 6,
+     "fx": {
+      "marriage": 10,
+      "cohesion": 1
+     },
+     "pol": {
+      "coal": -1.5
+     },
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.4,
+      "pol": {
+       "coal": -4
+      }
+     }
+    },
+    {
+     "label": "תקציב מוסדות דת",
+     "icon": "Wallet",
+     "cost": 20,
+     "delay": 0,
+     "fx": {
+      "coal": 2
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "שיח בין-דתי",
+     "icon": "Handshake",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "cohesion": 2
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "tourism": {
+   "icon": "Plane",
+   "sub": "תיירות",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "tour",
+     "label": "תיירים נכנסים",
+     "icon": "Plane",
+     "src": "local",
+     "good": 1,
+     "start": 52,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "hotel",
+     "label": "תפוסת מלונות",
+     "icon": "Hotel",
+     "src": "local",
+     "good": 1,
+     "start": 62,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "rev",
+     "label": "הכנסות מתיירות",
+     "icon": "Coins",
+     "src": "local",
+     "good": 1,
+     "start": 48,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "intl",
+     "label": "יחסי חוץ",
+     "icon": "Globe2",
+     "src": "ind:intlRelations",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "קמפיין תיירות בינלאומי",
+     "icon": "Megaphone",
+     "cost": 20,
+     "delay": 3,
+     "fx": {
+      "tour": 8,
+      "rev": 4
+     },
+     "pol": {}
+    },
+    {
+     "label": "תמריצי טיסות",
+     "icon": "Plane",
+     "cost": 25,
+     "delay": 2,
+     "fx": {
+      "tour": 6,
+      "hotel": 4
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "פיתוח אתרי תיירות",
+     "icon": "Landmark",
+     "cost": 25,
+     "delay": 12,
+     "fx": {
+      "tour": 6,
+      "rev": 8
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "הקלות ויזה",
+     "icon": "FileCheck",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "tour": 5
+     },
+     "pol": {},
+     "risk": {
+      "label": "סיכון ביטחוני",
+      "chance": 0.15,
+      "pol": {
+       "trust": -1
+      }
+     }
+    }
+   ]
+  },
+  "comms": {
+   "icon": "Radio",
+   "sub": "תקשורת",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "net",
+     "label": "כיסוי סיבים אופטיים",
+     "icon": "Wifi",
+     "src": "local",
+     "good": 1,
+     "start": 60,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "price",
+     "label": "מחירי סלולר",
+     "icon": "Smartphone",
+     "src": "local",
+     "good": -1,
+     "start": 100,
+     "min": 60,
+     "max": 140,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "press",
+     "label": "חופש התקשורת",
+     "icon": "Tv",
+     "src": "local",
+     "good": 1,
+     "start": 62,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "cost",
+     "label": "יוקר המחיה",
+     "icon": "Coins",
+     "src": "econ:costOfLiving",
+     "good": -1,
+     "min": 80,
+     "max": 160
+    }
+   ],
+   "levers": [
+    {
+     "label": "תחרות בשוק הסלולר",
+     "icon": "Smartphone",
+     "cost": 15,
+     "delay": 3,
+     "fx": {
+      "price": -8
+     },
+     "pol": {},
+     "risk": {
+      "label": "שותפה כועסת",
+      "chance": 0.2,
+      "pol": {
+       "coal": -2
+      }
+     }
+    },
+    {
+     "label": "פריסת סיבים אופטיים",
+     "icon": "Wifi",
+     "cost": 30,
+     "delay": 12,
+     "fx": {
+      "net": 12
+     },
+     "pol": {
+      "def": 0.3
+     }
+    },
+    {
+     "label": "רפורמה בשידור הציבורי",
+     "icon": "Tv",
+     "cost": 20,
+     "delay": 9,
+     "fx": {
+      "press": 6
+     },
+     "pol": {
+      "coal": -1
+     },
+     "risk": {
+      "label": "סיכון: עתירה",
+      "chance": 0.3,
+      "pol": {
+       "trust": -1.5
+      }
+     }
+    },
+    {
+     "label": "הגנה על עיתונאים",
+     "icon": "ShieldCheck",
+     "cost": 10,
+     "delay": 2,
+     "fx": {
+      "press": 5
+     },
+     "pol": {}
+    }
+   ]
+  },
+  "culture": {
+   "icon": "Palette",
+   "sub": "תרבות וספורט",
+   "budget": 20,
+   "kpis": [
+    {
+     "id": "visit",
+     "label": "צריכת תרבות",
+     "icon": "Palette",
+     "src": "local",
+     "good": 1,
+     "start": 48,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "sport",
+     "label": "פעילות ספורט",
+     "icon": "Dumbbell",
+     "src": "local",
+     "good": 1,
+     "start": 42,
+     "min": 0,
+     "max": 100,
+     "unit": "%",
+     "dec": 0
+    },
+    {
+     "id": "art",
+     "label": "תקציבי אמנים",
+     "icon": "Wallet",
+     "src": "local",
+     "good": 1,
+     "start": 45,
+     "min": 0,
+     "max": 100,
+     "unit": "",
+     "dec": 0
+    },
+    {
+     "id": "trust",
+     "label": "אמון הציבור",
+     "icon": "ThumbsUp",
+     "src": "ind:publicTrust",
+     "good": 1,
+     "max": 100
+    }
+   ],
+   "levers": [
+    {
+     "label": "פסטיבל ארצי",
+     "icon": "Music",
+     "cost": 15,
+     "delay": 1,
+     "fx": {
+      "visit": 8,
+      "trust": 1
+     },
+     "pol": {}
+    },
+    {
+     "label": "מגרשי ספורט בשכונות",
+     "icon": "Dumbbell",
+     "cost": 25,
+     "delay": 9,
+     "fx": {
+      "sport": 10
+     },
+     "pol": {
+      "def": 0.2
+     }
+    },
+    {
+     "label": "מענקי אמנים",
+     "icon": "Wallet",
+     "cost": 15,
+     "delay": 2,
+     "fx": {
+      "art": 8
+     },
+     "pol": {
+      "def": 0.2
+     },
+     "risk": {
+      "label": "ביקורת על תקציב",
+      "chance": 0.2,
+      "pol": {
+       "trust": -1
+      }
+     }
+    },
+    {
+     "label": "אירוע ספורט בינלאומי",
+     "icon": "Trophy",
+     "cost": 25,
+     "delay": 6,
+     "fx": {
+      "visit": 5,
+      "trust": 1.5
+     },
+     "pol": {
+      "def": 0.3
+     }
+    }
+   ]
+  }
+ }
+}

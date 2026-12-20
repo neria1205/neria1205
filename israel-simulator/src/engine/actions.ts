@@ -21,6 +21,7 @@ import { advanceTurn } from './turn'
 import { careerAct, startCareer, type CareerActionId } from './career'
 import { formationBroad, formationOffer } from './formation61'
 import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
+import { pullLever } from './ministryDesk'
 import { brewAction, campAction, crmAction, delegatePledge, recruitAction } from './phase67'
 import { analyzeBill, coSponsor, committeeAct, filePetition, requestPairing, requestRollCall } from './law61'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
@@ -71,6 +72,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_BIO'), bio: z.object({ age: z.string().max(12), city: z.string().max(40), family: z.string().max(60), education: z.string().max(80), job: z.string().max(80), why: z.string().max(400) }).partial() }),
   z.object({ type: z.literal('CAREER61_PLEDGE_DELEGATE'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAB_DILEMMA'), domain: z.string().min(1), idx: z.number().int().min(0).max(9), choice: z.number().int().min(0).max(2) }),
+  z.object({ type: z.literal('MDESK_LEVER'), unit: z.string().min(1).max(80), lever: z.number().int().min(0).max(19) }),
   z.object({ type: z.literal('CAB_ACT'), domain: z.string().min(1), idx: z.number().int().min(0).max(9) }),
   z.object({ type: z.literal('CAB_CUSTOM'), domain: z.string().min(1), text: z.string().max(200) }),
   z.object({ type: z.literal('CAB_PROPOSE'), domain: z.string().min(1), title: z.string().max(100) }),
@@ -165,6 +167,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BIO': { if (!w.career61) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (!Object.values(a.bio).every(v => !v || isSafe(v, w))) throw new GameError('הטקסט כולל תוכן שאינו מתאים למשחק.', 'UNSAFE'); w.career61.bio = { ...w.career61.bio, ...a.bio }; break }
     case 'CAREER61_PLEDGE_DELEGATE': delegatePledge(w, a.id); break
     case 'CAB_DILEMMA': dilemmaChoice(w, a.domain, a.idx, a.choice); break
+    case 'MDESK_LEVER': pullLever(w, a.unit, a.lever); break
     case 'CAB_ACT': domainAction(w, a.domain, a.idx); break
     case 'CAB_CUSTOM': customDecision(w, a.domain, a.text); break
     case 'CAB_PROPOSE': submitProposal(w, a.domain, a.title); break

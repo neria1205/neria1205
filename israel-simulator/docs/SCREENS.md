@@ -87,3 +87,6 @@ p15-more, p15-state (+ soc), p15-arch at 360 and 412, captured by `scripts/phase
 
 ## Coalition negotiation sheet (Phase 83)
 Bottom sheet: target-party chips → "תמורות קואליציוניות מוצעות" (6 collapsible groups, each with boost pill and count) → live deal card (+seats, concessions, trade-off pills, acceptance bar, PM approval) → sticky footer summary + submit.
+
+## השולחן שלך (Phase 84)
+Header row (title + back pill) → PM-only ministry switcher → hero (icon, name, subtitle, budget and score pills) → KPI grid (2 columns, 4 or 6 tiles) → pipeline card → monthly lever cards → dilemmas and shortcuts.

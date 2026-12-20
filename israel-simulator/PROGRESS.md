@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase 84 — "השולחן שלך": ministerial desk (KPIs, levers, pipeline)
+- **Built:** `src/components/MinistryDesk.tsx` replaces the desk view in הממשלה: single-row header, PM ministry switcher strip (left-edge fade), hero strip with budget + score pills, even 4/6 KPI tile grid (`dir="ltr"` values, level bar, "▲/▼ בצנרת" badge), "פרויקטים בצנרת" card (incl. a predecessor's inherited project), and "המהלך של החודש" action cards with color-coded chips (positive / cost / timing / political risk) and a locked state when the budget is short. The month's dilemmas and the shortcut tiles stay below. MKs without a portfolio keep the locked card.
+- **Engine:** `src/engine/ministryDesk.ts` + `config/ministryDesk.json` (data-driven for all 24 domains + a fallback desk for coalition-deal ministries). Action `MDESK_LEVER` (costs 1 action + ministry budget points, once per lever per month). Delayed levers enter the pipeline and tick down in `mdeskMonth` (called from the monthly step); on completion KPI effects apply and a news item + event-log line are made. Additive state `cabinet24.mdesk` (no schema bump).
+- **KPIs:** linked to real state where one exists (inflation, unemployment, deficit, housing, interest rate, credit rating, indicators); the rest are desk-local and drift back to their start value.
+- **Results:** typecheck OK, build OK, vitest 69 files / 557 tests, 30y sim 0 violations, UI phase13–16 + phase20 pass at 360/412.
+- **Next:** awaiting direction.
+
 ## Phase 83 — תמורות קואליציוניות מוצעות (expanded coalition-negotiation sheet)
 - **Built:** collapsible "תמורות קואליציוניות מוצעות" section in `CoalitionTalks.tsx` with six concession groups: existing portfolio, new ministry (name + 3 presets; deficit + trust cost), deputy minister, deputy-with-minister-status, new special committee (name + presets), flagship bill (open bill or generated proposal, marked "הסכם קואליציוני"). Live acceptance bar, trade-off pills, deal summary, sticky footer summary; PM final-approval gate kept.
 - **Engine:** `src/engine/strengthen.ts` (`strengthenChance`, `strengthenCoalition`, `flagshipOptions`, `canNewCommittee`), `CAREER61_STRENGTHEN` extended, additive types `Ministry.ministerialDeputyIds`, `BillX.deal` (no schema bump). Tunables in `config/strengthen.json`.

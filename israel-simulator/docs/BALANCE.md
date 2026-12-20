@@ -360,3 +360,7 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 - `deputy`: bonus 0.06, max 2 total, pmPenalty 0.02. `ministerialDeputy`: bonus 0.09, trust 0.5, friction 2, pmPenalty 0.04.
 - `committee`: bonus 0.07, nameMax 40, memberCount 9, pmPenalty 0.02, 3 presets.
 - `flagship`: bonus 0.12, pmPenalty 0.05, templates 3, alignWeight 0.01.
+
+## Phase 84 — ministerial desk (`config/ministryDesk.json`)
+- `budgetRefillPct` 0.5 (of the ministry's base budget per month), `budgetCapMult` 2 (savings cap), `scoreBoostPerCost` 0.08 (ministry score per budget point spent), `riskScoreHit` 3, `localRevert` 0.05 (desk-local KPIs drift back to start), `inheritChance` 0.5 and `inheritMinDelay` 6 (a predecessor's project, derived from the seed).
+- Per ministry: `budget`, `kpis[]` (4; Finance 6), `levers[]` (4; Finance 9) each with `cost`, `delay` (months), `fx` (KPI deltas), `pol` (deficit/trust/coalition) and optional `risk` {chance, pol}.

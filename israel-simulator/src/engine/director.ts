@@ -240,6 +240,7 @@ function buildReport(before: GameState, s: GameState, d: DirectorState, lines: s
 /** Resolve the month: N weekly ticks (only the last may raise a new decision event), then diff the world against the month-start snapshot. */
 import { agreementsMonth } from './commitments'
 import { cabinetMonth } from './cabinet24'
+import { mdeskMonth } from './ministryDesk'
 export function endDirectorMonth(input: GameState): GameState {
   const d0 = input.director; if (!d0) throw new GameError('הלולאה החודשית לא פעילה.', 'NO_DIRECTOR')
   if (input.phase !== 'simulation') throw new GameError('אפשר לסיים חודש רק בשלב סימולציית הממשלה.', 'WRONG_PHASE')
@@ -251,7 +252,7 @@ export function endDirectorMonth(input: GameState): GameState {
     if (s.phase !== 'simulation') { stopped = 'נפתחו בחירות או שהמערכת עברה שלב – החודש נקטע'; break }
   }
   const d = s.director!
-  if (s.phase === 'simulation') { cabinetMonth(s); agreementsMonth(s) }
+  if (s.phase === 'simulation') { cabinetMonth(s); mdeskMonth(s); agreementsMonth(s) }
   const moves = s.phase === 'simulation' ? actorTick(s) : []
   const raised = s.phase === 'simulation' ? raiseMonthlyEvent(s, lines) : null
   const objectives = s.phase === 'simulation' ? objectivesTick(s) : undefined
