@@ -27,7 +27,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.waitForSelector('text=ראש הממשלה', { timeout: 5000 })
   // Coalition
   await page.selectOption('select[aria-label="ראש הממשלה"]', { label: 'בנימין נתניהו – הליכוד' })
-  for (const [label, role] of [['הליכוד', 'co'], ['ש"ס', 'co'], ['יהדות התורה', 'co'], ['עוצמה יהודית', 'co'], ['הציונות הדתית – זהות', 'co']]) {
+  for (const [label, role] of [['הליכוד', 'co'], ['ש"ס', 'co'], ['יהדות התורה', 'co'], ['עוצמה יהודית', 'co'], ['הציונות הדתית', 'co']]) {
     await page.selectOption(`select[aria-label="מעמד ${label}"]`, role).catch(async () => { await page.selectOption(`select[aria-label^="מעמד"] >> nth=0`, role) })
   }
   ok(await page.locator('text=ממשלת מיעוט').count() > 0 || await page.locator('text=מיעוט').count() > 0, 'minority flagged (53 seats)')

@@ -1,5 +1,10 @@
 # PROGRESS
 
+## MK list order by `listPosition` (Phase 78, done)
+- New optional `KnessetMember.listPosition` + `listPosition` on every `ROSTER_26` entry (explicit instruction from the owner to edit roster data). Equals the original list slot, except in the Government-38 composition: the Yashar! replacement (ניר חג'בי) takes slot 6, the six ex-Beyachad MKs take 22-27, Yesh Atid takes 1-5, Zehut = 1 and the Religious Zionists 1-5 (`applyListPositions`, called from `applyGovernment38`). The blank-elections world keeps the original lists. Older saves fall back to `originalListPosition` (`listSlot`).
+- `sortMksByListPosition` now orders strictly by `listPosition`; the `#n` pill in the directory shows the real slot. Party label "הציונות הדתית – זהות" is now "הציונות הדתית" (Zehut is its own faction). No MK added/removed/renamed; spellings and Norwegian-law replacements not in the source (e.g. רון ברקאי) were NOT added (unverified).
+- Tests: `tests/listposition.test.ts`, `tests/listorder.test.ts` (120 seats, strictly increasing slots, no duplicates).
+
 ## MK list order (done, Phase 78)
 - Every party MK list is ordered by the official Knesset-26 list slot already stored on each member (`originalListPosition`, from `src/data/knesset26.ts`, unchanged). Helper `sortMksByListPosition(mks, partyId)` in `engine/members.ts` (UI only, engine order untouched): own-list MKs first by slot, then MKs who joined from another list by their original slot. Applied in the directory, party bureau, war room, rebels card, Architect and Commands pickers (the Knesset seat view already sorted by slot). Each directory row shows a `#n` slot pill (rank in the party's current list).
 - `mkInitials` fixes avatar initials ("יאיא (יאיר) פינק" gives "יפ"); the MK list has `pb-24`.

@@ -14,9 +14,10 @@ const attr = (id: string, salt: string) => hash(id + salt) % 100
 
 export const activeMembers = (s: GameState) => s.members.filter(m => m.status === 'active')
 /** Strict list order (UI only, the engine order is untouched): MKs elected on the party's own list first by their original list slot, then MKs who joined from another list by their original slot. */
-export function sortMksByListPosition<T extends { id: string; originalElectoralList: string; originalListPosition: number }>(mks: readonly T[], partyId?: string | null): T[] {
+export const listSlot = (m: { originalListPosition: number; listPosition?: number }) => m.listPosition ?? m.originalListPosition
+export function sortMksByListPosition<T extends { id: string; originalElectoralList: string; originalListPosition: number; listPosition?: number }>(mks: readonly T[], partyId?: string | null): T[] {
   const own = (m: T) => (partyId && m.originalElectoralList !== partyId ? 1 : 0)
-  return mks.slice().sort((a, b) => own(a) - own(b) || a.originalListPosition - b.originalListPosition || a.id.localeCompare(b.id))
+  return mks.slice().sort((a, b) => listSlot(a) - listSlot(b) || own(a) - own(b) || a.originalListPosition - b.originalListPosition || a.id.localeCompare(b.id))
 }
 /** Clean 2-letter Hebrew initials: drops parenthetical nicknames and punctuation. */
 export function mkInitials(name: string): string {
@@ -34,7 +35,7 @@ const log = (s: GameState, kind: 'coalition' | 'system', text: string) => s.time
 
 export function baseMember(id: string, fullName: string, list: string, pos: number, entry: 'elected' | 'replacement', verified: boolean): KnessetMember {
   return {
-    id, fullName, originalElectoralList: list, originalListPosition: pos, currentPartyId: list, currentFactionId: list,
+    id, fullName, originalElectoralList: list, originalListPosition: pos, listPosition: pos, currentPartyId: list, currentFactionId: list,
     status: 'active', entry, isMinister: false, committeeAssignments: [],
     politicalInfluence: 20 + (attr(id, 'inf') % 60), leadershipAmbition: attr(id, 'amb'), loyaltyToLeader: 35 + (attr(id, 'loy') % 60),
     ideology: [], dataSource: verified ? 'verified' : 'fictional', lastVerified: verified ? ROSTER_SOURCE.retrieved : undefined,
@@ -42,7 +43,7 @@ export function baseMember(id: string, fullName: string, list: string, pos: numb
 }
 const fromRoster = (r: RosterEntry): KnessetMember => ({
   ...baseMember(r.id, r.name, r.list, r.pos, r.entry, true),
-  status: r.status === 'resigned' ? 'resigned' : 'active', recordedRole: r.role, recordedFaction: r.obs, seniority: r.exp,
+  listPosition: r.pos, status: r.status === 'resigned' ? 'resigned' : 'active', recordedRole: r.role, recordedFaction: r.obs, seniority: r.exp,
 })
 
 function politicianFor(m: KnessetMember, p: Party): Politician {
@@ -289,6 +290,12 @@ export function applyRecordedFactions(s: GameState) {
   }
   log(s, 'system', `הוחל הרכב הסיעות כפי שנרשם במקורות (${moved} מעברים)`)
   return moved
+}
+
+/** After the faction arrangement of the Government-38 scenario (Beyachad -> Yashar!/Yesh Atid, Zehut out of the Religious Zionists, replacements) every MK takes the slot recorded in the roster's `listPosition`. */
+export function applyListPositions(s: GameState) {
+  const slots = new Map(ROSTER_26.map(r => [r.id, r.listPosition] as const))
+  for (const m of s.members) { const v = slots.get(m.id); if (v !== undefined) m.listPosition = v }
 }
 
 /* ---- validation ---- */

@@ -58,6 +58,8 @@ export interface KnessetMember {
   fullName: string
   originalElectoralList: string // party id of the electoral list the member was elected on – never overwritten
   originalListPosition: number
+  /** slot (1-based) on the party list the MK sits on now; falls back to originalListPosition for older saves */
+  listPosition?: number
   currentPartyId: string // current parliamentary faction (party id)
   currentFactionId: string // same as currentPartyId (parliamentary faction)
   status: 'active' | 'resigned' | 'replaced'

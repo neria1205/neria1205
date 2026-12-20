@@ -2,7 +2,7 @@ import type { GameState, Ministry, Politician } from '../types'
 import { GameError } from '../types'
 import { domainOfMinistry } from './cabinet24'
 import { confirmElection } from './campaign'
-import { applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, setRebel, syncSeats } from './members'
+import { applyListPositions, applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, setRebel, syncSeats } from './members'
 import { createPolitician, setPrimeMinister } from './government'
 import { uid } from '../utils/misc'
 import { ensureIntl, refreshProfile } from './context'
@@ -69,6 +69,7 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
     if (!s.parties.some(p => p.id === 'zehut')) createParty(s, { id: 'zehut', name: 'זהות', color: '#F2C200', ideology: 'ליברטריאני-לאומי (סיעה שהתפלגה מהציונות הדתית)', kind: 'faction', originId: 'rzp' })
     moveMember(s, feig.id, 'zehut', false); notes.push('סיעת זהות (פייגלין) התפלגה מהציונות הדתית.')
   }
+  applyListPositions(s)
   // internal factions named by the source
   const grp = (partyId: string, name: string, tokens: string[]) => {
     const ms = tokens.map(t => s.members.find(m => m.status === 'active' && m.currentPartyId === partyId && m.fullName.includes(t)))
