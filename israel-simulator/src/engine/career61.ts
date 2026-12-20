@@ -10,6 +10,7 @@ import { mdeskMonth } from './ministryDesk'
 import { brewMonth, P67, phase67Month } from './phase67'
 import { nemesisMonth } from './nemesis'
 import { clocksMonth } from './clocks'
+import { delegationMonth } from './delegation'
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -255,6 +256,7 @@ export function endMonth(input: GameState): GameState {
   let s = input; const before = snapshot(s)
   if (!k0.newsHist?.length) recordNewsSnap(s)
   const df = C61.difficulty[k0.difficulty]
+  const delegated = delegationMonth(s) // Phase 92: the staff acts first, so its effects show up in this month's report
   let ticks = 0
   for (let i = 0; i < C61.ticksPerMonth; i++) {
     if (s.phase !== 'simulation' || s.settings.paused) break
@@ -322,6 +324,7 @@ export function endMonth(input: GameState): GameState {
   if (after.funds !== before.funds) ch.push(`כסף ${sgn(after.funds - before.funds)}`)
   cards.push({ kind: 'stats', title: 'שינויים בנתונים', lines: ch.length ? ch : ['ללא שינוי משמעותי'] })
   if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => x) })
+  if (delegated.length) cards.push({ kind: 'delegation', title: 'מה עשו העוזרים', lines: delegated })
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []

@@ -381,3 +381,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 `urgentAt` 1 (red) / `warnAt` 2 (amber) months; `maxShown` 4; `derived.pledgeWindowMonths` 3, `termWindowMonths` 6; `spawn`: no-confidence clock when coalition stability < 30 with chance 0.25/month, 2-3 months; `coalitionCrisis`: partner satisfaction -22, stability -6 on expiry; `noConfidence.survivedStability` +3.
 ## No-win dilemmas (Phase 91 — `config/dilemmas.json`)
 `chance` 0.3 per month (government phase, role-filtered), `avoidRepeat` 3. Per option: `fx` (career stats/funds), `partner` / `coalition` (party satisfaction), `poll` (own-party popularity), `ind`, `grudge` {who, w (1.6-1.7 > nemesis promoteAt), kind, text}, `clock`, `defuse`. Rule (tested): every option prints >= 2 lines with at least one cost.
+
+## Delegation (Phase 92 — `config/delegation.json`)
+`stances.{conservative,balanced,aggressive}`: `eff` (0.7 / 0.9 / 1.2, multiplies positive gains), `mishap` (0.03 / 0.10 / 0.22 per action), `fee` (1 / 2 / 3 funds-K per domain per month), `actions` (1 / 2 / 3 per month), `hit` (integrity/reputation loss on friction). `advisorBonus`: +0.04 eff per active advisor, max 0.12. `domains.field.acts`: action lists per stance. `grudgeOnPressure`: committee pressure creates a 0.6 grudge. `summaryMaxLines` 2.

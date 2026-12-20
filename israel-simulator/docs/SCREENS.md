@@ -108,3 +108,6 @@ Card on "החודש שלי" (below the pulse chips) and at the top of "קשרי�
 
 ## שעונים מתקתקים + דילמה (Phase 91)
 "החודש שלי": strip "שעונים מתקתקים" above the focus card (rows 44px, amber/red). Dilemma sheet: title, text with the partner's name, hint "אין כאן בחירה בלי מחיר", 3 option cards each with cost chips (red) / gain chips (green), then a result view.
+
+## האצלת סמכויות (Phase 92)
+Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדות / שוטף משרדי) with 4 stance buttons (כבוי / שמרני / מאוזן / אגרסיבי), a cost-risk-efficiency line, a reason when unavailable, and "מה עשו העוזרים" after the month ends. Month report: card "מה עשו העוזרים".

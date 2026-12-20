@@ -4,6 +4,7 @@ import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { advisorSlots, ROLE_LABEL, nationOf, ncfg } from '../engine/nation'
 import type { Advisor } from '../types'
+import { DelegationPanel } from './Delegation'
 
 /** Advisors: compact slot strip, hired rows, role filter + sort, 2-column candidate comparison grid. Slots: MK 3, minister 5. */
 const SORTS = [['skill', 'כישורים'], ['integrity', 'יושרה'], ['ambition', 'שאפתנות']] as const
@@ -24,6 +25,7 @@ export default function Advisors() {
     </div> }
   return (
     <div className="grid gap-2.5" data-testid="advisors">
+      <DelegationPanel />
       <div className="rounded-xl border border-line bg-black/20 px-3 min-h-[48px] flex items-center gap-3 text-sm" data-testid="adv-strip">
         <span className="flex items-center gap-1.5 whitespace-nowrap">משבצות: <b dir="ltr" data-testid="adv-slots">{active.length} / {slots}</b><span className="flex gap-1" aria-hidden>{Array.from({ length: slots }, (_, i) => <i key={i} className={`w-2.5 h-2.5 rounded-full border ${i < active.length ? 'bg-accent border-accent' : 'border-slate-500'}`} />)}</span></span>
         <span className="text-tx2 text-xs flex-1 text-end whitespace-nowrap">הון: <b className="text-tx1 tabular-nums" dir="ltr">{n.capital}/{ncfg.organization.capitalMax}</b></span>

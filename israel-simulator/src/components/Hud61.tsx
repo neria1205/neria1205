@@ -16,7 +16,7 @@ import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { STAGE_LABEL } from '../engine/career'
 import { DISCLAIMER } from '../utils/disclaimer'
 
-const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass }
+const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass, delegation: Users }
 
 export function ReportView({ r }: { r: MonthlyReport }) {
   return (

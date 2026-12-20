@@ -462,7 +462,7 @@ export interface CareerState {
 export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk'
 export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
-export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed'; title: string; lines: string[] }
+export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed' | 'delegation'; title: string; lines: string[] }
 /** C1: the short end-of-month summary shown first: 3 headlines, the poll change and what is coming next month */
 export interface MonthlySummary { headlines: string[]; poll: string; next: string[] }
 export interface MonthlyReport { month: number; date: string; cards: ReportCard[]; summary?: MonthlySummary }
@@ -486,6 +486,8 @@ export interface Career61State {
   nemesis?: import('../engine/nemesis').NemesisBook
   /** Phase 91: stored ticking clocks and the no-win dilemma log */
   clocks?: import('../engine/clocks').Clock[]
+  /** Phase 92: delegation / auto-pilot stance per domain */
+  delegation?: import('../engine/delegation').DelegationState
   dilemmaLog?: import('../engine/clocks').DilemmaResult[]
   /** field activity (שטח ופעילות ציבורית): petition, movement, bill boosts */
   field?: import('../engine/field61').FieldState
