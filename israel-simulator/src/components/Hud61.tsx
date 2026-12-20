@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { fmtMoney } from '../utils/money'
-import { BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
+import { Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Confirm, Modal } from './ui'
 import { publicTrust, withYou } from '../engine/career61'
+import { headlineRisks, momentum } from '../engine/focus61'
+import { buzz } from '../utils/haptics'
 import type { MonthlyReport } from '../types'
 import { followersOf, NETS } from '../engine/social'
 import { gnd } from '../utils/gender'
@@ -32,6 +34,35 @@ export function ReportView({ r }: { r: MonthlyReport }) {
   )
 }
 
+/** Phase 3: the month-end report as a newspaper edition: masthead, lead headline, secondary headlines, poll, momentum + headline-risk chips, then the full detail folded below. */
+export function MonthEdition({ r, onClose }: { r: MonthlyReport; onClose: () => void }) {
+  const { game: g } = useGame(); const m = momentum(g); const risks = headlineRisks(g)
+  const [lead, ...rest] = r.summary?.headlines ?? []
+  const M = m.dir === 'up' ? TrendingUp : m.dir === 'down' ? TrendingDown : Minus
+  const tone = m.dir === 'up' ? 'text-emerald-300 border-emerald-500/50 bg-emerald-500/10' : m.dir === 'down' ? 'text-rose-300 border-rose-500/50 bg-rose-500/10' : 'text-tx2 border-line bg-white/5'
+  useEffect(() => { buzz('edition') }, [])
+  return (
+    <div className="grid gap-3" data-testid="month-edition">
+      <header className="text-center border-y-2 border-double border-tx2/40 py-2">
+        <div className="text-[10px] tracking-[.3em] text-tx2 font-bold">THE POLITICAL SIMULATOR</div>
+        <h2 className="font-black text-2xl leading-tight font-serif">מהדורת סיכום חודש</h2>
+        <div className="text-[11px] text-tx2">חודש {r.month} · {r.date}</div>
+      </header>
+      <div className="flex flex-wrap gap-1.5" data-testid="edition-chips">
+        <span className={`stat-chip border ${tone}`} data-testid="momentum-badge" data-dir={m.dir}><M size={13} strokeWidth={1.75} aria-hidden />מומנטום {m.dir === 'up' ? 'עולה' : m.dir === 'down' ? 'יורד' : 'יציב'}{m.delta ? <bdi dir="ltr"> {m.delta > 0 ? '+' : ''}{m.delta}</bdi> : null}</span>
+        {risks.map(x => <span key={x.id} className={`stat-chip border ${x.tone === 'bad' ? 'text-rose-300 border-rose-500/50 bg-rose-500/10' : 'text-amber-300 border-amber-500/50 bg-amber-500/10'}`} data-testid="risk-chip"><TriangleAlert size={12} strokeWidth={1.75} aria-hidden />סיכון כותרת: {x.label}</span>)}
+      </div>
+      {lead && <section className="card p-3 border-cobalt/50" data-testid="month-summary" aria-label="כותרת ראשית">
+        <h3 className="font-black text-xl leading-snug">{lead}</h3>
+        {rest.length > 0 && <ul className="grid gap-1.5 text-sm mt-2 border-t border-line pt-2" data-testid="summary-headlines">{rest.map((l, i) => <li key={i} className="flex gap-2"><span className="text-accent" aria-hidden>▪</span>{l}</li>)}</ul>}
+      </section>}
+      {r.summary && <div className="text-sm text-tx2 flex items-start gap-2" data-testid="summary-poll"><BarChart3 size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden />{r.summary.poll}</div>}
+      {r.summary && r.summary.next.length > 0 && <div className="text-sm" data-testid="summary-next"><b>בחודש הבא:</b><ul className="grid gap-0.5 text-tx2 list-disc ps-5">{r.summary.next.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
+      <details className="card p-3" data-testid="edition-details"><summary className="font-bold text-sm cursor-pointer min-h-[40px] flex items-center">הפירוט המלא</summary><div className="mt-2"><ReportView r={{ ...r, summary: undefined }} /></div></details>
+      <div className="sticky bottom-0 bg-card py-2"><Btn variant="primary" className="w-full min-h-[48px]" onClick={onClose} data-testid="edition-continue">המשך לחודש הבא</Btn></div>
+    </div>)
+}
+
 const PILL_STATS: [string, string][] = [['influence', 'השפעה'], ['recognition', 'הכרות'], ['network', 'קשרים'], ['reputation', 'מוניטין'], ['integrity', 'יושרה'], ['localStanding', 'מעמד מקומי'], ['closeness', 'קרבה ליו"ר']]
 const fmtFollowers = (n: number) => Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`
 
@@ -55,6 +86,7 @@ function useDeltas() {
     for (const [k, label] of PILL_STATS) { const d = Math.round((cur.st[k] - p.st[k]) * 10) / 10; if (Math.abs(d) >= 0.5) add.push({ text: `${arrow(d)} ${label} ${d > 0 ? '+' : ''}${d}`, tone: d > 0 ? 'ok' : 'bad', w: Math.abs(d) / 2, slot: k === 'influence' ? 'influence' : 'other' }) }
     if (!add.length) return
     const items = add.sort((x, y) => y.w - x.w).slice(0, 4).map(a => ({ text: a.text, tone: a.tone, slot: a.slot, id: ++seq.current })); setPills(x => [...x, ...items].slice(-6))
+    buzz(items.some(i => i.tone === 'bad') ? 'bad' : 'good')
     setFlash(f => { const nf = { ...f }; for (const i of items) if (i.slot !== 'other') nf[i.slot] = { dir: i.tone === 'ok' ? 'up' : 'dn', n: (f[i.slot]?.n ?? 0) + 1 }; return nf })
     const t = setTimeout(() => setPills(x => x.filter(y => !items.some(i => i.id === y.id))), 2300); return () => clearTimeout(t)
   })
@@ -156,9 +188,8 @@ export function EndMonthBar() {
     <div>
       <Btn data-testid="end-month-bar" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 start-3 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.6rem)] lg:bottom-4 min-h-[44px] px-4 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-line' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
-      <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>
-        {k.report && <ReportView r={k.report} />}
-        <div className="sticky bottom-0 bg-card py-2 mt-2"><Btn variant="primary" className="w-full min-h-[48px]" onClick={() => setOpen(false)}>המשך לחודש הבא</Btn></div>
+      <Modal open={open} onClose={() => setOpen(false)} title={`מהדורה · חודש ${k.report?.month ?? ''}`} full>
+        {k.report && <MonthEdition r={k.report} onClose={() => setOpen(false)} />}
       </Modal>
     </div>
   )

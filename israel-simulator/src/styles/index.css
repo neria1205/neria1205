@@ -140,3 +140,4 @@ main button[aria-label] { min-width: 32px; }
 .arena::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 220px; pointer-events: none; background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--arena-accent) 16%, transparent), transparent 70%); z-index: 0 }
 .arena > * { position: relative; z-index: 1 }
 .arena-stripe { height: 2px; background: linear-gradient(90deg, transparent, var(--arena-accent), transparent); opacity: .8 }
+.sheet-full.card { background: #0f172a; backdrop-filter: none; -webkit-backdrop-filter: none }

@@ -1,0 +1,5 @@
+{
+  "momentum": { "lookbackMonths": 3, "upAt": 2, "downAt": -2 },
+  "risk": { "integrityBelow": 40, "trustBelow": 35, "fundsBelow": 0, "brokenPledges": 1, "overduePledges": 1, "reputationBelow": 35 },
+  "messages": { "max": 6, "collapsed": 3 }
+}

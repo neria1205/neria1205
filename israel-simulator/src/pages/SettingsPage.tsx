@@ -8,6 +8,7 @@ import { loadNarrativeSettings, saveNarrativeSettings, clearNarrativeKey } from 
 import { clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from '../narrative'
 import { MODELS, testConnection } from '../narrative/api'
 import type { GameSettings } from '../types'
+import { buzz, hapticsOn, hapticsSupported, setHaptics } from '../utils/haptics'
 import { getAutosave, setAutosave, type AutosaveConfig } from '../store/persistence'
 
 
@@ -47,6 +48,7 @@ function AutoPauseCard() {
 
 export default function SettingsPage() {
   const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
+  const [hap, setHap] = useState(hapticsOn)
   const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [newOk, setNewOk] = useState(false)
   const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
   const { saveAs } = useGame(); const [sa, setSa] = useState('')
@@ -57,6 +59,10 @@ export default function SettingsPage() {
   return (<>
     <PageTitle title="שמירות והגדרות" />
     <div className="grid lg:grid-cols-2 gap-4">
+      <Card title="משוב רטט (אופציונלי)">
+        <label className="flex items-center gap-3 min-h-[44px] text-sm"><input type="checkbox" className="w-5 h-5" data-testid="haptics-toggle" checked={hap} disabled={!hapticsSupported()} onChange={e => { setHaptics(e.target.checked); setHap(e.target.checked); if (e.target.checked) buzz('good') }} />רטט קל בעת שינוי מדדים, פתיחת מהדורת סיכום והקשות על מוקד החודש</label>
+        <p className="text-xs text-tx2 mt-1">{hapticsSupported() ? 'כבוי כברירת מחדל. ההעדפה נשמרת במכשיר בלבד, לא בקובץ השמירה.' : 'המכשיר או הדפדפן הזה לא תומכים ברטט.'}</p>
+      </Card>
       <Card title="המשחק הנוכחי">
         <div className="flex gap-2 items-end"><Field label="שם השמירה"><input className="input" value={name} onChange={e => setName(e.target.value)} /></Field><Btn variant="primary" onClick={() => void saveNow(name.trim() || g.name)}>שמירה ידנית</Btn></div>
         <p className="text-xs text-tx2 mt-2" role="status">מצב: {{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים לשמירה אוטומטית', error: 'שגיאת שמירה' }[saveStatus]}{lastSavedAt && ` · שמירה אחרונה ${new Date(lastSavedAt).toLocaleTimeString('he-IL')}`}. השמירה האוטומטית פועלת לאחר כל פעולה חשובה.</p>

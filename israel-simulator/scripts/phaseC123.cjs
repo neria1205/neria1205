@@ -15,7 +15,7 @@ await p.screenshot({path:'test-results/phaseC123-actions.png'})
 // end month -> short summary first, decision waiting (C3)
 await p.goto(U+'#/m-month').catch(()=>{});await p.getByRole('button',{name:'סיום החודש'}).click();await p.waitForTimeout(300)
 if(await p.getByRole('button',{name:'סיים חודש'}).count())await p.getByRole('button',{name:'סיים חודש'}).click()
-await p.waitForSelector('[data-testid=month-summary]');const sum=await p.getByTestId('month-summary').innerText();ok(/בקצרה/.test(sum)&&await p.getByTestId('summary-poll').count()===1,'C1: short summary shows first');
+await p.waitForSelector('[data-testid=month-summary]');const sum=await p.getByTestId('month-summary').innerText();ok(sum.length>10&&await p.getByTestId('month-edition').count()===1&&await p.getByTestId('summary-poll').count()===1,'C1: short summary shows first');
 ok((await p.getByTestId('summary-headlines').locator('li').count())<=3,'≤3 headlines')
 await p.screenshot({path:'test-results/phaseC123-summary.png'})
 await p.getByRole('button',{name:'המשך לחודש הבא'}).click();await p.goto(U+'#/month');await p.waitForTimeout(600)

@@ -303,3 +303,8 @@ All verified:false. Each move = 1 monthly action. demo +3 recognition (8% risk â
 
 ## Media outlets (config/media.json)
 All verified:false. Orientation positions right 75 / center 50 / left 25 on the party spectrum (0 left .. 100 right); attitude friendly within 15, hostile beyond 32; govBias = clamp((22 - distance)/30); interview: right outlet +2 to religious-zionist and +1.2 traditional groups, left +2 secular-urban and +1.2 young, center recognition x1.15, unaffiliated reputation +0.8.
+
+## Month focus, momentum, headline risks (config/focus.json)
+- `momentum.lookbackMonths` (3): months back in `popHistory` to compare public trust with; `upAt` (+2) and `downAt` (-2) trust points decide the up / flat / down badge.
+- `risk.*`: thresholds for the "headline risk" chips: integrity below 40, public trust below 35, reputation below 35, funds below 0, 1+ broken pledges, 1+ overdue pledges. All assumptions, read-only (no state change).
+- `messages.max` (6) / `collapsed` (3): inbox bubbles built from advisor advice and open pledges.

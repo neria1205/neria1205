@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { Bell, Building2, Check, Circle, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -33,6 +33,7 @@ import { ivPick } from '../store/ivPick'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
+import { FocusCard, Inbox, MonthStrip, PulseChips } from '../components/MonthFocus'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
@@ -46,7 +47,6 @@ import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { BioCard, PopularityCard, SpeechCard } from '../components/Phase73'
-import { taskDone } from '../engine/tasks61'
 
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' }) {
   const { game: g, apply, enterArchitect } = useGame()
@@ -367,16 +367,12 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </Modal>
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
+      {!k.ending && <FocusCard onDecision={() => setDecOpen(true)} />}
+      <PulseChips />
+      <MonthStrip />
+      <Inbox />
       {!k.ending && <LastElectionCard />}
       {!k.ending && <ProgressCard />}
-      <section aria-label="משימות החודש" data-testid="month-tasks" className="grid gap-0">
-        <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2" data-testid="tasks-count"><bdi dir="ltr">{(['meet', 'law', 'post'] as const).filter(t => taskDone(g, t)).length} מתוך 3</bdi></span></div>
-        {([['meet', 'פגישה', 'm-public', 'task-meet'], ['law', 'חוק או הצבעה', 'm-bills', 'task-law'], ['post', 'פוסט', 'm-public', 'task-post']] as const).map(([t, label, to, tid]) => { const done = taskDone(g, t); return (
-          <button key={t} className="flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} data-done={done} onClick={() => go(to)}>
-            <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 border ${done ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-line text-tx2'}`} aria-hidden>{done ? <Check size={18} strokeWidth={2.25} /> : <Circle size={16} strokeWidth={1.75} />}</span>
-            <span className="flex-1 min-w-0"><b className={`block text-[15px] ${done ? 'text-tx2' : ''}`}>{label}</b><span className="block text-xs text-tx2">{done ? 'בוצע החודש' : t === 'post' ? (socialFreeLeft(g) ? 'חינם החודש. פוסט טוב מביא עוקבים ותמיכה' : 'פוסט נוסף עולה פעולה') : t === 'law' ? 'הצעה, ניסוח או הצבעה (ניסוח חינם)' : 'ח"כ או פעיל/ת מפלגה (פעולה אחת)'}</span></span>
-            <span className="text-tx2" aria-hidden>‹</span></button>) })}
-      </section>
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
         return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn inline-flex items-center gap-1"><Bell size={12} strokeWidth={1.75} aria-hidden />אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
