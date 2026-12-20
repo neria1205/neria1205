@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
-;(async()=>{const b=await chromium.launch();const out='test-results/desk';require('fs').mkdirSync(out,{recursive:true})
+;(async()=>{const b=await chromium.launch();const out='test-results/desk'+(process.env.W?'-'+process.env.W:'');require('fs').mkdirSync(out,{recursive:true})
 for(const mode of ['mk','pm']){
-const ctx=await b.newContext({viewport:{width:412,height:915},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await ctx.newPage()
+const ctx=await b.newContext({viewport:{width:+(process.env.W||412),height:915},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await ctx.newPage()
 await p.goto(U+'#/home');await p.getByTestId('start-career').click()
 if(mode==='mk'){await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3})}
 else{await p.getByRole('radio',{name:/לשחק ח"כ אמיתי/}).click();await p.getByTestId('real-mk-search').fill('איזנקוט');await p.waitForTimeout(300);await p.getByTestId('real-mk-card').first().click()}
