@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Lock } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar as RBar, BarChart } from 'recharts'
 import { ActionList, CapitalBadge } from '../components/NationActions'
 import { useGame } from '../store/gameStore'
@@ -19,7 +20,7 @@ export default function Economy() {
   const p = POLICIES.find(x => x.id === pol)
   return (<>
     <PageTitle title="כלכלה" sub="מדדי סימולציה – אינם סטטיסטיקה רשמית; ערכי הפתיחה הם הנחות משחק" />
-    {g.career61 && !g.architect?.active && <p className="text-[11px] text-tx2 mb-2" data-testid="readonly-note">🔒 המדדים לקריאה בלבד. הם זזים רק בעקבות החלטות, חוקים ואירועים. עריכה ישירה של נתונים אפשרית במצב ארכיטקט.</p>}
+    {g.career61 && !g.architect?.active && <p className="text-[11px] text-tx2 mb-2" data-testid="readonly-note"><Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />המדדים לקריאה בלבד. הם זזים רק בעקבות החלטות, חוקים ואירועים. עריכה ישירה של נתונים אפשרית במצב ארכיטקט.</p>}
     <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 mb-4">
       <Stat label="צמיחה" value={e.gdpGrowth} digits={1} suffix="%" tone={e.gdpGrowth < 1 ? 'bad' : undefined} /><Stat label="אינפלציה" value={e.inflation} digits={1} suffix="%" tone={e.inflation > 4.5 ? 'bad' : undefined} />
       <Stat label="אבטלה" value={e.unemployment} digits={1} suffix="%" /><Stat label="גירעון (% תוצר)" value={e.deficit} digits={1} suffix="%" tone={e.deficit > 6 ? 'bad' : undefined} />

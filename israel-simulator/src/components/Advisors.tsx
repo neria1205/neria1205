@@ -1,11 +1,12 @@
 import { useGame } from '../store/gameStore'
+import { Crown, Landmark, Mic, type LucideIcon } from 'lucide-react'
 import { Badge, Btn, Card } from './ui'
 import { CapitalBadge } from './NationActions'
 import { advisorSlots, FIELD_LABEL, FIELD_OF, nationOf, ncfg, ROLE_LABEL } from '../engine/nation'
 import type { Advisor } from '../types'
 
 const FIELDS = Object.keys(ncfg.advisor.fields) as string[]
-const FIELD_ICON: Record<string, string> = { politics: '🏛️', media: '🎙️', strategy: '♟️' }
+const FIELD_ICON: Record<string, LucideIcon> = { politics: Landmark, media: Mic, strategy: Crown }
 const Stat = ({ k, v }: { k: string; v: number }) => <div className="text-center"><div className="text-[11px] text-tx2">{k}</div><b className="num text-sm">{Math.round(v)}</b></div>
 
 /** Advisors: one place, grouped by field of expertise (politics / media / strategy). Slots: MK 3, minister 5. */
@@ -28,7 +29,7 @@ export default function Advisors() {
       </Card>
       {FIELDS.map(f => { const roles = ncfg.advisor.fields[f as keyof typeof ncfg.advisor.fields] as string[]
         const mine = active.filter(a => FIELD_OF[a.role] === f); const cands = n.advisors.filter(a => a.status === 'candidate' && FIELD_OF[a.role] === f && !active.some(x => x.role === a.role))
-        return <Card key={f} title={`${FIELD_ICON[f]} ${FIELD_LABEL[f]}`}>
+        return <Card key={f} title={<span className="inline-flex items-center gap-1.5">{(() => { const I = FIELD_ICON[f]; return <I size={16} strokeWidth={1.75} aria-hidden /> })()}{FIELD_LABEL[f]}</span>}>
           <p className="text-xs text-tx2 mb-2">תפקידים: {roles.map(r => ROLE_LABEL[r as keyof typeof ROLE_LABEL]).join(' · ')}</p>
           <h4 className="text-xs font-bold text-tx2 mb-1">מועסקים ({mine.length})</h4>
           {mine.length === 0 ? <p className="text-sm text-tx2 mb-3">אין יועצים בתחום זה.</p> : <div className="grid gap-2 mb-3">{mine.map(a => (

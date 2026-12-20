@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Briefcase, Globe2, Handshake, Landmark, Lock, Megaphone, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Modal, PageTitle } from '../components/ui'
 import { Report } from '../components/Report'
@@ -13,7 +14,7 @@ import { parseCommand, dryRun, type PlannedCommand } from '../engine/nlcommand'
 import { go } from '../utils/useRoute'
 
 type Cat = 'elections' | 'parties' | 'government' | 'knesset' | 'society' | 'world'
-const CATS: { id: Cat; label: string; sub: string; icon: string }[] = [{ id: 'elections', label: 'בחירות', sub: 'קיום בחירות, סקרים', icon: '🗳️' }, { id: 'parties', label: 'מפלגות', sub: 'איחוד, פיצול, יצירה', icon: '🤝' }, { id: 'government', label: 'ממשלה', sub: 'הרכבה, שרים, פיטורים', icon: '👔' }, { id: 'knesset', label: 'כנסת', sub: 'הרכב, ועדות, ח"כים', icon: '🏛️' }, { id: 'society', label: 'חברה ותקשורת', sub: 'דעת קהל, שערוריות', icon: '📣' }, { id: 'world', label: 'עולם והיסטוריה', sub: 'משברים, תאריך, אירועים', icon: '🌍' }]
+const CATS: { id: Cat; label: string; sub: string; icon: LucideIcon }[] = [{ id: 'elections', label: 'בחירות', sub: 'קיום בחירות, סקרים', icon: Vote }, { id: 'parties', label: 'מפלגות', sub: 'איחוד, פיצול, יצירה', icon: Handshake }, { id: 'government', label: 'ממשלה', sub: 'הרכבה, שרים, פיטורים', icon: Briefcase }, { id: 'knesset', label: 'כנסת', sub: 'הרכב, ועדות, ח"כים', icon: Landmark }, { id: 'society', label: 'חברה ותקשורת', sub: 'דעת קהל, שערוריות', icon: Megaphone }, { id: 'world', label: 'עולם והיסטוריה', sub: 'משברים, תאריך, אירועים', icon: Globe2 }]
 const EXAMPLES = [
   'תן ליש עתיד 25 מנדטים ותחשב מחדש את חלוקת המנדטים',
   'הקם ממשלת אחדות בראשות גדי איזנקוט עם הדמוקרטים וישראל ביתנו',
@@ -30,7 +31,7 @@ function Sel({ label, value, onChange, children, ph }: { label: string; value: s
 
 export default function Commands() {
   const { game: gate } = useGame()
-  if (gate.career61 && !gate.architect?.active) return <Card title="פיקוד על העולם"><p className="text-sm" data-testid="commands-locked">🔒 פקודות ישירות על העולם (שינוי מושבים, יצירת משברים, החלפת שרים) זמינות רק במצב ארכיטקט. בקריירה משפיעים דרך תפקיד, חקיקה, שכנוע והחלטות.</p><Btn className="mt-2 min-h-[44px]" onClick={() => go('architect')}>למצב ארכיטקט</Btn></Card>
+  if (gate.career61 && !gate.architect?.active) return <Card title="פיקוד על העולם"><p className="text-sm" data-testid="commands-locked"><Lock size={13} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />פקודות ישירות על העולם (שינוי מושבים, יצירת משברים, החלפת שרים) זמינות רק במצב ארכיטקט. בקריירה משפיעים דרך תפקיד, חקיקה, שכנוע והחלטות.</p><Btn className="mt-2 min-h-[44px]" onClick={() => go('architect')}>למצב ארכיטקט</Btn></Card>
   return <CommandsBody />
 }
 function CommandsBody() {
@@ -100,7 +101,7 @@ function CommandsBody() {
     </div>
     <div role="tablist" aria-label="קטגוריות פיקוד" className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">{CATS.map(c => (
       <button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)} className={`card p-3 flex items-center gap-3 text-start min-h-[64px] ${cat === c.id ? 'border-accent shadow-[0_0_12px_rgba(56,189,248,.35)]' : ''}`}>
-        <span aria-hidden className="w-9 h-9 rounded-lg grid place-items-center text-lg bg-slate-800 border border-line shrink-0">{c.icon}</span>
+        <span aria-hidden className="w-9 h-9 rounded-lg grid place-items-center text-lg bg-slate-800 border border-line shrink-0"><c.icon size={18} strokeWidth={1.75} /></span>
         <span className="min-w-0"><span className="block text-sm font-bold">{c.label}</span><span className="block text-[10px] text-tx2 leading-tight">{c.sub}</span></span></button>))}</div>
 
     {cat === 'elections' && <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">

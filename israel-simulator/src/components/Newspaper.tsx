@@ -1,4 +1,5 @@
 import type { GameState } from '../types'
+import { CloudLightning, CloudSun, Sun } from 'lucide-react'
 import { pollPoint } from '../engine/campaign'
 
 const OUTLETS = ['חדשות 12', 'חדשות 13', 'כאן 11', 'ynet']
@@ -13,7 +14,8 @@ export function Newspaper({ g }: { g: GameState }) {
   const outlet = OUTLETS[(k?.month ?? 0) % OUTLETS.length]
   let top: { name: string; seats: number }[] = []
   try { const seats = pollPoint(g).seats; top = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ name: p.hebrewName, seats: seats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 3) } catch { /* no poll */ }
-  const weather = stab >= 60 && street < 45 ? '☀️ שמשי: קואליציה יציבה ורחוב רגוע' : stab < 40 || street >= 60 ? '⛈️ סוער: קואליציה לחוצה או רחוב בוער' : '⛅ מעונן חלקית'
+  const wx = stab >= 60 && street < 45 ? 'sun' : stab < 40 || street >= 60 ? 'storm' : 'part'
+  const weather = stab >= 60 && street < 45 ? 'שמשי: קואליציה יציבה ורחוב רגוע' : stab < 40 || street >= 60 ? 'סוער: קואליציה לחוצה או רחוב בוער' : 'מעונן חלקית'
   return (
     <div className="grid gap-2" data-testid="newspaper">
       <header className="card p-3 text-center border-double border-4 border-line">
@@ -22,7 +24,7 @@ export function Newspaper({ g }: { g: GameState }) {
         <div className="text-xs text-tx2 border-t border-line mt-1.5 pt-1" data-testid="issue">גיליון {issue} · {MONTHS[d.getUTCMonth()]} {d.getUTCFullYear()}</div>
       </header>
       <section className="card p-3 grid gap-2" aria-label="מזג האוויר הפוליטי" data-testid="weather">
-        <h3 className="font-extrabold text-sm">מזג האוויר הפוליטי</h3><div className="text-sm">{weather}</div>
+        <h3 className="font-extrabold text-sm">מזג האוויר הפוליטי</h3><div className="text-sm flex items-center gap-1.5" data-wx={wx}>{wx === 'sun' ? <Sun size={16} strokeWidth={1.75} aria-hidden /> : wx === 'storm' ? <CloudLightning size={16} strokeWidth={1.75} aria-hidden /> : <CloudSun size={16} strokeWidth={1.75} aria-hidden />}{weather}</div>
         {gauge(stab, 'יציבות הקואליציה', 'bg-emerald-500', 'w-stab')}{gauge(street, 'מחאת הרחוב (נגזר מלכידות ואמון)', 'bg-red-500', 'w-street')}
       </section>
       {top.length > 0 && <section className="card p-3 grid gap-1" data-testid="poll-card" aria-label="סקר אחרון">

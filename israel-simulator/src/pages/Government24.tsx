@@ -8,7 +8,7 @@ import { go } from '../utils/useRoute'
 import { BrewCard } from '../components/Phase67'
 import { PolicyDesk, policyAccess } from '../components/PolicyDesk'
 import { ForeignPosture, InstitutionsCard } from '../components/Phase71'
-import { Building2, CalendarClock, FolderOpen, Globe2, Handshake, Landmark, Mic, PenLine } from 'lucide-react'
+import { Building2, CalendarClock, Coins, FolderOpen, Globe2, Handshake, Landmark, Lock, Mic, PenLine, Plane, RefreshCw, Wrench } from 'lucide-react'
 
 const OldGovernment = lazy(() => import('./GovernmentPage'))
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
@@ -106,14 +106,14 @@ export default function Government24() {
         </div>, partners: <><Card title="השותפות בקואליציה">
           <ul className="grid gap-1.5" data-testid="partners">{parties.map(p => { const [l, t] = mood(p.satisfaction); return (
             <li key={p.id} className="flex items-center gap-2 border-b border-line/60 pb-1.5"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} /><span className="flex-1 min-w-0 text-sm truncate">{p.hebrewName} · {p.seats}</span><Badge tone={t}>{l}</Badge>
-              <Btn size="sm" className="min-h-[44px] min-w-[44px]" aria-label={`כספים קואליציוניים ל${p.hebrewName}`} disabled={!pm && !mine.includes('fin')} onClick={() => apply({ type: 'CAB_FUNDS', partyId: p.id })} data-testid="funds">💰</Btn></li>) })}</ul>
+              <Btn size="sm" className="min-h-[44px] min-w-[44px]" aria-label={`כספים קואליציוניים ל${p.hebrewName}`} disabled={!pm && !mine.includes('fin')} onClick={() => apply({ type: 'CAB_FUNDS', partyId: p.id })} data-testid="funds"><Coins size={16} strokeWidth={1.75} aria-hidden /></Btn></li>) })}</ul>
           <p className="text-[11px] text-tx2 mt-1.5">הקצאה מגבירה שביעות רצון אבל מגדילה גירעון. שימוש יתר פוגע באמון הציבור.</p>
         </Card>
         </>, rest: <div className="grid gap-3"><Card title="גודל הממשלה">
           <p className="text-xs text-tx2 mb-2">היום: <b>{cab.size === 'merged' ? 'מצומצמת (משרדים משניים מאוחדים)' : '24 משרדים'}</b>. איחוד חוסך תקציב ומשפר אמון אך מקטין את חלוקת התיקים לשותפות.</p>
           <div className="grid grid-cols-2 gap-1.5">{(['full', 'merged'] as const).map(m => <Btn key={m} variant={cab.size === m ? 'primary' : 'default'} className="min-h-[48px]" disabled={cab.size === m} onClick={() => apply({ type: 'CAB_SIZE', mode: m })} data-testid={`size-${m}`}>{m === 'full' ? '24 משרדים' : 'איחוד משרדים'}</Btn>)}</div>
         </Card>
-        <Btn className="min-h-[48px]" onClick={() => setRep('')} data-testid="replace-open">🔄 החלפת שר</Btn>
+        <Btn className="min-h-[48px]" onClick={() => setRep('')} data-testid="replace-open"><RefreshCw size={14} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />החלפת שר</Btn>
         <Btn variant="danger" className="min-h-[48px]" disabled={!canAct} onClick={() => setResign(true)}>להתפטר מראשות הממשלה (פעולה)</Btn>
         <Btn className="min-h-[44px]" onClick={() => setAdv(!adv)}>{adv ? 'הסתרת ניהול מבנה הממשלה' : 'ניהול מבנה הממשלה (מתקדם)'}</Btn>
         {adv && <Suspense fallback={null}><OldGovernment /></Suspense>}
@@ -129,7 +129,7 @@ export default function Government24() {
   return (
     <div className="grid gap-3" data-testid="gov24">
       {view !== 'hub' && <Btn size="sm" className="min-h-[44px] self-start" onClick={() => setView('hub')} data-testid="gov-back">‹ הממשלה</Btn>}
-      {g.architect?.active && <button className="card p-2.5 text-sm text-start min-h-[44px] border-amber-500/40" onClick={() => go('architect')} data-testid="gov-architect">🛠 מצב ארכיטקט פעיל: עריכת משרדים (שם, שר, תחום, ציון, גודל) בכלי במאי ← קבוצת ״ממשלה״</button>}
+      {g.architect?.active && <button className="card p-2.5 text-sm text-start min-h-[44px] border-amber-500/40" onClick={() => go('architect')} data-testid="gov-architect"><Wrench size={13} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />מצב ארכיטקט פעיל: עריכת משרדים (שם, שר, תחום, ציון, גודל) בכלי במאי ← קבוצת ״ממשלה״</button>}
       {view === 'hub' && <>
         <PageTitle title="הממשלה" sub={`${pmName ? `ראש הממשלה: ${pmName}${pm ? ' (אתם)' : ''}` : 'ללא ממשלה מכהנת'}`} />
         <div className="card p-2 grid grid-cols-5 gap-1 text-center" data-testid="metrics" role="group" aria-label="מדדים לאומיים">
@@ -176,7 +176,7 @@ function Tile({ icon, title, sub, onClick, tid, dot, locked, wide }: { icon: Rea
   return (
     <button className={`card p-3 text-start min-h-[88px] flex items-start gap-2.5 ${wide ? 'col-span-2' : ''} ${locked ? 'opacity-60' : ''}`} onClick={onClick} data-testid={tid}>
       <span className="text-accent shrink-0 mt-0.5" aria-hidden>{icon}</span>
-      <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 font-extrabold text-sm leading-snug">{title}{dot && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-[11px] text-tx2 leading-snug">{locked ? '🔒 ' : ''}{sub}</span></span>
+      <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 font-extrabold text-sm leading-snug">{title}{dot && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-[11px] text-tx2 leading-snug">{locked && <Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />}{sub}</span></span>
     </button>)
 }
 function FinanceDesk() {
@@ -197,6 +197,6 @@ function ForeignDesk() {
     <div className="grid gap-2" data-testid="foreign-desk"><h4 className="font-bold text-sm">יחסי חוץ</h4><ForeignPosture />{!allowed && <p className="text-[11px] text-tx2">ביקורים רשמיים: לשר/ת החוץ ולראש הממשלה בלבד.</p>}
       {FOREIGN_ACTORS.map(a => { const r = g.nation?.foreign[a.id]; const last = cab.visits[a.id]; const wait = last !== undefined && cab.month - last < T24.visit.cooldownMonths; return (
         <div key={a.id} className="flex items-center gap-2 border-b border-line/60 pb-1.5"><span className="flex-1 min-w-0 text-sm truncate">{a.name}</span><b dir="ltr" className="text-sm">{Math.round(r?.relation ?? 0)}</b>
-          <Btn size="sm" className="min-h-[44px] min-w-[44px]" aria-label={`ביקור רשמי: ${a.name}`} disabled={!can || wait} onClick={() => apply({ type: 'CAB_VISIT', actorId: a.id })} data-testid="visit">✈</Btn></div>) })}
+          <Btn size="sm" className="min-h-[44px] min-w-[44px]" aria-label={`ביקור רשמי: ${a.name}`} disabled={!can || wait} onClick={() => apply({ type: 'CAB_VISIT', actorId: a.id })} data-testid="visit"><Plane size={16} strokeWidth={1.75} aria-hidden /></Btn></div>) })}
     </div>)
 }

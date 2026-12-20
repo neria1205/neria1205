@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, CalendarDays, Lightbulb, Zap } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Lightbulb, Lock, Trophy, Zap } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Modal, PageTitle, SevBadge, Stat } from '../components/ui'
 import { EventPanel } from '../components/EventPanel'
@@ -25,7 +25,7 @@ function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) 
       {r.event && <div className="text-xs rounded-lg border border-line bg-white/5 p-2 mb-2"><b>{r.event.chained ? 'תוצאה מאוחרת: ' : 'אירוע חדש: '}</b>{r.event.title} · {r.event.why.join(' · ')}</div>}
       <p className="text-sm font-bold mb-2">{r.headline}{r.stopped && <span className="text-orange-300"> · {r.stopped}</span>}</p>
       {r.objectives && (r.objectives.done.length + r.objectives.expired.length + r.objectives.achievements.length + r.objectives.created.length > 0) && <Sec t="יעדים והישגים">
-        <ul className="text-xs space-y-1">{r.objectives.achievements.map(a => <li key={a.id} className="text-emerald-200"><b>🏆 הישג חדש: {a.title}</b> · {a.desc}</li>)}
+        <ul className="text-xs space-y-1">{r.objectives.achievements.map(a => <li key={a.id} className="text-emerald-200"><b><Trophy size={14} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />הישג חדש: {a.title}</b> · {a.desc}</li>)}
           {r.objectives.done.map((o, i) => <li key={'d' + i} className="text-emerald-300">✓ יעד הושג: {o.title} (+{o.reward} הון פוליטי)</li>)}
           {r.objectives.expired.map((o, i) => <li key={'e' + i} className="text-orange-300">✗ יעד פג: {o.title}</li>)}
           {r.objectives.created.map((o, i) => <li key={'c' + i} className="text-tx2">+ יעד חדש ({TIER_LABEL[o.tier]}): {o.title}</li>)}</ul></Sec>}
@@ -84,7 +84,7 @@ function ObjectivesCard({ onHelp, fold, onFold }: { onHelp: (act: string) => voi
       {objs.length > 3 && <button className="mt-2 text-sm font-bold text-accent min-h-[44px]" onClick={() => setAllObjs(!allObjs)}>{allObjs ? 'הצג פחות יעדים' : `הצג את כל היעדים (${objs.length})`}</button>}
       <button className="mt-1 text-sm font-bold text-accent min-h-[44px]" onClick={() => setOpen(!open)} aria-expanded={open}>הישגים ({unlocked}/{ACHIEVEMENTS.length}) {open ? '▲' : '▼'}</button>
       {open && <ul className="mt-1 space-y-1.5" data-testid="achievements">{ACHIEVEMENTS.map(a => { const got = d.achievements?.[a.id]; const v = Math.min(a.target, metricValue(g, a.metric))
-        return <li key={a.id} className={`text-xs rounded-lg p-2 ${got ? 'bg-emerald-400/10 border border-emerald-400/40' : 'bg-white/5'}`}><b>{got ? '🏆 ' : '🔒 '}{a.title}</b> · {a.desc}{!got && <span className="text-tx2"> ({Math.round(v)}/{a.target})</span>}{got && <span className="text-emerald-200"> · חודש {got.month}</span>}</li> })}</ul>}
+        return <li key={a.id} className={`text-xs rounded-lg p-2 ${got ? 'bg-emerald-400/10 border border-emerald-400/40' : 'bg-white/5'}`}><b>{got ? <Trophy size={14} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden /> : <Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />}{a.title}</b> · {a.desc}{!got && <span className="text-tx2"> ({Math.round(v)}/{a.target})</span>}{got && <span className="text-emerald-200"> · חודש {got.month}</span>}</li> })}</ul>}
     </Fold></div>)
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Lock } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Field, Modal, Tabs, Prompt } from './ui'
 import { MemberList, MemberSheet } from './MemberViews'
@@ -20,7 +21,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
   const [renFac, setRenFac] = useState<{ id: string; name: string } | null>(null)
   const mine = partyMembers(g, p.id)
   const acc = partyAccess(g, p.id)
-  const lockNote = (need: number, what: string) => <p className="text-xs text-warn border border-line rounded-lg p-2" data-testid="power-lock">🔒 {what} דורש כוח יו"ר {need} (כרגע {acc.power}). חזקו השפעה, אחדות מפלגתית ומוניטין.</p>
+  const lockNote = (need: number, what: string) => <p className="text-xs text-warn border border-line rounded-lg p-2" data-testid="power-lock"><Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />{what} דורש כוח יו"ר {need} (כרגע {acc.power}). חזקו השפעה, אחדות מפלגתית ומוניטין.</p>
   const name_ = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? '—'
   const sel = (label: string, value: string | null | undefined, onChange: (v: string) => void) => (
     <Field label={label}><select aria-label={label} className="input" value={value ?? ''} onChange={e => onChange(e.target.value)}><option value="">— ללא —</option>{mine.map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</select></Field>)

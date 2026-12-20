@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Emoji cleanup (done)
+- All remaining pictograph emojis in the UI replaced by lucide icons (1.75 stroke): locks, wrench, trophy/medal/target, coins, refresh, plane, dice, landmark, the three advisor fields, the six command categories and the political-weather glyphs (testid `weather` now has `data-wx`). Only 🇮🇱 remains (header, home, ceremonies). Plain typographic marks (✓ ✗ ⚠ ● ○) inside text strings were left as they are.
+- Checks: tsc clean, 506 tests, phase2ui/phase3ui pass, a 17-route scan at 360px finds no pictograph emoji in visible text and 0 console errors.
+
 ## UI/UX upgrade, Phase 3: game feel and pacing (done)
 - Month-end edition (`MonthEdition` in `Hud61.tsx`): the report modal is now "מהדורת סיכום חודש": masthead, lead headline + secondary headlines, poll line, momentum badge + "סיכון כותרת" chips, "בחודש הבא", and the old detailed cards folded under "הפירוט המלא" (testids `month-edition`, `month-summary`, `summary-*`, `edition-continue`). Full sheets are now opaque (`.sheet-full.card`).
 - Month screen: `מוקד החודש` card first (`FocusCard`: pending decision > overdue pledge > first open task > end month > free month), momentum badge + risk chips (`PulseChips`), `יומן החודש` = 3 slots strip (meeting / law / post, same testids `task-*`, `tasks-count`) instead of 3 list rows, and a WhatsApp-style `הודעות` inbox (advisor advice + open pledges as bubbles, 3 shown, rest behind "עוד").

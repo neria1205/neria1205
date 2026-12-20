@@ -1,6 +1,6 @@
 import { ACC, partyAccess } from '../engine/access'
 import { useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Landmark, Lock, Pencil, Trash2 } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useGame } from '../store/gameStore'
 import { AI_STATE_LABEL } from '../engine/ai'
@@ -32,7 +32,7 @@ export default function Parties() {
       <div className="min-w-0 flex lg:block gap-1.5 overflow-x-auto lg:overflow-x-visible lg:space-y-1.5 lg:max-h-[75vh] lg:overflow-y-auto pb-1 [&>button]:shrink-0 max-lg:[&>button]:w-auto" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (
         <button key={x.id} role="option" aria-selected={x.id === p.id} onClick={() => setSel(x.id)} className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full border text-sm text-start ${x.id === p.id ? 'border-amber-400 bg-slate-800 shadow-[0_0_10px_rgba(245,158,11,.25)]' : 'border-line bg-slate-900/70 hover:border-slate-500'}`}><PartyChip party={x} /><span className="num text-tx2 font-bold">{x.seats}</span></button>))}</div>
       <div className="lg:col-span-3 space-y-4 min-w-0">
-        <Btn onClick={() => setRoom(!room)} aria-expanded={room} disabled={!acc.open} title={acc.open ? undefined : ACC.texts.partyLocked}>{room ? 'חזרה לפרופיל' : (acc.open ? '🏛 לשכת המפלגה, פיצול ואיחוד' : '🔒 לשכת המפלגה')}</Btn>
+        <Btn onClick={() => setRoom(!room)} aria-expanded={room} disabled={!acc.open} title={acc.open ? undefined : ACC.texts.partyLocked}>{room ? 'חזרה לפרופיל' : (acc.open ? <><Landmark size={14} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />לשכת המפלגה, פיצול ואיחוד</> : <>{<Lock size={13} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />}לשכת המפלגה</>)}</Btn>
         {!acc.open && <p className="text-xs text-tx2" data-testid="office-locked">{ACC.texts.partyLocked}</p>}
         {room && acc.open && <WarRoom partyId={p.id} onSplit={() => setDlg('split')} onMerge={() => setDlg('merge')} onDissolve={() => setDlg('dissolve')} />}
         {!room && <>
