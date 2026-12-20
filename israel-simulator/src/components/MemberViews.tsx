@@ -129,15 +129,18 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
       <h4 className="font-bold text-sm mt-4 mb-1">מאפייני סימולציה (בדיוניים, אינם עובדות על האדם)</h4>
       {row('השפעה פוליטית', m.politicalInfluence)}{row('שאיפות מנהיגות', m.leadershipAmbition)}{row('נאמנות ליו"ר', m.loyaltyToLeader)}
       {m.internalFactionId && row('אגף פנימי', g.factions.find(f => f.id === m.internalFactionId)?.name)}
+      {g.architect?.active ? <>
       <h4 className="font-bold text-sm mt-4 mb-2">פעולות</h4>
       <Field label="העברה לסיעה אחרת"><select aria-label="סיעה חדשה" className="input" value={to} onChange={e => setTo(e.target.value)}><option value="">בחרו סיעה…</option>{g.parties.filter(x => x.id !== m.currentPartyId).map(x => <option key={x.id} value={x.id}>{x.hebrewName} ({x.seats})</option>)}</select></Field>
       <div className="flex flex-wrap gap-2 mt-3">
         <Btn variant="primary" disabled={!to} onClick={() => { if (mutate(s => { moveMember(s, m.id, to); return `${m.fullName} הועבר/ה לסיעה החדשה` })) { setTo(''); onClose() } }}>העברה</Btn>
         {!isLeader && <Btn onClick={() => { if (mutate(s => { setPartyLeader(s, m.currentPartyId, m.id); return 'היו"ר עודכן' })) onClose() }}>מינוי ליו"ר המפלגה</Btn>}
         {inCoalition(g, m.currentPartyId) && <Btn variant={m.rebel ? 'primary' : 'danger'} onClick={() => mutate(s => { setRebel(s, m.id, !m.rebel); return m.rebel ? 'חזר/ה לתמוך בממשלה' : 'סומן/ה כמורד/ת' })}>{m.rebel ? 'ביטול מרידה' : 'סימון כמורד/ת'}</Btn>}
-        <Btn onClick={() => { onClose(); go('parties') }}>לחדר המלחמה של המפלגה</Btn>
+        <Btn onClick={() => { onClose(); go('parties') }}>למפלגה בספרייה</Btn>
       </div>
-      {g.phase === 'simulation' && <p className="text-[11px] text-tx2 mt-3">העברת חבר כנסת משנה את החשבון הקואליציוני מיידית.</p>}
+      </>
+      : <p className="text-[11px] text-tx2 mt-4 border border-line/60 rounded-lg p-2" data-testid="mk-readonly">תצוגה לקריאה בלבד. העברת ח"כ בין סיעות, מינוי יו"ר וסימון מרידה זמינים במצב ארכיטקט בלבד.</p>}
+      {g.architect?.active && g.phase === 'simulation' && <p className="text-[11px] text-tx2 mt-3">העברת חבר כנסת משנה את החשבון הקואליציוני מיידית.</p>}
     </Modal>
   )
 }

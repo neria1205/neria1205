@@ -346,3 +346,6 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 - Country relations: emerald ≥ 65, sky 50–64, amber 35–49, red < 35. `urgentBrewMonths` = 2 (a crisis erupting within 2 months is "דחוף").
 - Foreign actors (data/foreign.json): 18 states, all relation/trade/coop/trust/weight values and status tags are gameplay assumptions (verified:false). Weighted average drives `indicators.intlRelations` as before.
 
+
+## Legal split (config/legalsplit.json, Phase 77, game assumptions, verified:false)
+- `fractionDen` 3 and `minMks` 2: a split needs max(2, ceil(seats/3)) MKs (Knesset Law s.59(1), as modelled). `newColor`, `nameMin` 2, `nameMax` 40. Costs 1 monthly action; at least one MK must stay in the mother faction.

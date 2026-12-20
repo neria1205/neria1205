@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Parties / People / Party Bureau architecture (done, Phase 77)
+- One read-only directory "מפלגות וח"כים" (`src/pages/Parties.tsx`, route `parties`, nav label updated): party chips, card + KPI tiles, tabs ח"כים / עמדות / היסטוריה, MK search, MK rows open a read-only `MemberSheet`. No edit/delete/bureau buttons in a career.
+- **Every world-changing edit is Architect-only** (`g.architect?.active`): PartyEditor, delete, old WarRoom (split/merge/dissolve any party), moving an MK, appointing a leader, marking rebels, rename/colour/leader override.
+- "לשכת המפלגה" (`/m-bureau`, `src/pages/PartyBureau.tsx`) and "התפלגות ומיזוג" (`/m-split`) now live inside the player's party hub (`m-party`). MK: locked "הדרך ללשכה" card (chair-power bar, thresholds roles/ideology/structure from `partyAccess`, Knesset-law callout). Chair: power strip + hint, tabs סקירה / הנהגה / אגפים / אסטרטגיה; "+ מנה" opens an MK picker; internal election; wings: input + single-line "+ צור אגף" + 3 template chips; strategy: template chips + editable text, gated by `partyAccess`.
+- Legal split (`src/engine/legalSplit.ts`, `CAREER61_LEGAL_SPLIT`, `config/legalsplit.json`): Knesset Law s.59(1) as a game model: required = max(2, ceil(seats/3)); aligned = the player + MKs whose trust >= camp alignTrust. 2-step confirmation (notice to the House Committee, then final), costs 1 action, the player moves to the new faction. s.59(2),(3) are shown but not modelled; free merging of parties is Architect-only (merge tab is informational). Law text is a game description, not legal advice; parameters are `verified:false`.
+- Tests: `tests/legalsplit.test.ts` (3), UI: `scripts/phase14ui.cjs` (360x800 and 412x915; MK, chair, architect).
+
 ## Government screens redesign (done)
 - Shared `SubHead` (`src/components/GovParts.tsx`): every sub-screen has ONE compact row (Lucide icon + title, 44px "הממשלה" back pill); the old 88px back bar and duplicated titles are gone. `Government24.tsx` pages: hub, desk, custom, actions, policy, partners, foreign, cabinet, brew.
 - Hub: header + "רה"מ" pill, 5 level-coloured national metrics (protest inverted), role banner ("ח"כ · ללא תיק" + "איך מקבלים תיק?", or an emerald portfolio badge with the ministry score), balanced active grid (press|partners, foreign|cabinet, brew wide, no orphan) and a separate dashed "נעול לשרים ורה"מ" section (promoted to the active grid once the player holds a portfolio).

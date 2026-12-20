@@ -72,3 +72,6 @@
 ## הממשלה אחרי השדרוג (p13-*.png)
 Hub, desk (locked card / minister desk), custom decision (templates + preview), office actions, partners, foreign relations (18 countries + sheet), cabinet (compact rows) and brew, all with the shared one-row header. Captured by `scripts/phase13ui.cjs` at 360x800 and 412x915 for an MK and a minister.
 
+
+## מפלגות וח"כים, לשכת המפלגה, התפלגות ומיזוג (p14-*.png)
+Read-only directory (p14-*-dir), locked "הדרך ללשכה" (p14-mk-bureau), chair bureau with 4 tabs (p14-chair-bureau / wings / strategy) and the split screen (p14-*-split). Captured by `scripts/phase14ui.cjs` at 360x800 and 412x915.

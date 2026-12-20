@@ -54,7 +54,7 @@ export default function Knesset() {
           <div>תמיכה אמינה: <b className="num">{m.reliable}</b></div><div>מורדים משוערים: <b className="num">{m.rebels}</b></div></div>
           <Badge tone={m.hasMajority ? 'ok' : 'bad'}>{m.hasMajority ? `רוב (+${m.margin})` : 'ממשלת מיעוט'}</Badge></Card>}
         {p ? (
-          <Card title={p.hebrewName} actions={<Btn size="sm" onClick={() => go('parties')}>לשכת המפלגה</Btn>}>
+          <Card title={p.hebrewName} actions={<Btn size="sm" onClick={() => go('parties')}>מפלגות וח"כים</Btn>}>
             <div className="space-y-2 text-sm"><PartyChip party={p} label={`${p.seats} חברי כנסת`} /><div>יו"ר: {g.politicians.find(x => x.id === p.leaderId)?.name ?? '—'}</div><div>אידיאולוגיה: {p.ideology}</div>
               <div className="flex gap-2 items-center flex-wrap">סטטוס: {inCoalition(g, p.id) ? <><Badge tone="ok">קואליציה</Badge><StatusBadge s={p.status} /></> : isExternal(g, p.id) ? <Badge tone="info">תמיכה חיצונית</Badge> : <Badge tone="mute">אופוזיציה</Badge>}</div>
               <div><div className="text-xs text-tx2">אחדות פנימית</div><Bar value={p.unity} color={p.color} /></div></div></Card>

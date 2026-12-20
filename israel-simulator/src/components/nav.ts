@@ -8,7 +8,7 @@ export const NAV: NavItem[] = [
   { id: 'overview', label: 'סקירה', icon: Landmark },
   { id: 'knesset', label: 'כנסת', icon: Building2, primary: true },
   { id: 'government', label: 'ממשלה', icon: Gavel, primary: true },
-  { id: 'parties', label: 'מפלגות', icon: Flag, primary: true },
+  { id: 'parties', label: 'מפלגות וח"כים', icon: Flag, primary: true },
   { id: 'politics', label: 'פוליטיקה ועלילות', icon: Zap, primary: true },
   { id: 'legislation', label: 'חקיקה וועדות', icon: ScrollText },
   { id: 'elections', label: 'בחירות', icon: Vote },
@@ -30,5 +30,5 @@ export const NAV61: NavItem[] = [
   { id: 'government', label: 'הממשלה', icon: Gavel },
   { id: 'knesset', label: 'הכנסת (מליאה ורשימה)', icon: Building2 },
   { id: 'people', label: 'אנשים ופגישות', icon: Users },
-  { id: 'parties', label: 'מפלגות', icon: Flag },
+  { id: 'parties', label: 'מפלגות וח"כים', icon: Flag },
 ]

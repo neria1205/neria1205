@@ -13,6 +13,7 @@ import { tourModifier, missionAction, feedReply, briefAction } from './missions6
 import { REAL_OUTLETS } from '../data/realMedia'
 import { outsideAction } from './outside'
 import { assertGovern } from './access'
+import { legalSplitAction } from './legalSplit'
 import { z } from 'zod'
 import type { GameState, LogEntry } from '../types'
 import { GameError } from '../types'
@@ -88,6 +89,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('CAREER61_LEGAL_SPLIT'), name: z.string().min(2).max(40) }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
@@ -154,6 +156,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_CAMP': campAction(w, a); break
     case 'CAREER61_CRM': crmAction(w, a); break
     case 'CAREER61_RECRUIT': recruitAction(w, a); break
+    case 'CAREER61_LEGAL_SPLIT': legalSplitAction(w, a); break
     case 'CAREER61_BREW': brewAction(w, a.id); break
     case 'CAREER61_SPEECH': giveSpeech(w, a.kind, a.topic, a.tone); break
     case 'CAREER61_ACTIVIST': meetActivist(w, a.id); break

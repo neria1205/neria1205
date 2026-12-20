@@ -204,7 +204,11 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </>}
       {partyTab === 'voice' && <PartyVoice />}
       {partyTab === 'moves' && ACTIONS}
-      <Btn className="min-h-[48px]" onClick={() => go('parties')}>לשכת המפלגה המלאה</Btn>
+      <div className="grid gap-2" data-testid="party-links">
+        <Btn className="min-h-[48px]" onClick={() => go('m-bureau')} data-testid="to-bureau">לשכת המפלגה</Btn>
+        <Btn className="min-h-[48px]" onClick={() => go('m-split')} data-testid="to-split-merge">התפלגות ומיזוג</Btn>
+        <Btn className="min-h-[48px]" onClick={() => go('parties')} data-testid="to-directory">מפלגות וח"כים (ספרייה)</Btn>
+      </div>
     </div>
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
