@@ -354,3 +354,9 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 - `base` 0.30 acceptance + ideology term (`alignWeight` 0.3 x closeness to the PM party) + `portfolioBonus` 0.10 per offered portfolio (max 3) - `reassignPenalty` 0.04 per portfolio taken from a holder + `minorityBonus` 0.08 when the coalition lacks 61. Clamped to 0.05–0.92.
 - PM approval (non-PM negotiator): `pm.base` 0.55 + 0.25 if the deal creates a majority - 0.12 per portfolio taken from the PM's own party - 0.05 per portfolio.
 - A displaced minister's party loses `displacedSatisfactionPenalty` (8) satisfaction.
+
+## Phase 83 — coalition concessions (`config/strengthen.json`)
+- `newMinistry`: bonus 0.14, deficit 0.05, trust 1.5, nameMax 40, pmPenalty 0.08, 3 presets.
+- `deputy`: bonus 0.06, max 2 total, pmPenalty 0.02. `ministerialDeputy`: bonus 0.09, trust 0.5, friction 2, pmPenalty 0.04.
+- `committee`: bonus 0.07, nameMax 40, memberCount 9, pmPenalty 0.02, 3 presets.
+- `flagship`: bonus 0.12, pmPenalty 0.05, templates 3, alignWeight 0.01.

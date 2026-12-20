@@ -95,7 +95,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
   z.object({ type: z.literal('CAREER61_SPECIAL'), act: z.enum(['propose', 'demand', 'undemand', 'accelerate', 'bury', 'emergency']), topicId: z.string().max(20).optional(), name: z.string().max(60).optional(), focus: z.enum(['fast', 'oversight']).optional(), committeeId: z.string().max(60).optional(), billId: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_STRENGTHEN'), partyId: z.string().min(1).max(40), ministryIds: z.array(z.string().max(40)).max(3) }),
+  z.object({ type: z.literal('CAREER61_STRENGTHEN'), partyId: z.string().min(1).max(40), ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
@@ -184,7 +184,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); if (a.kind === 'tour') tourModifier(w, !!a.media); break
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break
-    case 'CAREER61_STRENGTHEN': strengthenCoalition(w, a.partyId, a.ministryIds); break
+    case 'CAREER61_STRENGTHEN': strengthenCoalition(w, a.partyId, { ministryIds: a.ministryIds, newMinistry: a.newMinistry, deputies: a.deputies, committee: a.committee, flagship: a.flagship }); break
     case 'CAREER61_LOBBY': lobbyAction(w, a); break
     case 'CAREER61_LOBBY_FOUND': foundLobby(w, a); break
     case 'CAREER61_LOBBY_CONVENE': conveneLobby(w, a.lobbyId, new Rng(w).pick(REAL_OUTLETS).name); break

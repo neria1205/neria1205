@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Phase 83 — תמורות קואליציוניות מוצעות (expanded coalition-negotiation sheet)
+- **Built:** collapsible "תמורות קואליציוניות מוצעות" section in `CoalitionTalks.tsx` with six concession groups: existing portfolio, new ministry (name + 3 presets; deficit + trust cost), deputy minister, deputy-with-minister-status, new special committee (name + presets), flagship bill (open bill or generated proposal, marked "הסכם קואליציוני"). Live acceptance bar, trade-off pills, deal summary, sticky footer summary; PM final-approval gate kept.
+- **Engine:** `src/engine/strengthen.ts` (`strengthenChance`, `strengthenCoalition`, `flagshipOptions`, `canNewCommittee`), `CAREER61_STRENGTHEN` extended, additive types `Ministry.ministerialDeputyIds`, `BillX.deal` (no schema bump). Tunables in `config/strengthen.json`.
+- **Files:** CoalitionTalks.tsx, strengthen.ts, actions.ts, types, LegislationSheet.tsx + Legislation.tsx (deal badge), tests/strengthen.test.ts (+3), scripts/phase19ui.cjs.
+- **Results:** typecheck OK, build OK, vitest 68 files/550 tests, 30y sim 0 violations, UI phase10–19 pass at 360/412.
+- **Next:** awaiting direction.
+
 ## Coalition talks with portfolio offers + Yesh Atid chair (Phase 82, done)
 - "משא ומתן לחיזוק הקואליציה" (renamed everywhere). The button opens a sheet (`src/components/CoalitionTalks.tsx`): pick an opposition/external party, offer up to 3 cabinet portfolios (vacant ones, or held by someone other than the PM, which are reassigned), live deal preview (`+N מנדטים לקואליציה`, offered portfolios, acceptance chance, PM approval gate), sticky one-line summary + submit.
 - New engine action `CAREER61_STRENGTHEN` (`src/engine/strengthen.ts`, `config/strengthen.json`, docs/BALANCE.md): costs 1 action; only PM / minister / chair of a coalition party (others see the lock text). Non-PM must pass the PM approval roll, then the party rolls (seeded `Rng`). On success the party joins the coalition (leaves external support), offered portfolios go to its most influential members (current holders are dismissed, their party loses satisfaction), authority agreements are signed, event logged. No schema change.

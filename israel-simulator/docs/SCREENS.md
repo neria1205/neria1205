@@ -84,3 +84,6 @@ p15-more, p15-state (+ soc), p15-arch at 360 and 412, captured by `scripts/phase
 
 ## מצב ארכיטקט אחרי העיצוב מחדש (p17-*.png)
 סרגל עליון אחד, פס 11 מודולים, פס שינויים ממתינים צף, מרכז 2x3, עורכי מדדים, גיליון תחתון לפוליטיקאים/סיעות/משרדים, כרטיסי חוקים קומפקטיים. נוצר על ידי scripts/phase17ui.cjs.
+
+## Coalition negotiation sheet (Phase 83)
+Bottom sheet: target-party chips → "תמורות קואליציוניות מוצעות" (6 collapsible groups, each with boost pill and count) → live deal card (+seats, concessions, trade-off pills, acceptance bar, PM approval) → sticky footer summary + submit.

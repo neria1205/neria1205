@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
-import { canNegotiate, offerablePortfolios, strengthenChance, strengthenTargets, ST } from '../src/engine/strengthen'
+import { flagshipOptions, canNegotiate, offerablePortfolios, strengthenChance, strengthenTargets, ST } from '../src/engine/strengthen'
 import { inCoalition } from '../src/engine/coalition'
 import { partyChairName } from '../src/engine/members'
 import type { GameState } from '../src/types'
@@ -43,5 +43,34 @@ describe('phase 82: strengthening the coalition with portfolio offers', () => {
     expect(partyChairName(g, p)).toBe('יאיר לפיד')
     const m = g.members.find(x => x.fullName === 'יאיר לפיד')!; m.status = 'resigned' as never
     expect(partyChairName(g, p)).toBe('יאיר לפיד')
+  })
+})
+
+describe('phase 83: coalition concessions', () => {
+  const fresh = () => { const w = begin(true); const t = strengthenTargets(w)[0]; return { w, t } }
+  it('each concession raises the chance', () => {
+    const { w, t } = fresh(); const base = strengthenChance(w, t.id, { ministryIds: [] }).p; const mid = w.government.ministries.find(m => m.active)!.id
+    for (const o of [{ ministryIds: [], newMinistry: 'המשרד לפיתוח הפריפריה' }, { ministryIds: [], deputies: [{ ministryId: mid, ministerial: false }] }, { ministryIds: [], deputies: [{ ministryId: mid, ministerial: true }] }, { ministryIds: [], committee: 'ועדה לחיזוק הצפון והדרום' }])
+      expect(strengthenChance(w, t.id, o).p).toBeGreaterThanOrEqual(base)
+    expect(strengthenChance(w, t.id, { ministryIds: [], newMinistry: 'המשרד לפיתוח הפריפריה' }).p).toBeGreaterThan(base)
+  })
+  it('a successful deal creates ministry, deputies, committee and flagship bill', () => {
+    let ok: GameState | null = null; let tid = ''
+    for (let i = 0; i < 80 && !ok; i++) {
+      const { w, t } = fresh(); w.rngState = (w.rngState + i * 104729) >>> 0; const mid = w.government.ministries.find(m => m.active)!.id; const fo = flagshipOptions(w, t.id)
+      const tpl = fo.templates[0]; const n = w.government.ministries.length
+      const r = applyAction(w, { type: 'CAREER61_STRENGTHEN', partyId: t.id, ministryIds: [], newMinistry: 'המשרד לשוויון וחדשנות', deputies: [{ ministryId: mid, ministerial: false }], committee: 'ועדת צעירים ודיור', flagship: tpl ? { topic: tpl.topic, template: tpl.template } : undefined }).world
+      if (inCoalition(r, t.id)) { ok = r; tid = t.id; expect(r.government.ministries.length).toBe(n + 1) }
+    }
+    expect(ok).not.toBeNull()
+    const nm = ok!.government.ministries.find(m => m.name === 'המשרד לשוויון וחדשנות')!
+    expect(ok!.politicians.find(p => p.id === nm.ministerId)?.partyId).toBe(tid)
+    expect(ok!.government.ministries.some(m => (m.deputyIds ?? []).length > 0)).toBe(true)
+    expect(JSON.stringify(ok)).toContain('ועדת צעירים ודיור')
+  })
+  it('rejects too-short or duplicate names', () => {
+    const { w, t } = fresh()
+    expect(() => applyAction(w, { type: 'CAREER61_STRENGTHEN', partyId: t.id, ministryIds: [], newMinistry: w.government.ministries[0].name })).toThrow()
+    expect(() => applyAction(w, { type: 'CAREER61_STRENGTHEN', partyId: t.id, ministryIds: [], newMinistry: 'אב' })).toThrow()
   })
 })

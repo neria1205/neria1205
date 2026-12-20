@@ -21,7 +21,7 @@ else{
  ok(await p.getByTestId('talks-sheet').count()===1&&await p.getByTestId('portfolio').count()>=3,`${T} sheet with portfolios`)
  const c0=await p.getByTestId('deal-preview').innerText();ok(c0.includes('מנדטים לקואליציה')&&c0.includes('סיכוי קבלה'),`${T} live preview`)
  const before=Number((c0.match(/(\d+)%/)||[])[1]);await p.getByTestId('portfolio').nth(0).click();await p.getByTestId('portfolio').nth(1).click();await p.waitForTimeout(200)
- const c1=await p.getByTestId('deal-preview').innerText();const after=Number((c1.match(/(\d+)%/)||[])[1]);ok(after>=before&&c1.includes('תיקים מוצעים: 2'),`${T} offering portfolios updates preview (${before}% -> ${after}%)`)
+ const c1=await p.getByTestId('deal-preview').innerText();const after=Number((c1.match(/(\d+)%/)||[])[1]);ok(after>=before&&c1.includes('2 תיקים'),`${T} offering portfolios updates preview (${before}% -> ${after}%)`)
  ok(c1.includes('בסמכותך כראש הממשלה'),`${T} PM authority line`)
  await ovf('talks sheet');await shot('sheet')
  const bar=await p.getByTestId('talks-submit').evaluate(e=>e.getBoundingClientRect().bottom);ok(bar<=h,`${T} submit button inside viewport`)

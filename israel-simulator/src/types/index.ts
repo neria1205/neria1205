@@ -149,7 +149,7 @@ export interface Cabinet24 {
   take?: { domain: string; month: number }; takeUsed?: number; reconUsed?: number; lever?: number; governorUsed?: number
   funds: Record<string, number>; fundsMonth: number; visits: Record<string, number>
 }
-export interface Ministry { id: string; /** A4: stable portfolio id (config/ministries24.json domain); names are display only */ domainId?: string; name: string; ministerId: string | null; deputyIds: string[]; active: boolean }
+export interface Ministry { id: string; /** A4: stable portfolio id (config/ministries24.json domain); names are display only */ domainId?: string; name: string; ministerId: string | null; deputyIds: string[]; /** Phase 83: deputies (also listed in deputyIds) holding "סגן שר במעמד שר" (additive, optional) */ ministerialDeputyIds?: string[]; active: boolean }
 export type PositionKind = 'withoutPortfolio' | 'committeeChair' | 'whip' | 'coalitionChair' | 'govCommittee'
 export interface ExtraPosition { id: string; kind: PositionKind; title: string; holderId: string | null }
 
@@ -355,6 +355,7 @@ export interface Bill {
 export interface BillX {
   aide?: { byRole: string; fiscal: number; loophole: string; risk: number; riskLevel: 'low' | 'mid' | 'high'; rec: 'for' | 'against' | 'reserve'; recText: string }
   co?: { id: string; name: string; partyId: string }
+  /** Phase 83: coalition-agreement flagship bill of a joining party */ deal?: { partyId: string }
   bias?: number; reserved?: number; flooded?: boolean; petition?: 'filed' | 'joined'; acted?: string[]
 }
 export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }

@@ -104,7 +104,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     return (
       <li key={b.id} className="card p-3 grid gap-2.5" data-testid="bill-card" data-open={isOpen}>
         <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-tx2"><CommitteeBadge b={b} /><span>יוזם/ת: {name(b.sponsorId) || 'הממשלה'}{partyName(b.sponsorPartyId) ? ` · ${partyName(b.sponsorPartyId)}` : ''}</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">{TOPIC_LABEL[b.topic]}</span>{own && <Badge tone="info">שלי</Badge>}{rule && <Badge tone="warn">{rule}</Badge>}{b.filibuster && <Badge tone="bad">פיליבסטר</Badge>}</div>
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">{TOPIC_LABEL[b.topic]}</span>{own && <Badge tone="info">שלי</Badge>}{b.x?.deal && <Badge tone="ok" data-testid="deal-badge">הסכם קואליציוני</Badge>}{rule && <Badge tone="warn">{rule}</Badge>}{b.filibuster && <Badge tone="bad">פיליבסטר</Badge>}</div>
         <b className="text-[15px] leading-snug">{b.title}</b>
         <div className="flex items-center gap-2"><span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40" data-testid="stage-pill">{STEPS[STEP_OF[b.stage]]}</span>{isOpen && <div className="flex-1 min-w-0"><Pipeline stage={b.stage} /></div>}</div>
         {t && <>
