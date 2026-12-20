@@ -1,0 +1,407 @@
+{
+ "_note": "Phase 91: no-win dilemmas. Every option has a real cost (coalition partner, polls, integrity, or a new grudge/nemesis). All characters fictional. Numbers are tuning assumptions (verified:false).",
+ "verified": false,
+ "chance": 0.3,
+ "avoidRepeat": 3,
+ "scenarios": [
+  {
+   "id": "nw-ultimatum",
+   "title": "אולטימטום תקציבי",
+   "roles": [
+    "minister",
+    "leader",
+    "pm"
+   ],
+   "text": "{partner} (בדיוני) דורשת תקציב מיוחד לבסיס הבוחרים שלה ומאיימת לפרוש אם לא תקבל תשובה השבוע. שאר השותפות כבר מתלוננות על פערים.",
+   "options": [
+    {
+     "id": "cave",
+     "label": "להיענות לדרישה",
+     "fx": {
+      "funds": -8,
+      "integrity": -2
+     },
+     "partner": 14,
+     "coalition": -7,
+     "poll": -1.2
+    },
+    {
+     "id": "refuse",
+     "label": "לדחות ולעמוד על העקרונות",
+     "fx": {
+      "reputation": 1
+     },
+     "partner": -16,
+     "ind": {
+      "coalitionStability": -7
+     },
+     "grudge": {
+      "who": "partner",
+      "w": 1.7,
+      "kind": "denied",
+      "text": "דחית את דרישת התקציב של המפלגה שלי"
+     },
+     "clock": {
+      "kind": "coalition_crisis",
+      "months": 2
+     }
+    },
+    {
+     "id": "split",
+     "label": "פשרה חלקית ודחיית ההכרעה",
+     "fx": {
+      "funds": -4,
+      "integrity": -1.5
+     },
+     "partner": -4,
+     "poll": -0.8,
+     "clock": {
+      "kind": "coalition_crisis",
+      "months": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "nw-conscience",
+   "title": "הצבעת מצפון",
+   "roles": [
+    "mk",
+    "leader",
+    "pm"
+   ],
+   "text": "הנהגת הסיעה דורשת שתצביע בעד חוק שפוגע בבוחרים שלך. ההצבעה תוך ימים, וכולם יודעים איך כל אחד הצביע.",
+   "options": [
+    {
+     "id": "back",
+     "label": "להצביע בעד, לפי קו הסיעה",
+     "fx": {
+      "reputation": -3,
+      "integrity": -2.5,
+      "closeness": 2
+     }
+    },
+    {
+     "id": "rebel",
+     "label": "להצביע נגד ולמרוד בקו",
+     "fx": {
+      "integrity": 2,
+      "closeness": -5,
+      "influence": -1
+     },
+     "grudge": {
+      "who": "rival",
+      "w": 1.6,
+      "kind": "criticized",
+      "text": "הצבעת נגד הקו של הסיעה והשארת אותי לבד"
+     }
+    },
+    {
+     "id": "abstain",
+     "label": "להיעדר מהמליאה",
+     "fx": {
+      "reputation": -2,
+      "closeness": -2,
+      "integrity": -1.5
+     },
+     "partner": -3
+    }
+   ]
+  },
+  {
+   "id": "nw-scandal",
+   "title": "שר בסערה",
+   "roles": [
+    "minister",
+    "leader",
+    "pm"
+   ],
+   "text": "שר בכיר בממשלה (דמות בדיונית) נקלע לסערה תקשורתית סביב ניהול תקציבי. הציבור דורש תשובה, ושותפה בקואליציה מגינה עליו.",
+   "options": [
+    {
+     "id": "fire",
+     "label": "להדיח אותו מיד",
+     "fx": {
+      "integrity": 2,
+      "reputation": 0.5
+     },
+     "partner": -9,
+     "grudge": {
+      "who": "rival",
+      "w": 1.7,
+      "kind": "dismissed",
+      "text": "פיטרת אותי תחת לחץ התקשורת"
+     }
+    },
+    {
+     "id": "keep",
+     "label": "להגן עליו ולהמשיך",
+     "fx": {
+      "reputation": -3,
+      "integrity": -3
+     },
+     "poll": -2,
+     "clock": {
+      "kind": "no_confidence",
+      "months": 3
+     }
+    },
+    {
+     "id": "freeze",
+     "label": "להקפיא את סמכויותיו עד בדיקה",
+     "fx": {
+      "reputation": -1.5,
+      "closeness": -1
+     },
+     "partner": -4,
+     "poll": -0.8
+    }
+   ]
+  },
+  {
+   "id": "nw-strike",
+   "title": "שביתה כללית",
+   "roles": [
+    "minister",
+    "pm"
+   ],
+   "text": "ארגון העובדים מכריז על שביתה כללית ביום ראשון. הכלכלה תיפגע בכל מקרה, והשאלה מי ייתפס כאחראי.",
+   "options": [
+    {
+     "id": "cave",
+     "label": "להיענות לדרישות העובדים",
+     "fx": {
+      "funds": -10,
+      "integrity": -1
+     },
+     "ind": {
+      "publicSupport": -1
+     },
+     "coalition": -5
+    },
+    {
+     "id": "hold",
+     "label": "לעמוד בתקיפות מול השביתה",
+     "fx": {
+      "reputation": -1.5
+     },
+     "poll": -2.5,
+     "ind": {
+      "publicSupport": -3
+     },
+     "partner": -5
+    },
+    {
+     "id": "mediate",
+     "label": "מתווך חלקי עם עלות לשני הצדדים",
+     "fx": {
+      "funds": -5,
+      "integrity": -1
+     },
+     "poll": -1
+    }
+   ]
+  },
+  {
+   "id": "nw-secret-deal",
+   "title": "עסקה מאחורי הקלעים",
+   "roles": [
+    "mk",
+    "leader"
+   ],
+   "text": "נציג האופוזיציה (דמות בדיונית) מציע עסקה שקטה: תמיכה בחוק שלך תמורת ויתור על קו אדום של השותפה שלך בקואליציה.",
+   "options": [
+    {
+     "id": "accept",
+     "label": "לקבל את העסקה",
+     "fx": {
+      "network": 3,
+      "integrity": -3.5
+     },
+     "partner": -9,
+     "grudge": {
+      "who": "partner",
+      "w": 1.6,
+      "kind": "denied",
+      "text": "עשית עסקה מאחורי הגב של המפלגה שלי"
+     }
+    },
+    {
+     "id": "refuse",
+     "label": "לסרב ולהישאר נאמנ/ה",
+     "fx": {
+      "influence": -2,
+      "reputation": -1.5,
+      "network": -1
+     }
+    },
+    {
+     "id": "leak",
+     "label": "לחשוף את ההצעה לציבור",
+     "fx": {
+      "recognition": 2,
+      "integrity": 1,
+      "network": -4
+     },
+     "grudge": {
+      "who": "rival",
+      "w": 1.6,
+      "kind": "criticized",
+      "text": "חשפת את ההצעה הפרטית שלי לתקשורת"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nw-primaries",
+   "title": "שני בעלי ברית בפריימריז",
+   "roles": [
+    "mk",
+    "leader"
+   ],
+   "text": "שני ח\"כים בסיעה שנעזרו בך בעבר מתמודדים על אותו מקום ריאלי ומבקשים את התמיכה שלך. מי שתדחה ייפגע.",
+   "options": [
+    {
+     "id": "a",
+     "label": "לתמוך בפעיל/ה הוותיק/ה",
+     "fx": {
+      "closeness": 2,
+      "network": -2,
+      "reputation": -0.5
+     },
+     "grudge": {
+      "who": "other",
+      "w": 1.6,
+      "kind": "denied",
+      "text": "תמכת ביריבי בפריימריז"
+     }
+    },
+    {
+     "id": "b",
+     "label": "לתמוך בחבר/ה הצעיר/ה",
+     "fx": {
+      "network": 2,
+      "closeness": -2,
+      "integrity": -0.5
+     },
+     "grudge": {
+      "who": "rival",
+      "w": 1.6,
+      "kind": "denied",
+      "text": "עזבת אותי לטובת מתמודד אחר בפריימריז"
+     }
+    },
+    {
+     "id": "neutral",
+     "label": "להישאר ניטרלי",
+     "fx": {
+      "closeness": -3,
+      "network": -2.5,
+      "reputation": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "nw-operation",
+   "title": "מבצע רגיש",
+   "roles": [
+    "pm",
+    "minister",
+    "leader"
+   ],
+   "text": "גורמי ביטחון בדיוניים מבקשים אישור למבצע מסוכן שעלול לעורר ביקורת. השותפות חלוקות, והזמן קצר.",
+   "options": [
+    {
+     "id": "approve",
+     "label": "לאשר את המבצע",
+     "fx": {
+      "integrity": -2,
+      "reputation": -1
+     },
+     "partner": -6,
+     "ind": {
+      "publicSupport": 1
+     }
+    },
+    {
+     "id": "delay",
+     "label": "לדחות להמשך הבדיקה",
+     "fx": {
+      "reputation": -2.5
+     },
+     "poll": -1.8,
+     "coalition": -3
+    },
+    {
+     "id": "cancel",
+     "label": "לבטל לגמרי",
+     "fx": {
+      "influence": -2,
+      "reputation": -1
+     },
+     "partner": -8,
+     "grudge": {
+      "who": "partner",
+      "w": 1.6,
+      "kind": "denied",
+      "text": "ביטלת את המבצע שדרשנו"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nw-confidence",
+   "title": "הצעת אי-אמון באופק",
+   "roles": [
+    "leader",
+    "pm",
+    "mk"
+   ],
+   "text": "האופוזיציה מתכננת הצעת אי-אמון, ושותפה בקואליציה משאירה את הצבעתה פתוחה. אפשר לקנות שקט, אבל בכל דרך יש מחיר.",
+   "options": [
+    {
+     "id": "pay",
+     "label": "להבטיח לשותפה תפקיד ותקציב",
+     "fx": {
+      "funds": -6,
+      "integrity": -2
+     },
+     "partner": 10,
+     "coalition": -5,
+     "defuse": [
+      "no_confidence"
+     ]
+    },
+    {
+     "id": "bluff",
+     "label": "להמר על הצבעה שתיכשל",
+     "fx": {
+      "reputation": -1
+     },
+     "ind": {
+      "coalitionStability": -3
+     },
+     "clock": {
+      "kind": "no_confidence",
+      "months": 2
+     }
+    },
+    {
+     "id": "reshuffle",
+     "label": "להכריז על רוטציה בתפקידים",
+     "fx": {
+      "closeness": -2,
+      "integrity": -1.5
+     },
+     "partner": 4,
+     "coalition": -8,
+     "clock": {
+      "kind": "no_confidence",
+      "months": 3
+     }
+    }
+   ]
+  }
+ ]
+}

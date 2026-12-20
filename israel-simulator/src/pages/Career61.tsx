@@ -33,6 +33,8 @@ import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { FocusCard, Inbox, PulseChips } from '../components/MonthFocus'
 import { RivalsCard } from '../components/Rivals'
+import { ClocksStrip, DilemmaPanel, DilemmaResultView } from '../components/Clocks'
+import { dilemmaOf, type DilemmaResult } from '../engine/clocks'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
@@ -60,7 +62,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
   useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
-  const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
+  const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false); const [dilRes, setDilRes] = useState<DilemmaResult | null>(null)
   const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>(() => { const t = partyPick.tab || 'org'; partyPick.tab = ''; return t }); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
   useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
@@ -107,8 +109,8 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
         <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
       </Modal>
-      <Modal open={decOpen} onClose={() => { setDecOpen(false); setDecRes(null) }} title={decRes ? 'התוצאה' : scenarioOf(k.decision?.id ?? '')?.title ?? 'אירוע'}>
-        {decRes ? (<div className="grid gap-2" data-testid="decision-result"><p className="text-sm">נקרא כסגנון: <b>{DEC.styleLabel[decRes.style]}</b></p><p className="text-xs text-tx2">{decRes.lines.join(' · ')}</p><Btn variant="primary" className="min-h-[48px]" onClick={() => { setDecOpen(false); setDecRes(null) }}>סגירה</Btn></div>) : (
+      <Modal open={decOpen} onClose={() => { setDecOpen(false); setDecRes(null); setDilRes(null) }} title={decRes || dilRes ? 'התוצאה' : scenarioOf(k.decision?.id ?? '')?.title ?? 'אירוע'}>
+        {dilRes ? <DilemmaResultView r={dilRes} onClose={() => { setDecOpen(false); setDilRes(null) }} /> : dilemmaOf(k.decision?.id ?? '') ? <DilemmaPanel onDone={setDilRes} onClose={() => setDecOpen(false)} /> : decRes ? (<div className="grid gap-2" data-testid="decision-result"><p className="text-sm">נקרא כסגנון: <b>{DEC.styleLabel[decRes.style]}</b></p><p className="text-xs text-tx2">{decRes.lines.join(' · ')}</p><Btn variant="primary" className="min-h-[48px]" onClick={() => { setDecOpen(false); setDecRes(null) }}>סגירה</Btn></div>) : (
           <div className="grid gap-3" data-testid="decision-modal">
             <p className="text-sm">{scenarioOf(k.decision?.id ?? '')?.text}</p>
             <textarea aria-label="התגובה שלך" className="input min-h-[110px]" maxLength={DEC.maxText} placeholder="מה אתה עושה או אומר? כתוב בחופשיות" value={decText} onChange={e => setDecText(e.target.value)} />
@@ -264,6 +266,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </Modal>
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
+      <ClocksStrip />
       {!k.ending && <FocusCard onDecision={() => setDecOpen(true)} />}
       <PulseChips />
       <RivalsCard />

@@ -376,3 +376,8 @@ All verified:false. Orientation positions right 75 / center 50 / left 25 on the 
 
 ## Nemesis (Phase 90 — `config/nemesis.json`)
 `maxActive` 2; `promoteAt` 1.5 / `reconcileAt` 0.5 (net grievance toward the player); `levelAt` [1.5,3,5]; `decayPerMonth` 0.04 (bad memories vs the player); `promoteCooldownMonths` 6; `actionCooldownMonths` 2; `actionChanceBase` 0.3 + `actionChancePerLevel` 0.15; action `weights` (leak 1, media 1.2, rally 1.3, block 0.8) and per-level effects (`leak`, `media`, `rally`, `block`); `grudges.dismissed` 1.1 / `replaced` 1.0 (weights of new grievance memories); `chat.maxGrudges` 3.
+
+## Ticking clocks (Phase 91 — `config/clocks.json`)
+`urgentAt` 1 (red) / `warnAt` 2 (amber) months; `maxShown` 4; `derived.pledgeWindowMonths` 3, `termWindowMonths` 6; `spawn`: no-confidence clock when coalition stability < 30 with chance 0.25/month, 2-3 months; `coalitionCrisis`: partner satisfaction -22, stability -6 on expiry; `noConfidence.survivedStability` +3.
+## No-win dilemmas (Phase 91 — `config/dilemmas.json`)
+`chance` 0.3 per month (government phase, role-filtered), `avoidRepeat` 3. Per option: `fx` (career stats/funds), `partner` / `coalition` (party satisfaction), `poll` (own-party popularity), `ind`, `grudge` {who, w (1.6-1.7 > nemesis promoteAt), kind, text}, `clock`, `defuse`. Rule (tested): every option prints >= 2 lines with at least one cost.

@@ -5,6 +5,7 @@ import { logEvent } from './log'
 import { Rng } from './rng'
 import { isSafe, SAFE_NOTE, blocked } from './safety'
 import { clamp, round1 } from '../utils/misc'
+import { dilemmaOf, pickDilemma } from './clocks'
 import { DLY, FX_HE, applyFx, fxText, monthsWord, queueDelayed, splitFx, whenLine } from './delayed'
 
 /** Phase 63-D: decision events. The answer (a ready-made response or free text) is read LOCALLY into one of a few styles; the style, never any model's text, decides the effect. */
@@ -15,7 +16,9 @@ export const DEC = cfgRaw as unknown as {
   styleLabel: Record<Style, string>; lexicon: Record<Style, string[]>; defaults: Record<Style, Fx>
   scenarios: { id: string; title: string; text: string; presets: [Style, string][]; override?: Partial<Record<Style, Fx>>; dilemma?: boolean; roles?: string[] }[]
 }
-export const scenarioOf = (id: string) => DEC.scenarios.find(x => x.id === id)
+type Scn = (typeof DEC.scenarios)[number]
+/** ordinary decisions + (Phase 91) no-win dilemmas, which have no style presets */
+export const scenarioOf = (id: string): Scn | undefined => DEC.scenarios.find(x => x.id === id) ?? ((d): Scn | undefined => d && { id: d.id, title: d.title, text: d.text, presets: [] })(dilemmaOf(id))
 
 /** the player's role for role-specific dilemmas (C3) */
 export function roleKey(s: GameState): 'activist' | 'mk' | 'minister' | 'leader' | 'pm' {
@@ -41,6 +44,8 @@ export function decisionMonth(s: GameState, rng: Rng) {
   const k = s.career61; const c = s.career; if (!k || !c || c.legacy) return
   if (k.decision) { for (const [key, v] of Object.entries(DEC.ignorePenalty)) (c as unknown as Record<string, number>)[key] = round1(clamp((c as unknown as Record<string, number>)[key] + v)); logEvent(s, 'system', 'decision', `לא הגבת לאירוע "${scenarioOf(k.decision.id)?.title}"`); k.decision = undefined }
   const recent = (k.decisionLog ?? []).slice(0, DEC.avoidRepeat).map(x => x.id)
+  // Phase 91: a no-win dilemma replaces the ordinary decision some months (own side stream, does not shift the main rng)
+  const nw = pickDilemma(s, roleKey(s), recent); if (nw) { k.decision = { id: nw, month: k.month }; return }
   if (rng.chance(DEC.chance)) { const pool = DEC.scenarios.filter(x => !x.dilemma && !recent.includes(x.id)); if (pool.length) { k.decision = { id: rng.pick(pool).id, month: k.month }; return } }
   // C3: no dead months. With no decision and no pending event, a small dilemma for the player's role.
   if (s.events.some(e => e.status === 'pending')) return

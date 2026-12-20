@@ -9,6 +9,7 @@ import { cabinetMonth } from './cabinet24'
 import { mdeskMonth } from './ministryDesk'
 import { brewMonth, P67, phase67Month } from './phase67'
 import { nemesisMonth } from './nemesis'
+import { clocksMonth } from './clocks'
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -270,7 +271,7 @@ export function endMonth(input: GameState): GameState {
   expirePledges(s); agreementsMonth(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
   k.month += 1; k.actionsLeft = k.actionsMax; k.funds = Math.max(0, k.funds + df.monthlyIncome)
-  const landed = [...delayedMonth(s), ...fieldMonth(s)]
+  const landed = [...delayedMonth(s), ...fieldMonth(s), ...clocksMonth(s)]
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   recordNewsSnap(s)
   decisionMonth(s, new Rng(s))

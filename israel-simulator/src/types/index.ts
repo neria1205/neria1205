@@ -484,6 +484,9 @@ export interface Pledge {
 export interface Career61State {
   /** Phase 90: active nemeses (יריבים מושבעים) */
   nemesis?: import('../engine/nemesis').NemesisBook
+  /** Phase 91: stored ticking clocks and the no-win dilemma log */
+  clocks?: import('../engine/clocks').Clock[]
+  dilemmaLog?: import('../engine/clocks').DilemmaResult[]
   /** field activity (שטח ופעילות ציבורית): petition, movement, bill boosts */
   field?: import('../engine/field61').FieldState
   /** C8: unlocked achievements (id -> career month) */

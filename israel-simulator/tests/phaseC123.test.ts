@@ -1,3 +1,4 @@
+import { dilemmaOf } from '../src/engine/clocks'
 import { describe, expect, it } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -61,6 +62,7 @@ describe('C1 monthly summary', () => {
   })
 })
 
+const answer = (w: GameState) => { const sc = scenarioOf(w.career61!.decision!.id)!; return sc.presets.length ? applyAction(w, { type: 'CAREER61_DECIDE', presetId: sc.presets[0][0] }).world : applyAction(w, { type: 'CAREER61_DILEMMA', optionId: dilemmaOf(sc.id)!.options[0].id } as never).world }
 describe('C3 no dead months', () => {
   it('every role has ≥2 dilemmas, each with ≥3 presets that print their effect', () => {
     for (const role of Object.keys(DLY.dilemmaRoles)) { const l = DEC.scenarios.filter(x => x.dilemma && x.roles?.includes(role)); expect(l.length, role).toBeGreaterThanOrEqual(2); for (const sc of l) expect(sc.presets.length).toBeGreaterThanOrEqual(3) }
@@ -75,13 +77,13 @@ describe('C3 no dead months', () => {
         if (w.phase !== 'simulation' || w.career?.legacy) break
         w = endM(w); months++
         const k = w.career61!; if (!k.decision && !pendingEvent(w)) dead++
-        if (k.decision) w = applyAction(w, { type: 'CAREER61_DECIDE', presetId: scenarioOf(k.decision.id)!.presets[0][0] }).world
+        if (k.decision) w = answer(w)
       }
     }
     expect(months).toBeGreaterThan(30); expect(dead).toBe(0)
   }, 120000)
   it('seats always sum to 120 and stats stay within 0..100 after delayed effects', () => {
-    let w = start(); for (let i = 0; i < 12; i++) { if (w.phase !== 'simulation') break; w = endM(w); const k = w.career61!; if (k.decision) w = applyAction(w, { type: 'CAREER61_DECIDE', presetId: scenarioOf(k.decision.id)!.presets[0][0] }).world }
+    let w = start(); for (let i = 0; i < 12; i++) { if (w.phase !== 'simulation') break; w = endM(w); const k = w.career61!; if (k.decision) w = answer(w) }
     expect(w.parties.reduce((t, x) => t + x.seats, 0)).toBe(120)
     for (const key of ['reputation', 'integrity', 'recognition', 'influence', 'network'] as const) { expect(w.career![key]).toBeGreaterThanOrEqual(0); expect(w.career![key]).toBeLessThanOrEqual(100) }
   })

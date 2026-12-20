@@ -105,3 +105,6 @@ Chips: הכול, ראשי עיר (25), עיתונאים (39), תורמים (12),
 
 ## יריבים פעילים (Phase 90)
 Card on "החודש שלי" (below the pulse chips) and at the top of "קשרים": per rival - name, party, "רמת איום: מתון/מסוכן/קריטי", exact grudges, last hostile move, satire strip for real characters. Hidden when there are none.
+
+## שעונים מתקתקים + דילמה (Phase 91)
+"החודש שלי": strip "שעונים מתקתקים" above the focus card (rows 44px, amber/red). Dilemma sheet: title, text with the partner's name, hint "אין כאן בחירה בלי מחיר", 3 option cards each with cost chips (red) / gain chips (green), then a result view.
