@@ -3,6 +3,7 @@ import { Download, Trash2, Upload } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle, Prompt } from '../components/ui'
 import { useEffect } from 'react'
+import { settingsPick } from '../store/partyPick'
 import { AUTOPAUSE_LABEL, getAutoPause, setAutoPause, type AutoPause } from '../components/TimeControls'
 import { loadNarrativeSettings, saveNarrativeSettings, clearNarrativeKey } from '../narrative/store'
 import { clearNarrativeMemory, DEFAULT_NARRATIVE, type NarrativeSettings } from '../narrative'
@@ -49,6 +50,7 @@ function AutoPauseCard() {
 export default function SettingsPage() {
   const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
   const [hap, setHap] = useState(hapticsOn)
+  useEffect(() => { if (settingsPick.target === 'saves') { settingsPick.target = null; window.setTimeout(() => document.getElementById('saves')?.scrollIntoView({ block: 'start' }), 60) } }, [])
   const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [newOk, setNewOk] = useState(false)
   const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
   const { saveAs } = useGame(); const [sa, setSa] = useState('')
@@ -89,7 +91,7 @@ export default function SettingsPage() {
           <label className="flex gap-2"><input type="checkbox" checked={as.beforeIntervention} onChange={e => upd({ beforeIntervention: e.target.checked })} />גיבוי לפני התערבות כל-יכול גדולה</label>
           <div className="flex gap-2 items-end"><Field label="שמירה בשם חדש (עולם נפרד)"><input className="input" value={sa} onChange={e => setSa(e.target.value)} placeholder="שם לעולם החדש" /></Field><Btn onClick={() => { void saveAs(sa); setSa('') }}>שמור בשם</Btn></div>
         </div></Card>
-      <Card title="שמירות שמורות" className="lg:col-span-2">
+      <Card id="saves" title="שמירות שמורות" className="lg:col-span-2">
         {saves.length === 0 ? <Empty>אין שמירות.</Empty> : <ul className="divide-y divide-line">{saves.map(s => (
           <li key={s.id} className="py-2 flex flex-wrap items-center gap-2 text-sm"><b className="flex-1 min-w-32">{s.name}</b>{s.id === g.id && <Badge tone="ok">פעיל</Badge>}<span className="text-tx2 text-xs">{s.date} · תור {s.turn} · {new Date(s.updatedAt).toLocaleString('he-IL')}</span>
             <Btn size="sm" onClick={() => void loadSave(s.id)}>טעינה</Btn><Btn size="sm" onClick={() => setRen({ id: s.id, name: s.name })}>שינוי שם</Btn><Btn size="sm" variant="danger" aria-label="מחיקה" onClick={() => setDel(s.id)}><Trash2 size={13} /></Btn></li>))}</ul>}

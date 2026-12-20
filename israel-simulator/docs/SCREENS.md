@@ -75,3 +75,6 @@ Hub, desk (locked card / minister desk), custom decision (templates + preview), 
 
 ## מפלגות וח"כים, לשכת המפלגה, התפלגות ומיזוג (p14-*.png)
 Read-only directory (p14-*-dir), locked "הדרך ללשכה" (p14-mk-bureau), chair bureau with 4 tabs (p14-chair-bureau / wings / strategy) and the split screen (p14-*-split). Captured by `scripts/phase14ui.cjs` at 360x800 and 412x915.
+
+## עוד, מצב המדינה, מרכז הארכיטקט (p15-*.png)
+p15-more, p15-state (+ soc), p15-arch at 360 and 412, captured by `scripts/phase15ui.cjs`.

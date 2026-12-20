@@ -1,5 +1,12 @@
 # PROGRESS
 
+## "עוד" menu, State of the Nation, Architect hub (Phase 79, done)
+- Career mode: the bottom "עוד" button opens a real page (`src/pages/More.tsx`, route `more`): group "עיון ומוסדות" (הממשלה, הכנסת, המפלגה, מפלגות וח"כים, full-width "מצב המדינה") and "מערכת ושמירות" (שמירות וטעינה, הגדרות, amber "מצב ארכיטקט (עריכת עולם)" switch). "פוליטיקאים", "פוליטיקה ועלילות", "חקיקה וועדות" and "כלכלה וביטחון" are gone from every career menu and the desktop sidebar; a career deep link to any of them (`CAREER_HIDDEN` in `App.tsx`) lands on "עוד". Settings contain no world editors (no sliders).
+- "מצב המדינה" (`src/pages/StateOfNation.tsx`, route `state`): 100% read-only, 4 tabs (סקירה / כלכלה / ביטחון / חברה וחוץ), bound to `g.indicators`, `g.economy`, `nationOf(g).security`; monthly deltas from `indicatorHistory`; link to the government foreign-relations screen. The protest level is derived (100 - (cohesion + trust)/2), as on the government hub; colour thresholds reuse `config/cabinet24.json` `ui`.
+- Architect hub: `Architect.tsx` shows five module tiles (כלכלה וביטחון, פוליטיקאים, פוליטיקה ועלילות, חקיקה וועדות, מפלגות) only while Architect mode is on; the editing pages themselves are unchanged. Non-career (sandbox / Architect) navigation is unchanged.
+- Small: "שמירות וטעינה" scrolls to the saves card (`settingsPick`); the PartyBureau "לעיין בח"כים" button points to the directory.
+- Tests: `scripts/phase15ui.cjs` (360x800, 412x915): menu items, deep links, 4 state tabs read-only, no overflow, clearance above "סיום החודש", architect hub with 5 working modules.
+
 ## MK list order by `listPosition` (Phase 78, done)
 - New optional `KnessetMember.listPosition` + `listPosition` on every `ROSTER_26` entry (explicit instruction from the owner to edit roster data). Equals the original list slot, except in the Government-38 composition: the Yashar! replacement (ניר חג'בי) takes slot 6, the six ex-Beyachad MKs take 22-27, Yesh Atid takes 1-5, Zehut = 1 and the Religious Zionists 1-5 (`applyListPositions`, called from `applyGovernment38`). The blank-elections world keeps the original lists. Older saves fall back to `originalListPosition` (`listSlot`).
 - `sortMksByListPosition` now orders strictly by `listPosition`; the `#n` pill in the directory shows the real slot. Party label "הציונות הדתית – זהות" is now "הציונות הדתית" (Zehut is its own faction). No MK added/removed/renamed; spellings and Norwegian-law replacements not in the source (e.g. רון ברקאי) were NOT added (unverified).

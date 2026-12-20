@@ -45,12 +45,16 @@ const pages: Record<string, React.ComponentType> = {
   map: lazy(() => import('./pages/MapPage')),
   chat: lazy(() => import('./pages/Chat')),
   settings: lazy(() => import('./pages/SettingsPage')),
+  more: lazy(() => import('./pages/More')),
+  state: lazy(() => import('./pages/StateOfNation')),
 }
 const ElectionCycle = lazy(() => import('./pages/DirElection'))
+/** world editors and their menus exist only in Architect mode; a career deep link to one lands on "עוד" */
+const CAREER_HIDDEN = ['politicians', 'politics', 'storylines', 'legislation', 'nation', 'economy', 'security', 'architect', 'commands']
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
 /** Scene identity: each arena gets its own accent (top glow + stripe). Sky = Knesset/month, crimson = government, red = news/media, amber = field/party, emerald = outside. */
-const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', 'm-bureau': '#f59e0b', 'm-split': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', 'm-committees': '#6366f1', 'm-bills': '#38bdf8', map: '#10b981' }
+const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', 'm-bureau': '#f59e0b', more: '#38bdf8', state: '#38bdf8', 'm-split': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', 'm-committees': '#6366f1', 'm-bills': '#38bdf8', map: '#10b981' }
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
@@ -75,13 +79,13 @@ export default function App() {
   const inGov = !!role && (role.isPM || role.ministries.length > 0)
   // bottom bar (fixed 5): החודש שלי · קשרים · חדשות · מפה · עוד. The cabinet hub lives under "עוד" and as a featured card on the month screen
   const NAV61X = NAV61
-  const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media', ...(inGov ? [] : ['overview'])].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
+  const NAVV = (c61 ? [...NAV61X, ...NAV.filter(n => !['home', 'career', 'director', 'media', ...CAREER_HIDDEN, ...(inGov ? [] : ['overview'])].includes(n.id) && !NAV61X.some(x => x.id === n.id))] : NAV) // the all-powerful Command Center is hidden during a career (D7)
   const seenNews = (() => { void seenTick; try { return localStorage.getItem(newsKey) } catch { return null } })()
   const unread = game.news.length === 0 ? 0 : seenNews === null ? Math.min(game.news.length, 99) : Math.max(0, game.news.findIndex(n => n.id === seenNews)) || (game.news.some(n => n.id === seenNews) ? 0 : Math.min(game.news.length, 99))
   const primary = c61 ? NAV61X.filter(n => n.primary) : NAVV.filter(n => n.primary)
   void mk
   const monthly = !!game.director && !game.director.advanced && !game.architect?.active
-  const Routed = c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
+  const Routed = c61 && CAREER_HIDDEN.includes(route) ? pages.more : c61 && !inGov && route === 'overview' ? pages.month : route === 'elections' && (c61 || monthly) ? ElectionCycle : Page // career & monthly director: the integrated election cycle, not the legacy page
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
@@ -130,7 +134,7 @@ export default function App() {
         </main>
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg2/95 backdrop-blur-lg border-t border-line grid mobile-nav" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }} aria-label="ניווט מהיר">
           {primary.map(n => <button key={n.id} onClick={() => nav(n.id)} aria-current={cur === n.id ? 'page' : undefined} className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold min-h-[56px] ${cur === n.id ? 'text-accent bg-accent/10 nav-active' : 'text-tx2'}`}><n.icon size={20} />{n.label}{c61 && n.id === 'news' && unread > 0 && cur !== 'news' && <i data-testid="news-badge" className="absolute top-1 end-[22%] min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold grid place-items-center not-italic">{unread}</i>}</button>)}
-          <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold text-tx2 min-h-[56px]"><Menu size={20} />עוד</button>
+          <button onClick={() => (c61 ? nav('more') : setMore(true))} aria-current={c61 && ['more', 'state', 'settings'].includes(route) ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold min-h-[56px] ${c61 && ['more', 'state', 'settings'].includes(route) ? 'text-accent' : 'text-tx2'}`}><Menu size={20} />עוד</button>
         </nav>
       </div>
       {c61 && route !== 'chat' && <EndMonthBar />}
