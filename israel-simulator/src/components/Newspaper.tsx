@@ -1,7 +1,7 @@
 import type { GameState } from '../types'
 import { pollPoint } from '../engine/campaign'
 
-const OUTLETS = ['חדשות הלילה', 'ערוץ השעה', 'הבוקר הציבורי', 'הפודקאסט הפוליטי']
+const OUTLETS = ['חדשות 12', 'חדשות 13', 'כאן 11', 'ynet']
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
 const gauge = (v: number, label: string, tone: string, tid: string) => (
   <div><div className="flex justify-between text-[11px]"><span className="text-tx2">{label}</span><b dir="ltr" data-testid={tid}>{Math.round(v)}</b></div><div className="h-1.5 rounded-full bg-white/10 overflow-hidden" dir="ltr"><div className={`h-full ${tone}`} style={{ width: `${v}%` }} /></div></div>)

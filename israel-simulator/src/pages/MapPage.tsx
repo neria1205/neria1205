@@ -1,3 +1,4 @@
+import { outletNameFor } from '../engine/media'
 import { useMemo, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Card, PageTitle } from '../components/ui'
@@ -47,7 +48,7 @@ export default function MapPage() {
           {pins.map(p => <g key={p.n.id} role="button" tabIndex={0} aria-label={`כותרת: ${p.n.headline}`} data-testid="news-pin" onClick={() => setPin(pin === p.n.id ? null : p.n.id)} onKeyDown={e => { if (e.key === 'Enter') setPin(p.n.id) }} style={{ cursor: 'pointer' }}><circle cx={p.x} cy={p.y} r={7} fill="#ef4444" stroke="#fff" strokeWidth="1.5" /><text x={p.x} y={p.y + 3.5} textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff">!</text></g>)}
         </svg>
       </Card>
-      {pinned && <Card title={pinned.n.headline}><div className="text-xs text-tx2" data-testid="pin-card">{pinned.r.name} · {pinned.n.outlet} · {pinned.n.date}<p className="mt-1">{pinned.n.summary}</p></div></Card>}
+      {pinned && <Card title={pinned.n.headline}><div className="text-xs text-tx2" data-testid="pin-card">{pinned.r.name} · {outletNameFor(pinned.n)} · {pinned.n.date}<p className="mt-1">{pinned.n.summary}</p></div></Card>}
       <Card title={`${cur.name}: פילוח`} actions={<Badge tone="info">{mode === 'election' && hasElection ? 'בחירות' : 'סקר'}</Badge>}>
         <ul className="grid gap-1.5" data-testid="region-shares">{cur.shares.map(s => <li key={s.partyId} className="flex items-center gap-2 text-sm"><i className="w-3 h-3 rounded-full" style={{ background: s.color }} /><span className="flex-1">{s.name}</span><b dir="ltr">{s.pct}%</b></li>)}</ul>
         {g.career61 && <p className="text-xs text-tx2 mt-2">החוזק שלכם כאן: <b dir="ltr">{myShare(cur)}%</b>{sup.bonus > 0 ? ` (+${sup.bonus} מסיורים)` : ''}{nb.length ? ` · שכנות: ${nb.map(id => rs.find(r => r.id === id)?.name).join(', ')}` : ''}</p>}

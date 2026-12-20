@@ -6,7 +6,7 @@ import { openBills } from './parliament'
 export interface NetPost { id: string; net: string; icon: string; who: string; party: string; when: string; likes: number; text: string }
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
-const OUTLETS = ['חדשות הלילה', 'הפודקאסט הפוליטי', 'ערוץ השעה', 'הבוקר הציבורי']
+const OUTLETS = ['חדשות 12', 'ynet', 'חדשות 13', 'כאן 11']
 
 export function netFeed(g: GameState, count = 5): NetPost[] {
   const k = g.career61; const month = k?.month ?? 0; const seed = `${g.id}|${g.currentDate}|${month}`
@@ -26,7 +26,7 @@ export function netFeed(g: GameState, count = 5): NetPost[] {
     opts.push('עוד יום בכנסת, עוד קפה. מי שלא הצביע, שיצביע.')
     const outlet = i % 3 === 2
     const net = NETS[h % NETS.length]
-    posts.push({ id: `${seed}-${i}`, net, icon: SOC.networks[net].icon, who: outlet ? OUTLETS[h % OUTLETS.length] : m.fullName, party: outlet ? 'כלי תקשורת בדיוני' : party, when, likes: 40 + (h % 9000), text: opts[h % opts.length] })
+    posts.push({ id: `${seed}-${i}`, net, icon: SOC.networks[net].icon, who: outlet ? OUTLETS[h % OUTLETS.length] : m.fullName, party: outlet ? 'כלי תקשורת' : party, when, likes: 40 + (h % 9000), text: opts[h % opts.length] })
   }
   return posts
 }

@@ -300,3 +300,6 @@ Coalition deals: deadline 12 months (rotation 18); kept +6 satisfaction; broken 
 
 ## Field activity (config/field.json)
 All verified:false. Each move = 1 monthly action. demo +3 recognition (8% risk −3 integrity); ngo network +1.2, reputation +1.5; houseMeeting +4 regional support (cap 20), −1 funds; petition target 100 signatures over 2 months, pace 24 + 0.9·recognition + 1.2·network per month, success = +0.12 lean on the player's bill in that topic for 12 months; solidarity crisis recognition +3.5 vs calm +1; court (coalition) closeness −4, trust −3; fundraiser +6 funds (12% risk); conference +2 reputation per panel for the minister gate only; movement momentum +2/month (+0.03·recognition, cap 30) then influence ×0.2 and list progress ×0.5 on joining a party.
+
+## Media outlets (config/media.json)
+All verified:false. Orientation positions right 75 / center 50 / left 25 on the party spectrum (0 left .. 100 right); attitude friendly within 15, hostile beyond 32; govBias = clamp((22 - distance)/30); interview: right outlet +2 to religious-zionist and +1.2 traditional groups, left +2 secular-urban and +1.2 young, center recognition x1.15, unaffiliated reputation +0.8.

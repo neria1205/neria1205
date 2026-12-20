@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SCHEMA_VERSION } from '../src/engine/init'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { advanceTurn } from '../src/engine/turn'
@@ -97,5 +98,5 @@ describe('advisors, organization, local government, election night', () => {
     for (const l of night.locals) expect(Object.values(l.shares).reduce((a, b) => a + b, 0)).toBeGreaterThan(99.5)
     expect(night.order.length).toBe(night.locals.length)
   })
-  it('migrates a v7 save to the current schema', () => { expect((migrate({ schemaVersion: 7 } as never) as { schemaVersion: number }).schemaVersion).toBe(18) })
+  it('migrates a v7 save to the current schema', () => { expect((migrate({ schemaVersion: 7 } as never) as { schemaVersion: number }).schemaVersion).toBe(SCHEMA_VERSION) })
 })

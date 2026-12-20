@@ -34,8 +34,8 @@ describe('phase 64-A: social networks, interviews, visits', () => {
   })
   it('interview needs a big outlet and a known tone', () => {
     const w = career()
-    const a = applyAction(w, { type: 'CAREER61_PUBLIC', kind: 'interview', outletId: 'o-channel', tone: 'sharp' }).world; expect(a.career61!.actionsLeft).toBe(w.career61!.actionsLeft - 1)
-    expect(() => applyAction(w, { type: 'CAREER61_PUBLIC', kind: 'interview', outletId: 'o-channel', tone: 'nope' })).toThrow()
+    const a = applyAction(w, { type: 'CAREER61_PUBLIC', kind: 'interview', outletId: 'r-n12', tone: 'sharp' }).world; expect(a.career61!.actionsLeft).toBe(w.career61!.actionsLeft - 1)
+    expect(() => applyAction(w, { type: 'CAREER61_PUBLIC', kind: 'interview', outletId: 'r-n12', tone: 'nope' })).toThrow()
   })
   it('region visit: bonus, cooldown, party share shown', () => {
     let w = career(); const r = REG.regions[0].id

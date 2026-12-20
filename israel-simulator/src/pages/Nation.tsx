@@ -116,7 +116,7 @@ function Org() {
             <Btn size="sm" variant="primary" disabled={lvl >= ncfg.organization.maxLevel || n.capital < cost} onClick={() => apply({ type: 'NATION_ACT', act: 'build', target: id }, label)}>{lvl === 0 ? 'הקם' : 'שדרג'} ({cost})</Btn></div>) })}</div>
       </Card>}
       <Card title="כלי תקשורת וקהלים">
-        <Scroll><table className="tbl"><thead><tr><th>כלי</th><th>הגעה</th><th>אמינות</th></tr></thead><tbody>{OUTLETS.map(o => <tr key={o.id}><td>{o.name}</td><td className="num">{o.reach}</td><td className="num">{n.media.credibility[o.id]}</td></tr>)}</tbody></table></Scroll>
+        <Scroll><table className="tbl"><thead><tr><th>כלי</th><th>הגעה</th><th>אמינות</th></tr></thead><tbody>{OUTLETS.filter(o => n.media.credibility[o.id] !== undefined).map(o => <tr key={o.id}><td>{o.name}</td><td className="num">{o.reach}</td><td className="num">{n.media.credibility[o.id]}</td></tr>)}</tbody></table></Scroll>
         <div className="mt-2">{Object.entries(PLATFORMS).map(([id, name]) => <LBar key={id} label={name} value={n.media.platforms[id] ?? 0} color="#22d3ee" />)}</div>
         <div className="mt-2"><ActionList group="media" /></div>
       </Card>

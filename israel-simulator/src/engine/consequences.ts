@@ -2,6 +2,7 @@ import rulesCfg from '../../config/rules.json'
 import type { ConsequenceReport, Decision, DecisionOption, Effect, EffectKey, GameEvent, GameState, Headline, IndicatorChange } from '../types'
 import { GameError } from '../types'
 import { OUTLETS } from '../data/world'
+import { govBiasFor } from './media'
 import { CUSTOM_OPTION_SUFFIX, SEVERITY_ORDER } from './eventgen'
 import { applyEffect, ECON_KEYS, INDICATOR_KEYS, INDICATOR_LABEL, DERIVED } from './economy'
 import { interpretText, scaleEffects } from './interpret'
@@ -48,10 +49,12 @@ const POS = ['הממשלה הציגה נחישות', 'מהלך מדיני שזכ
 const NEG = ['מהלך שנוי במחלוקת מעורר ביקורת', 'הממשלה תחת אש בעקבות ההחלטה', 'ההחלטה מעמיקה את הקרעים']
 const NEU = ['הממשלה הכריעה, התגובות מעורבות', 'ההחלטה התקבלה בשקט יחסי']
 
-export function makeHeadlines(_s: GameState, title: string, optTitle: string, score: number, rng: Rng): Headline[] {
-  const picks = [OUTLETS[0], OUTLETS.find(o => o.govBias > 0.4)!, OUTLETS.find(o => o.govBias < -0.3)!]
+export function makeHeadlines(s: GameState, title: string, optTitle: string, score: number, rng: Rng): Headline[] {
+  const big = OUTLETS.filter(o => o.reach >= 60 && o.orientation !== 'none'); const bias = (o: typeof OUTLETS[number]) => govBiasFor(s, o)
+  const warm = [...big].sort((a, b) => bias(b) - bias(a) || a.id.localeCompare(b.id))[0]; const cold = [...big].sort((a, b) => bias(a) - bias(b) || a.id.localeCompare(b.id))[0]
+  const picks = [OUTLETS[0], warm, cold].filter((o, i, arr) => arr.findIndex(x => x.id === o.id) === i)
   return picks.map(o => {
-    const sc = score + o.govBias * 3
+    const sc = score + bias(o) * 3
     const tone = sc > 1 ? 'positive' : sc < -1 ? 'negative' : 'neutral'
     const pool = tone === 'positive' ? POS : tone === 'negative' ? NEG : NEU
     return { id: uid('hl'), outlet: o.name, tone, headline: `${title}: ${optTitle} – ${rng.pick(pool)}` } as Headline
@@ -145,7 +148,7 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
   const changes = diffChanges(before, after, bag)
   const dSupport = s.indicators.publicSupport - prevInd.publicSupport
   const headlines = makeHeadlines(s, event.title, option.title, dSupport + coalAlign * 2, rng)
-  for (const h of headlines) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: h.headline, summary: `${h.outlet} (בדיוני)`, category: catOf(event.category), severity: event.severity, partyIds: event.actors, outlet: h.outlet })
+  for (const h of headlines) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: h.headline, summary: `פורסם ב${h.outlet}`, category: catOf(event.category), severity: event.severity, partyIds: event.actors, outlet: h.outlet })
   s.news.length = Math.min(s.news.length, 150)
 
   const hostile = pr.oppositionHostility

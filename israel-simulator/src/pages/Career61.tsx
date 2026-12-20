@@ -26,6 +26,9 @@ import { Bar } from '../components/ui'
 import { INTENT_HINT, INTENT_LABEL, openBills } from '../engine/meetings'
 import { projectVote } from '../engine/parliament'
 import { OUTLETS } from '../data/world'
+import { ATTITUDE_LABEL, attitudeTo, outletNameFor } from '../engine/media'
+import { ORIENTATION_LABEL, REAL_OUTLETS } from '../data/realMedia'
+import { ivPick } from '../store/ivPick'
 import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
@@ -54,6 +57,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
   const apptOpen = exec && (seenRole ?? k.lastCabinetKey ?? null) !== role.key
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
+  useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false)
   const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>('org'); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
@@ -147,9 +151,9 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       </Modal>
       <Modal open={ivOpen} onClose={() => setIvOpen(false)} title="ראיון בתקשורת" full>
         <div className="grid gap-3" data-testid="interview-sheet">
-          <p className="text-xs text-tx2">ערוצים וכלי תקשורת גדולים (בדיוניים). הסגנון קובע כמה תקבלו חשיפה ומה הסיכוי לפליטת פה.</p>
+          <p className="text-xs text-tx2">ערוצים וכלי תקשורת גדולים (אמיתיים; כל התוכן במשחק בדיוני). ראיון בערוץ ימין מחזק קהלי ימין, במרכז נותן חשיפה רחבה, בשמאל מחזק קהלי שמאל, ובערוץ לא מזוהה מחזק ממלכתיות. הסגנון קובע כמה תקבלו חשיפה ומה הסיכוי לפליטת פה.</p>
           <div className="grid gap-2" role="radiogroup" aria-label="ערוץ">{OUTLETS.filter(o => o.reach >= SOC.interview.bigReach).map(o => (
-            <button key={o.id} role="radio" aria-checked={ivOutlet === o.id} data-testid={`iv-${o.id}`} className={`card p-2.5 text-start min-h-[52px] ${ivOutlet === o.id ? 'border-accent' : ''}`} onClick={() => setIvOutlet(o.id)}><div className="font-bold text-sm">{o.name}</div><div className="text-[11px] text-tx2">{o.medium} · חשיפה {o.reach}</div></button>))}</div>
+            <button key={o.id} role="radio" aria-checked={ivOutlet === o.id} data-testid={`iv-${o.id}`} className={`card p-2.5 text-start min-h-[52px] ${ivOutlet === o.id ? 'border-accent' : ''}`} onClick={() => setIvOutlet(o.id)}><div className="font-bold text-sm">{o.name}</div><div className="text-[11px] text-tx2">{o.medium} · {ORIENTATION_LABEL[o.orientation]} · חשיפה {o.reach} · יחס אליך: {ATTITUDE_LABEL[attitudeTo(g, REAL_OUTLETS.find(x => x.id === o.id)!)]}</div></button>))}</div>
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="סגנון">{Object.entries(SOC.interview.tones).map(([id, t]) => <Btn key={id} role="radio" aria-checked={ivTone === id} data-testid={`tone-${id}`} variant={ivTone === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setIvTone(id)}>{t.label}</Btn>)}</div>
           <Btn variant="primary" className="min-h-[48px]" data-testid="interview-go" disabled={!canAct || !ivOutlet} onClick={() => { setIvOpen(false); apply({ type: 'CAREER61_PUBLIC', kind: 'interview', outletId: ivOutlet, tone: ivTone }) }}>לצאת לראיון (פעולה אחת)</Btn>
         </div>
@@ -185,7 +189,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       {newsTab === 'media' && <Suspense fallback={<div className="py-10 text-center text-tx2">טוען…</div>}><MediaPage /></Suspense>}
       {newsTab === 'news' && <Newspaper g={g} />}
       {newsTab === 'news' && g.news.length === 0 && <Card><Empty>אין עדיין כותרות. סיימו חודש.</Empty></Card>}
-      {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{n.outlet} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
+      {newsTab === 'news' && g.news.slice(0, 25).map(n => <article key={n.id} className="card p-3"><div className="text-[11px] text-tx2">{outletNameFor(n)} · {n.date}</div><h3 className="font-bold text-sm">{n.headline}</h3><p className="text-xs text-tx2">{n.summary}</p></article>)}
     </div>)
 
   if (tab === 'people') return (

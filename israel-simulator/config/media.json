@@ -1,0 +1,16 @@
+{
+ "_note": "Real Israeli media outlets inside the simulation. Reach values are tuning assumptions (verified:false); orientation is a rough, subjective, commonly perceived label, not a fact or a rating. All headlines/coverage in the game are fictional simulation.",
+ "verified": false,
+ "pos": { "right": 75, "center": 50, "left": 25 },
+ "govBias": { "range": 22, "scale": 30 },
+ "attitude": { "friendlyWithin": 15, "hostileBeyond": 32 },
+ "interview": {
+  "right": { "groups": { "sg-religious-zionist": 2, "sg-traditional": 1.2 } },
+  "center": { "recognitionMult": 1.15 },
+  "left": { "groups": { "sg-secular-urban": 2, "sg-young": 1.2 } },
+  "none": { "reputation": 0.8 }
+ },
+ "newsPools": { "economy": ["r-globes", "r-calcalist", "r-themarker", "r-ynet", "r-n12"], "default": ["r-n12", "r-kan", "r-ch13", "r-ynet", "r-walla", "r-c14", "r-israelhayom", "r-haaretz", "r-maariv"] },
+ "legacyMap": { "o-channel": "r-n12", "o-paper": "r-haaretz", "o-patriot": "r-c14", "o-web": "r-ynet", "o-social": "r-walla", "o-radio": "r-kan" },
+ "legacyNames": { "חדשות הערב (ערוץ בדיוני)": "חדשות 12", "הדור (עיתון בדיוני)": "הארץ", "קול הלאום (ערוץ בדיוני)": "ערוץ 14", "נטפרסום (אתר בדיוני)": "ynet", "הרשת (רשתות חברתיות בדיוניות)": "וואלה! חדשות", "רדיו הצהריים (בדיוני)": "כאן 11", "חדשות הלילה": "חדשות 12", "ערוץ השעה": "חדשות 13", "הבוקר הציבורי": "כאן 11", "הפודקאסט הפוליטי": "ynet", "חדשות הכנסת": "כאן 11", "המשחק": "חדשות 12", "הערכת מצב (בדיוני)": "חדשות 12", "חדשות המשפט (בדיוני)": "הארץ", "חדשות חוץ (בדיוני)": "ynet", "חדשות (בדיוני)": "חדשות 12", "הכנסת (בדיוני)": "כאן 11" }
+}

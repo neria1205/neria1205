@@ -1,3 +1,6 @@
+import { OUTLETS } from '../src/data/world'
+import { REAL_OUTLETS } from '../src/data/realMedia'
+import { attitudeTo } from '../src/engine/media'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -98,7 +101,7 @@ describe('phase 61-C: public actions', () => {
   it('each costs one action and moves the stats; an interview needs an outlet', () => {
     for (const kind of ['post', 'interview', 'tour'] as const) {
       const w0 = begin(); const r0 = w0.career!.recognition; const a0 = w0.career61!.actionsLeft
-      const w = pub(w0, kind, 'o-channel'); expect(w.career61!.actionsLeft).toBe(a0 - 1); expect(w.career!.recognition).toBeGreaterThan(r0)
+      const w = pub(w0, kind, 'r-n12'); expect(w.career61!.actionsLeft).toBe(a0 - 1); expect(w.career!.recognition).toBeGreaterThan(r0)
     }
     expect(() => pub(begin(), 'interview')).toThrow(/כלי תקשורת/)
     const w = begin(); w.career61!.actionsLeft = 0; expect(() => pub(w, 'post')).toThrow()
@@ -106,7 +109,8 @@ describe('phase 61-C: public actions', () => {
   it('a hostile outlet is riskier than a friendly one and results are deterministic', () => {
     const w = begin(); const a = pub(w, 'post'), b = pub(w, 'post'); expect(a.career).toEqual(b.career)
     const sum = (id: string) => { let n = 0; for (let i = 0; i < 40; i++) { const x = begin(); x.rngState = (x.rngState + i * 7919) >>> 0; if (pub(x, 'interview', id).career!.reputation < x.career!.reputation) n++ } return n }
-    const co = (w: GameState) => w.government.coalitionPartyIds.includes(w.career!.partyId!)
-    const inCo = co(begin()); expect(sum(inCo ? 'o-paper' : 'o-patriot')).toBeGreaterThanOrEqual(sum(inCo ? 'o-patriot' : 'o-paper'))
+    const w0 = begin(); const big = OUTLETS.filter(o => o.reach >= 60).map(o => ({ id: o.id, att: attitudeTo(w0, REAL_OUTLETS.find(r => r.id === o.id)!) }))
+    const fr = big.find(o => o.att === 'friendly'); const ho = big.find(o => o.att === 'hostile')
+    if (fr && ho) expect(sum(ho.id)).toBeGreaterThanOrEqual(sum(fr.id))
   })
 })

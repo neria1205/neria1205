@@ -36,7 +36,7 @@ export function defaultNation(seed: number, date: string): NationState {
     vote: null,
     media: {
       agenda: { security: 40, economy: 40, religion: 20, judiciary: 20 },
-      credibility: { 'o-channel': 62, 'o-paper': 58, 'o-patriot': 45, 'o-web': 50, 'o-social': 35, 'o-radio': 55 },
+      credibility: { 'r-n12': 62, 'r-haaretz': 58, 'r-c14': 45, 'r-ynet': 50, 'r-walla': 35, 'r-kan': 55 },
       platforms: { 'p-short': 70, 'p-video': 60, 'p-forum': 40 }, spin: {},
     },
     local: Object.fromEntries(LOCALITIES.map(l => [l.id, { id: l.id, mayor: l.mayor, satisfaction: 50, budget: l.budget, relGov: 50, funded: 0, nextElection: addMonths(date, 12 * ncfg.local.electionYears - 6), lastChange: null } as LocalityState])),

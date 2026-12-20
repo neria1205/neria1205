@@ -1,5 +1,6 @@
 import type { GameState, SaveFile } from '../types'
 import { SCHEMA_VERSION } from './init'
+import { remapLegacyOutlets } from './media'
 import { sum } from '../utils/misc'
 import { initMembers } from './members'
 import { ensureIntl } from './context'
@@ -15,6 +16,11 @@ const DOMAIN_IDS = (ministries24 as { domains: { id: string }[] }).domains.map(d
 const LEGACY_MIN = (ministries24 as unknown as { legacyAliases: Record<string, string> }).legacyAliases
 const MIN_ALIAS = new Map<string, string>([...Object.entries(LEGACY_MIN), ...(ministries24 as unknown as { domains: { id: string; aliases: string[] }[] }).domains.flatMap(d => d.aliases.map(a => [a, d.id] as [string, string]))])
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {
+  18: s => {
+    // v18 → v19: the fictional outlets are gone; saved outlet names/ids map to the real equivalents (by medium and leaning)
+    remapLegacyOutlets(s)
+    return s
+  },
   17: s => {
     // v17 → v18 (A5): roster members get their seniority enum from the roster data (matched by id); everyone else stays 'unk'/absent
     const ex = new Map(ROSTER_26.map(r => [r.id, r.exp] as const))

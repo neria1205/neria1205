@@ -1,3 +1,4 @@
+import { outletNameFor } from '../engine/media'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, PageTitle, PartyChip, SevBadge, Stat, StatusBadge } from '../components/ui'
 import { EventPanel } from '../components/EventPanel'
@@ -73,7 +74,7 @@ export default function Overview() {
         {g.phase === 'simulation' && <Card title="עלילות פעילות" actions={<Btn size="sm" onClick={() => go('storylines')}>כל העלילות</Btn>}>
           {g.storylines.filter(x => x.status === 'active').length === 0 ? <Empty>העולם שקט כרגע.</Empty> : <ul className="space-y-2">{g.storylines.filter(x => x.status === 'active').map(x => <li key={x.id} className="text-sm"><button className="text-start w-full" onClick={() => go('storylines')}><div>{x.title}</div><div className="text-[11px] text-tx2">שלב: {x.stages[x.stage]} · לחץ {Math.round(x.pressure)}</div></button></li>)}</ul>}</Card>}
         <Card title="חדשות אחרונות (בדיוני)">
-          {g.news.length === 0 ? <Empty>אין חדשות עדיין.</Empty> : <ul className="space-y-2">{g.news.slice(0, 5).map(n => <li key={n.id} className="text-sm"><div>{n.headline}</div><div className="text-[11px] text-tx2 flex gap-2"><span>{formatDate(n.date)}</span><Badge tone="mute">{n.outlet}</Badge></div></li>)}</ul>}
+          {g.news.length === 0 ? <Empty>אין חדשות עדיין.</Empty> : <ul className="space-y-2">{g.news.slice(0, 5).map(n => <li key={n.id} className="text-sm"><div>{n.headline}</div><div className="text-[11px] text-tx2 flex gap-2"><span>{formatDate(n.date)}</span><Badge tone="mute">{outletNameFor(n)}</Badge></div></li>)}</ul>}
           <Btn size="sm" className="mt-3" onClick={() => go('media')}>מרכז החדשות</Btn></Card>
         <Card title="אמון ושירותים">
           {([['publicTrust', 'אמון הציבור'], ['intlRelations', 'יחסי חוץ'], ['healthcare', 'בריאות'], ['education', 'חינוך'], ['infrastructure', 'תשתיות'], ['socialCohesion', 'לכידות חברתית']] as const).map(([k, l]) => (
