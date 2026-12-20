@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
+import { Bell, Building2, Check, Circle, Clapperboard, Crown, Flag, Folder, Footprints, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -124,14 +125,14 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           {tourTab === 'region' && <div className="grid gap-2" data-testid="tour-regions">
             {REG.regions.map(r => { const rs = regionSupport(g, r.id); return (
               <button key={r.id} data-testid={`tour-${r.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_VISIT', kind: 'region', id: r.id }) }}>
-                <div className="font-bold text-sm">📍 {r.name}</div>
+                <div className="font-bold text-sm inline-flex items-center gap-1"><MapPin size={14} strokeWidth={1.75} aria-hidden />{r.name}</div>
                 <div className="text-xs text-tx2">המפלגה שלך באזור: <bdi dir="ltr" className="num">{rs.party}%</bdi>{rs.bonus > 0 ? ` · תמיכה אישית +${rs.bonus}` : ''}</div>
               </button>) })}</div>}
           {tourTab === 'site' && <div className="grid gap-2" data-testid="tour-sites">
             {Object.entries(SOC.visit.kinds).map(([kind, kl]) => (<div key={kind} className="grid gap-1.5"><div className="text-xs font-bold text-tx2">{kl.icon} {kl.label}</div>
               {SOC.visit.sites.filter(x => x.kind === kind).map(x => { const lock = siteLock(g, x); return (
                 <button key={x.id} data-testid={`site-${x.id}`} className="card p-3 text-start min-h-[56px]" disabled={!canAct || !!lock} onClick={() => { setTourOpen(false); apply({ type: 'CAREER61_VISIT', kind: 'site', id: x.id }) }}>
-                  <div className="font-bold text-sm">{x.name}</div><div className="text-xs text-tx2">{x.blurb}</div>{lock && <div className="text-[11px] text-warn">🔒 {lock}</div>}
+                  <div className="font-bold text-sm">{x.name}</div><div className="text-xs text-tx2">{x.blurb}</div>{lock && <div className="text-[11px] text-warn inline-flex items-center gap-1"><Lock size={12} strokeWidth={1.75} aria-hidden />{lock}</div>}
                 </button>) })}</div>))}
             <p className="text-[11px] text-tx2">הביקורים הם מודל משחקי. המשחק אינו טוען דבר עובדתי על המקומות האלה.</p></div>}
         </div>
@@ -145,7 +146,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
             <p className="text-xs text-tx2">{n.blurb}</p>
             <div className="text-xs font-bold">פורמט</div>
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="פורמט">{Object.entries(n.formats).map(([id, f]) => <Btn key={id} role="radio" aria-checked={fmt === id} data-testid={`fmt-${id}`} variant={fmt === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setSocFmt(id)}>{f.label}</Btn>)}</div>
-            <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא" className="input" value={socTopic} onChange={e => setSocTopic(e.target.value)}>{Object.entries(SOC.topics).map(([id, l]) => <option key={id} value={id}>{l}{hotness(g, id) > 0.5 ? ' 🔥 נושא חם' : ''}</option>)}</select></label>
+            <label className="grid gap-1 text-xs text-tx2">נושא<select aria-label="נושא" className="input" value={socTopic} onChange={e => setSocTopic(e.target.value)}>{Object.entries(SOC.topics).map(([id, l]) => <option key={id} value={id}>{l}{hotness(g, id) > 0.5 ? ' · נושא חם' : ''}</option>)}</select></label>
             <Btn variant="primary" className="min-h-[48px]" data-testid="social-post" disabled={(!canAct && !socialFreeLeft(g)) || !can.ok} onClick={() => { setSocOpen(false); apply({ type: 'CAREER61_SOCIAL', net: socNet, format: fmt, topic: socTopic }) }}>{can.ok ? (socialFreeLeft(g) ? 'פרסום (חינם החודש)' : 'פרסום (פעולה אחת)') : can.why}</Btn></>) })()}
         </div>
       </Modal>
@@ -182,7 +183,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
         <p className="text-xs text-tx2">הפיד בדיוני: האזרחים כאן מומצאים, והפוסטים הם סאטירה שהמשחק כותב, לא דברים שמישהו אמר.</p>
         <div className="flex gap-1.5" role="tablist" aria-label="סוג הפיד">{([['foryou', 'בשבילך'], ['mine', 'שלי']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={feedTab === id} data-testid={`feed-tab-${id}`} variant={feedTab === id ? 'primary' : 'default'} className="min-h-[44px]" onClick={() => setFeedTab(id)}>{l}</Btn>)}</div>
         {(feedTab === 'foryou' ? makeFeed(g) : myPosts(g)).map(p => (
-          <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span>♡ {p.likes}</span><span>🔁 {p.reposts}</span><span>💬 {p.replies}</span></div></article>))}
+          <article key={p.id} className="card p-3" data-testid="feed-post"><div className="text-[11px] text-tx2">{p.author}{p.group ? ` · ${FEED.emoji[p.group] ?? ''} ${SEGMENTS.find(x => x.id === p.group)?.name ?? ''}` : ''} · החודש</div><p className="text-sm">{p.text}</p><div className="text-[11px] text-tx2 flex gap-4 mt-1"><span className="inline-flex items-center gap-1"><Heart size={12} strokeWidth={1.75} aria-hidden />{p.likes}</span><span className="inline-flex items-center gap-1"><Repeat2 size={12} strokeWidth={1.75} aria-hidden />{p.reposts}</span><span className="inline-flex items-center gap-1"><MessageCircle size={12} strokeWidth={1.75} aria-hidden />{p.replies}</span></div></article>))}
         {feedTab === 'mine' && myPosts(g).length === 0 && <Empty>עוד לא פרסמת. הפוסט של החודש (פעולה חינמית) מופיע כאן.</Empty>}
       </div>)}
       {newsTab === 'chron' && <><FiscalCard /><ChronicleCard /></>}
@@ -214,18 +215,18 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
 const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
   const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
   const costPill = (free?: string) => free ? <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
-  const PubRow = ({ icon, title, sub, tid, onClick, pill }: { icon: string; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
-    <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={onClick}><span className="text-2xl w-9 text-center" aria-hidden>{icon}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span>{pill}</button>)
+  const PubRow = ({ icon, title, sub, tid, onClick, pill }: { icon: LucideIcon; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
+    <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={onClick}><span className="w-9 h-9 rounded-xl grid place-items-center bg-accent/10 border border-accent/25 text-accent shrink-0" aria-hidden>{(() => { const I = icon; return <I size={18} strokeWidth={1.75} /> })()}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span>{pill}</button>)
   const PUB = () => (
     <div className="grid gap-2" data-testid="public-menu">
-      <PubRow icon="🤝" title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
-      <PubRow icon="📲" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)} עוקבים`) : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה · {fmtF(totalFol)} עוקבים</span>} />
-      <PubRow icon="🎙️" title="ראיון בתקשורת" sub="אחד הערוצים הגדולים, בסגנון שתבחרו" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
-      <PubRow icon="🚶" title="סיור בשטח" sub="אזורים, אוכלוסיות, בסיסים, נמלים ותעשיות" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
+      <PubRow icon={Handshake} title="פגישה" sub="שיחה עם חבר כנסת, אפשר לסגור עסקאות" tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
+      <PubRow icon={Smartphone} title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב. לכל רשת מנגנון אחר" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)} עוקבים`) : <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה · {fmtF(totalFol)} עוקבים</span>} />
+      <PubRow icon={Mic} title="ראיון בתקשורת" sub="אחד הערוצים הגדולים, בסגנון שתבחרו" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
+      <PubRow icon={Footprints} title="סיור בשטח" sub="אזורים, אוכלוסיות, בסיסים, נמלים ותעשיות" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
       <section aria-label="ברשת" data-testid="net-feed" className="grid gap-2 mt-2">
         <h3 className="font-extrabold text-sm">ברשת</h3>
         <p className="text-[11px] text-tx2">פוסטים בדיוניים וסאטיריים שנוצרים בידי המשחק. המשחק סאטירי ובדיוני. כל מה שהדמויות עושות ואומרות במשחק אינו מייצג את האנשים האמיתיים.</p>
-        {netFeed(g, 5).map((p, i) => <article key={p.id} className="card p-3 stagger" style={{ animationDelay: `${i * 90}ms` }} data-testid="net-post"><div className="text-[11px] text-tx2 flex items-center gap-1.5"><span aria-hidden>{p.icon}</span><b className="text-tx">{p.who}</b><span className="truncate">· {p.party} · {p.when}</span></div><p className="text-sm mt-1">{p.text}</p><div className="text-[11px] text-tx2 mt-1">❤ <bdi dir="ltr">{fmtF(p.likes)}</bdi></div></article>)}
+        {netFeed(g, 5).map((p, i) => <article key={p.id} className="card p-3 stagger" style={{ animationDelay: `${i * 90}ms` }} data-testid="net-post"><div className="text-[11px] text-tx2 flex items-center gap-1.5"><span aria-hidden>{p.icon}</span><b className="text-tx">{p.who}</b><span className="truncate">· {p.party} · {p.when}</span></div><p className="text-sm mt-1">{p.text}</p><div className="text-[11px] text-tx2 mt-1"><Heart size={11} className="inline me-1" strokeWidth={1.75} aria-hidden /><bdi dir="ltr">{fmtF(p.likes)}</bdi></div></article>)}
       </section>
     </div>
   )
@@ -286,7 +287,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <p>{(() => { const m = listState(g).method; return m === 'committee' ? 'הרשימה במפלגה נקבעת בוועדה מסדרת. כדי להשפיע צריך קשרים עם ההנהגה: פגישות עם יו"ר המפלגה וחברי הוועדה, ושכנוע לעבור לפריימריז.' : m === 'leader' ? 'הרשימה נקבעת על ידי היו"ר. אפשר לצבור כוח במחנה ובין הפעילים כדי להשפיע על המקום שלכם.' : 'הרשימה נקבעת בפריימריז: כל מתפקד/ת משפיע/ה. מפקד מתפקדים, פגישות עם פעילים ונאום בכנס מקדמים את המקום שלכם.' })()}</p>
         <Btn className="min-h-[48px]" data-testid="meet-activists" onClick={() => setPickTalk(true)}>פגישה עם פעילי המפלגה</Btn></div></Card>
       <FactionChat />
-      {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked">🔒 בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
+      {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked"><Lock size={14} className="inline me-1" strokeWidth={1.75} aria-hidden />בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
       {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
         <Card title="איך נבחרת הרשימה" id="list-method">
           <div className="grid gap-2">
@@ -324,9 +325,9 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
   const open2 = openBills(g)
   const Back = () => <Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('month')} data-testid="back-month">‹ החודש שלי</Btn>
-  const Row = ({ icon, title, sub, to, onClick, tid }: { icon: string; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
+  const Row = ({ icon, title, sub, to, onClick, tid }: { icon: LucideIcon; title: string; sub: string; to?: string; onClick?: () => void; tid?: string }) => (
     <button className="w-full flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} onClick={() => (onClick ? onClick() : to && go(to))}>
-      <span className="text-2xl w-9 text-center" aria-hidden>{icon}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span><span className="text-tx2" aria-hidden>‹</span>
+      <span className="w-9 h-9 rounded-xl grid place-items-center bg-accent/10 border border-accent/25 text-accent shrink-0" aria-hidden>{(() => { const I = icon; return <I size={18} strokeWidth={1.75} /> })()}</span><span className="flex-1 min-w-0"><span className="block font-bold text-[15px]">{title}</span><span className="block text-xs text-tx2 truncate">{sub}</span></span><span className="text-tx2" aria-hidden>‹</span>
     </button>)
   // live polling: seats projected from current popularity (not the seats won in the last election)
   const liveSeats = pollPoint(g).seats
@@ -337,13 +338,13 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>)
   if (view === 'knesset') return sub('בכנסת', <>
     <h3 className="text-xs font-bold text-tx2 mt-1">אישי (יחיד)</h3>
-    <Row icon="📜" title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
-    <Row icon="🤝" title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
-    <Row icon="🗂️" title="ועדות" sub="הועדה של ההצעה שלכם, דיונים ושכנוע חברי ועדה" to="m-bills" tid="grp-committees" />
+    <Row icon={ScrollText} title="חוק או הצבעה" sub={open2.length ? `${open2.length} הצעות פתוחות. להעלות הצעה או להצביע.` : 'אין הצעות פתוחות. אפשר להעלות הצעה.'} to="m-bills" tid="task-bills" />
+    <Row icon={Handshake} title="שדולות" sub="קבוצות חברי כנסת סביב נושא" to="m-lobby" tid="grp-lobby" />
+    <Row icon={Folder} title="ועדות" sub="הועדה של ההצעה שלכם, דיונים ושכנוע חברי ועדה" to="m-bills" tid="grp-committees" />
     <SpeechCard kind="plenum" hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
     <h3 className="text-xs font-bold text-tx2 mt-2">מערכת הכנסת</h3>
-    <Row icon="🟦" title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
-    <Row icon="🟥" title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
+    <Row icon={Landmark} title="קואליציה" sub="הרכב, הסכמים ותפקידי מפלגות" onClick={() => go('coalition')} tid="knesset-coalition" />
+    <Row icon={Swords} title="אופוזיציה" sub="מהלכי אופוזיציה והצבעות אי אמון" onClick={() => go('opposition')} tid="knesset-opposition" />
     <InstitutionsCard />
     <Btn className="min-h-[48px]" onClick={() => go('knesset')} data-testid="knesset-page">עמוד הכנסת: מליאה, רשימה, חברים</Btn></>)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>)
@@ -358,8 +359,8 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   return (
     <div className="grid gap-3">
       <PageTitle title="החודש שלי" sub={`${exec ? role.roleTitle : STAGE_LABEL[c.subStage]} · ${c.name}`} right={<Badge tone="info">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</Badge>} />
-      {exec && <Badge tone="info">{role.isPM ? '👑 ראש הממשלה' : (k.gender === 'f' ? '🏛️ שרה בממשלה' : '🏛️ שר בממשלה')}</Badge>}
-      {exec && <button className="card p-3 text-start min-h-[64px] border-accent/50 flex items-center gap-3" data-testid="gov-feature" onClick={() => go('government')}><span className="text-2xl" aria-hidden>💼</span><span className="flex-1 min-w-0"><span className="flex items-center gap-1.5 font-extrabold text-[15px]">הממשלה{deskPend > 0 && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-xs text-tx2">{deskPend ? `${deskPend} החלטות ממתינות בשולחן שלך` : 'השולחן נקי. פעולות המשרד והקבינט'}</span></span><span className="text-tx2" aria-hidden>‹</span></button>}
+      {exec && <Badge tone="info"><span className="inline-flex items-center gap-1">{role.isPM ? <Crown size={13} strokeWidth={1.75} aria-hidden /> : <Landmark size={13} strokeWidth={1.75} aria-hidden />}{role.isPM ? 'ראש הממשלה' : (k.gender === 'f' ? 'שרה בממשלה' : 'שר בממשלה')}</span></Badge>}
+      {exec && <button className="card p-3 text-start min-h-[64px] border-accent/50 flex items-center gap-3" data-testid="gov-feature" onClick={() => go('government')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><Briefcase size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><span className="flex items-center gap-1.5 font-extrabold text-[15px]">הממשלה{deskPend > 0 && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-xs text-tx2">{deskPend ? `${deskPend} החלטות ממתינות בשולחן שלך` : 'השולחן נקי. פעולות המשרד והקבינט'}</span></span><span className="text-tx2" aria-hidden>‹</span></button>}
       <Modal open={apptOpen} onClose={closeAppt} title={`מונית לתפקיד: ${role.isPM ? 'ראשות הממשלה' : role.ministries.map(m => m.name).join(' ו')}`}>
         <p className="text-sm mb-3">{role.roleTitle}. עכשיו אפשר לנהל את השולחן, לקבל החלטות ולהגיש הצעות לישיבת הממשלה.</p>
         <Btn variant="primary" className="min-h-[48px] w-full" data-testid="open-office" onClick={() => { closeAppt(); go('government') }}>פתח את לשכת השר</Btn>
@@ -372,22 +373,22 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <div className="flex items-center justify-between"><h2 className="font-extrabold text-lg">משימות החודש</h2><span className="text-sm text-tx2" data-testid="tasks-count"><bdi dir="ltr">{(['meet', 'law', 'post'] as const).filter(t => taskDone(g, t)).length} מתוך 3</bdi></span></div>
         {([['meet', 'פגישה', 'm-public', 'task-meet'], ['law', 'חוק או הצבעה', 'm-bills', 'task-law'], ['post', 'פוסט', 'm-public', 'task-post']] as const).map(([t, label, to, tid]) => { const done = taskDone(g, t); return (
           <button key={t} className="flex items-center gap-3 py-3 border-b border-line text-start min-h-[56px]" data-testid={tid} data-done={done} onClick={() => go(to)}>
-            <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 border ${done ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-line text-tx2'}`} aria-hidden>{done ? '✓' : '○'}</span>
-            <span className="flex-1 min-w-0"><b className={`block text-[15px] ${done ? 'text-tx2' : ''}`}>{label}</b><span className="block text-xs text-tx2">{done ? '✓ בוצע החודש' : t === 'post' ? (socialFreeLeft(g) ? 'חינם החודש. פוסט טוב מביא עוקבים ותמיכה' : 'פוסט נוסף עולה פעולה') : t === 'law' ? 'הצעה, ניסוח או הצבעה (ניסוח חינם)' : 'ח"כ או פעיל/ת מפלגה (פעולה אחת)'}</span></span>
+            <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 border ${done ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-line text-tx2'}`} aria-hidden>{done ? <Check size={18} strokeWidth={2.25} /> : <Circle size={16} strokeWidth={1.75} />}</span>
+            <span className="flex-1 min-w-0"><b className={`block text-[15px] ${done ? 'text-tx2' : ''}`}>{label}</b><span className="block text-xs text-tx2">{done ? 'בוצע החודש' : t === 'post' ? (socialFreeLeft(g) ? 'חינם החודש. פוסט טוב מביא עוקבים ותמיכה' : 'פוסט נוסף עולה פעולה') : t === 'law' ? 'הצעה, ניסוח או הצבעה (ניסוח חינם)' : 'ח"כ או פעיל/ת מפלגה (פעולה אחת)'}</span></span>
             <span className="text-tx2" aria-hidden>‹</span></button>) })}
       </section>
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
-        return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="text-2xl" aria-hidden>🤝</span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
-      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn">🔔 אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
+        return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
+      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn inline-flex items-center gap-1"><Bell size={12} strokeWidth={1.75} aria-hidden />אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
       <section aria-label="נושאים" data-testid="month-groups">
-        <Row icon="🏛️" title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
-        <Row icon="👥" title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
-        <Row icon="📣" title="שטח ופעילות ציבורית" sub="קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת" to="m-field" tid="grp-field" />
-        <Row icon="🚩" title="המפלגה" sub="מחנה פנימי, כנס מפלגה ועבודה עם פעילים בפריימריז" to="m-party" tid="grp-party" />
-        <Row icon="📊" title="צוות וסקרים" sub="שכירת עוזרים, פופולריות בארץ וסקרים אישיים" to="m-staff" tid="grp-staff" />
-        <Row icon="🏅" title="הישגים ורקע אישי" sub={k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה של הדמות שלכם' : 'ביוגרפיה מתעדכנת, פרטים אישיים והישגים'} to="m-ach" tid="grp-ach" />
+        <Row icon={Building2} title="בכנסת" sub="חוקים, ועדות, שדולות ונאום במליאה" to="m-knesset" tid="grp-knesset" />
+        <Row icon={Users} title="אנשים ותקשורת" sub="פגישות עם ח&quot;כים ופעילים, פוסטים, ראיונות וסיורים בשטח" to="m-public" tid="grp-public" />
+        <Row icon={Megaphone} title="שטח ופעילות ציבורית" sub="קמפיינים, מחאה, חוגי בית ופעילות מחוץ לכנסת" to="m-field" tid="grp-field" />
+        <Row icon={Flag} title="המפלגה" sub="מחנה פנימי, כנס מפלגה ועבודה עם פעילים בפריימריז" to="m-party" tid="grp-party" />
+        <Row icon={BarChart3} title="צוות וסקרים" sub="שכירת עוזרים, פופולריות בארץ וסקרים אישיים" to="m-staff" tid="grp-staff" />
+        <Row icon={Medal} title="הישגים ורקע אישי" sub={k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה של הדמות שלכם' : 'ביוגרפיה מתעדכנת, פרטים אישיים והישגים'} to="m-ach" tid="grp-ach" />
       </section>
-      {!k.weekly && <section aria-label="מצב במאי"><Row icon="🎬" title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
+      {!k.weekly && <section aria-label="מצב במאי"><Row icon={Clapperboard} title="סטודיו במאי" sub={k.directed ? `שינית את העולם ${k.directed} פעמים. הקריירה מסומנת כמבוימת.` : 'משנים כלכלה, ביטחון, חוץ, פוליטיקה, אירועים וחדשות, וחוזרים למצב שחקן.'} tid="open-studio" onClick={() => { enterArchitect(); go('architect') }} /></section>}
       {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
       {spotOn && <Spotlight onDone={() => { try { localStorage.setItem(`spot:${g.id}`, '1') } catch { /* ignore */ } setSpotOff(true) }} />}
       {modals}

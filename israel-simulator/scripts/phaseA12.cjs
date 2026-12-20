@@ -14,7 +14,7 @@ let overlays=0
 for(let i=0;i<3;i++){
   await p.goto(U+'#/month');await p.waitForSelector('[data-testid=end-month-bar]')
   if(await p.waitForSelector('[data-testid=spotlight]',{timeout:500}).then(()=>true,()=>false))await p.getByTestId('spot-dismiss').click()
-  await p.getByTestId('end-month-bar').getByRole('button').last().click()
+  await p.getByTestId('end-month-bar').click()
   const yes=p.getByRole('button',{name:'סיים חודש'}); if(await yes.count())await yes.click()
   await p.waitForTimeout(900); overlays+=await p.getByTestId('vote-overlay').count()
   const c=p.getByRole('button',{name:'המשך לחודש הבא'}); if(await c.count())await c.click(); await p.waitForTimeout(200)

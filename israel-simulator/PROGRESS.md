@@ -1,5 +1,14 @@
 # PROGRESS
 
+## UI/UX upgrade, Phase 2: hierarchy, scene identity, navigation (done)
+- 2.1 Arena identity: `--arena-accent` is set on `#main` per route (`ARENA` map in `App.tsx`): sky `#38bdf8` = month/Knesset, crimson `#e11d48` = government, red `#ef4444` = news/media, amber `#f59e0b` = field/party, emerald `#10b981` = outside/lobby/map. Rendered as a soft top glow (`.arena::before`) and a 2px stripe under the top chrome (`arena-stripe`). Gold stays for the 61 threshold only.
+- 2.2 Vertical space: action dots + `n/m` moved into the header (`ActionDots`, testid `actions-left`); `סיום החודש` is now a floating pill (docked start side above the nav; compact secondary style while actions remain, glowing cobalt with `end-pulse` at 0 actions; reduced-motion: no pulse); the whole top chrome (header + HUD) is sticky and the HUD collapses to a ~36px strip (icon + number) on scroll down and expands on scroll up / near top (`useSlimHud`: thresholds 10/14/90px + 450ms lock so the layout shrink cannot re-trigger it). Delta pills still anchor to their box. Bottom padding of `main` 9.5rem -> 8rem.
+- 2.3 Icons: career month rows, public rows, tasks, badges, feed counters, report card and HUD use lucide (1.75 stroke, 16/18px). Emojis remain in some secondary screens (Career61End, Government24, Commands, Director, Knesset, CabinetPanel, Newspaper weather) and 🇮🇱 in header/home: not yet converted.
+- 2.4 Org cards: already had level bars, one-line next-level benefit, cobalt CTA vs muted outline with missing capital (Phase 1); verified, no change.
+- 2.5 Home: continue banner (only with a saved career) -> primary card `קריירה ל-61` -> `מצב במאי / ארגז חול` -> 4-button utility row (טעינה / עולם חדש / הגדרות / אודות); saved worlds moved into a bottom sheet (`open-load`). `אתגר השבוע` is a small link (`weekly-open`).
+- Checks: tsc clean; 501 tests; `scripts/phase2ui.cjs` (360x800 and 412x915) all pass: no overflow, utility row >=44px, dots in header, pill 127x44, HUD 80->~37px and back, arena accents, 0 console errors; `phaseC123`, `phaseA12`, `phase1ui` pass. `phase61a/62a` scripts fail on an ambiguous `getByLabel('רקע')` (pre-existing, from the biography field added earlier).
+- Not run on a real phone. Next: Phase 3 (awaiting approval).
+
 ## UI/UX upgrade, Phase 1: mobile polish (done)
 - Tokens: `.btn` 44px (btn-sm 40), `.chip` and every `.seg` tab 40-44px; display-only tags use the new compact `.stat-chip` (26px, 11px bold, `@layer components` so utility colours win).
 - `PillTabs` (`ui.tsx`): scrollable rail with snap, edge fade mask and auto-scroll of the active tab into view. Used for `מדיה וסקרים` (4 tabs), the party area (4) and the news area (4). At 360 and 412 px all labels are fully visible (testids unchanged: `mtab-*`, `ptab-*`, `news-tab-*`).

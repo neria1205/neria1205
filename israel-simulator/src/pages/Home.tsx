@@ -1,7 +1,7 @@
 import { ROSTER_LABEL, type RosterMode } from '../engine/roster'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useRef, useState } from 'react'
-import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil } from 'lucide-react'
+import { Download, FolderOpen, Info, Play, Plus, Settings, Trash2, Upload, Copy, Pencil, Wrench } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
 import { go } from '../utils/useRoute'
@@ -37,7 +37,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
-  const [cOpen, setCOpen] = useState(false)
+  const [cOpen, setCOpen] = useState(false); const [loadOpen, setLoadOpen] = useState(false)
   const [cf, setCf] = useState<{ gender: 'm' | 'f'; name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId: string; personId: string; age: string; city: string; why: string }>({ age: '', city: '', why: '', personId: '', name: '', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: '', gender: 'f' as 'm' | 'f' })
   const [wOpen, setWOpen] = useState(false); const startWeekly = useGame(s => s.startWeekly)
   const week = isoWeek(new Date()); const wsu = weeklySetup(week); const wHist = wOpen ? loadWeekly() : []
@@ -57,29 +57,33 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <p className="text-tx2 text-sm mt-1">סימולטור פוליטי חי: אתם האדריכלים, והעולם מגיב.</p>
         </header>
 
-        <section className="card p-4 border-amber-400/60 grid gap-3 relative overflow-hidden" aria-label="התחלת קריירה"><div aria-hidden className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-amber-400 via-sky-400 to-blue-600" />
+        {g.career61 && g.career && <section className="card p-3 flex items-center gap-3 border-accent/50" aria-label="המשך" data-testid="continue-card">
+          <span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0"><Play size={18} strokeWidth={1.75} /></span>
+          <div className="min-w-0 flex-1 leading-tight"><div className="text-[11px] text-tx2">הקריירה שלך</div><div className="font-bold truncate">{g.career.name}</div></div>
+          <Btn variant="primary" className="min-h-[44px]" onClick={onEnter} data-testid="continue-career">המשך</Btn>
+        </section>}
+
+        <section className="card p-4 border-amber-400/60 grid gap-3 relative overflow-hidden" aria-label="התחלת קריירה"><div aria-hidden className="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-amber-400 via-sky-400 to-blue-500" />
           <Hemi61 />
           <p className="text-center text-sm text-tx2">אספו 61 ח"כים. בנו קריירה פוליטית חודש אחרי חודש.</p>
-          <button className="btn btn-primary w-full min-h-[60px] text-xl font-black" data-testid="start-career" onClick={() => setCOpen(true)}><Play size={22} />להתחיל קריירה</button>
+          <button className="btn btn-primary w-full min-h-[60px] text-xl font-black" data-testid="start-career" onClick={() => setCOpen(true)}><Play size={22} />קריירה ל-61</button>
           <p className="text-[11px] text-tx2 text-center" data-testid="disclaimer-top">{DISCLAIMER}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Btn variant="primary" onClick={onEnter}>{g.career61 && g.career ? `המשך קריירה · ${g.career.name}` : 'המשך משחק'}</Btn>
-            <Btn onClick={() => list.current?.scrollIntoView({ behavior: 'smooth' })}>קריירות שמורות</Btn>
-            <Btn onClick={() => setWOpen(true)} data-testid="weekly-open">אתגר השבוע</Btn>
-            <Btn disabled title="דורש שרת. ממתין להחלטה נפרדת">עם חברים · בקרוב</Btn>
-            <Btn className="col-span-2" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>ארכיטקט / ארגז חול</Btn>
-          </div>
         </section>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          {([[Plus, 'משחק חדש', 'בחר תרחיש', () => setNewOpen(true), true], [FolderOpen, 'טעינת משחק', `עולמות שמורים (${worlds.length})`, () => list.current?.scrollIntoView({ behavior: 'smooth' }), false], [Settings, 'הגדרות ושמירה', 'ייבוא, ייצוא ואוטונומיה', () => { onEnter(); go('settings') }, false], [Info, 'מידע על המשחק', 'חוקים ומדריך מהיר', () => setInfo(true), false]] as const).map(([Ic, t, sub, fn, hl]) => (
-            <button key={t} onClick={fn} className={`card min-h-[72px] p-3 flex items-center gap-3 text-start active:scale-[.98] transition ${hl ? 'border-amber-400/70 bg-amber-400/5' : ''}`}>
-              <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${hl ? 'bg-amber-400/15 border-amber-400/40 text-amber-300' : 'bg-sky-500/10 border-sky-500/30 text-sky-300'}`}><Ic size={20} /></span>
-              <span className="min-w-0"><span className="block text-sm font-bold">{t}</span><span className="block text-[11px] text-tx2 truncate">{sub}</span></span></button>))}
-        </div>
+        <button className="card p-3 flex items-center gap-3 text-start active:scale-[.98] transition min-h-[64px]" data-testid="start-sandbox" onClick={() => { enterArchitect(); onEnter(); go('architect') }}>
+          <span className="w-10 h-10 rounded-xl grid place-items-center bg-sky-500/10 border border-sky-500/30 text-sky-300 shrink-0"><Wrench size={20} strokeWidth={1.75} /></span>
+          <span className="min-w-0"><span className="block text-sm font-bold">מצב במאי / ארגז חול</span><span className="block text-[11px] text-tx2">שליטה מלאה בעולם: עורכים, מזריקים, ורואים מה קורה</span></span></button>
 
-        <div ref={list} className="grid gap-2 scroll-mt-4">
-          <div className="flex items-center justify-between gap-2"><h2 className="font-bold">עולמות שמורים ({worlds.length})</h2>
+        <div className="grid grid-cols-4 gap-2" aria-label="כלים">
+          {([[FolderOpen, 'טעינה', () => setLoadOpen(true), 'open-load'], [Plus, 'עולם חדש', () => setNewOpen(true), 'open-new'], [Settings, 'הגדרות', () => { onEnter(); go('settings') }, 'open-settings'], [Info, 'אודות', () => setInfo(true), 'open-about']] as const).map(([Ic, t, fn, id]) => (
+            <button key={t} data-testid={id} onClick={fn} className="card min-h-[64px] p-2 flex flex-col items-center justify-center gap-1 text-[12px] font-bold active:scale-[.97] transition"><Ic size={18} strokeWidth={1.75} className="text-sky-300" />{t}</button>))}
+        </div>
+        <button className="text-[12px] text-tx2 underline underline-offset-4 justify-self-center min-h-[40px]" data-testid="weekly-open" onClick={() => setWOpen(true)}>אתגר השבוע</button>
+      </div>
+
+      <Modal open={loadOpen} onClose={() => setLoadOpen(false)} title={`עולמות שמורים (${worlds.length})`}>
+        <div ref={list} className="grid gap-2">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs text-tx2">לחיצה על "טעינה" פותחת את העולם</span>
             <div className="flex gap-2"><Btn size="sm" onClick={() => file.current?.click()}><Upload size={14} />ייבוא</Btn><Btn size="sm" onClick={() => void saveNow()}>שמור עכשיו</Btn></div>
             <input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="בחירת קובץ שמירה" onChange={async e => { const f = e.target.files?.[0]; if (f) { if (await importJson(await f.text())) onEnter() } if (file.current) file.current.value = '' }} /></div>
           {worlds.length === 0 && <Card><Empty>אין עדיין שמירות. המשחק הנוכחי יישמר אוטומטית.</Empty></Card>}
@@ -98,7 +102,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           {backups.length > 0 && <div><Btn size="sm" onClick={() => setShowBackups(v => !v)}>{showBackups ? 'הסתר' : 'הצג'} גיבויים ({backups.length})</Btn>
             {showBackups && <ul className="mt-2 grid gap-1.5">{backups.map(s => <li key={s.id} className="card p-2 flex items-center gap-2 text-xs"><span className="flex-1 min-w-0 truncate">{s.name}<br /><span className="text-tx2">{s.date} · {fmt(s.updatedAt)}</span></span><Btn size="sm" onClick={enter(() => loadSave(s.id))}>שחזור</Btn><Btn size="sm" variant="danger" aria-label="מחיקת גיבוי" onClick={() => void removeSave(s.id)}><Trash2 size={13} /></Btn></li>)}</ul>}</div>}
         </div>
-      </div>
+      </Modal>
 
       <Modal open={cOpen} onClose={() => setCOpen(false)} title="קריירה חדשה" full>
         <div className="grid gap-3 text-sm">

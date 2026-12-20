@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { fmtMoney } from '../utils/money'
-import { CalendarCheck } from 'lucide-react'
+import { BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Confirm, Modal } from './ui'
 import { publicTrust, withYou } from '../engine/career61'
@@ -10,7 +10,7 @@ import { gnd } from '../utils/gender'
 import { Hemicycle, reducedMotion } from './Hemicycle'
 import { playerRealRole, realMkHistory } from '../engine/realmk'
 
-const ICON: Record<string, string> = { headline: '📰', poll: '📊', vote: '🗳️', reaction: '💬', opportunity: '✨', threat: '⚠️', stats: '📈', delayed: '⏳' }
+const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass }
 
 export function ReportView({ r }: { r: MonthlyReport }) {
   return (
@@ -19,13 +19,13 @@ export function ReportView({ r }: { r: MonthlyReport }) {
         <section className="card p-3 grid gap-1.5 border-cobalt/50" data-testid="month-summary" aria-label="סיכום קצר">
           <h3 className="font-bold text-sm">בקצרה · חודש {r.month}</h3>
           <ul className="grid gap-1 text-sm list-disc ps-5" data-testid="summary-headlines">{r.summary.headlines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-          <div className="text-sm text-tx2" data-testid="summary-poll">📊 {r.summary.poll}</div>
+          <div className="text-sm text-tx2" data-testid="summary-poll">{r.summary.poll}</div>
           {r.summary.next.length > 0 && <div className="text-sm" data-testid="summary-next"><b>בחודש הבא:</b><ul className="grid gap-0.5 text-tx2 list-disc ps-5">{r.summary.next.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
           <div className="text-[11px] text-tx2">הפירוט המלא מתחת.</div>
         </section>)}
       {r.cards.map((c, i) => (
         <section key={i} className="card p-3 grid gap-1.5">
-          <h3 className="font-bold text-sm flex items-center gap-1.5"><span aria-hidden>{ICON[c.kind]}</span>{c.title}</h3>
+          <h3 className="font-bold text-sm flex items-center gap-1.5">{(() => { const I = ICON[c.kind] ?? Newspaper; return <I size={16} strokeWidth={1.75} aria-hidden /> })()}{c.title}</h3>
           <ul className="grid gap-1 text-sm text-tx2 list-disc ps-5">{c.lines.map((l, j) => <li key={j}>{l}</li>)}</ul>
         </section>))}
     </div>
@@ -90,22 +90,53 @@ function Ceremony() {
     </div>)
 }
 
+/** Slim HUD: collapses to a 36px strip when the page scrolls down, expands on scroll up / at the top (hysteresis). */
+function useSlimHud() {
+  const [slim, setSlim] = useState(false)
+  useEffect(() => {
+    const y = () => window.scrollY || document.documentElement.scrollTop || 0
+    let last = y(), lock = 0, cur = false
+    const set = (v: boolean) => { if (v === cur) return; cur = v; lock = Date.now() + 450; setSlim(v) } // the layout shrink itself moves scrollY: ignore it
+    const on = () => {
+      const t = y(), d = t - last
+      if (Date.now() < lock) { last = t; return }
+      if (t < 24) set(false)
+      else if (d > 10 && t > 90) set(true)
+      else if (d < -14) set(false)
+      if (Math.abs(d) > 10 || t < 24) last = t
+    }
+    window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on)
+  }, [])
+  return slim
+}
+
+/** Action dots + "n/m" for the compact top bar. */
+export function ActionDots() {
+  const { game: g } = useGame(); const k = g.career61!
+  return (
+    <div className="flex items-center gap-1.5 shrink-0 rounded-full bg-white/5 border border-line px-2 py-1" aria-label="פעולות החודש">
+      <span className="flex gap-1" aria-hidden>{Array.from({ length: k.actionsMax }, (_, i) => <i key={i} className={`act-dot block w-2.5 h-2.5 rounded-full ${i < k.actionsLeft ? 'bg-white' : 'bg-white/15 used'}`} />)}</span>
+      <Zap size={12} strokeWidth={1.75} className="text-tx2" aria-hidden /><b className="text-[12px]" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b>
+    </div>)
+}
+
 /** Top strip of the career HUD: trust, influence, funds, "MKs with you X/61". The end-of-month control lives in <EndMonthBar/> at the bottom. */
 export function Hud61() {
   const { game: g } = useGame()
   const k = g.career61!; const c = g.career!
-  const w = withYou(g); const { pills, flash } = useDeltas()
-  const val = (slot: Slot, node: ReactNode) => <div key={`${slot}${flash[slot]?.n ?? 0}`} className={`font-extrabold text-sm leading-tight ${flash[slot] ? `flash-${flash[slot]!.dir}` : ''}`}>{node}</div>
-  const chip = (slot: Slot, label: string, value: string | number) => <div className="relative rounded-lg bg-white/5 border border-line px-2 py-1 min-w-0" data-hud={slot}><div className="text-[10px] text-tx2 leading-tight truncate">{label}</div>{val(slot, value)}<PillStack pills={pills} slot={slot} /></div>
+  const w = withYou(g); const { pills, flash } = useDeltas(); const slim = useSlimHud()
+  const val = (slot: Slot, node: ReactNode) => <div key={`${slot}${flash[slot]?.n ?? 0}`} className={`font-extrabold text-sm leading-tight whitespace-nowrap ${flash[slot] ? `flash-${flash[slot]!.dir}` : ''}`}>{node}</div>
+  const ICO: Record<string, LucideIcon> = { trust: ShieldCheck, influence: Crown, funds: Coins, withYou: Users }
+  const chip = (slot: Slot, label: string, value: string | number) => { const I = ICO[slot]; return <div className={`relative rounded-lg bg-white/5 border border-line px-2 min-w-0 ${slim ? 'py-0.5 flex items-center gap-1.5' : 'py-1'}`} data-hud={slot} aria-label={label}>{slim ? <I size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate">{label}</div>}{val(slot, value)}<PillStack pills={pills} slot={slot} /></div> }
   return (
-    <div className="relative px-3 py-2 bg-bg2/95 border-b border-line grid gap-1.5" aria-label="מצב הקריירה" data-testid="hud61">
+    <div className={`relative px-3 ${slim ? 'py-1' : 'py-2'} bg-bg2/95 border-b border-line grid gap-1.5 hud-wrap`} aria-label="מצב הקריירה" data-testid="hud61" data-slim={slim ? 1 : 0}>
       <div className="grid grid-cols-4 gap-1.5">
         {chip('trust', 'אמון הציבור', publicTrust(g))}
         {chip('influence', 'השפעה', Math.round(c.influence))}
         {chip('funds', 'כסף', fmtMoney(k.funds))}
-        <div className={`relative rounded-lg border px-2 py-1 min-w-0 ${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`} data-hud="withYou"><div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div>{val('withYou', <span data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></span>)}<PillStack pills={pills} slot="withYou" /></div>
+        <div className={`relative rounded-lg border px-2 py-1 min-w-0 ${slim ? 'flex items-center gap-1.5 ' : ''}${w.missing === 0 ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white/5 border-line'}`} data-hud="withYou">{slim ? <Users size={14} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /> : <div className="text-[10px] text-tx2 leading-tight truncate">ח"כים איתך</div>}{val('withYou', <span data-testid="with-you"><bdi dir="ltr">{w.count} / 61</bdi></span>)}<PillStack pills={pills} slot="withYou" /></div>
       </div>
-      <div className="relative text-[11px] text-tx2 truncate">{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span><PillStack pills={pills} slot="other" /></div>
+      <div className={`relative text-[11px] text-tx2 truncate ${slim ? 'hidden' : ''}`}>{w.missing > 0 ? `חסרים ${w.missing} ל-61` : 'יש לך 61!'} · חודש <span key={k.month} className="month-flip" data-testid="hud-month">{k.month + 1}</span><PillStack pills={pills} slot="other" /></div>
       <Ceremony />
     </div>
   )
@@ -122,12 +153,8 @@ export function EndMonthBar() {
     if (ok) setOpen(true) // bills resolved at month end appear quietly in the report, the news and the bills list (no overlay)
   }
   return (
-    <div className="fixed inset-x-0 z-30 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] lg:bottom-0 lg:right-60 px-3 py-2 bg-bg2/95 backdrop-blur-lg border-t border-line flex items-center gap-3" data-testid="end-month-bar">
-      <div className="text-[12px] text-tx2 flex items-center gap-2 min-w-0 flex-1">
-        <span className="flex gap-1" aria-hidden>{Array.from({ length: k.actionsMax }, (_, i) => <i key={i} className={`act-dot block w-3.5 h-3.5 rounded-full ${i < k.actionsLeft ? 'bg-white' : 'bg-white/15 used'}`} />)}</span>
-        <span className="truncate">פעולות: <b className="text-tx" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b></span>
-      </div>
-      <Btn variant="primary" className="min-h-[48px] px-5 font-extrabold" disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} />סיום החודש</Btn>
+    <div>
+      <Btn data-testid="end-month-bar" variant={k.actionsLeft > 0 ? 'default' : 'primary'} className={`fixed z-30 start-3 bottom-[calc(3.6rem+env(safe-area-inset-bottom)+.6rem)] lg:bottom-4 min-h-[44px] px-4 rounded-full font-extrabold shadow-lg shadow-black/40 ${k.actionsLeft > 0 ? 'bg-bg2/95 backdrop-blur border-line' : 'end-pulse'}`} disabled={busy || !!c.legacy || g.phase !== 'simulation'} title={g.phase !== 'simulation' ? 'בתקופת הבחירות מתקדמים במסך הבחירות' : undefined} onClick={() => (k.actionsLeft > 0 ? setWarn(true) : end())}><CalendarCheck size={16} strokeWidth={1.75} />סיום החודש</Btn>
       <Confirm open={warn} text={`נשארו לך ${k.actionsLeft} פעולות החודש. לסיים את החודש בכל זאת?`} yes="סיים חודש" onNo={() => setWarn(false)} onYes={end} />
       <Modal open={open} onClose={() => setOpen(false)} title={`דוח חודשי · חודש ${k.report?.month ?? ''}`} full>
         {k.report && <ReportView r={k.report} />}

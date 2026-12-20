@@ -129,3 +129,14 @@ main button[aria-label] { min-width: 32px; }
 @keyframes flashdn { 0% { color: #fb7185; text-shadow: 0 0 8px rgba(251,113,133,.7); } 100% { text-shadow: none; } }
 .flash-up { animation: flashup .4s ease-out; } .flash-dn { animation: flashdn .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .hud-pill, .flash-up, .flash-dn { animation: none !important; } }
+
+/* Phase 2 — chrome */
+.end-pulse { animation: endpulse 2s ease-in-out infinite; box-shadow: 0 0 0 0 rgb(56 189 248 / .55), 0 6px 18px rgb(0 0 0 / .4); }
+@keyframes endpulse { 0%,100% { box-shadow: 0 0 0 0 rgb(56 189 248 / .5), 0 6px 18px rgb(0 0 0 / .4) } 50% { box-shadow: 0 0 0 9px rgb(56 189 248 / 0), 0 6px 18px rgb(0 0 0 / .4) } }
+@media (prefers-reduced-motion: reduce) { .end-pulse { animation: none } }
+.hud-wrap { transition: padding .18s ease }
+/* arena identity: a subtle top glow + header stripe in the arena's accent */
+.arena { --arena-accent: #38bdf8; position: relative }
+.arena::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 220px; pointer-events: none; background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--arena-accent) 16%, transparent), transparent 70%); z-index: 0 }
+.arena > * { position: relative; z-index: 1 }
+.arena-stripe { height: 2px; background: linear-gradient(90deg, transparent, var(--arena-accent), transparent); opacity: .8 }

@@ -6,7 +6,7 @@ import { getPlayerCabinetRole } from './engine/cabinet24'
 import { advanceTurn } from './engine/turn'
 import { useGame } from './store/gameStore'
 import { NAV, NAV61 } from './components/nav'
-import { Hud61, EndMonthBar } from './components/Hud61'
+import { Hud61, EndMonthBar, ActionDots } from './components/Hud61'
 import { useRoute } from './utils/useRoute'
 import { formatDate } from './utils/misc'
 import { Btn, Modal } from './components/ui'
@@ -46,6 +46,8 @@ const pages: Record<string, React.ComponentType> = {
 const ElectionCycle = lazy(() => import('./pages/DirElection'))
 const PHASE_LABEL = { election: 'הגדרת בחירות', campaign: 'קמפיין בחירות', formation: 'הקמת ממשלה', simulation: 'סימולציית ממשלה' } as const
 
+/** Scene identity: each arena gets its own accent (top glow + stripe). Sky = Knesset/month, crimson = government, red = news/media, amber = field/party, emerald = outside. */
+const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', media: '#ef4444', 'm-field': '#f59e0b', 'm-party': '#f59e0b', parties: '#f59e0b', 'm-outside': '#10b981', 'm-lobby': '#10b981', map: '#10b981' }
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
@@ -85,6 +87,7 @@ export default function App() {
         </nav>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
+        <div className="sticky top-0 z-20" data-testid="top-chrome">
         <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
           <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 min-h-[40px] rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><span aria-hidden>🇮🇱</span><span className="max-[400px]:hidden">ישראל</span></button>
           <div className="min-w-0 leading-tight flex-1 sm:flex-none">
@@ -92,6 +95,7 @@ export default function App() {
             <div className="text-[11px] text-tx2 whitespace-nowrap">{formatDate(game.currentDate)}{game.settings.paused && <span className="text-orange-300"> · מושהה</span>}</div></div>
           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-sm:hidden">{PHASE_LABEL[game.phase]}</span>
           <div className="ms-auto flex items-center gap-2">
+            {c61 && <ActionDots />}
             <span className="flex items-center gap-1 text-xs text-tx2 [&>span]:hidden sm:[&>span]:inline" role="status" aria-live="polite">
               {saveStatus === 'saved' && <><CheckCircle2 size={14} className="text-ok" /><span>נשמר{lastSavedAt ? ` ${new Date(lastSavedAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</span></>}
               {saveStatus === 'saving' && <><Loader2 size={14} className="animate-spin" /><span>שומר…</span></>}
@@ -106,9 +110,12 @@ export default function App() {
             <span className="max-sm:hidden"><Btn size="sm" onClick={() => void saveNow()} aria-label="שמירה ידנית"><Save size={14} /><span className="hidden sm:inline">שמירה</span></Btn></span>
           </div>
         </header>
-        {c61 ? <Hud61 /> : monthly ? null : <TimeControls />}
+        {c61 ? <Hud61 /> : null}
+        </div>
+        {c61 ? null : monthly ? null : <TimeControls />}
         {game.architect?.active && <div className="architect-banner flex flex-wrap items-center gap-x-3 gap-y-1" role="status"><span>🛠 כלי במאי פעילים · פעולות במאי אינן פעולות משחק · הסימולציה מושהית · {game.settings.simulateOverrides ? 'תוצאתי' : 'חופשי'}</span><span className="flex items-center gap-3"><button className="underline" onClick={() => nav('architect')}>לפאנל ארכיטקט</button><button className="underline font-bold" data-testid="return-player" onClick={() => { exitArchitect(true); nav(game.career61 ? 'month' : 'home') }}>חזרה למצב שחקן</button></span></div>}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad" id="main" style={c61 ? { paddingBottom: 'calc(9.5rem + env(safe-area-inset-bottom))' } : undefined}>
+        <div className="arena-stripe shrink-0" data-testid="arena-stripe" style={{ ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8' }} aria-hidden />
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 main-pad arena" id="main" data-arena={route} style={c61 ? { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8', paddingBottom: 'calc(8rem + env(safe-area-inset-bottom))' } : { ['--arena-accent' as string]: ARENA[route] ?? '#38bdf8' }}>
           <div className="max-w-[1400px] mx-auto fade-in" key={route}>
             <Suspense fallback={<div className="py-20 grid place-items-center text-tx2"><Loader2 className="animate-spin" /></div>}><Routed /></Suspense>
           </div>
