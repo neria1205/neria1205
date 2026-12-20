@@ -1,5 +1,15 @@
 # PROGRESS
 
+## Field & public activity unification + briefing (done)
+- Toasts now sit below the sticky top chrome (`--chrome-h` via ResizeObserver) and never cover the player name / action counter.
+- **שטח ופעילות ציבורית**: one-row header with Megaphone icon, removed the `נותרו 3/3` badge; flagship card has a background-specific icon, is compact on `שטח וציבור` and collapses to a slim expandable bar on the other tabs.
+- `שטח וציבור`: featured `סיור בשטח` card first (opens TourPage, back pill returns to the field page), then demo, NGO, house meeting, petition, new `קמפיין דיגיטל ושלטי חוצות`.
+- `מימון ומעמד`: + `מימון המונים` (crowdfund) and `פורום מדיניות`. `חוץ-פרלמנטרי`: sitting MKs get 3 cards (movementLink with faction-tension risk, students, volunteers).
+- **אנשים ותקשורת**: tour tile removed; 4th tile is `תדרוך / הדלפה לעיתונאי` (bottom sheet: goal, real outlet, trade-offs; action `CAREER61_BRIEF`, 1 action, 20% source exposure).
+- Config: `config/field.json` (6 new acts), `config/tour61.json` (`brief`, roundtable cost fixed to 2 = ₪2K since funds are in thousands).
+- Checks: tsc, 518 tests, `scripts/phase7ui.cjs` ALL PASS at 360x800 and 412x915, 30-year sim 0 invariant violations. Screens in `test-results/p7-*.png`.
+- Known: the toast still overlaps the page title row for a few seconds (by design, below the chrome).
+
 ## People & media upgrade (done)
 - **אנשים ותקשורת**: 2x2 bento (פגישה, רשתות חברתיות, ראיון בתקשורת, סיור בשטח) with arena-colored icons and cost pills; the four flows are now full pages with a one-row header and a `אנשים ותקשורת` back pill (they were sheets). Feed `ברשת · פיד פוליטי`: deduplicated, role/party-aware posts (no two identical texts), party-colored avatars, `הגב` once a month (free, small recognition boost).
 - **פגישה**: quick filters (הכול, איתך ב-61, קואליציה, אופוזיציה, יו"רי ועדות) on top of the existing search and group-by; rows show `איתך ב-61` / `יו"ר ועדה` / `שר` badges and a color-coded trust pill.

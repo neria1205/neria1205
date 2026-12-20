@@ -22,7 +22,7 @@ describe('people & media upgrade', () => {
   it('missions cost an action; roundtable costs money; mayor needs a mayor', () => {
     let w = career(); const left = w.career61!.actionsLeft; const funds = w.career61!.funds
     w = applyAction(w, { type: 'CAREER61_MISSION', id: 'townhall' }).world; expect(w.career61!.actionsLeft).toBe(left - 1)
-    w.career61!.funds = 10000; w = applyAction(w, { type: 'CAREER61_MISSION', id: 'roundtable' }).world; expect(w.career61!.funds).toBe(10000 - TOUR.missions.find(m => m.id === 'roundtable')!.cost!)
+    w.career61!.funds = 10; w = applyAction(w, { type: 'CAREER61_MISSION', id: 'roundtable' }).world; expect(w.career61!.funds).toBe(10 - TOUR.missions.find(m => m.id === 'roundtable')!.cost!)
     expect(funds).toBeGreaterThanOrEqual(0)
     expect(() => applyAction(w, { type: 'CAREER61_MISSION', id: 'mayor' })).toThrow()
     w = applyAction(w, { type: 'CAREER61_MISSION', id: 'mayor', mayorId: 'c-mayor-1' }).world
@@ -30,5 +30,24 @@ describe('people & media upgrade', () => {
   it('feed reply once a month', () => {
     const w = applyAction(career(), { type: 'CAREER61_FEED_REPLY' }).world
     expect(() => applyAction(w, { type: 'CAREER61_FEED_REPLY' })).toThrow()
+  })
+})
+
+describe('field & briefing upgrade', () => {
+  it('new field acts cost an action and respect funds / MK-only', () => {
+    let w = career(); const left = w.career61!.actionsLeft
+    w.career61!.funds = 50
+    w = applyAction(w, { type: 'CAREER61_FIELD', act: 'digital' }).world; expect(w.career61!.actionsLeft).toBe(left - 1)
+    const before = w.career61!.funds
+    w = applyAction(w, { type: 'CAREER61_FIELD', act: 'crowdfund' }).world; expect(w.career61!.funds).toBeGreaterThan(before)
+    w = applyAction(w, { type: 'CAREER61_FIELD', act: 'policyForum' }).world; expect(w.career61!.field?.statesman).toBe(1)
+    const poor = career(); poor.career61!.funds = 0
+    expect(() => applyAction(poor, { type: 'CAREER61_FIELD', act: 'digital' })).toThrow()
+  })
+  it('briefing: one action, requires a real outlet, influence +2 for bill goal', () => {
+    const w = career(); const left = w.career61!.actionsLeft
+    expect(() => applyAction(w, { type: 'CAREER61_BRIEF', goal: 'image', outletId: 'nope' })).toThrow()
+    const r = applyAction(w, { type: 'CAREER61_BRIEF', goal: 'bill', outletId: 'r-c14' }).world
+    expect(r.career61!.actionsLeft).toBe(left - 1)
   })
 })

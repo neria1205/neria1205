@@ -57,7 +57,7 @@
       "blurb": "גיבוש תוכנית כלכלית מקומית עם נציגי השטח",
       "icon": "Briefcase",
       "tone": "amber",
-      "cost": 2000,
+      "cost": 2,
       "influence": 4,
       "network": 3,
       "reputation": 1
@@ -66,5 +66,20 @@
   "reply": {
     "recognition": 0.8,
     "reputation": 0.2
+  },
+  "brief": {
+    "influence": 2,
+    "billBoost": 0.06,
+    "billBoostMonths": 6,
+    "pressure": {
+      "influence": 1,
+      "reputation": -0.5
+    },
+    "image": {
+      "reputation": 2
+    },
+    "exposeChance": 0.2,
+    "exposeIntegrity": -3,
+    "exposeReputation": -1
   }
 }

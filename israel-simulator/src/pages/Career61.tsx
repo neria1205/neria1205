@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadNarrativeSettings } from '../narrative/store'
 import { isSafe } from '../engine/safety'
 import { sanitizePlayerLine } from '../narrative/guard'
-import { Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, Bell, Gavel, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Folder, Handshake, Heart, Landmark, Lock, Medal, Megaphone, MapPin, MessageCircle, Mic, Repeat2, ScrollText, Smartphone, Swords, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle, PillTabs } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -21,7 +21,7 @@ import { Newspaper } from '../components/Newspaper'
 import { CampCard, CrmPanel, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
 import { LegislationSheet } from '../components/LegislationSheet'
 import { LobbyScreen } from '../components/Lobbies'
-import { NetFeed, TourPage, SocialPage, InterviewPage } from '../components/PeopleMedia'
+import { NetFeed, TourPage, SocialPage, InterviewPage, BriefSheet } from '../components/PeopleMedia'
 import { CommitteesScreen } from '../components/CommitteesScreen'
 import { MeetPicker } from '../components/MeetPicker'
 import { Bar } from '../components/ui'
@@ -51,7 +51,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
+  const [tourOpen, setTourOpen] = useState(false); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState(''); const [feedTab, setFeedTab] = useState<'foryou' | 'mine'>('foryou'); const [newsTab, setNewsTab] = useState<'news' | 'feed' | 'media' | 'chron'>('news')
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
   const seenKey = `role:${g.id}`
   const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
@@ -176,9 +176,10 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <PubTile icon={Handshake} tone="text-sky-300 bg-sky-500/10 border-sky-500/30" title="פגישה" sub={'שיחה עם ח"כ וסגירת עסקאות'} tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
         <PubTile icon={Smartphone} tone="text-emerald-300 bg-emerald-500/10 border-emerald-500/30" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)}`) : costPill()} />
         <PubTile icon={Mic} tone="text-rose-300 bg-rose-500/10 border-rose-500/30" title="ראיון בתקשורת" sub="הופעה בערוצי החדשות" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
-        <PubTile icon={MapPin} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="סיור בשטח" sub="אזורים, קהלים ואתרים" tid="tour-open" onClick={() => setTourOpen(true)} pill={costPill()} />
+        <PubTile icon={MessageSquareQuote} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="תדרוך / הדלפה לעיתונאי" sub={'שיחה "שלא לייחוס" לקידום סדר יום או לחץ על יריב'} tid="pub-brief" onClick={() => setBriefOpen(true)} pill={<span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה</span>} />
       </div>
       <NetFeed />
+      <BriefSheet open={briefOpen} onClose={() => setBriefOpen(false)} />
     </div>
   )
   const PLEDGES = <PledgesTwoSided />
@@ -258,12 +259,12 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const liveSeats = pollPoint(g).seats
   const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
   const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
-  const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public') go('month') } }
+  const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : view === 'field' ? 'שטח ופעילות ציבורית' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public' && view !== 'field') go('month') } }
   if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
   if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
   if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
   if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { setMeetWith(m); setShowRes(false); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
-  if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} />)
+  if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} onTour={() => setTourOpen(true)} />, Megaphone)
   if (view === 'bills') return sub('חוק או הצבעה', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />, ScrollText)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
   if (view === 'knesset') return sub('בכנסת', <>
@@ -314,7 +315,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
       {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn inline-flex items-center gap-1"><Bell size={12} strokeWidth={1.75} aria-hidden />אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
       <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
-        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, תקשורת וסיורים', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).map(([I, t, d, to, id, tone, badge]) => (
+        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, רשתות ותקשורת', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).map(([I, t, d, to, id, tone, badge]) => (
           <button key={id} className="card bento" data-testid={id} onClick={() => go(to)}>
             {badge && <span className="bento-badge stat-chip bg-sky-400 text-slate-950 font-extrabold" data-testid={`${id}-badge`}>{badge}</span>}
             <span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={18} strokeWidth={1.75} /></span>

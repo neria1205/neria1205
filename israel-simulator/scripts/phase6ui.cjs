@@ -31,7 +31,7 @@ await p.getByTestId('pub-interview').click();await p.waitForTimeout(500);await p
 ok((await p.innerText('main')).includes('רגוע וענייני')&&!(await p.innerText('main')).includes('ועניני '),`${w}: spelling`);ok((await p.getByTestId('interview-go').innerText()).includes('יציאה לראיון'),`${w}: CTA text`)
 await noOverlap('interview');await row('interview');await ovf('interview');await shot('interview');await p.getByTestId('back-month').click();await p.waitForTimeout(400)
 // tour
-await p.getByTestId('tour-open').click();await p.waitForTimeout(500)
+await p.goto(U+'#/m-field');await p.waitForTimeout(600);await p.getByTestId('tour-open').click();await p.waitForTimeout(500)
 const tt=await p.locator('[role=tab]').evaluateAll(a=>a.map(e=>Math.round(e.getBoundingClientRect().top)));ok(new Set(tt).size===1&&tt.length===4,`${w}: 4 tabs single row`)
 const pct=await p.locator('[data-testid=tour-regions] button b[dir=ltr]').allInnerTexts();ok(pct.length>=5&&pct.every(x=>/^(<0\.1|\d)/.test(x.replace('%',''))),`${w}: regional % non-zero (${pct.join(',')})`)
 await p.locator('[data-testid=tour-regions] button').first().click();ok((await p.getByTestId('tour-go').innerText()).includes('יציאה לסיור ב'),`${w}: dynamic CTA`);await noOverlap('tour');await row('tour');await ovf('tour-regions');await shot('tour-regions')

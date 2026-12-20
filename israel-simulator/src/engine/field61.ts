@@ -16,13 +16,15 @@ export const FLD = cfgRaw as unknown as {
     petition: { funds: number; months: number; target: number; perMonthBase: number; perRecognition: number; perNetwork: number; bonus: number; bonusMonths: number; successFx: Fxn; failFx: Fxn; startFx: Fxn }
     solidarity: { calm: Fxn; crisis: Fxn }; court: { fx: Fxn; coalition: { closeness: number; trust: number } }
     fundraiser: { fx: Fxn; funds: number; risk: Risk }; conference: { fx: Fxn; statesman: number; statesmanRep: number }
+    digital: { fx: Fxn; funds: number }; crowdfund: { fx: Fxn; funds: number }; policyForum: { fx: Fxn; funds: number; statesman: number }
+    movementLink: { fx: Fxn; risk: { chance: number; closeness: number } }; students: { fx: Fxn; groups: Record<string, number> }; volunteers: { fx: Fxn; campPower: number }
     movement: { fx: Fxn; funds: number; momentumStart: number; momentumPerMonth: number; momentumPerRecognition: number; momentumCap: number; joinInfluence: number; joinList: number }
   }
   topics: { id: string; he: string; bill: BillTopic }[]; conferenceKinds: { id: string; he: string }[]
 }
 interface Risk { chance: number; integrity: number; recognition: number }
-export type FieldId = 'demo' | 'ngo' | 'houseMeeting' | 'petition' | 'solidarity' | 'court' | 'fundraiser' | 'conference' | 'movement'
-export const FIELD_IDS: FieldId[] = ['demo', 'ngo', 'houseMeeting', 'petition', 'solidarity', 'court', 'fundraiser', 'conference', 'movement']
+export type FieldId = 'demo' | 'ngo' | 'houseMeeting' | 'petition' | 'solidarity' | 'court' | 'fundraiser' | 'conference' | 'movement' | 'digital' | 'crowdfund' | 'policyForum' | 'movementLink' | 'students' | 'volunteers'
+export const FIELD_IDS: FieldId[] = ['demo', 'ngo', 'houseMeeting', 'petition', 'solidarity', 'court', 'fundraiser', 'conference', 'movement', 'digital', 'crowdfund', 'policyForum', 'movementLink', 'students', 'volunteers']
 export interface FieldState {
   petition?: { topic: string; start: number; due: number; signatures: number; target: number }
   boosts?: Partial<Record<BillTopic, { value: number; until: number }>>
@@ -40,6 +42,9 @@ export function fieldBlocked(s: GameState, id: FieldId): string {
   const f = st(s); const A = FLD.acts
   const need = (n: number) => (k.funds < n ? `חסרים ${n - k.funds} כסף` : '')
   if (id === 'houseMeeting') return need(-A.houseMeeting.funds)
+  if (id === 'digital') return need(-A.digital.funds)
+  if (id === 'policyForum') return need(-A.policyForum.funds)
+  if ((id === 'movementLink' || id === 'students' || id === 'volunteers') && !isMkNow(s)) return 'זמין רק לח"כ מכהן'
   if (id === 'petition') return f.petition ? 'כבר יש עצומה פעילה' : need(-A.petition.funds)
   if (id === 'movement') return isMkNow(s) ? 'זמין רק מחוץ לכנסת' : c.partyId ? 'כבר משויכים למפלגה' : f.movement ? 'התנועה כבר קמה' : need(-A.movement.funds)
   return ''
@@ -80,7 +85,13 @@ export function fieldAct(s: GameState, id: string, p: { region?: string; topic?:
   else if (fid === 'conference') {
     applyFx(s, A.conference.fx); f.statesman = round1((f.statesman ?? 0) + A.conference.statesman)
     logEvent(s, 'player', 'career', `ועידה מקצועית (${FLD.conferenceKinds.find(x => x.id === p.topic)?.he ?? 'כללית'}): ${say(A.conference.fx)}`)
-  } else if (fid === 'movement') {
+  } else if (fid === 'digital') { applyFx(s, A.digital.fx); fundsFx(A.digital.funds); logEvent(s, 'player', 'career', `קמפיין דיגיטל ושלטי חוצות: ${say(A.digital.fx)}`) }
+  else if (fid === 'crowdfund') { applyFx(s, A.crowdfund.fx); fundsFx(A.crowdfund.funds); logEvent(s, 'player', 'career', `מימון המונים ציבורי: כסף +${A.crowdfund.funds}`) }
+  else if (fid === 'policyForum') { applyFx(s, A.policyForum.fx); fundsFx(A.policyForum.funds); f.statesman = round1((f.statesman ?? 0) + A.policyForum.statesman); logEvent(s, 'player', 'career', `פורום מדיניות: ${say(A.policyForum.fx)}`) }
+  else if (fid === 'movementLink') { applyFx(s, A.movementLink.fx); const gotRisk = rng.chance(A.movementLink.risk.chance); if (gotRisk) applyFx(s, { closeness: A.movementLink.risk.closeness }); logEvent(s, 'player', 'career', `חיבור לתנועת שטח: ${say(A.movementLink.fx)}${gotRisk ? ' · מתיחות בסיעה' : ''}`) }
+  else if (fid === 'students') { applyFx(s, A.students.fx); const gb = (k.groupBonus ??= {}); for (const [gid, v] of Object.entries(A.students.groups)) gb[gid] = round1(Math.min(FLD.regionCap, (gb[gid] ?? 0) + v)); logEvent(s, 'player', 'career', 'שיתוף פעולה עם אגודת סטודנטים') }
+  else if (fid === 'volunteers') { applyFx(s, A.volunteers.fx); k.camp ??= { power: 0, rallies: 0, ultimatums: 0 }; k.camp.power = round1(k.camp.power + A.volunteers.campPower); logEvent(s, 'player', 'career', 'גויסו מתנדבים למטה האישי') }
+  else if (fid === 'movement') {
     applyFx(s, A.movement.fx); fundsFx(A.movement.funds); f.movement = { start: k.month, momentum: A.movement.momentumStart }
     logEvent(s, 'player', 'career', 'הוקמה תנועה אזרחית')
   }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Anchor, Briefcase, Cpu, Factory, GraduationCap, Handshake, Heart, Lock, MapPin, MessageCircle, MessageSquare, Mic, Music2, Camera, PlayCircle, Flame, Shield, Sprout, Store, TrainFront, Users, AlertTriangle, Landmark, Tv, Globe, Newspaper, Check, Rss, type LucideIcon } from 'lucide-react'
+import { Gavel, Activity, Anchor, Briefcase, Cpu, Factory, GraduationCap, Handshake, Heart, Lock, MapPin, MessageCircle, MessageSquare, Mic, Music2, Camera, PlayCircle, Flame, Shield, Sprout, Store, TrainFront, Users, AlertTriangle, Landmark, Tv, Globe, Newspaper, Check, Rss, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { netFeed } from '../engine/netfeed'
@@ -83,7 +83,7 @@ export function TourPage({ onClose }: { onClose: () => void }) {
         <Ico I={I} tone={m.tone} /><span className="flex-1 min-w-0 grid gap-1"><b className="text-[15px]">{m.name}</b><span className="text-xs text-tx2">{m.blurb}</span>
           <span className="flex gap-1.5 flex-wrap">{(['reputation', 'recognition', 'integrity', 'localStanding', 'influence', 'network'] as const).map(f => m[f] ? <span key={f} className={badge('emerald')}>{FXL[f]} +{m[f]}</span> : null)}
             {m.crm && <span className={badge('emerald')}>קשר CRM +{m.crm}</span>}{m.regionBonus && <span className={badge('emerald')}>תמיכה אזורית ++</span>}{m.headline && <span className={badge('sky')}>כותרת בחדשות</span>}
-            {m.cost && <span className={badge('rose')}>₪{(m.cost / 1000).toLocaleString('he-IL')}K</span>}{m.risk && <span className={badge('amber')}>{m.riskLabel ?? 'סיכון'}</span>}</span></span></>, `mission-${m.id}`, poor) })}</div>}
+            {m.cost && <span className={badge('rose')}>₪{m.cost}K</span>}{m.risk && <span className={badge('amber')}>{m.riskLabel ?? 'סיכון'}</span>}</span></span></>, `mission-${m.id}`, poor) })}</div>}
       <Dock>
         {tab !== 'mission' && <div className="grid grid-cols-2 gap-1.5" data-testid="tour-modifier"><button type="button" className={seg(!media)} aria-pressed={!media} onClick={() => setMedia(false)} data-testid="mod-quiet">מפגש שקט (אמון +)</button><button type="button" className={seg(media)} aria-pressed={media} onClick={() => setMedia(true)} data-testid="mod-media">עם צוות תקשורת (חשיפה ++ · סיכון)</button></div>}
         <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={!canAct || !fire} onClick={() => fire?.()} data-testid="tour-go"><MapPin size={16} aria-hidden />{label}</Btn>
@@ -143,3 +143,20 @@ export function InterviewPage({ onClose, initial }: { onClose: () => void; initi
     </div>)
 }
 
+
+const GOALS = [['bill', 'קידום חוק שלך', Gavel, 'sky'], ['pressure', 'הפעלת לחץ על יריב/קואליציה', Flame, 'amber'], ['image', 'חיזוק תדמית מאחורי הקלעים', Heart, 'emerald']] as const
+/** background briefing / leak to a journalist: bottom sheet (goal + real outlet + trade-offs). One action. */
+export function BriefSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { game: g, apply } = useGame(); const k = g.career61!; const canAct = k.actionsLeft > 0 && !g.career!.legacy
+  const [goal, setGoal] = useState<'bill' | 'pressure' | 'image'>('bill'); const [out, setOut] = useState('')
+  return (
+    <Modal open={open} onClose={onClose} title="תדרוך / הדלפה לעיתונאי">
+      <div className="grid gap-3" data-testid="brief-sheet">
+        <p className="text-xs text-tx2">שיחה "שלא לייחוס" עם עיתונאי. פעולה אחת בחודש.</p>
+        <div className="grid gap-1.5" role="radiogroup" aria-label="מטרה">{GOALS.map(([id, l, I, t]) => <button key={id} type="button" role="radio" aria-checked={goal === id} data-testid={`brief-${id}`} onClick={() => setGoal(id)} className={`card p-2.5 flex items-center gap-2.5 min-h-[48px] text-start ${goal === id ? 'border-accent shadow-[0_0_0_1px_rgba(56,189,248,.5)]' : ''}`}><Ico I={I} tone={t} size={16} /><b className="text-sm flex-1">{l}</b></button>)}</div>
+        <div className="grid gap-1.5 max-h-[34vh] overflow-y-auto" role="radiogroup" aria-label="ערוץ">{REAL_OUTLETS.slice(0, 12).map(o => <button key={o.id} type="button" role="radio" aria-checked={out === o.id} data-testid={`brief-o-${o.id}`} onClick={() => setOut(o.id)} className={`card p-2.5 min-h-[44px] text-start text-sm font-bold ${out === o.id ? 'border-accent shadow-[0_0_0_1px_rgba(56,189,248,.5)]' : ''}`}>{o.name}</button>)}</div>
+        <div className="flex flex-wrap gap-1.5" data-testid="brief-chips"><span className={badge('emerald')}>השפעה +{TOUR.brief.influence}</span><span className={badge('sky')}>כותרת בחדשות</span><span className={badge('amber')}><AlertTriangle size={12} aria-hidden />סיכון חשיפת מקור</span></div>
+        <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || !out} data-testid="brief-go" onClick={() => { if (apply({ type: 'CAREER61_BRIEF', goal, outletId: out })) onClose() }}>בצע תדרוך · פעולה 1</Btn>
+      </div>
+    </Modal>)
+}

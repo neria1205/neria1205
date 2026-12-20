@@ -58,6 +58,11 @@ export default function App() {
   // the home screen opens on launch (unless the URL deep-links to a page)
   const [launched, setLaunched] = useState(() => location.hash.replace(/^#\/?/, '') !== '')
   useEffect(() => { void init() }, [init])
+  useEffect(() => {
+    const set = () => { const el = document.querySelector('[data-testid="top-chrome"]'); document.documentElement.style.setProperty('--chrome-h', `${el ? Math.round(el.getBoundingClientRect().bottom) + 8 : 12}px`) }
+    set(); const ro = new ResizeObserver(set); ro.observe(document.body); const t = window.setInterval(set, 800)
+    return () => { ro.disconnect(); window.clearInterval(t) }
+  }, [])
   const pm = game.politicians.find(p => p.id === game.government.primeMinisterId)
   const Page = pages[route] ?? pages.overview
   const cur = HUB_OF[route] ?? route // a hub's tabs highlight the hub's menu entry
@@ -131,7 +136,7 @@ export default function App() {
       <Modal open={more} onClose={() => setMore(false)} title="כל הסעיפים">
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
-      <div className="fixed top-3 inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
+      <div style={{ top: 'var(--chrome-h, 12px)' }} className="fixed inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive">
         {toasts.map(t => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>
             <span className="flex-1">{t.text}</span><button aria-label="סגירה" onClick={() => dismissToast(t.id)}><X size={14} /></button></div>))}

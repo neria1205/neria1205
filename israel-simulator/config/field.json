@@ -108,6 +108,51 @@
    "momentumCap": 30,
    "joinInfluence": 0.2,
    "joinList": 0.5
+  },
+  "digital": {
+   "fx": {
+    "recognition": 5
+   },
+   "funds": -4
+  },
+  "crowdfund": {
+   "fx": {
+    "reputation": 1.5
+   },
+   "funds": 4
+  },
+  "policyForum": {
+   "fx": {
+    "reputation": 2.5,
+    "influence": 1
+   },
+   "funds": -3,
+   "statesman": 1
+  },
+  "movementLink": {
+   "fx": {
+    "recognition": 3,
+    "network": 1
+   },
+   "risk": {
+    "chance": 0.15,
+    "closeness": -2
+   }
+  },
+  "students": {
+   "fx": {
+    "recognition": 1,
+    "network": 0.5
+   },
+   "groups": {
+    "sg-young": 4
+   }
+  },
+  "volunteers": {
+   "fx": {
+    "network": 1.5
+   },
+   "campPower": 2
   }
  },
  "topics": [
