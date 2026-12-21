@@ -1,3 +1,4 @@
+import { MeetingRoomHost } from './components/MeetingRoom'
 import { ArchitectTopBar, ArchitectModuleTabs, ArchitectPendingBar } from './components/ArchitectShell'
 import KnessetArea, { ArchitectKnesset } from './pages/KnessetArea'
 import type { KnTab } from './components/KnessetShell'
@@ -154,6 +155,7 @@ export default function App() {
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>
             <span className="flex-1" onClick={() => dismissToast(t.id)}>{t.text}</span><button aria-label="סגירה" onClick={() => dismissToast(t.id)}><X size={14} /></button></div>))}
       </div>
+      <MeetingRoomHost />
     </div>
   )
 }

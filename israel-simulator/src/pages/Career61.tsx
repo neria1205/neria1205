@@ -6,9 +6,6 @@ import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../eng
 import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
 import { LOB } from '../engine/lobby'
 import { useEffect, useMemo, useState } from 'react'
-import { loadNarrativeSettings } from '../narrative/store'
-import { isSafe } from '../engine/safety'
-import { sanitizePlayerLine } from '../narrative/guard'
 import { MessageSquareQuote, Bell, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
@@ -24,11 +21,10 @@ import { LobbyScreen } from '../components/Lobbies'
 import { NetFeed, TourPage, SocialPage, InterviewPage, BriefSheet } from '../components/PeopleMedia'
 import { CommitteesScreen } from '../components/CommitteesScreen'
 import { MeetPicker } from '../components/MeetPicker'
+import { useRoom } from '../components/MeetingRoom'
 import { Bar } from '../components/ui'
-import { INTENT_HINT, INTENT_LABEL, openBills } from '../engine/meetings'
-import { projectVote } from '../engine/parliament'
+import { openBills } from '../engine/meetings'
 import { ivPick } from '../store/ivPick'
-import type { Intent61, KnessetMember } from '../types'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { FocusCard, Inbox, PulseChips } from '../components/MonthFocus'
@@ -38,8 +34,6 @@ import { dilemmaOf, type DilemmaResult } from '../engine/clocks'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
-import { talk } from '../ai/talk'
-import { MeetChat } from '../components/MeetChat'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { fmtMoney } from '../utils/money'
@@ -52,7 +46,6 @@ import { BioCard, PopularityCard } from '../components/Phase73'
 export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
-  const [meetWith, setMeetWith] = useState<KnessetMember | null>(null); const [intent, setIntent] = useState<Intent61>('support'); const [billId, setBillId] = useState(''); const [why, setWhy] = useState(false); const [showRes, setShowRes] = useState(false)
   const [tourOpen, setTourOpen] = useState(() => view === 'field' && !!tourPick.region); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState('');
   useEffect(() => { if (view === 'field' && tourPick.region) setTourOpen(true) }, [view])
   const role = getPlayerCabinetRole(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
@@ -64,8 +57,6 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
   const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false); const [dilRes, setDilRes] = useState<DilemmaResult | null>(null)
   const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>(() => { const t = partyPick.tab || 'org'; partyPick.tab = ''; return t }); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
-  const [llmOn, setLlmOn] = useState(false); const [say, setSay] = useState(''); const [sayErr, setSayErr] = useState('')
-  useEffect(() => { void loadNarrativeSettings().then(x => setLlmOn(x.enabled && !!x.apiKey)) }, [])
   const [spotOff, setSpotOff] = useState(false)
   const [, bump] = useState(0)
   useEffect(() => { const f = () => bump(x => x + 1); window.addEventListener('ceremony-done', f); return () => window.removeEventListener('ceremony-done', f) }, [])
@@ -78,34 +69,6 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const [filter, setFilter] = useState<'all' | 'with' | 'mine'>('all')
   const w = withYou(g)
   const modals = (<>
-      <Modal open={!!meetWith} onClose={() => setMeetWith(null)} title={meetWith ? `פגישה עם ${meetWith.fullName}` : ''} full>
-        {meetWith && (() => {
-          const bills = openBills(g); const r = k.lastMeeting && showRes && k.lastMeeting.targetId === meetWith.id ? k.lastMeeting : null
-          const needBill = intent !== 'alliance'; const t = trustOf(g, meetWith.id)
-          return (<div className="grid gap-3 text-sm">
-            <div className="text-xs text-tx2">{g.parties.find(p => p.id === meetWith.currentPartyId)?.hebrewName} · אמון אישי: <b className="text-tx">{t}</b> · נותרו {k.actionsLeft} פעולות</div>
-            <div className="grid gap-1.5" role="radiogroup" aria-label="כוונת הפגישה">{(['support', 'alliance', 'commitment', 'pressure'] as Intent61[]).map(i => <button key={i} role="radio" aria-checked={intent === i} onClick={() => { setIntent(i); setShowRes(false) }} className={`card p-2.5 text-start min-h-[52px] ${intent === i ? 'border-accent bg-accent/10' : ''}`}><b>{INTENT_LABEL[i]}</b><span className="block text-[11px] text-tx2">{INTENT_HINT[i]}</span></button>)}</div>
-            {needBill && (bills.length === 0 ? <p className="text-xs text-warn">אין הצעות חוק פתוחות. הגישו הצעה בעמוד חקיקה.</p> :
-              <label className="grid gap-1 text-xs text-tx2">הצעת החוק<select aria-label="הצעת החוק" className="input" value={billId} onChange={e => setBillId(e.target.value)}><option value="">בחרו…</option>{bills.map(b => { const f = projectVote(g, b); return <option key={b.id} value={b.id}>{b.title} · תחזית {f.for}–{f.against}</option> })}</select></label>)}
-            {!r && <label className="grid gap-1 text-xs text-tx2">מה אתם אומרים בפגישה? (אופציונלי) <textarea aria-label="מה אתם אומרים" data-testid="meet-say" className="input" rows={2} maxLength={200} value={say} onChange={e => { setSay(e.target.value); setSayErr('') }} placeholder="אפשר לדבר חופשי. ח״כ יענה לפי הצרכים, האופי והאידאולוגיה שלו. התוצאה נקבעת במנוע." />{sayErr && <span className="text-warn">{sayErr}</span>}{llmOn && <span>הטקסט נשלח לספק מודל השפה שהגדרתם. התוצאה כבר נקבעה במנוע ולא תשתנה.</span>}</label>}
-            {!r && <Btn variant="primary" className="min-h-[48px]" disabled={!canAct || (needBill && !billId)} onClick={() => {
-              const line = say.trim() ? sanitizePlayerLine(say) : null
-              if (line && !line.ok) { setSayErr(line.reason); return }
-              if (line?.ok && !isSafe(line.text, g)) { setSayErr('הניסוח לא מתאים לכללי המשחק (דמויות אמיתיות). נסחו מחדש או השאירו ריק.'); return }
-              if (apply({ type: 'CAREER61_MEET', targetId: meetWith.id, intent, billId: needBill ? billId : undefined })) {
-                setShowRes(true); setWhy(false)
-                const m = useGame.getState().game.career61?.lastMeeting
-                if (line?.ok && m) void talk(meetWith.id, line.text, { intent: INTENT_LABEL[intent], outcome: m.outcome }).then(res => { if (!res.ok) setSayErr(res.reason) })
-              } }}>קיים פגישה (פעולה אחת)</Btn>}
-            {r && <div className="card p-3 grid gap-2" data-testid="meeting-result"><div className="flex items-center gap-2"><Badge tone={r.outcome === 'yes' ? 'ok' : r.outcome === 'maybe' ? 'warn' : 'bad'}>{{ yes: 'הסכים/ה', maybe: 'פתוח/ה', no: 'סירב/ה' }[r.outcome]}</Badge><span className="text-xs text-tx2">אמון {r.trustBefore} ← {r.trustAfter}</span></div>
-              <p className="font-semibold">{r.line}</p>
-              <MeetChat id={meetWith.id} meeting={{ intent: INTENT_LABEL[intent], outcome: r.outcome }} />
-              <Btn size="sm" onClick={() => setWhy(v => !v)} aria-expanded={why}>למה זה קרה?</Btn>
-              {why && <ul className="grid gap-0.5 text-xs" data-testid="meeting-why">{r.factors.filter(f => f.value !== 0).map(f => <li key={f.label} className="flex justify-between gap-2"><span>{f.label}</span><b className={f.value > 0 ? 'text-ok' : 'text-bad'} dir="ltr">{f.value > 0 ? '+' : ''}{f.value}</b></li>)}<li className="flex justify-between border-t border-line pt-1"><span>סה"כ (נדרש {r.needed})</span><b dir="ltr">{r.total}</b></li></ul>}
-              <Btn onClick={() => { setShowRes(false); setSay('') }}>עוד פגישה</Btn></div>}
-          </div>)
-        })()}
-      </Modal>
       <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
         <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
       </Modal>
@@ -138,7 +101,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
           <li key={m.id} className="card p-2.5 flex items-center gap-2">
             <div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{m.fullName}</div><div className="text-[11px] text-tx2 truncate">{party?.hebrewName ?? '—'}</div><Bar value={t} label={`אמון ${m.fullName}`} showNum={false} semantic /></div>
             <Badge tone={t >= C61.withYouThreshold ? 'ok' : 'mute'}>{t >= C61.withYouThreshold ? 'איתך' : `אמון ${t}`}</Badge>
-            <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { setMeetWith(m); setShowRes(false) }} aria-label={`פגישה עם ${m.fullName}`}>פגישה</Btn>
+            <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { useRoom.getState().open(m.id) }} aria-label={`פגישה עם ${m.fullName}`}>פגישה</Btn>
           </li>))}
       </ul>{modals}</div>)
 
@@ -228,13 +191,13 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
   if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
   if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
-  if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { setMeetWith(m); setShowRes(false); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
+  if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { useRoom.getState().open(m.id); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} onTour={() => setTourOpen(true)} />, Megaphone)
-  if (view === 'bills') return kn('bills', <LegislationSheet onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
+  if (view === 'bills') return kn('bills', <LegislationSheet onMeet={m => { useRoom.getState().open(m.id) }} />)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
   if (view === 'knesset') return kn('plenum', <PlenumBody />)
   if (view === 'party') return sub('המפלגה', <>{PARTY}</>, Flag)
-  if (view === 'committees') return kn('committees', <CommitteesScreen onMeet={m => { setMeetWith(m); setShowRes(false) }} />)
+  if (view === 'committees') return kn('committees', <CommitteesScreen onMeet={m => { useRoom.getState().open(m.id) }} />)
   if (view === 'lobby') return kn('lobby', <LobbyScreen />, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
   if (view === 'outside') return sub('קשרים', <ContactsScreen />, Handshake)
   const TwoTabs = <T extends string>({ tabs, value, onChange, pre }: { tabs: readonly [T, string][]; value: T; onChange: (v: T) => void; pre: string }) => <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid={`${pre}-rail`}>{tabs.map(([id, l]) => <button key={id} role="tab" aria-selected={value === id} data-testid={`${pre}-${id}`} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${value === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>

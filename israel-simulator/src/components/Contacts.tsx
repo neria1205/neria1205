@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useRoom } from './MeetingRoom'
 import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
@@ -44,9 +45,9 @@ function gains(g: GameState, ct: Contact) {
 const PRIORITY = { ready: 45, attention: 30 }
 
 function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boolean; onToggle: () => void; onDossier: () => void }) {
-  const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!
+  const { game: g, apply } = useGame(); const k = g.career61!;
   const cat = catOf(ct.cat); const I = cat.icon; const rel = crmRel(g, ct.id)
-  const left = callsLeft(g); const canAct = k.actionsLeft > 0 && !c.legacy
+  const left = callsLeft(g)
   const met = k.crm?.lastMeet[ct.id] === k.month; const called = k.crm?.hist?.[ct.id]?.[0]?.t === 'call' && k.crm.hist[ct.id][0].m === k.month
   const rs = recruitState(g, ct.id); const ready = rel >= PRIORITY.ready; const attn = rel < PRIORITY.attention; const gn = gains(g, ct)
   const pill = 'text-[11px] px-2 py-0.5 rounded-full border inline-flex items-center gap-1 whitespace-nowrap font-bold'
@@ -71,7 +72,7 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
         <div className="rounded-xl bg-[#0b1120] border border-line p-2.5 grid gap-1 text-[13px] leading-snug"><div><b className="text-tx2 font-semibold">רוצה: </b>{ct.want}</div><div><b className="text-tx2 font-semibold">מה ישכנע: </b>{ct.persuade}</div></div>
         <div className="grid grid-cols-2 gap-1.5">
           <Btn className="min-h-[52px] text-[13px]" disabled={left <= 0 || called} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'call' })} data-testid="crm-call">{called ? <><Check size={14} aria-hidden />שוחחתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><Phone size={14} aria-hidden />שיחה (חינם)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.call}</span> אמון</span></span>}</Btn>
-          <Btn variant="primary" className="min-h-[52px] text-[13px]" disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'meet' })} data-testid="crm-meet">{met ? <><Check size={14} aria-hidden />נפגשתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><CalendarCheck size={14} aria-hidden />פגישה (פעולה)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.meet}</span> אמון</span></span>}</Btn>
+          <Btn variant="primary" className="min-h-[52px] text-[13px]" disabled={met} onClick={() => useRoom.getState().open(ct.id)} data-testid="crm-meet">{met ? <><Check size={14} aria-hidden />נפגשתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><CalendarCheck size={14} aria-hidden />פגישה (פעולה)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.meet}</span> אמון</span></span>}</Btn>
         </div>
         <button type="button" className="min-h-[44px] rounded-lg text-[13px] font-bold text-sky-300 inline-flex items-center justify-center gap-1.5 border border-line" onClick={onDossier} data-testid="crm-dossier"><FileText size={14} aria-hidden />לתיק המלא{rs === 'ready' ? ' · ניתן לגייס' : ''}</button>
         {ct.real && <p className="text-[11px] text-tx2" data-testid="satire-note">{SATIRE}</p>}
@@ -122,7 +123,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
           </div>)}
         <div className="sticky bottom-0 grid grid-cols-2 gap-2 bg-[#131c31] pt-2 pb-1" data-testid="dossier-actions">
           <Btn className="min-h-[48px]" style={{ minHeight: 48 }} disabled={left <= 0} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'call' })}><Phone size={14} aria-hidden />שיחה (חינם)</Btn>
-          <Btn variant="primary" className="min-h-[48px]" style={{ minHeight: 48 }} disabled={!canAct || met} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'meet' })}><CalendarCheck size={14} aria-hidden />{met ? 'נפגשתם החודש' : 'פגישה (פעולה)'}</Btn>
+          <Btn variant="primary" className="min-h-[48px]" style={{ minHeight: 48 }} disabled={met} onClick={() => useRoom.getState().open(ct.id)}><CalendarCheck size={14} aria-hidden />{met ? 'נפגשתם החודש' : 'פגישה (פעולה)'}</Btn>
         </div>
       </div>
     </Modal>)

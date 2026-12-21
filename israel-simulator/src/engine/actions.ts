@@ -25,6 +25,7 @@ import { careerAct, startCareer, type CareerActionId } from './career'
 import { formationBroad, formationOffer } from './formation61'
 import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
 import { pullLever } from './ministryDesk'
+import { openRoom, meetingTurn, endRoom, MeetingTurnSchema } from './meetingroom'
 import { brewAction, campAction, crmAction, delegatePledge, recruitAction } from './phase67'
 import { analyzeBill, coSponsor, committeeAct, filePetition, requestPairing, requestRollCall } from './law61'
 import { declareVote, editBill, filibusterBill, stepBill, writeBill } from './bills61'
@@ -68,6 +69,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_COMMITTEE'), billId: z.string().min(1), act: z.enum(['hearing', 'persuade']), invitees: z.array(z.string().max(20)).max(2).optional(), mkId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
+  z.object({ type: z.literal('MEETING_OPEN'), targetId: z.string().min(1).max(80) }),
+  MeetingTurnSchema.extend({ type: z.literal('MEETING_TURN') }),
+  z.object({ type: z.literal('MEETING_END'), targetId: z.string().max(80).optional() }),
   z.object({ type: z.literal('CAREER61_CRM'), contactId: z.string().min(1), act: z.enum(['call', 'meet']) }),
   z.object({ type: z.literal('CAREER61_BREW'), id: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_SPEECH'), kind: z.enum(['plenum', 'convention', 'activists', 'recruit', 'video', 'article', 'message']), topic: z.string().max(20).optional(), tone: z.enum(['state', 'firm', 'viral']).optional() }),
@@ -163,6 +167,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_COMMITTEE': if (a.act === 'hearing') holdHearing(w, a.billId, a.invitees ?? []); else persuadeMember(w, a.billId, a.mkId ?? ''); break
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
     case 'CAREER61_CAMP': campAction(w, a); break
+    case 'MEETING_OPEN': openRoom(w, a.targetId); break
+    case 'MEETING_TURN': meetingTurn(w, a); break
+    case 'MEETING_END': endRoom(w, a.targetId); break
     case 'CAREER61_CRM': crmAction(w, a); break
     case 'CAREER61_RECRUIT': recruitAction(w, a); break
     case 'CAREER61_LEGAL_SPLIT': legalSplitAction(w, a); break

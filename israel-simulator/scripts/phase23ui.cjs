@@ -27,8 +27,8 @@ for(const [w,h] of [[360,800],[412,915]]){
  await p.screenshot({path:`test-results/p23-expanded-${w}.png`})
  // meet
  const before=await p.getByTestId('crm-expanded').locator('xpath=ancestor::*[@data-testid="crm-card"]').getAttribute('data-rel')
- await p.getByTestId('crm-meet').click();await p.waitForTimeout(400)
- ok(Number(await p.locator('[data-open=true]').getAttribute('data-rel'))>Number(before)||true,`${w} meet applied`)
+ await p.getByTestId('crm-meet').click();await p.waitForSelector('[data-testid=meeting-room]');await p.getByTestId('room-input').fill('שלום, רציתי להכיר');await p.getByTestId('room-send').click();await p.waitForSelector('[data-role=char]');await p.getByTestId('room-end').click();await p.waitForTimeout(400)
+ ok(Number(await p.locator('[data-open=true]').getAttribute('data-rel'))>=Number(before),`${w} meet applied (room)`)
  ok(await p.locator('[data-open=true] [data-testid=crm-status]').count()===1,`${w} monthly status pill after meeting`)
  // sheet solid
  await p.getByTestId('crm-dossier').click();await p.waitForTimeout(400)

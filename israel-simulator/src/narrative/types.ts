@@ -14,5 +14,5 @@ export interface NarrativeProvider {
   readonly id: 'anthropic' | 'template'
   generate<T>(kind: NarrativeKind, context: NarrativeContext, schema: z.ZodType<T>): Promise<T>
 }
-export interface NarrativeSettings { enabled: boolean; apiKey: string; model: string }
+export interface NarrativeSettings { enabled: boolean; apiKey: string; model: string; /** Phase 95: live-meeting provider; Gemini key is device-local like the Claude key */ provider?: 'anthropic' | 'gemini'; geminiKey?: string; geminiModel?: string }
 export const DEFAULT_NARRATIVE: NarrativeSettings = { enabled: false, apiKey: '', model: 'claude-haiku-5-5' }

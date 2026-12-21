@@ -26,7 +26,7 @@ describe('B9 XSS / CSP / key hygiene', () => {
     for (const f of ['src/narrative/api.ts', 'src/narrative/anthropic.ts', 'src/ai/llm.ts']) { const t = readFileSync(f, 'utf8'); expect(t.replace(/'x-api-key': o\.apiKey/, ''), f).not.toMatch(/\$\{[^}]*apiKey|\+\s*[\w.]*apiKey/) }
   })
   it('CSP limits connect-src to self + the API host and forbids objects/frames/forms', () => {
-    expect(CSP).toContain("connect-src 'self' https://api.anthropic.com"); expect(CSP).toContain("object-src 'none'"); expect(CSP).toContain("frame-src 'none'"); expect(CSP).toContain("form-action 'none'")
+    expect(CSP).toContain("connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com"); expect(CSP).toContain("object-src 'none'"); expect(CSP).toContain("frame-src 'none'"); expect(CSP).toContain("form-action 'none'")
     expect(CSP.match(/connect-src [^;]*/)![0]).not.toContain('*')
   })
   it('an export / save never contains the API key', async () => {
