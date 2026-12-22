@@ -1,5 +1,13 @@
 # PROGRESS
 
+## Realism expansion - phase 4: legal oversight, leaks, reserve fatigue
+- **חוות דעת היועמ"שית:** every bill that passes gets an opinion (`support / reservations / opposed`) from its constitutional-conflict score; it is stored on `bill.x.ag`, announced in the news and scales both the chance of a petition and the strike odds in `judicial.ts`. Shown as `ag-badge` on bill cards.
+- **צו ביניים של בג"ץ:** when a petition is filed an interim order may freeze the law until the ruling (more likely when the AG opposed). A rule law (threshold, term limit, override and so on) is really suspended (`freezeLaw`) and restored if the petition is dismissed (`thawLaw`); a struck law stays reverted. Badge `interim-badge`.
+- **דליפות 20:00:** weekly chance of a leak (scandal, coalition threat, security discussion, budget demand) that moves party popularity, satisfaction and coalition tension; the player's own party is more often the target. The player answers with deny (55% holds and refunds half), confirm, or counter-leak (`LEAK_RESPOND`). `leaks-card` in the government hub.
+- **התלכדות ושחיקת מילואים:** `security.fatigue` grows while reserves are mobilized and recovers otherwise; past 50 it cuts confidence and public support and raises coalition tension (with a news item). A rally after a shock eases coalition tension and blame, and fades faster while fatigue is high. `fatigue-card`.
+- Optional new fields only: no schema bump. Tests: `tests/realism4.test.ts` (5). Playwright `scripts/phase38ui.cjs` ALL PASS at 360/412. Typecheck OK, vitest 87 files green, sim 0 violations.
+- All four realism phases are done.
+
 ## Realism expansion - phase 3: budget table and arrangements law
 - **שולחן התקציב:** when the annual budget bill opens, `economy.budgetPlan` lists a coalition-funds demand per partner (Shas and UTJ ask more; others by seats). The PM / finance minister approves, trims (half, 25% chance the partner still votes against) or rejects each (`BUDGET_TABLE` action); satisfaction moves accordingly and a rejected partner votes against the budget in `projectVote`.
 - **חוק ההסדרים:** three optional reforms (monopolies, public-wage freeze, defense add-on) with deficit, growth, inflation, support, stability and security effects, applied once when the budget passes.

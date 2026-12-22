@@ -1,3 +1,4 @@
+import { leakTick } from './realism4'
 import { coupFactor } from './realism2'
 import type { Effect, GameState, Politician, Storyline, StorylineKind } from '../types'
 import { GameError } from '../types'
@@ -145,7 +146,7 @@ export function worldTick(s: GameState, rng: Rng): string[] {
   const out: string[] = []
   if (s.phase !== 'simulation') return out
   s.storylines ??= []; s.bills ??= []; s.committees ??= []
-  out.push(...parliamentTick(s, rng))
+  out.push(...parliamentTick(s, rng)); leakTick(s, rng)
   // 1) grievances: ambitious MKs of coalition parties without posts remember being excluded
   const posts = new Set([s.government.primeMinisterId, ...s.government.ministries.map(m => m.ministerId), ...s.government.extraPositions.map(e => e.holderId)])
   for (const id of s.government.coalitionPartyIds) {

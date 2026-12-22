@@ -96,7 +96,11 @@ function applyIndicator(s: GameState, key: string, delta: number) {
 /** The High Court struck the law down: undo its rule change. */
 export function unenactLaw(s: GameState, b: Bill) {
   const law = s.enactedLaws?.find(x => x.billId === b.id); if (!law || law.struck) return
-  law.struck = true; const r = (s.settings.rules ??= {})
+  if (law.frozen) { law.frozen = undefined; law.struck = true; return } // already reverted by the interim order
+  law.struck = true; revertRule(s, law)
+}
+function revertRule(s: GameState, law: EnactedLaw) {
+  const r = (s.settings.rules ??= {})
   switch (law.ruleKey) {
     case 'threshold': if (typeof law.prev === 'number') s.settings.threshold = law.prev; break
     case 'blockIndicted': r.blockIndictedPM = !!law.prev; break
@@ -104,6 +108,15 @@ export function unenactLaw(s: GameState, b: Bill) {
     case 'override': r.overrideClause = false; r.basicLaws = Array.isArray(law.prev) ? law.prev : (r.basicLaws ?? []).filter(x => x !== L.rules.overrideBasicLaw); break
     case 'reviewUp': case 'reviewDown': r.judicialReview = law.prev as boolean; break
   }
+}
+/** Realism phase 4: an interim order suspends a rule law until the ruling; returns false when the law changes no rule */
+export function freezeLaw(s: GameState, b: Bill): boolean {
+  const law = s.enactedLaws?.find(x => x.billId === b.id); if (!law || !law.ruleKey || law.struck || law.frozen) return false
+  law.frozen = { threshold: s.settings.threshold, rules: structuredClone(s.settings.rules ?? {}) }; revertRule(s, law); return true
+}
+export function thawLaw(s: GameState, b: Bill) {
+  const law = s.enactedLaws?.find(x => x.billId === b.id); if (!law?.frozen) return
+  s.settings.threshold = law.frozen.threshold; s.settings.rules = law.frozen.rules as typeof s.settings.rules; law.frozen = undefined
 }
 export const strikeFactor = (s: GameState) => (s.settings.rules?.judicialReview === true ? L.rules.reviewStrikeUp : s.settings.rules?.judicialReview === false ? L.rules.reviewStrikeDown : 1)
 

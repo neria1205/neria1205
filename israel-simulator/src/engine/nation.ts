@@ -1,3 +1,4 @@
+import { fatigueTick } from './realism4'
 import cfgAll from '../../config/nation.json'
 import foreignData from '../../data/foreign.json'
 import localData from '../../data/localities.json'
@@ -108,6 +109,7 @@ function securityTick(s: GameState, months: number, rng: Rng) {
   sec.cabinetUnity = round1(sec.cabinetUnity + ((100 - s.indicators.coalitionTension) - sec.cabinetUnity) * c.cabinetUnityDrift * months)
   const iTarget = clamp(0.5 * sec.confidence + 0.3 * sec.readiness + 0.2 * (100 - sec.threat))
   s.indicators.securityCondition = clamp(round1(s.indicators.securityCondition + (iTarget - s.indicators.securityCondition) * Math.min(1, c.securityIndicatorSpeed * months)))
+  fatigueTick(s, months)
   if (sec.reserves > 0) { s.economy.investment = clamp(round1(s.economy.investment - c.reserveDrain * (sec.reserves / 100) * months)) }
 }
 

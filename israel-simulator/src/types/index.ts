@@ -376,7 +376,10 @@ export interface Bill {
   /** extra lean from a successful public petition on this topic */
   fieldBoost?: number
 }
+export type AgOpinion = { opinion: 'support' | 'reservations' | 'opposed'; text: string; conflict: number }
+export interface Leak { id: string; date: string; kind: string; headline: string; partyId: string | null; fx: { popularity: number; tension: number; satisfaction: number }; status: 'new' | 'denied' | 'confirmed' | 'countered' | 'failed'; mine: boolean }
 export interface BillX {
+  /** Realism phase 4: the attorney general's opinion */ ag?: AgOpinion
   aide?: { byRole: string; fiscal: number; loophole: string; risk: number; riskLevel: 'low' | 'mid' | 'high'; rec: 'for' | 'against' | 'reserve'; recText: string }
   co?: { id: string; name: string; partyId: string }
   /** Phase 83: coalition-agreement flagship bill of a joining party */ deal?: { partyId: string }
@@ -386,9 +389,9 @@ export interface BillX {
   govStance?: GovStance; govBy?: 'ai' | 'player'; govDelay?: number; compromised?: boolean; freeVote?: boolean
 }
 export type GovStance = 'support' | 'oppose' | 'delay' | 'free_vote'
-export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }
+export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean; /** Realism phase 4: rules snapshot while an interim order is in force */ frozen?: { threshold: number; rules: unknown } }
 /** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
-export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }
+export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string; /** Realism phase 4: interim order froze the law until the ruling */ interim?: boolean }
 export interface Committee { id: string; name: string; topic: BillTopic | null; chairId: string | null; memberIds: string[]
   /** player-created special committee (additive, optional) */
   special?: { focus: 'fast' | 'oversight'; month: number; via: 'initiative' | 'coalition'; lastEmergency?: number } }
@@ -396,6 +399,7 @@ export interface Committee { id: string; name: string; topic: BillTopic | null; 
 export interface GameState {
   /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
   enactedLaws?: EnactedLaw[]
+  /** Realism phase 4: 20:00 news leaks */ leaks?: Leak[]
   pmWeeks?: Record<string, number>
   architect?: ArchitectState
   /** Phase 94: black swan bookkeeping (additive, optional) */
@@ -630,6 +634,7 @@ export class GameError extends Error {
 // ===== Phase 5: national systems =====
 export interface SecurityState {
   threat: number; readiness: number; reserves: number; confidence: number; cabinetUnity: number
+  /** Realism phase 4: reserve fatigue 0-100 */ fatigue?: number; fatigueWarned?: boolean
   rally: number; blame: number; fronts: Record<string, number>; lastShock: string | null
 }
 export interface ForeignRel { relation: number; trade: number; coop: number; trust: number; pressure: number; agreement: boolean; dispute: boolean; negotiating: number }

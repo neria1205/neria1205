@@ -1,3 +1,4 @@
+import { FatigueCard, LeaksCard } from '../components/Realism4'
 import { lazy, Suspense, useState } from 'react'
 import { BudgetCard } from '../components/BudgetCard'
 import { NorwegianCard } from '../components/Realism1'
@@ -167,6 +168,8 @@ export default function Government24() {
         {roleBanner}
         <BudgetCard compact />
         <NorwegianCard />
+        <FatigueCard />
+        <LeaksCard />
         <div className="grid grid-cols-2 gap-2.5" data-testid="gov-tiles">
           {unlocked && deskTiles}
           {unlocked && (() => { const pa = policyAccess(g); const t = pa.economy && pa.security ? 'מדיניות כלכלית וביטחונית' : pa.economy ? 'מדיניות כלכלית' : pa.security ? 'מדיניות ביטחון' : ''; return t ? <Tile icon={<Landmark size={22} />} title={t} sub="הכרעות מדיניות גדולות" tid="tile-policy" onClick={() => setView('policy')} wide /> : null })()}

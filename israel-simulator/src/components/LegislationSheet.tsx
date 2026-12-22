@@ -1,3 +1,4 @@
+import { AgBadge } from './Realism4'
 import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Mic2, Hourglass, Handshake } from 'lucide-react'
@@ -128,6 +129,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
           : <div className="grid grid-cols-3 gap-1.5" data-testid="vote-row">{VOTE_BTNS.map(([v, l, cls]) => <button key={v} type="button" aria-pressed={decl === v} className={`min-h-[44px] rounded-xl border font-extrabold text-sm ${cls} ${decl === v ? 'ring-2 ring-white/60' : ''}`} onClick={() => castVote(b, v)}>{l}</button>)}</div>)}
         {t && plen && isMk && toolbar(b)}
         {t && isMk && <MinisterialPanel b={b} />}
+        {b.x?.ag && <AgBadge b={b} />}
         </>}
       </li>)
   }

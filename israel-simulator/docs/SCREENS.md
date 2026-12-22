@@ -145,3 +145,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Realism phase 3
 `budget-table` (demand rows with grant/trim/reject, reform checkboxes, one/two-year toggle, expected deficit) inside the budget card.
+
+## Realism phase 4
+`ag-badge` and `interim-badge` on bill cards; `leaks-card` and `fatigue-card` in the government hub.

@@ -5,7 +5,8 @@ import { runAction } from './action'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
-import { strikeFactor, unenactLaw } from './law61'
+import { strikeFactor, thawLaw, unenactLaw } from './law61'
+import { agMult, agOpinion, maybeInterim } from './realism4'
 import { clamp, round1, uid } from '../utils/misc'
 
 /** Judicial review (בג"ץ) of passed bills – Phase 61-C. A WORLD event, never controlled by the player. Only runs in a monthly career (career61).
@@ -28,17 +29,19 @@ const hasOverride = (s: GameState) => !!s.settings.rules?.overrideClause || worl
 export function reviewOnPass(s: GameState, b: Bill, rng: Rng) {
   if (!s.career61 || b.review) return
   const c = conflictOf(s, b); b.conflict = c.score
-  const petition = clamp(c.score / 100 * J.petitionPerConflict, J.petitionMin, J.petitionMax)
+  const ag = agOpinion(c.score); b.x = { ...(b.x ?? {}), ag }; const am = agMult(ag)
+  if (ag.opinion !== 'support') s.news.unshift({ id: uid('news'), date: s.currentDate, headline: ag.text, summary: `החוק: ${b.title.replace('הצעת חוק', 'חוק')}`, category: 'politics', severity: ag.opinion === 'opposed' ? 'high' : 'moderate', partyIds: [], outlet: 'הערכת מצב (בדיוני)' })
+  const petition = clamp(c.score / 100 * J.petitionPerConflict * am.petitionMult, J.petitionMin, J.petitionMax)
   if (!rng.chance(petition)) return
   const override = hasOverride(s)
-  const strike = clamp((c.score - J.strikeFloor) / J.strikeSpan, J.strikeMin, J.strikeMax) * (override ? J.overrideDamp : 1) * strikeFactor(s)
+  const strike = clamp((c.score - J.strikeFloor) / J.strikeSpan, J.strikeMin, J.strikeMax) * (override ? J.overrideDamp : 1) * strikeFactor(s) * am.strikeMult
   const ruling = new Date(s.currentDate + 'T00:00:00Z'); ruling.setUTCDate(ruling.getUTCDate() + J.rulingWeeks * 7)
   const petitioner = rng.pick(J.petitioners)
   const review: BillReview = {
     status: 'pending', filedOn: s.currentDate, rulingOn: ruling.toISOString().slice(0, 10), probability: round1(strike * 100), petitioner,
     factors: [...c.factors, { label: `סיכוי להגשת עתירה (%)`, value: round1(petition * 100) }, { label: override ? 'פסקת התגברות קיימת בעולם (מקטינה את הסיכוי)' : 'אין פסקת התגברות בעולם', value: override ? -round1((1 - J.overrideDamp) * 100) : 0 }],
   }
-  b.review = review
+  b.review = review; maybeInterim(s, b, rng, c.score)
   b.history.push({ date: s.currentDate, text: `הוגשה עתירה לבג"ץ (${petitioner})` })
   logEvent(s, 'system', 'judicial', `עתירה לבג"ץ נגד "${b.title}" (${petitioner}). הכרעה צפויה ב-${review.rulingOn}`)
   s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `עתירה לבג"ץ נגד ${b.title.replace('הצעת חוק', 'חוק')}`, summary: `${petitioner} עתר/ה. הסיכוי להפלה: ${review.probability}% (הערכת המשחק).`, category: 'politics', severity: 'moderate', partyIds: b.sponsorPartyId ? [b.sponsorPartyId] : [], outlet: 'חדשות המשפט (בדיוני)' })
@@ -61,7 +64,7 @@ export function judicialTick(s: GameState, rng: Rng) {
       s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `בג"ץ ביטל את ${b.title.replace('הצעת חוק', 'חוק')}`, summary: `${r.petitioner}: העתירה התקבלה.`, category: 'politics', severity: 'high', partyIds: b.sponsorPartyId ? [b.sponsorPartyId] : [], outlet: 'חדשות המשפט (בדיוני)' })
       s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'decision', text: `בג"ץ ביטל: ${b.title}` })
     } else {
-      r.status = 'dismissed'; b.history.push({ date: s.currentDate, text: 'בג"ץ דחה את העתירה' })
+      r.status = 'dismissed'; if (r.interim) { thawLaw(s, b); b.history.push({ date: s.currentDate, text: 'צו הביניים הוסר והחוק חזר לתוקף' }) } b.history.push({ date: s.currentDate, text: 'בג"ץ דחה את העתירה' })
       logEvent(s, 'system', 'judicial', `בג"ץ דחה את העתירה נגד "${b.title}"`)
       s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `בג"ץ דחה עתירה נגד ${b.title.replace('הצעת חוק', 'חוק')}`, summary: 'החוק נשאר בתוקף.', category: 'politics', severity: 'moderate', partyIds: [], outlet: 'חדשות המשפט (בדיוני)' })
     }

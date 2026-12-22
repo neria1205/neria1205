@@ -420,3 +420,6 @@ Surplus: AI pairs lists within distance 70, max 4 agreements, one per party. Tec
 
 ## Realism phase 3 (`config/realism3.json`, verified:false)
 Demand size per partner: Shas 0.40, UTJ 0.30, others 0.025 x seats clamped to 0.10-0.35 (% of GDP). Grant +8 satisfaction, trim +1 (half cost, 25% still blocks), reject -10. Reforms: monopolies (growth +0.3, inflation -0.3, support -1, stability -1), wage freeze (deficit -0.3, support -2, stability -2), defense (deficit +0.3, security +3). Deficit jump >= 0.6: credit -2, investment -1. Two-year budget: credit -3, investment -3.
+
+## Realism phase 4 (`config/realism4.json`, verified:false)
+AG: conflict >= 30 reservations, >= 55 opposed; petition x0.7/1/1.3 and strike x0.65/1/1.35. Interim order: 0.35 x conflict/100 (+0.2 if opposed), only for conflict >= 40. Leaks: 12% per week, max 6 kept, 35% aimed at the player's party; deny holds 55% and refunds half. Fatigue: +9/month at full mobilization, -6/month otherwise, warning at 50 (confidence -3, support -0.8, tension +1.2 per month at the top). Rally: tension relief 3 x rally, blame x(1-0.2 x rally), extra decay 0.25 x fatigue/100.
