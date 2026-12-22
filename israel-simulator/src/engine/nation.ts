@@ -19,7 +19,7 @@ export const FRONT_LABEL: Record<string, string> = { north: 'חזית צפוני
 export const ROLE_LABEL: Record<AdvisorRole, string> = { media: 'יועץ/ת תקשורת', strategist: 'אסטרטג/ית', chief: 'ראש/ת לשכה', campaign: 'מנהל/ת קמפיין', parliament: 'יועץ/ת פרלמנטרי/ת', legal: 'יועץ/ת משפטי/ת', economic: 'יועץ/ת כלכלי/ת' }
 export const BUILDINGS: Record<string, string> = { hq: 'מטה ארצי', region: 'סניפים אזוריים', youth: 'תנועת נוער', volunteers: 'רשת מתנדבים', policy: 'צוותי מדיניות' }
 const FIRST = ['נועם', 'מיכל', 'עידו', 'שירה', 'אורי', 'דנה', 'גל', 'רונית', 'יובל', 'תמר', 'אסף', 'ליאת', 'עמית', 'הילה']
-const LAST = ['כהן-בדיוני', 'לוי-בדיוני', 'מזרחי-בדיוני', 'פרידמן-בדיוני', 'אברהם-בדיוני', 'שגב-בדיוני', 'דרור-בדיוני', 'ברק-בדיוני']
+const LAST = ['כהן', 'לוי', 'מזרחי', 'פרידמן', 'אברהם', 'שגב', 'דרור', 'ברק']
 const ROLES = Object.keys(ROLE_LABEL) as AdvisorRole[]
 
 export function defaultNation(seed: number, date: string): NationState {
@@ -49,6 +49,7 @@ export function ensureNation(s: GameState): NationState {
   if (!s.nation) s.nation = defaultNation(s.seed, s.currentDate)
   // additive back-fill: saves made before the 18-country list get the missing actors at their baseline (no schema bump)
   for (const a of FOREIGN_ACTORS) if (!s.nation.foreign[a.id]) s.nation.foreign[a.id] = { relation: a.relation, trade: a.trade, coop: a.coop, trust: a.trust, pressure: 0, agreement: false, dispute: false, negotiating: 0 } as ForeignRel
+  for (const a of s.nation.advisors) if (a.name.endsWith('-בדיוני')) a.name = a.name.replace(/-בדיוני/g, '') // migration: the old fictional-suffix surnames
   return s.nation
 }
 

@@ -1,3 +1,4 @@
+import { BudgetCard } from '../components/BudgetCard'
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar as RBar, BarChart } from 'recharts'
@@ -36,7 +37,7 @@ export default function Economy() {
         <Line dataKey="צמיחה" stroke="#34d399" dot={false} strokeWidth={2} /><Line dataKey="אינפלציה" stroke="#fb923c" dot={false} strokeWidth={2} /><Line dataKey="אבטלה" stroke="#60a5fa" dot={false} strokeWidth={2} /><Line dataKey="גירעון" stroke="#f87171" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div>}</Card>
       <Card title="תקציב (% תוצר)"><div style={{ direction: 'ltr' }}><ResponsiveContainer width="100%" height={260}><BarChart data={budget}><CartesianGrid stroke="#334155" strokeDasharray="3 3" /><XAxis dataKey="name" stroke="#a8b3c2" fontSize={11} /><YAxis stroke="#a8b3c2" fontSize={11} /><Tooltip contentStyle={{ background: '#1c2939', border: '1px solid #334155' }} /><RBar dataKey="value" name="%" fill="#4b9eff" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
         <div className="flex items-center gap-2 mt-2 text-sm">תקציב השנה: <Badge tone={e.budgetApproved ? 'ok' : 'warn'}>{e.budgetApproved ? 'אושר' : `ממתין (באיחור ${e.budgetOverdueMonths} חודשים)`}</Badge>
-          {!e.budgetApproved && sim && !g.career61 && <Btn size="sm" variant="primary" onClick={() => act(s => approveBudget(s))}>אישור תקציב</Btn>}</div></Card>
+          {!e.budgetApproved && sim && !g.career61 && <Btn size="sm" variant="primary" onClick={() => act(s => approveBudget(s))}>אישור תקציב</Btn>}</div>{g.career61 && !e.budgetApproved && sim && <div className="mt-2"><BudgetCard compact /></div>}</Card>
     </div>
     {!g.career61 && <Card title="מדיניות כלכלית" className="mt-4">
       {!sim && <p className="text-sm text-tx2 mb-2">מדיניות כלכלית זמינה בשלב סימולציית הממשלה.</p>}

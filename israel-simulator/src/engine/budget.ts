@@ -10,7 +10,7 @@ import { Rng } from './rng'
 /** PHASE 98 – the annual State Budget Law. A cycle opens each December: a government bill "חוק תקציב המדינה {year}" appears in the Knesset's open bills.
  *  A player-run government (PM / finance minister) submits it from the desk; AI governments submit it themselves before the deadline.
  *  The Knesset dissolves over the budget ONLY if the vote really fails. */
-const BC = cfg as unknown as { titlePrefix: string; majority: number; aiSubmitMonthsBeforeDeadline: number; externalSupportCounts: boolean }
+const BC = cfg as unknown as { titlePrefix: string; majority: number; aiMinStability: number; aiSubmitMonthsBeforeDeadline: number; externalSupportCounts: boolean }
 export const budgetBill = (s: GameState): Bill | undefined => openBills(s).find(b => b.x?.budget !== undefined)
 /** the player's government runs the budget (they are PM or hold the finance portfolio) – otherwise the AI government handles it */
 export const playerRunsBudget = (s: GameState): boolean => !!s.career61 && !!s.career && mayDirect(s, 'economy')
@@ -40,7 +40,7 @@ export function submitBudget(s: GameState, rng: Rng, by: 'player' | 'ai' | 'dead
   if (s.phase !== 'simulation') throw new GameError('הגשת התקציב אפשרית בשלב הסימולציה.', 'WRONG_PHASE')
   if (s.economy.budgetApproved) throw new GameError('התקציב כבר אושר.', 'ALREADY_APPROVED')
   if (by === 'player' && !playerRunsBudget(s) && !s.architect?.active) throw new GameError('רק ראש הממשלה או שר האוצר מגישים את התקציב.', 'NOT_YOURS')
-  const b = openBudgetBill(s); const t = projectVote(s, b); const forced = loyalVotes(s) >= BC.majority && !t.passes ? true : undefined
+  const b = openBudgetBill(s); const t = projectVote(s, b); const forced = loyalVotes(s) >= BC.majority && !t.passes && (by === 'player' || s.indicators.coalitionStability >= BC.aiMinStability) ? true : undefined
   holdVote(s, b.id, rng, forced)
   logEvent(s, by === 'player' ? 'player' : 'ai', 'bill', `${b.title}: ${b.stage === 'passed' ? 'אושר בכנסת' : 'נפל בהצבעה'}`)
 }
