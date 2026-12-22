@@ -1,3 +1,4 @@
+import { BudgetTable } from './BudgetTable'
 import { Landmark, Vote } from 'lucide-react'
 import { Btn } from './ui'
 import { useGame } from '../store/gameStore'
@@ -16,6 +17,7 @@ export function BudgetCard({ compact }: { compact?: boolean }) {
           <p className="text-xs text-tx2 leading-relaxed">{left > 0 ? <>נותרו <b className="num text-amber-300">{left}</b> חודשים להעברת התקציב.</> : 'המועד האחרון הגיע.'} אם הוא ייפול בהצבעה, הכנסת תתפזר.</p></div></div>
       {!compact && <div className="grid grid-cols-3 gap-2 text-center" dir="ltr" aria-label="תחזית הצבעה">
         {([['סיעות הקואליציה', o.loyal], ['בעד (תחזית)', o.forecastFor], ['נגד (תחזית)', o.forecastAgainst]] as [string, number][]).map(([l, v]) => <div key={l} className="rounded-lg bg-[#0b1120] border border-line py-1.5"><b className="num text-lg block">{v}</b><span className="text-[10px] text-tx2" dir="rtl">{l}</span></div>)}</div>}
+      <details className="rounded-xl border border-line p-2.5" open={!compact} data-testid="budget-table-wrap"><summary className="cursor-pointer font-extrabold text-sm min-h-[44px] flex items-center">שולחן התקציב</summary><div className="mt-2"><BudgetTable /></div></details>
       <p className={`text-xs ${o.passes ? 'text-emerald-300' : 'text-red-300'}`}>{o.passes ? 'יש רוב צפוי להעברת התקציב.' : 'אין רוב בטוח. שווה להידבר עם שותפות או עם האופוזיציה לפני ההצבעה.'}</p>
       <Btn variant="primary" className="!min-h-[48px]" data-testid="budget-submit" onClick={() => apply({ type: 'BUDGET_SUBMIT' })}><Vote size={16} aria-hidden />הגשת תקציב המדינה להצבעה</Btn>
     </section>)

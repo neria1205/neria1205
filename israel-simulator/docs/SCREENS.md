@@ -142,3 +142,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Realism phase 2
 `deals-list` card in the campaign page (`DealsCard`), `night-deals` on election night, `gov-type` badge on party cards and `governance` card in the party bureau.
+
+## Realism phase 3
+`budget-table` (demand rows with grant/trim/reject, reform checkboxes, one/two-year toggle, expected deficit) inside the budget card.

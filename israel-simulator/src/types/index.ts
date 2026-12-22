@@ -313,7 +313,11 @@ export interface Economy {
   budgetOverdueMonths: number
   /** Phase 98: set when the State Budget Law vote failed (turn.ts then dissolves the Knesset) */
   budgetFailed?: boolean
+  /** Realism phase 3: the coalition-funds / arrangements-law table of the open budget, and the last year a two-year budget covers */
+  budgetPlan?: BudgetPlan; budgetCoversUntil?: number
 }
+export interface BudgetDemand { partyId: string; label: string; deficit: number; status: 'open' | 'granted' | 'trimmed' | 'rejected'; blocked?: boolean }
+export interface BudgetPlan { year: number; demands: BudgetDemand[]; reforms: string[]; cycle: 'one' | 'two' }
 export interface ScheduledEffect { id: string; dueDate: string; effects: Effect[]; label: string }
 
 export interface GroupDef { id: string; name: string; positions: Positions; sensitivity: Partial<Record<EffectKey, number>>; coalitionAffinity: number }

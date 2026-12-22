@@ -5,6 +5,7 @@ import { holdVote, openBills, projectVote, proposeBill } from './parliament'
 import { mayDirect } from './powers'
 import { worldRules } from './rules'
 import { logEvent } from './log'
+import { aiSettle, makePlan, rollBlocks } from './realism3'
 import { Rng } from './rng'
 
 /** PHASE 98 – the annual State Budget Law. A cycle opens each December: a government bill "חוק תקציב המדינה {year}" appears in the Knesset's open bills.
@@ -23,7 +24,7 @@ export const budgetYear = (s: GameState): number => { const d = new Date(s.curre
 /** create the cycle's bill (idempotent) */
 export function openBudgetBill(s: GameState): Bill {
   const ex = budgetBill(s); if (ex) return ex
-  const year = budgetYear(s); const b = proposeBill(s, { topic: 'economy', sponsorId: s.government.primeMinisterId, kind: 'government', title: `${BC.titlePrefix} ${year}` })
+  const year = budgetYear(s); if (s.economy.budgetPlan?.year !== year) s.economy.budgetPlan = makePlan(s, year); const b = proposeBill(s, { topic: 'economy', sponsorId: s.government.primeMinisterId, kind: 'government', title: `${BC.titlePrefix} ${year}` })
   b.stage = 'final'; b.mode = 'player'; b.stance = {}; b.effects = []; b.cost = 0; b.filibuster = false; b.x = { ...(b.x ?? {}), budget: year }
   b.history.push({ date: s.currentDate, text: 'הוגשה לקריאה שנייה ושלישית. נדרש רוב של 61 חברי כנסת' })
   s.news.unshift({ id: `news-budget-${year}`, date: s.currentDate, headline: `נפתח מחזור התקציב: ${b.title}`, summary: 'הממשלה צריכה להעביר את התקציב במועד, אחרת הכנסת תתפזר.', category: 'economy', severity: 'moderate', partyIds: [], outlet: 'הכנסת (בדיוני)' } as GameState['news'][number])
@@ -40,7 +41,7 @@ export function submitBudget(s: GameState, rng: Rng, by: 'player' | 'ai' | 'dead
   if (s.phase !== 'simulation') throw new GameError('הגשת התקציב אפשרית בשלב הסימולציה.', 'WRONG_PHASE')
   if (s.economy.budgetApproved) throw new GameError('התקציב כבר אושר.', 'ALREADY_APPROVED')
   if (by === 'player' && !playerRunsBudget(s) && !s.architect?.active) throw new GameError('רק ראש הממשלה או שר האוצר מגישים את התקציב.', 'NOT_YOURS')
-  const b = openBudgetBill(s); const t = projectVote(s, b); const forced = loyalVotes(s) >= BC.majority && !t.passes && (by === 'player' || s.indicators.coalitionStability >= BC.aiMinStability) ? true : undefined
+  const b = openBudgetBill(s); if (by !== 'player') aiSettle(s); rollBlocks(s, rng); const t = projectVote(s, b); const forced = loyalVotes(s) >= BC.majority && !t.passes && (by === 'player' || s.indicators.coalitionStability >= BC.aiMinStability) ? true : undefined
   holdVote(s, b.id, rng, forced)
   logEvent(s, by === 'player' ? 'player' : 'ai', 'bill', `${b.title}: ${b.stage === 'passed' ? 'אושר בכנסת' : 'נפל בהצבעה'}`)
 }

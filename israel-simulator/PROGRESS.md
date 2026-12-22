@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Realism expansion - phase 3: budget table and arrangements law
+- **שולחן התקציב:** when the annual budget bill opens, `economy.budgetPlan` lists a coalition-funds demand per partner (Shas and UTJ ask more; others by seats). The PM / finance minister approves, trims (half, 25% chance the partner still votes against) or rejects each (`BUDGET_TABLE` action); satisfaction moves accordingly and a rejected partner votes against the budget in `projectVote`.
+- **חוק ההסדרים:** three optional reforms (monopolies, public-wage freeze, defense add-on) with deficit, growth, inflation, support, stability and security effects, applied once when the budget passes.
+- **תקציב חד/דו-שנתי:** a two-year budget skips next December's cycle (`budgetCoversUntil`) but costs credit score and investment and prints a Bank of Israel warning; a deficit jump of 0.6% of GDP or more triggers the same warning and a credit hit. AI governments settle the table by trimming all demands.
+- UI: `BudgetTable` inside the budget card (policy desk, collapsed in the government hub). Optional new fields only: no schema bump. Tests: `tests/realism3.test.ts` (5); `engine.test.ts` fuzz check relaxed for the object field. Playwright `scripts/phase37ui.cjs` ALL PASS at 360/412; sim 0 violations.
+- Next (not started): phase 4.
+
 ## Realism expansion - phase 2: electoral and party structure
 - **הסכם עודפים (בדר-עופר):** `campaign.deals.surplus` now reaches `allocateSeats` in `holdElection` (before, `baderofer.ts` supported agreements but nothing passed them). A player party leader signs one via the existing `surplus` campaign action (one agreement per party); AI parties pair with the closest list (distance <= 70) before election day. Election night shows `+N מנדט מהסכם עודפים` (`NightDeals`), computed against the allocation without agreements.
 - **בלוק טכני:** new `bloc` campaign action (prep stage, leaders only, both lists under 6% in the poll). The pair runs as one list (`רשימה משותפת: X + Y`), clears the threshold together, and the seats split back by the pre-merger vote (largest remainder); a news item and event announce the split. AI forms blocs between close lists that fail the threshold alone but pass together.

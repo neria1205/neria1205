@@ -1,3 +1,4 @@
+import { coversNextCycle } from './realism3'
 import { aiTick } from './ai'
 import type { Effect, EventCategory, GameState } from '../types'
 import { GameError } from '../types'
@@ -79,7 +80,8 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
 
   // budget cycle
   const crossedDec = new Date(prevDate).getUTCMonth() !== 11 && new Date(s.currentDate).getUTCMonth() === 11 && s.currentDate.slice(0, 4) !== '2026'
-  if (crossedDec && s.economy.budgetApproved) { s.economy.budgetApproved = false; lines.push('נפתח מחזור התקציב השנתי – יש לאשר תקציב.') }
+  if (crossedDec && s.economy.budgetApproved && coversNextCycle(s, Number(s.currentDate.slice(0, 4)) + 1)) lines.push('תקציב דו-שנתי: אין מחזור תקציב השנה.')
+  else if (crossedDec && s.economy.budgetApproved) { s.economy.budgetApproved = false; lines.push('נפתח מחזור התקציב השנתי – יש לאשר תקציב.') }
   if (!s.economy.budgetApproved) s.economy.budgetOverdueMonths += months
   budgetTick(s, rng, lines) // Phase 98: the State Budget Law bill; AI governments submit it, a failed vote sets budgetFailed
 
@@ -120,7 +122,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   } else if (s.economy.budgetFailed) {
     lines.push('חוק התקציב נפל בהצבעה – הכנסת מתפזרת ונפתח קמפיין בחירות.')
     startCollapseCampaign(s, 'אי-אישור התקציב במועד')
-    s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false
+    s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false; delete s.economy.budgetPlan
     s.currentEventId = null
   } else if (s.indicators.coalitionStability < 8 && s.government.coalitionPartyIds.length === 0) {
     startCollapseCampaign(s, 'התפרקות הקואליציה'); lines.push('הקואליציה התפרקה לחלוטין – בחירות.')

@@ -27,7 +27,8 @@ import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice
 import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
 import { pressConference } from './pressconf'
-import { submitBudget } from './budget'
+import { playerRunsBudget, submitBudget } from './budget'
+import { setDemand as setBudgetDemand, setCycle, toggleReform } from './realism3'
 import { recsAuto, recsEnd, recsOffer, recsRefuse } from './recs'
 import { partnerAccept, partnerRequest, partnerWalk } from './negotiation'
 import { foundMovement, leaderAction, movementAct, movementToParty, movementJoin, MOVE_ACTS } from './movement'
@@ -79,6 +80,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
   z.object({ type: z.literal('CAREER61_ALLY'), contactId: z.string().min(1).max(80), act: z.enum(ALLY_ACTS), target: z.enum(['donor', 'mk']).optional() }),
   z.object({ type: z.literal('BUDGET_SUBMIT') }),
+  z.object({ type: z.literal('BUDGET_TABLE'), act: z.enum(['demand', 'reform', 'cycle']), partyId: z.string().max(60).optional(), choice: z.enum(['grant', 'trim', 'reject']).optional(), id: z.string().max(40).optional(), on: z.boolean().optional(), cycle: z.enum(['one', 'two']).optional() }),
   z.object({ type: z.literal('PARTNER_TALK'), op: z.enum(['request', 'accept', 'walk']), ministryIds: z.array(z.string().max(40)).max(3).optional(), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }),
   z.object({ type: z.literal('PRESS_CONF'), topic: z.string().min(2).max(20), tone: z.string().min(2).max(20), answers: z.array(z.string().min(2).max(20)).min(1).max(3) }),
   z.object({ type: z.literal('MOVEMENT_FOUND'), name: z.string().min(2).max(30), ideology: z.string().min(2).max(20), goals: z.array(z.string().min(2).max(20)).min(1).max(3) }),
@@ -189,6 +191,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_ALLY': allyAction(w, a); break
     case 'PARTNER_TALK': if (a.op === 'request') partnerRequest(w, { ministryIds: a.ministryIds ?? [], newMinistry: a.newMinistry, deputies: a.deputies, committee: a.committee, sectoral: a.sectoral, flagship: a.flagship }); else if (a.op === 'accept') partnerAccept(w); else partnerWalk(w); break
     case 'BUDGET_SUBMIT': submitBudget(w, new Rng(w), 'player'); break
+    case 'BUDGET_TABLE': { if (!playerRunsBudget(w) && !w.architect?.active) throw new GameError('רק ראש הממשלה או שר האוצר מנהלים את שולחן התקציב.', 'NOT_YOURS'); if (a.act === 'demand') setBudgetDemand(w, a.partyId ?? '', a.choice ?? 'trim'); else if (a.act === 'reform') toggleReform(w, a.id ?? '', !!a.on); else setCycle(w, a.cycle ?? 'one'); break }
     case 'PRESS_CONF': pressConference(w, a); break
     case 'MOVEMENT_FOUND': foundMovement(w, a); break
     case 'MOVEMENT_LEADER': leaderAction(w, a); break

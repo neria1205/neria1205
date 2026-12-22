@@ -190,7 +190,7 @@ describe('fuzz', () => {
         expect(checkConsistency(g)).toEqual([])
         expect(() => validateState(JSON.parse(JSON.stringify(g)))).not.toThrow()
         for (const v of Object.values(g.indicators)) expect(Number.isFinite(v)).toBe(true)
-        for (const v of Object.values(g.economy)) expect(typeof v === 'boolean' || Number.isFinite(v)).toBe(true)
+        for (const v of Object.values(g.economy)) expect(typeof v === 'boolean' || typeof v === 'object' || Number.isFinite(v)).toBe(true)
         const co = new Set(g.government.coalitionPartyIds); expect(g.government.externalSupportPartyIds.some(x => co.has(x))).toBe(false)
       }
     }

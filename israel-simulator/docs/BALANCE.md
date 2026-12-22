@@ -417,3 +417,6 @@ Ministerial committee: support if the PM party's alignment >= 0.35, oppose if <=
 
 ## Realism phase 2 (`config/realism2.json`, verified:false)
 Surplus: AI pairs lists within distance 70, max 4 agreements, one per party. Technical bloc: both lists under 6% in the poll, AI blocs within distance 90 when the sum clears the threshold. Governance: primaries contact bonus 2 per allied mayor/civic/business contact (relationship >= 55) x1.4, cap 14, rally x1.4; leader_party closeness weight 2, coup x0.25; council_haredi religion weight 1.8, coup x0.1.
+
+## Realism phase 3 (`config/realism3.json`, verified:false)
+Demand size per partner: Shas 0.40, UTJ 0.30, others 0.025 x seats clamped to 0.10-0.35 (% of GDP). Grant +8 satisfaction, trim +1 (half cost, 25% still blocks), reject -10. Reforms: monopolies (growth +0.3, inflation -0.3, support -1, stability -1), wage freeze (deficit -0.3, support -2, stability -2), defense (deficit +0.3, security +3). Deficit jump >= 0.6: credit -2, investment -1. Two-year budget: credit -3, investment -3.
