@@ -26,7 +26,7 @@ export const RC = cfgRaw as unknown as Cfg
 export const MEDIA_OUTLETS: MediaOutlet[] = RC.outlets
 export const OUTLET_KIND_LABEL: Record<MediaOutlet['kind'], string> = { tv: 'טלוויזיה', paper: 'עיתונות ודיגיטל', radio: 'רדיו', sectoral: 'מגזרי' }
 /** first names of the authored fictional contacts that are female (so a successor keeps the role's grammatical gender) */
-const FEMALE = new Set(['מאיה', 'ליאורה', 'שירי', 'אילנה', 'סטלה', 'תמר', 'רונית', 'נעמי', 'דליה', 'אורנה', 'מיכל', 'שרון', 'יעל', 'ליאת', 'רחל', 'רוני', 'חגית', 'שולמית', 'סיגלית', 'הדס', 'שני', 'הילה', 'דנה', 'סיוון'])
+const FEMALE = new Set(['שירן', 'מאיה', 'ליאורה', 'שירי', 'אילנה', 'סטלה', 'תמר', 'רונית', 'נעמי', 'דליה', 'אורנה', 'מיכל', 'שרון', 'יעל', 'ליאת', 'רחל', 'רוני', 'חגית', 'שולמית', 'סיגלית', 'הדס', 'שני', 'הילה', 'דנה', 'סיוון'])
 const gOf = (name: string): 'm' | 'f' => FEMALE.has(name.split(' ')[0]) ? 'f' : 'm'
 
 const MAYORS: Contact[] = RC.mayors.map(m => ({ id: m.id, name: m.name, role: `ראש עיריית ${m.city}`, cat: 'mayor', sector: 'שלטון מקומי', lean: 50, want: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][0], persuade: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][1], real: true, isRealPerson: true, city: m.city, regionId: m.regionId, politicalAffinity: m.politicalAffinity, profile: m.profile, ...(m.declineKnessetRecruitment ? { declineKnessetRecruitment: true } : {}), ...(m.retireYear ? { retireYear: m.retireYear } : {}), g: 'm', status: 'active' }))
