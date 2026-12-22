@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Field, Modal } from './ui'
 import { inCoalition, majorityInfo } from '../engine/coalition'
-import { formAlternativeGovernment, partyRoster, sortMksByListPosition, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
-import { startCollapseCampaign } from '../engine/campaign'
+import { partyRoster, sortMksByListPosition, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
+import { constructiveNoConfidence, dissolutionTally, dissolveKnesset, willingCoalition } from '../engine/govchange'
+import { leaderOf } from '../engine/dirElection'
+import { Gavel, Landmark } from 'lucide-react'
 import { go } from '../utils/useRoute'
 
 /** Mark individual coalition MKs as rebels (stay in faction, do not back the government). */
@@ -11,14 +13,8 @@ export function RebelsCard() {
   const { game: g, mutate } = useGame()
   const parties = g.parties.filter(p => p.seats > 0 && inCoalition(g, p.id))
   const [pid, setPid] = useState('')
-  const [votingFor, setVotingFor] = useState<string[] | null>(null)
-  const [ask, setAsk] = useState(false)
   const sel = parties.find(p => p.id === pid) ?? parties[0]
   const m = majorityInfo(g)
-  const others = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id))
-  const defaults = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id) && !g.government.externalSupportPartyIds.includes(p.id)).map(p => p.id)
-  const vf = votingFor ?? defaults
-  const tally = tallyNoConfidence(g, vf)
   if (!sel) return <Card title="חברי כנסת מורדים"><p className="text-sm text-tx2">אין מפלגות בקואליציה.</p></Card>
   const bound = (id: string) => g.government.primeMinisterId === id || g.government.ministries.some(x => x.active && (x.ministerId === id || x.deputyIds.includes(id)))
   const all = g.members.filter(x => x.rebel && x.status === 'active' && inCoalition(g, x.currentPartyId))
@@ -31,22 +27,42 @@ export function RebelsCard() {
         <li key={x.id} className="flex items-center gap-2 py-2"><span className="flex-1 min-w-0 truncate text-sm">{x.fullName}{bound(x.id) && <span className="text-xs text-tx2"> · שר/ה</span>}</span>
           <Btn size="sm" variant={x.rebel ? 'primary' : 'default'} disabled={!x.rebel && bound(x.id)} aria-label={`${x.rebel ? 'ביטול מרידה' : 'סימון כמורד/ת'} ${x.fullName}`}
             onClick={() => mutate(s => { setRebel(s, x.id, !x.rebel); return x.rebel ? 'חזר/ה לתמוך בממשלה' : 'סומן/ה כמורד/ת' })}>{x.rebel ? 'מורד/ת ✓' : 'סימון כמורד/ת'}</Btn></li>))}</ul>
-      {g.phase === 'simulation' && <div className="mt-4 pt-3 border-t border-line">
-        <h4 className="font-bold text-sm mb-1">הפלת הממשלה</h4>
-        <p className="text-xs text-tx2 mb-2">הצעת אי-אמון עוברת עם 61 קולות. המורדים המסומנים מצביעים בעד; בחרו אילו מפלגות מחוץ לקואליציה מצטרפות (רע"מ וכו' – תמיכה חיצונית – אינן מצטרפות כברירת מחדל).</p>
-        <div className="flex flex-wrap gap-1.5 mb-3">{others.map(p => <label key={p.id} className={`flex items-center gap-1.5 text-xs px-2.5 py-2 rounded-lg border tap ${vf.includes(p.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
-          <input type="checkbox" checked={vf.includes(p.id)} onChange={e => setVotingFor(e.target.checked ? [...vf, p.id] : vf.filter(x => x !== p.id))} />{p.shortName} <span className="num text-tx2">{p.seats}</span></label>)}</div>
-        <div className="grid grid-cols-3 gap-2 text-center text-sm mb-2" aria-live="polite"><div className="rounded-lg border border-line p-2">בעד<div className="num text-xl font-extrabold" data-testid="nc-for">{tally.for}</div><div className="text-[11px] text-tx2">מורדים: {tally.rebels}</div></div><div className="rounded-lg border border-line p-2">נגד<div className="num text-xl font-extrabold">{tally.against}</div></div><div className="rounded-lg border border-line p-2">נמנעים<div className="num text-xl font-extrabold">{tally.abstain}</div></div></div>
-        <div className="flex items-center gap-2 flex-wrap"><Badge tone={tally.passes ? 'bad' : 'ok'}>{tally.passes ? 'ההצעה תעבור (61+)' : `חסרים ${61 - tally.for} קולות`}</Badge>
-          <Btn variant="danger" onClick={() => setAsk(true)}>הגשת הצעת אי-אמון</Btn></div>
-        <Modal open={ask} onClose={() => setAsk(false)} title="הגשת הצעת אי-אמון">
-          <p className="text-sm mb-3">{tally.passes ? `ההצעה צפויה לעבור (${tally.for} בעד). אפשר להרכיב ממשלה חלופית בלי בחירות, או לפזר את הכנסת.` : `ההצעה צפויה להיכשל (${tally.for} מתוך 61). המורדים ישלמו מחיר באחדות הסיעה.`}</p>
-          <div className="flex flex-col gap-2">
-            {tally.passes && <Btn variant="primary" onClick={() => { setAsk(false); if (mutate(s => { formAlternativeGovernment(s, vf); return 'הממשלה נפלה – מרכיבים ממשלה חלופית' })) go('coalition') }}>הרכבת ממשלה חלופית</Btn>}
-            {tally.passes && <Btn variant="danger" onClick={() => { setAsk(false); mutate(s => { submitNoConfidence(s, vf); startCollapseCampaign(s, 'מורדים מהקואליציה הפילו את הממשלה'); return 'הממשלה נפלה – נפתח קמפיין בחירות' }); go('elections') }}>פיזור הכנסת ובחירות</Btn>}
-            {!tally.passes && <Btn variant="danger" onClick={() => { setAsk(false); mutate(s => { submitNoConfidence(s, vf); return 'הצעת האי-אמון נכשלה' }) }}>הגשה בכל זאת</Btn>}
-            <Btn onClick={() => setAsk(false)}>ביטול</Btn></div>
-        </Modal>
-      </div>}
+      <GovChangeCard />
     </Card>)
+}
+
+/** the two real ways to end a government: constructive no-confidence (alternative PM, no elections) and the Knesset dissolution bill (elections) */
+export function GovChangeCard() {
+  const { game: g, mutate } = useGame()
+  const [votingFor, setVotingFor] = useState<string[] | null>(null)
+  const [ask, setAsk] = useState(false)
+  const others = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id))
+  const defaults = g.parties.filter(p => p.seats > 0 && !inCoalition(g, p.id) && !g.government.externalSupportPartyIds.includes(p.id)).map(p => p.id)
+  const vf = votingFor ?? defaults
+  const tally = tallyNoConfidence(g, vf.filter(id => !g.government.coalitionPartyIds.includes(id))); const dis = dissolutionTally(g, vf); const willing = willingCoalition(g)
+  const [alt, setAlt] = useState(''); const altId = vf.includes(alt) && !g.government.coalitionPartyIds.includes(alt) ? alt : (others.find(p => vf.includes(p.id))?.id ?? '')
+  if (g.phase !== 'simulation') return null
+  return (
+      <div className="mt-4 pt-3 border-t border-line grid gap-3" data-testid="gov-change">
+        <p className="text-xs text-tx2">שתי דרכים שונות לסיים ממשלה. בחרו אילו מפלגות מחוץ לקואליציה מצטרפות (המורדים המסומנים מצביעים בעד).</p>
+        <div className="flex flex-wrap gap-1.5">{others.map(p => <label key={p.id} className={`flex items-center gap-1.5 text-xs px-2.5 min-h-[44px] rounded-lg border tap ${vf.includes(p.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
+          <input type="checkbox" checked={vf.includes(p.id)} onChange={e => setVotingFor(e.target.checked ? [...vf, p.id] : vf.filter(x => x !== p.id))} />{p.shortName} <span className="num text-tx2">{p.seats}</span></label>)}</div>
+        <section className="rounded-xl border border-line p-3 grid gap-2" data-testid="constructive-card">
+          <h4 className="font-bold text-sm flex items-center gap-2"><Landmark size={16} strokeWidth={1.75} aria-hidden />אי-אמון קונסטרוקטיבי</h4>
+          <p className="text-xs text-tx2">מציעים ראש ממשלה חלופי וקואליציה מוכנה של 61. אם ההצעה עוברת, הממשלה החלופית מושבעת ישר, בלי בחירות.</p>
+          <label className="grid gap-1 text-xs text-tx2">ראש הממשלה החלופי (ראש מפלגה)<select className="input" value={altId} onChange={e => setAlt(e.target.value)} data-testid="alt-pm">{others.filter(p => vf.includes(p.id)).map(p => <option key={p.id} value={p.id}>{p.hebrewName} · {leaderOf(g, p).name}</option>)}</select></label>
+          <div className="flex items-center gap-2 flex-wrap"><span className="num font-extrabold text-lg" dir="ltr" data-testid="nc-for">{tally.for} / 61</span><Badge tone={tally.passes ? 'ok' : 'warn'}>{tally.passes ? 'הקואליציה החלופית מוכנה' : `חסרים ${61 - tally.for} קולות`}</Badge>
+            <Btn variant="danger" className="min-h-[44px]" disabled={!tally.passes || !altId} data-testid="constructive-go" onClick={() => { if (mutate(s => { constructiveNoConfidence(s, vf, altId); return 'ממשלה חלופית הושבעה בלי בחירות' })) go('coalition') }}>הצבעת אי-אמון קונסטרוקטיבית</Btn></div>
+          {!tally.passes && <Btn size="sm" className="min-h-[44px]" onClick={() => setAsk(true)}>הגשה בכל זאת (תיכשל)</Btn>}</section>
+        <section className="rounded-xl border border-line p-3 grid gap-2" data-testid="dissolve-card">
+          <h4 className="font-bold text-sm flex items-center gap-2"><Gavel size={16} strokeWidth={1.75} aria-hidden />חוק פיזור הכנסת</h4>
+          <p className="text-xs text-tx2">הצעת חוק שעוברת ברוב של 61 ומפזרת את הכנסת: נפתח קמפיין בחירות, בלי ממשלה חלופית. מפלגות קואליציה מסויגות או מאיימות עשויות להצטרף.</p>
+          {willing.length > 0 && <div className="flex flex-wrap gap-1.5">{willing.map(id => { const p = g.parties.find(x => x.id === id)!; const on = vf.includes(id); return <button key={id} type="button" className={`min-h-[44px] px-3 rounded-lg border text-xs ${on ? 'border-amber-400 bg-amber-400/10 text-amber-200' : 'border-line text-tx2'}`} aria-pressed={on} onClick={() => setVotingFor(on ? vf.filter(x => x !== id) : [...vf, id])}>{p.shortName} (קואליציה) <span className="num">{p.seats}</span></button> })}</div>}
+          <div className="flex items-center gap-2 flex-wrap"><span className="num font-extrabold text-lg" dir="ltr" data-testid="dis-for">{dis.for} / 61</span><Badge tone={dis.passes ? 'ok' : 'warn'}>{dis.passes ? 'יש רוב לפיזור' : `חסרים ${61 - dis.for} קולות`}</Badge>
+            <Btn variant="danger" className="min-h-[44px]" disabled={!dis.passes} data-testid="dissolve-go" onClick={() => { if (mutate(s => { dissolveKnesset(s, vf); return 'הכנסת פוזרה – נפתח קמפיין בחירות' })) go('elections') }}>הצעת חוק פיזור הכנסת</Btn></div></section>
+        <Modal open={ask} onClose={() => setAsk(false)} title="הגשת הצעת אי-אמון">
+          <p className="text-sm mb-3">ההצעה צפויה להיכשל ({tally.for} מתוך 61). המורדים ישלמו מחיר באחדות הסיעה.</p>
+          <div className="flex flex-col gap-2"><Btn variant="danger" onClick={() => { setAsk(false); mutate(s => { submitNoConfidence(s, vf.filter(id => !s.government.coalitionPartyIds.includes(id))); return 'הצעת האי-אמון נכשלה' }) }}>הגשה בכל זאת</Btn><Btn onClick={() => setAsk(false)}>ביטול</Btn></div>
+        </Modal>
+      </div>  )
 }

@@ -136,3 +136,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## משא ומתן קואליציוני – מצב המלצות (Phase 100)
 `neg-screen[data-mode=recs]`: `neg-recs-note`, `neg-tabs` (`neg-tab-holder`, `neg-tab-alt`), `add-rotation`, `neg-nosit`, `neg-recs-end` (בר תחתון). `el-recs` בעמוד הבחירות.
+
+## Realism phase 1 screens
+`ministerial-panel` (`gov-support/oppose/delay/free_vote`, `gov-compromise`, `free-vote`) on private bills; `gov-change` with `constructive-card` (`alt-pm`, `nc-for`, `constructive-go`) and `dissolve-card` (`dis-for`, `dissolve-go`) in the opposition tab; `norwegian-card` (`norwegian-go`) in Government24.

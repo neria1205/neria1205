@@ -411,3 +411,6 @@ Senior ministries (fin, defense, foreign, justice, interior): +6% to the party's
 
 ## Leader turnover (verified:false)
 Leadership challenge: unity < 42 and leader popularity < 28, 4%/month, 36-month cooldown; ouster probability 0.18 + 0.006*(50-unity) + 0.005*(challenger pop - leader pop), clamped 0.10-0.50. Roster: leaderRetirePerYear 0.03, leaderHandoverYears 12, retirement from age 68 only.
+
+## Realism phase 1 (`config/realism1.json`, verified:false)
+Ministerial committee: support if the PM party's alignment >= 0.35, oppose if <= -0.35, else delay (max 2 rounds); coalition lean +/-0.85. Compromise chance 0.40 + 0.30*trust; softens stance x0.7, conflict -10. Free vote on religion/society, unity -2 per coalition party. Pairing needs trust >= 25. Norwegian: unity +6, loyalty +8; the displaced replacement loses 25 loyalty. Dissolution needs 61; coalition parties join if satisfaction < 45 or threatening/demanding.

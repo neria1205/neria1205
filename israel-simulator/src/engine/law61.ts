@@ -1,3 +1,4 @@
+import { pairingPartner, R1 } from './realism1'
 import type { Bill, BillTopic, Committee, EnactedLaw, GameState, KnessetMember } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/law61.json'
@@ -188,6 +189,7 @@ export function requestPairing(s: GameState, billId: string) {
   const k = need(s); const b = s.bills.find(x => x.id === billId); if (!b || (b.stage !== 'proposed' && b.stage !== 'final')) throw new GameError('אין הצבעה פתוחה על ההצעה.', 'NO_BILL')
   if (b.author === 'player') throw new GameError('לא עושים קיזוז על ההצעה שלכם.', 'OWN_BILL')
   if (k.pairs?.[b.id]) throw new GameError('כבר ביקשתם קיזוז בהצבעה הזו.', 'DONE')
+  if (!pairingPartner(s)) throw new GameError(`אין חבר/ת כנסת מהצד השני שסומכ/ת עליכם מספיק לקיזוז (נדרש אמון ${R1.pairing.minTrust}).`, 'NO_PARTNER')
   k.actionsLeft -= 1; k.pairs = { ...(k.pairs ?? {}), [b.id]: true }; delete k.votes[b.id]; if (k.playerVotes?.[b.id]) delete k.playerVotes[b.id][b.stage]; logEvent(s, 'player', 'bill', `הסכם קיזוז בהצבעה על ${b.title}`)
 }
 export function requestRollCall(s: GameState, billId: string) {

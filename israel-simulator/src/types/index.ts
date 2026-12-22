@@ -66,6 +66,8 @@ export interface KnessetMember {
   currentFactionId: string // same as currentPartyId (parliamentary faction)
   /** Phase 98: 'candidate' = a recruit on the party list who holds no seat yet (promoted when the party's seats grow at an election) */
   status: 'active' | 'resigned' | 'replaced' | 'candidate'
+  /** Realism phase 1 (Norwegian Law): the minister who gave up the seat, and the replacement who entered it */
+  norwegianOut?: boolean; norwegianReplacementId?: string; norwegianFor?: string
   entry: 'elected' | 'replacement'
   isMinister: boolean
   governmentRole?: string
@@ -371,7 +373,10 @@ export interface BillX {
   /** Phase 83: coalition-agreement flagship bill of a joining party */ deal?: { partyId: string }
   /** Phase 98: the State Budget Law of this year */ budget?: number
   bias?: number; reserved?: number; flooded?: boolean; petition?: 'filed' | 'joined'; acted?: string[]
+  /** Realism phase 1: the Ministerial Committee for Legislation's position on a private bill, a declared free vote, delay rounds spent */
+  govStance?: GovStance; govBy?: 'ai' | 'player'; govDelay?: number; compromised?: boolean; freeVote?: boolean
 }
+export type GovStance = 'support' | 'oppose' | 'delay' | 'free_vote'
 export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }
 /** Judicial review (בג"ץ): decided by seeded probabilities; the factors are kept for "למה זה קרה?" */
 export interface BillReview { status: 'pending' | 'dismissed' | 'struck'; filedOn: string; rulingOn: string; probability: number; factors: { label: string; value: number }[]; petitioner: string }

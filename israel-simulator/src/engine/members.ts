@@ -47,7 +47,7 @@ const log = (s: GameState, kind: 'coalition' | 'system', text: string) => s.time
 /** Phase 98: fictional MKs/candidates get a real-looking unique Israeli name (never a "candidate N" placeholder). */
 const reservedNames = (): Set<string> => new Set<string>([...CONTACT_NAMES])
 export const knownNames = (s: GameState): Set<string> => new Set<string>([...reservedNames(), ...s.members.map(m => m.fullName), ...s.politicians.map(p => p.name)])
-function placeholderMk(s: GameState, id: string, partyId: string, pos: number, used: Set<string>): KnessetMember {
+export function placeholderMk(s: GameState, id: string, partyId: string, pos: number, used: Set<string>): KnessetMember {
   const g = generateUniqueIsraeliName(used, undefined, `${s.seed ?? 0}|${id}`); used.add(g.name)
   const m = baseMember(id, g.name, partyId, pos, 'elected', false); m.gender = g.gender; return m
 }

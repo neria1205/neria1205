@@ -1,0 +1,11 @@
+{
+ "_note": "Realism expansion, phase 1 (Knesset mechanics). Game-design assumptions (verified:false), documented in docs/BALANCE.md.",
+ "verified": false,
+ "ministerial": { "supportAlign": 0.35, "opposeAlign": -0.35, "delayMax": 2, "supportLean": 0.85, "opposeLean": -0.85, "coalitionSponsorFloor": "free_vote",
+   "compromise": { "base": 0.4, "trustWeight": 0.3, "softenFactor": 0.7, "conflictCut": 10, "supportShare": 0.5 },
+   "setCost": 1, "oppose": { "sponsorSatisfaction": -3, "stability": -1 } },
+ "freeVote": { "topics": ["religion", "society"], "unityHit": 2, "cost": 1, "rebelCrisisHit": 10 },
+ "pairing": { "minTrust": 25 },
+ "norwegian": { "unity": 6, "loyalty": 8, "returnGrievance": 0.8, "returnLoyaltyDrop": 25, "seniorDomains": ["fin", "defense", "foreign", "justice", "interior"] },
+ "dissolution": { "coalitionWillingSatisfaction": 45, "needed": 61 }
+}

@@ -1,3 +1,4 @@
+import { GovChangeCard } from '../components/RebelsCard'
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, FileText, Folder, Handshake, Landmark, Lock, Pencil, ShieldCheck, Map as MapIcon, Scale, Search, TriangleAlert, Users } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -125,6 +126,7 @@ function OppositionBody() {
     <section className="card p-3 grid gap-2" data-testid="opp-bar"><h2 className="font-extrabold text-sm">כוחות האופוזיציה ({tot} מנדטים)</h2>
       <div className="relative h-7 rounded-lg bg-black/30 overflow-hidden flex" dir="ltr" role="img" aria-label={`אופוזיציה ${tot} מנדטים`}>{opp.map(p => <span key={p.id} className="h-full grid place-items-center text-[10px] font-black text-white num" style={{ width: `${p.seats / 120 * 100}%`, background: p.color }}>{p.seats >= 4 ? p.seats : ''}</span>)}<span className="absolute inset-y-0 border-l-2 border-dashed border-white" style={{ left: `${61 / 120 * 100}%` }} /></div>
       <div className="flex justify-between text-[11px] text-tx2 num" dir="ltr"><span>0</span><span>61 (רוב)</span><span>120</span></div></section>
+    <section className="card p-3" data-testid="gov-change-section"><h2 className="font-extrabold text-sm">הפלת הממשלה</h2><GovChangeCard /></section>
     <ul className="grid gap-2" data-testid="opp-cards">{opp.map(p => <li key={p.id} className="card p-3 grid gap-1.5" data-testid="opp-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b></span><span className="shrink-0 num text-xs font-bold px-2.5 py-1 rounded-full border border-line bg-white/5">{p.seats} מנדטים</span></div>
       <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-tx2">יו"ר: {leaderName(g, p)}</span><span className="flex items-center gap-2 shrink-0"><span className="h-1.5 w-16 rounded-full bg-white/10 overflow-hidden block" dir="ltr"><span className="block h-full" style={{ width: `${Math.min(100, p.popularity / 40 * 100)}%`, background: p.color }} /></span><b className="num" dir="ltr">{p.popularity.toFixed(1)}%</b></span></div></li>)}</ul>
     <p className="text-[11px] text-tx2 flex items-center gap-1.5"><FileText size={12} strokeWidth={1.75} aria-hidden /><Folder size={12} strokeWidth={1.75} aria-hidden />פופולריות לפי הסקרים הנוכחיים.</p>

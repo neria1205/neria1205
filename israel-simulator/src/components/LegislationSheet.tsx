@@ -8,6 +8,7 @@ import { VoteOverlay } from './Hemicycle'
 import { AideButton, BillTools, CommitteeBadge, LawBook } from './Phase75'
 import { viewOfEntry, viewOfTally } from './voteView'
 import { playerOnCommittee } from '../engine/law61'
+import { MinisterialPanel } from './Realism1'
 import { CommitteeSheet } from './CommitteeSheet'
 import { CM } from '../engine/committee61'
 import { openBills, projectVote, TOPIC_LABEL } from '../engine/parliament'
@@ -88,7 +89,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
   const toolbar = (b: Bill) => (
     <div className="grid gap-1.5" data-testid="bill-tools">
       <div className="grid grid-cols-4 gap-1">
-        <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.pairs?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'pair', billId: b.id })} data-testid="pair"><Handshake size={14} aria-hidden />{k.pairs?.[b.id] ? 'קיזוז ✓' : 'קיזוז'}</button>
+        <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.pairs?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'pair', billId: b.id })} data-testid="pair"><Handshake size={14} aria-hidden />{k.pairs?.[b.id] ? 'קיזוז ✓' : 'בקשת קיזוז'}</button>
         <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.roll?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'roll', billId: b.id })} data-testid="rollcall"><Mic2 size={14} aria-hidden />{k.roll?.[b.id] ? 'שמית ✓' : 'הצבעה שמית'}</button>
         <button type="button" className={`${pillCls} border-rose-500/70 text-rose-300`} disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster"><Hourglass size={14} aria-hidden />פיליבסטר</button>
         <AideButton b={b} pill={`${pillCls} border-line text-tx`} onLocked={() => setAideHint(aideHint === b.id ? null : b.id)} />
@@ -126,6 +127,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
           ? voteButtons(b, decl)
           : <div className="grid grid-cols-3 gap-1.5" data-testid="vote-row">{VOTE_BTNS.map(([v, l, cls]) => <button key={v} type="button" aria-pressed={decl === v} className={`min-h-[44px] rounded-xl border font-extrabold text-sm ${cls} ${decl === v ? 'ring-2 ring-white/60' : ''}`} onClick={() => castVote(b, v)}>{l}</button>)}</div>)}
         {t && plen && isMk && toolbar(b)}
+        {t && isMk && <MinisterialPanel b={b} />}
         </>}
       </li>)
   }

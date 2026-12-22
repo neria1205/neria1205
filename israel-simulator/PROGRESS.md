@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Realism expansion - phase 1: authentic Knesset mechanics
+- **ועדת השרים לחקיקה** (`src/engine/realism1.ts`, `config/realism1.json`): every private bill gets a government line before the preliminary reading (`support / oppose / delay / free_vote`, computed from the PM party's alignment; a coalition MK's bill is never simply rejected). The coalition votes the line (`committeeLean`); `delay` holds the vote up to 2 rounds, then a free vote. The player as PM or a senior minister sets the line (`REALISM1 govStance`); an MK sponsor can negotiate `פשרה בוועדת השרים` (softens the bill, 40%+ chance by trust, flips oppose/delay into support or free vote). UI: `MinisterialPanel` on bill cards.
+- **אי-אמון קונסטרוקטיבי vs חוק פיזור הכנסת** (`src/engine/govchange.ts`, `GovChangeCard` in `RebelsCard.tsx`, shown in `KnessetArea` opposition tab): constructive = names an alternative PM and a ready 61, the alternative government is sworn in directly (no elections); dissolution = a 61 majority (dissatisfied or threatening coalition parties may join), opens `startCampaign('חוק פיזור הכנסת')`. Live `X / 61` for both.
+- **החוק הנורווגי** (`norwegianResign`, `norwegianTick`, `NorwegianCard` in Government24): the minister keeps the portfolio, leaves the Knesset, the next candidate enters (unique Israeli name), party unity +6, MK loyalty +8. Leaving the cabinet returns them and ousts the replacement, who gets a `betrayed` memory, loyalty -25 and a hostile relation.
+- **חופש הצבעה וקיזוז:** the PM can declare a free vote on religion/society bills (rebels are not counted, unity -2 instead of a coalition crisis); `בקשת קיזוז` needs an opposite-bloc MK with trust >= 25.
+- New optional fields (`BillX.govStance/govBy/govDelay/compromised/freeVote`, `KnessetMember.norwegian*`): no schema bump.
+- Checks: tests/realism1.test.ts (4), scripts/phase35ui.cjs ALL PASS at 360/412, sim 0 violations.
+- Next in the brief (not started): phase 2 (surplus agreements, technical blocs, party governance), phase 3 (budget table, one/two-year budget), phase 4 (AG opinion, leaks, rally/fatigue).
+
 ## Leader-turnover fix
 - `world.ts`: `leadership_challenge` needs `unity < 42 && leader.popularity < 28`, challenger score > 85, 4%/month (x0.35 for loyal leaders or parties of up to 5 seats), 36-month per-party cooldown (`recentlyLeadership`), against the player's own leadership only below unity 30. The final stage is an incumbent-favoured vote (`ousterProb` 10-50%); a survivor gives the party +unity. `drift()` cools challenges and power bases when unity >= 55; a power base chains into a challenge only when unity < 48 and outside the cooldown.
 - `roster.ts` / `config/roster.json`: `leaderRetirePerYear` 0.03, `leaderHandoverYears` 12; no retirement in the first 4 years, only at 68+ (or a worn-out leader after the handover years), never within 36 months of a leadership fight.

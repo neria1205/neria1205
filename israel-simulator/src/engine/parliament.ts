@@ -21,6 +21,7 @@ import { afterRollCall, applyPairAndRoll, clearBillRequests, committeeForBill, e
 export const TOPIC_LABEL: Record<BillTopic, string> = { economy: 'כלכלה', security: 'ביטחון', religion: 'דת ומדינה', judiciary: 'משפט וממשל', society: 'חברה ורווחה' }
 export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה ראשונה', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
 import { applyLobbyToTally } from './lobby'
+import { isFreeVote, committeeLean, needsMinisterialReview, ministerialReview, ministerialDelay, norwegianTick } from './realism1'
 import cfg61 from '../../config/career61.json'
 const COALITION_BLOCK = (cfg61 as { bill: { coalitionBlock: number } }).bill.coalitionBlock
 const E = (key: Effect['key'], delta: number, reason: string): Effect => ({ key, delta, reason })
@@ -116,6 +117,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     const al = alignment(bill.stance, p.positions); const co = inCo(s, p.id); const ext = s.government.externalSupportPartyIds.includes(p.id)
     let lean: number
     if (bill.x?.budget !== undefined) lean = co ? 0.9 : ext ? 0.25 : -0.85 // Phase 98: the opposition votes against the State Budget Law
+    else if (co && committeeLean(bill) !== null) lean = committeeLean(bill)!
     else if (bill.kind === 'government') lean = co ? 0.85 : ext ? 0.25 + al * 0.4 : al - 0.3
     else if (bill.sponsorPartyId === p.id) lean = 0.9
     else if (inCo(s, bill.sponsorPartyId) && (co || ext)) lean = 0.6 + al * 0.2
@@ -125,7 +127,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     if (bill.author === 'player' && bill.fieldBoost) lean = Math.min(1, lean + bill.fieldBoost) // petition bonus (config/field.json)
     const frac = clamp(0.5 + lean * 0.5, 0.03, 0.97)
     let pf = Math.round(p.seats * frac); const pab = Math.round(p.seats * (1 - Math.abs(lean)) * 0.12)
-    if (co) { const rebels = partyMembers(s, p.id).filter(m => m.rebel).length; pf = lean > 0 ? Math.max(0, pf - rebels) : Math.min(p.seats - pab, pf + rebels) }
+    if (co && !isFreeVote(bill)) { const rebels = partyMembers(s, p.id).filter(m => m.rebel).length; pf = lean > 0 ? Math.max(0, pf - rebels) : Math.min(p.seats - pab, pf + rebels) }
     if (rng) pf = clamp(pf + (rng.chance(0.3) ? rng.int(-1, 1) : 0), 0, p.seats)
     pf = Math.min(pf, p.seats - pab); const pa = p.seats - pf - pab
     byParty.push({ partyId: p.id, for: pf, against: pa, abstain: pab }); f += pf; a += pa; ab += pab
@@ -211,12 +213,12 @@ function pickTemplate(who: { positions: Politician['positions']; autonomy?: stri
   return pool.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.22, 0.22) })).sort((x, y) => y.a - x.a)[0].t
 }
 export function parliamentTick(s: GameState, rng: Rng): string[] {
-  const out: string[] = []; ensureCommittees(s); lawTick(s); scandalTick(s, rng)
+  const out: string[] = []; ensureCommittees(s); lawTick(s); scandalTick(s, rng); norwegianTick(s)
   judicialTick(s, rng)
   // 1) existing bills progress
   for (const b of openBills(s)) {
     if (b.mode === 'player') continue
-    if (b.stage === 'proposed') { holdVote(s, b.id, rng); out.push(`${b.title}: ${(b.stage as BillStage) === 'committee' ? 'עברה קריאה טרומית' : 'נדחתה'}`) }
+    if (b.stage === 'proposed') { if (needsMinisterialReview(b)) ministerialReview(s, b); if (ministerialDelay(b)) { out.push(`${b.title}: ועדת השרים דוחה את הקריאה הטרומית`); continue } holdVote(s, b.id, rng); out.push(`${b.title}: ${(b.stage as BillStage) === 'committee' ? 'עברה קריאה טרומית' : 'נדחתה'}`) }
     else if (b.stage === 'committee') {
       const c = s.committees.find(x => x.id === b.committeeId); const chair = pol(s, c?.chairId ?? null)
       const hostile = chair?.partyId ? alignment(b.stance, s.parties.find(p => p.id === chair.partyId)?.positions ?? { security: 0, economy: 0, religion: 0, judiciary: 0 }) < -0.15 : false
