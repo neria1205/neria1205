@@ -28,6 +28,7 @@ import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
 import { pressConference } from './pressconf'
 import { submitBudget } from './budget'
+import { recsAuto, recsEnd, recsOffer, recsRefuse } from './recs'
 import { partnerAccept, partnerRequest, partnerWalk } from './negotiation'
 import { foundMovement, leaderAction, movementAct, movementToParty, movementJoin, MOVE_ACTS } from './movement'
 import { openRoom, meetingTurn, endRoom, MeetingTurnSchema } from './meetingroom'
@@ -59,7 +60,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
-  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean(), extra: z.object({ ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }).optional() }).optional() }),
+  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad', 'recsOffer', 'recsEnd', 'recsRefuse', 'recsAuto']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean(), extra: z.object({ ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }).optional() }).optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), newParty: z.object({ name: z.string().max(30), orientation: z.string().max(20) }).partial().optional(), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
@@ -266,7 +267,11 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       else if (a.op === 'formEnd') formationEnd(w)
       else if (a.op === 'offer') { if (!a.offer || !a.target) throw new GameError('חסרה הצעה.', 'BAD_ACTION'); formationOffer(w, a.target, a.offer) }
       else if (a.op === 'broad') formationBroad(w)
-      else finalize(w, !!a.minority)
+      else if (a.op === 'recsOffer') { if (!a.offer || !a.target) throw new GameError('חסרה הצעה.', 'BAD_ACTION'); recsOffer(w, a.target, a.offer as never) }
+      else if (a.op === 'recsEnd') recsEnd(w)
+      else if (a.op === 'recsRefuse') recsRefuse(w)
+      else if (a.op === 'recsAuto') recsAuto(w)
+      else { if (getEl(w)?.recs) throw new GameError('עוד לא הוטל מנדט. נהלו מגעים או סיימו את הסבב.', 'NO_MANDATE'); finalize(w, !!a.minority) }
       break
     }
     case 'NATION_ACT': { const grp = NATION_ACTIONS.find(d => d.id === a.act)?.group; if (grp) assertGovern(w, grp); chargeDirectorAction(w); nationAct(w, a.act, a.target); break }

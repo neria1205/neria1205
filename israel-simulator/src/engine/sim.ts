@@ -241,6 +241,7 @@ function playCareerElection(input: GameState, pilot: Rng, stats: { elections: nu
       }
       s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'month' }).world
     } else if (st === 'night') { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'confirm' }).world; stats.elections++ }
+    else if (st === 'formation' && e.recs) { s = applyAction(s, { type: 'DIRECTOR_ELECTION', op: 'recsAuto' }).world }
     else if (st === 'formation') {
       stats.mandate++
       for (let i = 0; i < e.actionsMax; i++) {

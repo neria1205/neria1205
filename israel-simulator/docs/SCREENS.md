@@ -133,3 +133,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## משא ומתן קואליציוני (Phase 99, `#/negotiation`)
 `neg-screen[data-mode=formation|strengthen|partner]`: `neg-head` (+`neg-days`), `neg-meter` (`neg-signed`, `neg-gap`, `neg-chips`), `neg-table` (`neg-gauge`, `neg-concessions` עם `add-min/new/dep/com/flag/sectoral`, `neg-submit`, `neg-clear`, `neg-counter` עם `neg-accept/walk`), `neg-targets` (`neg-party` → `neg-party-open`), `neg-bar`/`neg-swear` (formation בלבד, מעל הניווט התחתון).
+
+## משא ומתן קואליציוני – מצב המלצות (Phase 100)
+`neg-screen[data-mode=recs]`: `neg-recs-note`, `neg-tabs` (`neg-tab-holder`, `neg-tab-alt`), `add-rotation`, `neg-nosit`, `neg-recs-end` (בר תחתון). `el-recs` בעמוד הבחירות.

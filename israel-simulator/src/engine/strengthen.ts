@@ -15,7 +15,7 @@ import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import NG_RAW from '../../config/negotiation.json'
-export const NG = NG_RAW as unknown as { senior: { domains: string[]; extraBonus: number; pmPenalty: number; weight: number }; sectoral: { bonus: number; deficit: number; trust: number; pmPenalty: number; weight: number }; weights: Record<string, number>; partner: { base: number; perSeatEntitlement: number; perWeightPenalty: number; alignWeight: number; mkRankWeight: number; mkTrustWeight: number; mkBase: number; joinBonus: number; chance: { min: number; max: number }; counterMin: number; counterWeightCut: number }; mandateDays: number; minorityMinSeats: number }
+export const NG = NG_RAW as unknown as { senior: { domains: string[]; extraBonus: number; pmPenalty: number; weight: number }; sectoral: { bonus: number; deficit: number; trust: number; pmPenalty: number; weight: number }; weights: Record<string, number>; partner: { base: number; perSeatEntitlement: number; perWeightPenalty: number; alignWeight: number; mkRankWeight: number; mkTrustWeight: number; mkBase: number; joinBonus: number; chance: { min: number; max: number }; counterMin: number; counterWeightCut: number }; mandateDays: number; minorityMinSeats: number; recs: { rounds: number; aiJoinPerRound: number; abstainDistance: number; rotationMaxScale: number; holderRounds: number } }
 import { clamp } from '../utils/misc'
 
 /** Phase 82: strengthening the coalition during the government's term — offer a party seats at the cabinet table. */

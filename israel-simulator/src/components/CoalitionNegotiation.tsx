@@ -6,15 +6,17 @@ import { EC, formTargets, getEl, electionStage, isCareer } from '../engine/dirEl
 import { offerChance, swornInNow, type FormationOffer } from '../engine/formation61'
 import { NG, ST, canNegotiate, canNewCommittee, flagshipOptions, offerablePortfolios, strengthenChance, strengthenTargets, type StrengthenOffer } from '../engine/strengthen'
 import { partnerChance, partnerRole, isSenior } from '../engine/negotiation'
+import { recsCounts } from '../engine/recs'
 import { coalitionParties, inCoalition, majorityInfo } from '../engine/coalition'
 import { getPlayerCabinetRole } from '../engine/cabinet24'
 import type { GameState, Party } from '../types'
 
-export type NegMode = 'formation' | 'strengthen' | 'partner' | 'none'
+export type NegMode = 'formation' | 'strengthen' | 'partner' | 'recs' | 'none'
 /** which of the three perspectives the player is in right now */
 export function negotiationMode(g: GameState): NegMode {
   if (!g.career61 || !g.career || g.architect?.active) return 'none'
-  const e = getEl(g); if (electionStage(g) === 'formation' && e && isCareer(g) && e.mandate) return 'formation'
+  const e = getEl(g); if (electionStage(g) === 'formation' && e && isCareer(g) && e.recs && e.role === 'leader') return 'recs'
+  if (electionStage(g) === 'formation' && e && isCareer(g) && e.mandate) return 'formation'
   if (g.phase !== 'simulation') return 'none'
   const r = getPlayerCabinetRole(g); if ((r.isPM || r.ministries.length > 0) && canNegotiate(g).ok) return 'strengthen'
   return partnerRole(g).kind === 'blocked' ? 'none' : 'partner'
@@ -36,29 +38,32 @@ type Sheet = 'min' | 'new' | 'dep' | 'com' | 'flag' | null
 const emptyDraft = (): StrengthenOffer => ({ ministryIds: [], deputies: [] })
 
 export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
-  const { game: g, apply } = useGame(); const mode = negotiationMode(g)
+  const { game: g, apply } = useGame(); const base = negotiationMode(g); const [tab, setTab] = useState<'holder' | 'alt'>('holder'); const [rot, setRot] = useState(false)
+  const rs = getEl(g)?.recs; const holderTab = base === 'recs' && rs?.stage === 'holder' && tab === 'holder'
+  const mode: NegMode = holderTab ? 'partner' : base
   const [pid, setPid] = useState(''); const [draft, setDraft] = useState<StrengthenOffer>(emptyDraft()); const [sheet, setSheet] = useState<Sheet>(null); const [confirmMin, setConfirmMin] = useState(false)
   const [res, setRes] = useState<{ ok: boolean; text: string } | null>(null); const [depMin, setDepMin] = useState(false); const [txt, setTxt] = useState('')
   const e = getEl(g); const k = g.career61!
   const role = partnerRole(g)
-  const targets = useMemo(() => (mode === 'formation' ? formTargets(g, 'invite') : mode === 'strengthen' ? strengthenTargets(g) : []), [g, mode])
+  const targets = useMemo(() => (mode === 'formation' ? formTargets(g, 'invite') : mode === 'strengthen' ? strengthenTargets(g) : mode === 'recs' && e && rs ? g.parties.filter(p => p.seats > 0 && p.kind !== 'faction' && p.id !== e.partyId && p.id !== rs.holder && !rs.deals[p.id] && !(rs.stage === 'holder' && g.government.coalitionPartyIds.includes(p.id))).sort((a, b) => b.seats - a.seats) : []), [g, mode])
   const party = mode === 'partner' ? role.party : targets.find(p => p.id === pid) ?? undefined
-  const mi = majorityInfo(g); const signed = mi.paper; const gap = Math.max(0, 61 - signed)
-  const co = coalitionParties(g).filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats)
-  const daysLeft = mode === 'formation' && e ? Math.max(0, (e.roundsMax - e.round + 1) * EC.formation.daysPerRound) : null
-  const left = mode === 'formation' ? e?.actionsLeft ?? 0 : k.actionsLeft
-  const freeMins = mode === 'formation' ? g.government.ministries.filter(m => m.active && !m.ministerId) : offerablePortfolios(g).filter(m => mode !== 'partner' || m.holder !== g.career?.name)
+  const mi = majorityInfo(g); const rc = base === 'recs' && e && rs && !holderTab ? recsCounts(g, e) : null
+  const co = (rc && rs && e ? g.parties.filter(p => p.seats > 0 && (rs.pledges[p.id] === e.partyId || p.id === e.partyId)) : coalitionParties(g).filter(p => p.seats > 0)).sort((a, b) => b.seats - a.seats)
+  const signed = rc ? co.reduce((n, p) => n + p.seats, 0) : mi.paper; const gap = Math.max(0, 61 - signed)
+  const daysLeft = (mode === 'formation' || base === 'recs') && e ? Math.max(0, (e.roundsMax - e.round + 1) * EC.formation.daysPerRound) : null
+  const left = mode === 'formation' || base === 'recs' ? e?.actionsLeft ?? 0 : k.actionsLeft
+  const freeMins = mode === 'formation' || mode === 'recs' ? g.government.ministries.filter(m => m.active && !m.ministerId) : offerablePortfolios(g).filter(m => mode !== 'partner' || m.holder !== g.career?.name)
   const cabinet = g.government.ministries.filter(m => m.active)
   const offer: StrengthenOffer = { ...draft, newMinistry: draft.newMinistry?.trim() || undefined, committee: draft.committee?.trim() || undefined }
   const chance = useMemo(() => {
     if (mode === 'partner') { const c = partnerChance(g, offer); return { p: c.p, label: 'סיכוי הסכמת רה״מ', factors: c.factors } }
     if (!party) return null
     if (mode === 'strengthen') { const c = strengthenChance(g, party.id, offer); return { p: c.p, label: 'סיכוי חתימה', factors: c.factors } }
-    const fo: FormationOffer = { mode: 'join', portfolios: offer.ministryIds, rotation: false, commitments: [], speech: false, extra: offer }; const c = offerChance(g, party.id, fo); return { p: c.p, label: 'סיכוי חתימה', factors: c.factors }
-  }, [g, mode, party, draft]) // eslint-disable-line react-hooks/exhaustive-deps
+    const fo: FormationOffer = { mode: 'join', portfolios: offer.ministryIds, rotation: mode === 'recs' && rot, commitments: [], speech: false, extra: offer }; const c = offerChance(g, party.id, fo, mode === 'recs' ? g.parties.find(x => x.id === e?.partyId) : undefined); return { p: c.p, label: 'סיכוי חתימה', factors: c.factors }
+  }, [g, mode, party, draft, rot]) // eslint-disable-line react-hooks/exhaustive-deps
   const flag = useMemo(() => (party ? flagshipOptions(g, party.id) : { bills: [], templates: [] }), [g, party])
   const flagKey = (f: StrengthenOffer['flagship']) => (!f ? '' : f.billId ? `b:${f.billId}` : `t:${f.topic}/${f.template}`)
-  const count = offer.ministryIds.length + (offer.newMinistry ? 1 : 0) + (offer.deputies?.length ?? 0) + (offer.committee ? 1 : 0) + (offer.flagship ? 1 : 0) + (offer.sectoral ? 1 : 0)
+  const count = offer.ministryIds.length + (offer.newMinistry ? 1 : 0) + (offer.deputies?.length ?? 0) + (offer.committee ? 1 : 0) + (offer.flagship ? 1 : 0) + (offer.sectoral ? 1 : 0) + (mode === 'recs' && rot ? 1 : 0)
   const nm = (id: string) => g.government.ministries.find(m => m.id === id)?.name ?? id
   const flip = (id: string) => setDraft(d => ({ ...d, ministryIds: d.ministryIds.includes(id) ? d.ministryIds.filter(x => x !== id) : d.ministryIds.length >= (mode === 'partner' && role.kind === 'mk' ? 1 : ST.maxPortfolios) ? d.ministryIds : [...d.ministryIds, id] }))
   const counterText = () => { const free = freeMins.filter(m => !offer.ministryIds.includes(m.id)).sort((a, b) => Number(isSenior(b)) - Number(isSenior(a)))[0]; return free ? `הדרישה שלהם: ${free.name}.` : 'הדרישה שלהם: תיק או תפקיד נוסף.' }
@@ -69,6 +74,11 @@ export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
       const n = useGame.getState().game.career61?.neg?.last; setRes({ ok: n?.status === 'accepted', text: n?.text ?? '' }); if (n?.status === 'accepted') setDraft(emptyDraft()); return
     }
     if (!party) return
+    if (mode === 'recs') {
+      const fo: FormationOffer = { mode: 'join', portfolios: offer.ministryIds, rotation: rot, commitments: [], speech: false, extra: offer }
+      if (!apply({ type: 'DIRECTOR_ELECTION', op: 'recsOffer', target: party.id, offer: fo })) return
+      const w = useGame.getState().game; const d = getEl(w)?.done.at(-1); const ok = !!d?.ok; setRes({ ok, text: d ? `${d.text}${ok ? '' : ` ${counterText()}`}` : (ok ? '' : 'המנדט הוטל עליכם.') }); if (ok) { setDraft(emptyDraft()); setPid(''); setRot(false) }; return
+    }
     if (mode === 'formation') {
       const fo: FormationOffer = { mode: 'join', portfolios: offer.ministryIds, rotation: false, commitments: [], speech: false, extra: offer }
       if (!apply({ type: 'DIRECTOR_ELECTION', op: 'offer', target: party.id, offer: fo })) return
@@ -93,17 +103,19 @@ export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
     <div className="rounded-2xl border border-line bg-[#131c31] p-4 grid gap-2 text-sm"><Lock size={20} className="text-amber-300" aria-hidden /><p>{partnerRole(g).reason ?? 'משא ומתן קואליציוני זמין בשלב הרכבת הממשלה, או בכהונה כראש ממשלה, שר, יו"ר מפלגה או ח"כ בקואליציה.'}</p></div></div>)
 
   return (
-    <div className={`grid gap-3 ${mode === 'formation' ? 'pb-44' : 'pb-28'}`} data-testid="neg-screen" data-mode={mode}>
-      <Header onBack={onBack} days={daysLeft} />
+    <div className={`grid gap-3 ${mode === 'formation' || base === 'recs' ? 'pb-44' : 'pb-28'}`} data-testid="neg-screen" data-mode={mode}>
+      <Header onBack={onBack} days={daysLeft} label={base === 'recs' && rs?.stage === 'recommend' ? 'ימים להחלטה' : 'ימים למנדט'} />
+      {base === 'recs' && rs?.stage === 'holder' && <div className="grid grid-cols-2 gap-2" role="tablist" data-testid="neg-tabs">{([['holder', 'מגעים עם בעל המנדט'], ['alt', 'יוזמה לקואליציה חלופית']] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`neg-tab-${id}`} onClick={() => { setTab(id); setRes(null); setPid(''); setDraft(emptyDraft()) }} className={`min-h-[48px] rounded-xl border text-sm font-extrabold px-2 ${tab === id ? 'bg-sky-400 text-slate-950 border-sky-300' : 'border-line text-tx2 bg-[#131c31]'}`}>{l}</button>)}</div>}
+      {base === 'recs' && rs?.stage === 'recommend' && <p className="text-xs rounded-xl border border-sky-400/40 bg-sky-500/10 p-2.5 text-sky-100" data-testid="neg-recs-note">הבחירות הסתיימו ולפני שהנשיא מטיל את המנדט אפשר להשיג המלצות. מי שיאסוף יותר המלצות מ{rc?.rivalParty?.hebrewName ?? 'המתחרה'} (או 61) יקבל את המנדט, גם אם איננו המפלגה הגדולה.</p>}
       {mandate && mode === 'partner' && <p className="text-xs rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-amber-200" data-testid="neg-mandate">הנשיא הטיל את המנדט על {g.parties.find(p => p.id === mandate.partyId)?.hebrewName}. אפשר לפתוח משא ומתן ולבקש תיק, או להישאר באופוזיציה.</p>}
       <section className="rounded-2xl border border-[#38bdf8]/40 bg-[#131c31] p-3.5 grid gap-3" data-testid="neg-meter">
-        <div className="flex items-baseline justify-between gap-2"><span className="text-sm text-tx2">{signed >= 61 ? 'קואליציה יציבה' : 'קואליציה מתגבשת'}</span>
-          <span className="text-xl font-black" dir="ltr"><span className={`num ${signed >= 61 ? 'text-emerald-300' : 'text-emerald-300'}`} data-testid="neg-signed">{signed}</span> <span className="num text-tx2">/ 61</span> <span dir="rtl" className="text-base">מנדטים</span></span></div>
+        <div className="flex items-baseline justify-between gap-2"><span className="text-sm text-tx2">{rc ? 'המלצות לנשיא' : signed >= 61 ? 'קואליציה יציבה' : 'קואליציה מתגבשת'}</span>
+          <span className="text-xl font-black" dir="ltr"><span className={`num ${signed >= 61 ? 'text-emerald-300' : 'text-emerald-300'}`} data-testid="neg-signed">{signed}</span> <span className="num text-tx2">/ 61</span> <span dir="rtl" className="text-base">{rc ? 'המלצות' : 'מנדטים'}</span></span></div>
         <div className="relative h-4 rounded-full bg-[#0b1120] border border-line overflow-hidden flex" dir="ltr" role="progressbar" aria-valuenow={signed} aria-valuemin={0} aria-valuemax={61} aria-label="מנדטים בקואליציה">
           {co.map(p => <span key={p.id} className="h-full border-e border-[#0b1120]" style={{ width: `${(p.seats / 120) * 100}%`, background: p.color }} title={`${p.shortName} ${p.seats}`} />)}
           {gap > 0 && <span className="h-full" style={{ width: `${(Math.min(gap, 61) / 120) * 100}%`, background: 'repeating-linear-gradient(45deg,#f59e0b66 0 4px,transparent 4px 8px)' }} />}
           <span className="absolute top-0 bottom-0 w-px bg-sky-300" style={{ left: `${(61 / 120) * 100}%` }} aria-hidden /></div>
-        <p className={`text-xs ${gap ? 'text-amber-300' : 'text-emerald-300'}`} data-testid="neg-gap">{gap ? `חסרים ${gap} מנדטים לרוב` : <span className="inline-flex items-center gap-1"><Check size={14} aria-hidden />רוב קואליציוני הושג</span>}</p>
+        <p className={`text-xs ${gap ? 'text-amber-300' : 'text-emerald-300'}`} data-testid="neg-gap">{rc && !gap ? <span className="inline-flex items-center gap-1"><Check size={14} aria-hidden />61 המלצות: המנדט שלכם</span> : gap ? `${rc ? `${rc.rivalParty?.hebrewName ?? 'המתחרה'}: ${rc.rival} המלצות · ` : ''}חסרים ${gap} מנדטים לרוב` : <span className="inline-flex items-center gap-1"><Check size={14} aria-hidden />רוב קואליציוני הושג</span>}</p>
         <div className="relative"><div className="flex gap-2 overflow-x-auto pb-1 pe-8 [scrollbar-width:none]" data-testid="neg-chips">{co.map(p => <span key={p.id} className="shrink-0 min-h-[36px] px-3 rounded-full border border-emerald-500/50 bg-emerald-500/10 text-emerald-200 text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap">{p.shortName} <b className="num">{p.seats}</b><Check size={13} aria-hidden /></span>)}</div>
           <span className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#131c31] to-transparent" aria-hidden /></div>
       </section>
@@ -122,23 +134,27 @@ export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
               {(offer.deputies ?? []).map(d => chip(`${d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר'}: ${nm(d.ministryId)}`, () => setDraft(x => ({ ...x, deputies: (x.deputies ?? []).filter(y => y.ministryId !== d.ministryId) })), `d-${d.ministryId}`))}
               {offer.committee && chip(offer.committee, () => setDraft(d => ({ ...d, committee: undefined })), 'cm')}
               {offer.flagship && chip('חוק דגל', () => setDraft(d => ({ ...d, flagship: undefined })), 'fl')}
+              {rot && mode === 'recs' && chip('רוטציה בראשות הממשלה', () => setRot(false), 'rot')}
               {offer.sectoral && chip('תקציב מגזרי', () => setDraft(d => ({ ...d, sectoral: false })), 'sc')}
               {add('תיק בממשלה', () => setSheet('min'), 'add-min')}{add('תיק חדש', () => setSheet('new'), 'add-new')}{add('סגן שר', () => setSheet('dep'), 'add-dep')}{add('ועדה', () => setSheet('com'), 'add-com')}{add('חוק דגל', () => setSheet('flag'), 'add-flag')}
-              {add('תקציב מגזרי', () => setDraft(d => ({ ...d, sectoral: !d.sectoral })), 'add-sectoral', !!offer.sectoral)}</div></div>
+              {add('תקציב מגזרי', () => setDraft(d => ({ ...d, sectoral: !d.sectoral })), 'add-sectoral', !!offer.sectoral)}{mode === 'recs' && add('רוטציה בראשות הממשלה', () => setRot(v => !v), 'add-rotation', rot)}</div></div>
           {chance && <details className="text-xs"><summary className="cursor-pointer text-sky-300 font-bold min-h-[32px]">למה זה הסיכוי?</summary><ul className="mt-1 grid gap-0.5">{chance.factors.map((f, i) => <li key={i} className="flex justify-between gap-2"><span>{f.label}</span><b className={`num ${f.d >= 0 ? 'text-emerald-300' : 'text-red-300'}`} dir="ltr">{f.d >= 0 ? '+' : '−'}{Math.abs(Math.round(f.d * 100))}%</b></li>)}</ul></details>}
           {counter && <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 grid gap-2" data-testid="neg-counter"><b className="text-sm text-amber-200 flex items-center gap-1.5"><Handshake size={16} aria-hidden />הצעה נגדית מרה"מ</b><p className="text-sm">{counter.text}</p>
             <div className="grid grid-cols-2 gap-2"><Btn variant="primary" className="!min-h-[48px]" data-testid="neg-accept" onClick={() => { if (apply({ type: 'PARTNER_TALK', op: 'accept' })) { const n = useGame.getState().game.career61?.neg?.last; setRes({ ok: true, text: n?.text ?? '' }) } }}>קבלת ההצעה</Btn><Btn className="!min-h-[48px]" data-testid="neg-walk" onClick={() => { if (apply({ type: 'PARTNER_TALK', op: 'walk' })) setRes({ ok: false, text: 'דחיתם את ההצעה.' }) }}>{role.kind === 'leader' && !role.inCo ? 'לאופוזיציה' : 'דחייה'}</Btn></div></div>}
           <div className="grid grid-cols-[1fr_auto] gap-2"><Btn variant="primary" className="!min-h-[48px]" disabled={left <= 0 || count === 0} data-testid="neg-submit" onClick={submit}><Handshake size={16} aria-hidden />{mode === 'partner' ? 'הגש דרישות לרה"מ' : 'הגש הצעה לחתימה'}</Btn>
-            <Btn className="!min-h-[48px] !text-red-300 !border-red-500/40" disabled={count === 0} data-testid="neg-clear" onClick={() => { setDraft(emptyDraft()); setRes(null) }}>דחה דרישות</Btn></div>
+            <Btn className="!min-h-[48px] !text-red-300 !border-red-500/40" disabled={count === 0} data-testid="neg-clear" onClick={() => { setDraft(emptyDraft()); setRot(false); setRes(null) }}>דחה דרישות</Btn></div>
           {left <= 0 && <p className="text-[11px] text-tx2">נגמרו הפעולות {mode === 'formation' ? 'בסבב. סיימו סבב כדי להמשיך.' : 'החודש.'}</p>}
         </section>)}
 
-      {mode !== 'partner' && (<section className="grid gap-2" data-testid="neg-targets"><h3 className="text-sm font-extrabold flex items-center gap-2 text-tx2 border-t border-dashed border-line pt-3">מפלגות נוספות להזמנה <span className="num text-[11px] px-2 py-0.5 rounded-full border border-line">{targets.length}</span></h3>
+      {mode !== 'partner' && (<section className="grid gap-2" data-testid="neg-targets"><h3 className="text-sm font-extrabold flex items-center gap-2 text-tx2 border-t border-dashed border-line pt-3">{mode === 'recs' ? 'מפלגות לבקשת המלצה' : 'מפלגות נוספות להזמנה'} <span className="num text-[11px] px-2 py-0.5 rounded-full border border-line">{targets.length}</span></h3>
         {targets.length === 0 && <p className="text-sm text-tx2">כל המפלגות בכנסת כבר בקואליציה.</p>}
         {targets.map(p => { const cp = compat(g, p); return (<div key={p.id} className={`rounded-xl border bg-[#131c31] p-3 flex items-center gap-2.5 min-h-[56px] ${party?.id === p.id ? 'border-sky-400' : 'border-line'}`} data-testid="neg-party">
           <span className="w-3 h-8 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><span className="min-w-0 flex-1"><b className="block text-sm truncate">{p.hebrewName} <span className="num text-tx2">· {p.seats}</span></b><span className="block text-[11px] text-tx2 truncate">{leaderName(g, p)} <span className={`ms-1 px-1.5 rounded-full border ${cp.c}`}>{cp.t}</span></span></span>
           <button type="button" className="min-h-[44px] px-3.5 rounded-full border border-sky-400 text-sky-300 text-sm font-bold whitespace-nowrap" data-testid="neg-party-open" onClick={() => { setPid(p.id); setRes(null); setDraft(emptyDraft()); document.querySelector('[data-testid=neg-table]')?.scrollIntoView({ block: 'center' }) }}>פתח מו"מ</button></div>) })}</section>)}
 
+      {base === 'recs' && e && rs && (<div className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-0 z-40 p-3 bg-[#0b1120]/95 border-t border-line backdrop-blur" data-testid="neg-bar"><div className="max-w-xl mx-auto grid gap-2">
+        <div className={`grid gap-2 ${holderTab ? 'grid-cols-2' : ''}`}>{holderTab && <Btn className="!min-h-[48px] !text-red-300 !border-red-500/40" disabled={rs.noSit} data-testid="neg-nosit" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'recsRefuse' })}>{rs.noSit ? 'הודעתם: לא נשב' : 'לא נשב עם בעל המנדט'}</Btn>}
+          <Btn variant="primary" className="!min-h-[48px]" data-testid="neg-recs-end" onClick={() => { setRes(null); apply({ type: 'DIRECTOR_ELECTION', op: 'recsEnd' }) }}>{rs.stage === 'recommend' ? `סיום סבב ${rs.rounds + 1}/${NG.recs.rounds}` : 'סיום סבב מגעים'}</Btn></div></div></div>)}
       {mode === 'formation' && sw && (<div className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-0 z-40 p-3 bg-[#0b1120]/95 border-t border-line backdrop-blur" data-testid="neg-bar"><div className="max-w-xl mx-auto grid gap-1.5">
         <button type="button" disabled={signed < NG.minorityMinSeats} onClick={() => (signed >= 61 ? swear(false) : setConfirmMin(true))} data-testid="neg-swear" className={`w-full min-h-[56px] rounded-2xl border px-4 flex items-center gap-3 text-start ${signed >= 61 ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-white/5 text-tx2 border-line'} disabled:opacity-70`}>
           <span className="min-w-0 flex-1"><b className="block text-base">השבעת ממשלה (<span className="num" dir="ltr">{signed}/61</span>)</b><span className="block text-[11px]">{signed >= 61 ? 'הרוב בידיכם: להשבעה' : signed >= NG.minorityMinSeats ? 'ממשלת מיעוט, באחריותכם' : `נדרשים ${NG.minorityMinSeats}+ מנדטים או ממשלת מיעוט`}</span></span>{signed >= 61 ? <Check size={22} aria-hidden /> : <Lock size={22} aria-hidden />}</button></div></div>)}
@@ -153,10 +169,10 @@ export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
     </div>)
 }
 
-function Header({ onBack, days }: { onBack: () => void; days?: number | null }) {
+function Header({ onBack, days, label = 'ימים למנדט' }: { onBack: () => void; days?: number | null; label?: string }) {
   return (<header className="flex items-center gap-2 min-h-[56px]" data-testid="neg-head">
     <div className="text-start min-w-0 flex-1"><h1 className="text-[17px] font-black leading-tight flex items-center gap-2"><Handshake size={24} strokeWidth={1.75} className="text-sky-300 shrink-0" aria-hidden /><span>משא ומתן קואליציוני</span></h1><p className="text-[11px] text-tx2">סימולטור פוליטי · מסך ניהול ממשלה</p></div>
-    {days != null && <span className="min-h-[36px] px-3 rounded-full border border-amber-500/50 bg-amber-500/10 text-amber-300 text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap" data-testid="neg-days"><span className="num">{days}</span> ימים למנדט<Hourglass size={14} aria-hidden /></span>}
+    {days != null && <span className="min-h-[36px] px-2.5 rounded-full border border-amber-500/50 bg-amber-500/10 text-amber-300 text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap" data-testid="neg-days"><span className="num">{days}</span> {label}<Hourglass size={14} aria-hidden /></span>}
     <button type="button" onClick={onBack} aria-label="חזרה" data-testid="neg-back" className="w-11 h-11 rounded-xl border border-line grid place-items-center text-tx2 shrink-0"><ChevronLeft size={20} aria-hidden /></button>
   </header>)
 }

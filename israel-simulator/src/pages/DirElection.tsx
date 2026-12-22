@@ -119,6 +119,13 @@ export function ElectionMilestone() {
   const m = majorityInfo(g); const lead = g.parties.find(p => p.id === g.politicians.find(x => x.id === g.government.primeMinisterId)?.partyId)
   const gov = g.government; const live = g.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats)
   const fp = form ? g.parties.find(p => p.id === form.target) : null; const fch = form && form.act !== 'concede' ? inviteChance(g, form.target, form.act === 'external') : null
+  if (e.recs) return (<div data-testid="el-recs">{header}<Stepper cur={cur} />
+    <Card title={e.recs.stage === 'recommend' ? 'סבב המלצות לנשיא' : 'המנדט אצל מפלגה אחרת'} className="mb-4">
+      <SeatBar parties={g.parties} />
+      <p className="text-sm mt-3">{e.recs.stage === 'recommend' ? `הסיעה שלכם איננה הגדולה. אספו המלצות מהמפלגות האחרות כדי לקבל את המנדט (או 61).` : `הנשיא הטיל את המנדט על ${g.parties.find(p => p.id === e.recs!.holder)?.shortName ?? '—'}. אפשר לנהל מגעים איתם או להרכיב גוש חלופי למנדט שני.`}</p>
+      <div className="flex flex-wrap gap-2 mt-3"><Btn variant="primary" className="min-h-[48px]" onClick={() => go('negotiation')} data-testid="to-negotiation">משא ומתן קואליציוני</Btn>
+        <Btn className="min-h-[48px]" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'recsEnd' })}>סיום הסבב ({EC.formation.daysPerRound} ימים)</Btn></div></Card>
+    {disclaimer}</div>)
   return (<div data-testid="el-formation">{header}<Stepper cur={cur} />
     {showRep && rep0 && <MonthReport r={rep0} onClose={() => setHideRep(`${rep0.stage}${rep0.month}${e.reports.length}`)} />}
     <Card title="תוצאות הבחירות והקואליציה" className="mb-4">

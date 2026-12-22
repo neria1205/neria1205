@@ -96,13 +96,17 @@ export const describeDemand = (s: GameState, d: Demand): string => {
 }
 function remember2(s: GameState, r: PartnerResult): PartnerResult { const k = s.career61!; (k.neg ??= {}).last = { status: r.status, text: r.text, month: k.month }; return r }
 export const partnerRequest = (s: GameState, d: Demand): PartnerResult => remember2(s, partnerRequest0(s, d))
+/** while another leader holds the mandate the talks are paid from the formation round's actions, not the month's */
+const holderStage = (s: GameState) => { const e = s.career61?.election; return e?.recs?.stage === 'holder' && s.phase === 'formation' ? e : undefined }
+const actionsLeftNow = (s: GameState) => holderStage(s)?.actionsLeft ?? s.career61!.actionsLeft
+const spendAction = (s: GameState) => { const e = holderStage(s); if (e) e.actionsLeft -= 1; else s.career61!.actionsLeft -= 1 }
 function partnerRequest0(s: GameState, d: Demand): PartnerResult {
   const role = partnerRole(s); if (role.kind === 'blocked') throw new GameError(role.reason ?? 'אי אפשר לנהל משא ומתן.', 'NO_ACCESS')
-  const k = s.career61!; if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות החודש.', 'NO_ACTIONS')
+  const k = s.career61!; if (actionsLeftNow(s) <= 0) throw new GameError(holderStage(s) ? 'נגמרו הפעולות בסבב. סיימו את הסבב כדי להמשיך.' : 'נגמרו הפעולות החודש.', 'NO_ACTIONS')
   if (!isPortfolioAsk(d)) throw new GameError('בחרו לפחות תיק, תיק חדש או סגן שר.', 'EMPTY')
   if (role.kind === 'mk' && (d.ministryIds.length + (d.newMinistry ? 1 : 0)) > 1) throw new GameError('ח"כ מן השורה יכול לבקש תיק אחד.', 'TOO_MUCH')
   checkDealNames(s, d); const ids = d.ministryIds; if (ids.some(id => !s.government.ministries.some(m => m.id === id && m.active && m.ministerId !== s.government.primeMinisterId))) throw new GameError('תיק לא זמין.', 'BAD_TARGET')
-  const c = partnerChance(s, d); const rng = new Rng(s); k.actionsLeft -= 1; const neg = (k.neg ??= {}); delete neg.counter
+  const c = partnerChance(s, d); const rng = new Rng(s); spendAction(s); const neg = (k.neg ??= {}); delete neg.counter
   if (rng.next() < c.p) { const r = grant(s, role, d); if (r.ok) { logEvent(s, 'player', 'coalition', `רה"מ הסכים: ${r.changes.join(' · ')}`); return { status: 'accepted', text: `רה"מ הסכים לדרישות. ${r.changes.join(' · ')}.` } } }
   else if (c.p >= NG.partner.counterMin) {
     const cd = counterOf(s, d); if (isPortfolioAsk(cd)) { neg.counter = { demand: cd, text: `רה"מ מוכן להציע: ${describeDemand(s, cd)}.`, month: k.month }

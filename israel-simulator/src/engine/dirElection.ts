@@ -98,7 +98,7 @@ export function autoElection(s: GameState) {
   for (let g = 0; g < 12 && getEl(s); g++) {
     const st = electionStage(s)
     if (st === 'campaign') endElectionMonth(s)
-    else if (st === 'night') confirmNight(s)
+    else if (st === 'night') confirmNight(s, false)
     else if (st === 'formation') { const e = getEl(s)!; const live = s.parties.filter(p => p.seats > 0).sort((a, b) => b.seats - a.seats || a.id.localeCompare(b.id)); setLead(s, e, live[0].id); finalize(s, autoComplete(s, e)) }
     else break
   }
@@ -111,7 +111,7 @@ export function elTargets(s: GameState, def: ActionCfg): { id: string; label: st
   if (def.target === 'none' || !e) return []
   return s.parties.filter(p => p.seats > 0 && p.id !== e.partyId).sort((a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id)).map(p => ({ id: p.id, label: `${p.shortName} (${p.popularity}%)` }))
 }
-const alignTerm = (a: Party, b: Party) => (0.5 - distance(a, b) / 400) * EC.chance.distanceWeight * 2
+export const alignTerm = (a: Party, b: Party) => (0.5 - distance(a, b) / 400) * EC.chance.distanceWeight * 2
 export function elChance(s: GameState, def: ActionCfg, target?: string): { p: number | null; factors: { label: string; d: number }[] } {
   const e = getEl(s)!; if (def.base === undefined) return { p: null, factors: [] }
   const me = playerParty(s, e)!; const tg = s.parties.find(p => p.id === target)
@@ -237,7 +237,9 @@ export function endElectionMonth(s: GameState) {
 }
 
 /** Election night is over: commit the results (the proposal from the voter model) and open the formation stage. */
-export function confirmNight(s: GameState) {
+/** Phase 100: hooks set by `recs.ts` (kept as hooks so dirElection does not import the formation modules at load time) */
+export const recsHooks: { start?: (s: GameState, e: DirElection) => void; auto?: (s: GameState) => void } = {}
+export function confirmNight(s: GameState, interactive = true) {
   const e = getEl(s); if (!e) throw new GameError('אין מחזור בחירות פעיל.', 'NO_ELECTION')
   if (electionStage(s) !== 'night') throw new GameError('אפשר לאשר תוצאות רק אחרי קיום הבחירות.', 'WRONG_PHASE')
   const proposal = { ...s.campaign!.proposal! }
@@ -258,6 +260,7 @@ export function confirmNight(s: GameState) {
   e.round = 1; e.actionsMax = e.actionsLeft = EC.formation.actionsPerRound; e.done = []; e.refused = []; e.demands = []
   const mandate = !isCareer(s) || (e.role === 'leader' && mine > 0 && mine >= largest.seats * CE.mandateRatio)
   setLead(s, e, mandate ? e.partyId : largest.id); e.mandate = mandate
+  if (!mandate && interactive && isCareer(s) && e.role === 'leader' && mine > 0 && recsHooks.start) { recsHooks.start(s, e); logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים. נפתח סבב המלצות לנשיא`); return }
   if (!mandate) { if (isCareer(s)) noteAiMandate(s, largest.id, 'לפי המלצות המפלגות בכנסת'); const minority = autoComplete(s, e); finalize(s, minority, e.role === 'leader' ? CE.texts.mandateNo : undefined); return }
   logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים`)
 }
@@ -283,8 +286,8 @@ export function setLead(s: GameState, e: DirElection, partyId: string) {
 }
 export interface FormationOfferCfg { portfolioBonus: number; maxPortfolios: number; rotationBonus: number; commitmentBonus: number; maxCommitments: number; speechBonus: number; speechCapital: number; broadTargets: number; broadPortfolios: number; levels: { min: number; label: string }[]; commitments: { id: string; label: string; text: string }[] }
 export const leadParty = (s: GameState) => s.parties.find(p => p.id === s.politicians.find(x => x.id === s.government.primeMinisterId)?.partyId)
-export function inviteChance(s: GameState, partyId: string, external: boolean): { p: number; factors: { label: string; d: number }[] } {
-  const e = getEl(s)!; const lead = leadParty(s)!; const tg = s.parties.find(p => p.id === partyId)!
+export function inviteChance(s: GameState, partyId: string, external: boolean, leadOverride?: Party): { p: number; factors: { label: string; d: number }[] } {
+  const e = getEl(s)!; const lead = leadOverride ?? leadParty(s)!; const tg = s.parties.find(p => p.id === partyId)!
   const f: { label: string; d: number }[] = [{ label: 'סיכוי בסיס', d: EC.formation.chance.base }, { label: 'קרבה אידיאולוגית', d: alignTerm(lead, tg) }]
   if (e.courted.includes(partyId)) f.push({ label: 'שלחתם אות שותפות בקמפיין', d: EC.chance.courtedBonus })
   if (e.vetoes.includes(partyId)) f.push({ label: 'פסלתם אותה בקמפיין', d: -EC.chance.vetoPenalty })
@@ -342,7 +345,7 @@ export function autoAllocate(s: GameState) {
   }
 }
 /** Complete a coalition for the current lead by ideological proximity (vetoed parties last); minority if 61 is out of reach. */
-function autoComplete(s: GameState, e: DirElection): boolean {
+export function autoComplete(s: GameState, e: DirElection): boolean {
   const g = s.government; const lead = leadParty(s)!
   const near = s.parties.filter(p => p.seats > 0 && !g.coalitionPartyIds.includes(p.id)).sort((a, b) => Number(e.vetoes.includes(a.id)) - Number(e.vetoes.includes(b.id)) || distance(lead, a) - distance(lead, b) || a.id.localeCompare(b.id))
   let seats = coalitionParties(s).reduce((a, p) => a + p.seats, 0)

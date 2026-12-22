@@ -1,4 +1,4 @@
-import type { DirDone, GameState } from '../types'
+import type { DirDone, GameState, Party } from '../types'
 import { GameError } from '../types'
 import { EC, capOf, formTargets, getEl, inviteChance, leadParty, leaderOf, short, spendCap, electionStage, isCareer } from './dirElection'
 import { addAgreement, appointMinister, holdsAnyPost } from './government'
@@ -26,8 +26,8 @@ export function normalizeOffer(o: FormationOffer): FormationOffer {
   const ext = o.mode === 'external'
   return { mode: o.mode, portfolios: ext ? [] : [...new Set(o.portfolios)].slice(0, OFFER.maxPortfolios), rotation: ext ? false : !!o.rotation, commitments: [...new Set(o.commitments)].filter(id => OFFER.commitments.some(c => c.id === id)).slice(0, OFFER.maxCommitments), speech: !!o.speech, extra: ext ? undefined : cleanExtra(o.extra) }
 }
-export function offerChance(s: GameState, partyId: string, offer: FormationOffer): { p: number; factors: { label: string; d: number }[]; level: { index: number; label: string } } {
-  const o = normalizeOffer(offer); const base = inviteChance(s, partyId, o.mode === 'external'); const f = [...base.factors]
+export function offerChance(s: GameState, partyId: string, offer: FormationOffer, leadOverride?: Party): { p: number; factors: { label: string; d: number }[]; level: { index: number; label: string } } {
+  const o = normalizeOffer(offer); const base = inviteChance(s, partyId, o.mode === 'external', leadOverride); const f = [...base.factors]; const tgP = s.parties.find(x => x.id === partyId); const leadP = leadOverride ?? leadParty(s)
   if (o.portfolios.length) f.push({ label: `תיקים שהוצעו (${o.portfolios.length})`, d: o.portfolios.length * OFFER.portfolioBonus })
   const sen = o.portfolios.filter(id => { const d = s.government.ministries.find(m => m.id === id)?.domainId; return !!d && NG.senior.domains.includes(d) }).length
   if (sen) f.push({ label: `תיקים בכירים (${sen})`, d: sen * NG.senior.extraBonus })
@@ -38,7 +38,7 @@ export function offerChance(s: GameState, partyId: string, offer: FormationOffer
     if (x.flagship) f.push({ label: 'חוק דגל', d: ST.flagship.bonus })
     if (x.sectoral) f.push({ label: 'תקציב מגזרי', d: NG.sectoral.bonus })
   }
-  if (o.rotation) f.push({ label: 'רוטציה בראשות הממשלה', d: OFFER.rotationBonus })
+  if (o.rotation) { const mine = Math.max(1, leadP?.seats ?? 1); const ratio = clamp(((tgP?.seats ?? 0) - mine) / mine, 0, NG.recs.rotationMaxScale); f.push({ label: ratio > 0 ? 'רוטציה בראשות הממשלה (מפלגה גדולה ממכם)' : 'רוטציה בראשות הממשלה', d: OFFER.rotationBonus * (1 + ratio) }) }
   if (o.commitments.length) f.push({ label: `התחייבויות (${o.commitments.length})`, d: o.commitments.length * OFFER.commitmentBonus })
   if (o.speech) f.push({ label: 'נאום פומבי לטובת השותפות', d: OFFER.speechBonus })
   const p = clamp(f.reduce((a, x) => a + x.d, 0), EC.chance.min, EC.chance.max); return { p, factors: f, level: levelOf(p) }
@@ -68,7 +68,7 @@ function assertFormation(s: GameState) {
   if (e.actionsLeft <= 0) throw new GameError('נגמרו הפעולות בסבב. סיימו את הסבב כדי להמשיך.', 'NO_ACTIONS')
   return e
 }
-function sign(s: GameState, partyId: string, o: FormationOffer): string[] {
+export function sign(s: GameState, partyId: string, o: FormationOffer): string[] {
   const g = s.government; const party = s.parties.find(p => p.id === partyId)!; const changes: string[] = []
   if (o.mode === 'external') g.externalSupportPartyIds.push(partyId); else g.coalitionPartyIds.push(partyId)
   for (const mid of o.portfolios) {

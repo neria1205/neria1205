@@ -405,3 +405,6 @@ Budget (`config/budget.json`): majority 61, AI submits 1 month before the deadli
 
 ## Phase 99 – coalition negotiation (`config/negotiation.json`, verified:false)
 Senior ministries (fin, defense, foreign, justice, interior): +6% to the party's acceptance, −5% to the PM's approval, weight ×2 in partner asks. Sectoral budget: +5% acceptance, −3% PM approval, deficit +0.2, trust −1, weight 0.5. Ask weights: ministry 1, new ministry 1.4, deputy 0.4, ministerial deputy 0.7, committee 0.6, flagship 0.5. Partner chance: leader = 0.18 + 4.5%/seat + alignment − 16%/weight (+10% if joining); MK = 0.10 + 35%·camp rank + 20%·trust − 16%/weight; counter-offer when ≥15%, lightened to 60% of the weight. Minority swearing-in from 50 seats.
+
+## Phase 100 – recommendations round (`config/negotiation.json` → `recs`, verified:false)
+`rounds` 3 (4 days each) before the President decides; `holderRounds` 7 (28 days); `aiJoinPerRound` 2 parties the AI holder recruits per round; `abstainDistance` 150: an AI party farther than this from both candidates recommends nobody; `rotationMaxScale` 2.5: the rotation bonus (`formation.rotationBonus`) is multiplied by 1 + (seat gap / own seats), capped.

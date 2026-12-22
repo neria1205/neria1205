@@ -681,6 +681,13 @@ export interface DirElection {
   result?: { seats: Record<string, number>; partySeats: number; largestId: string; knesset: number }
   /** Phase 61-D (career): the player's role in the cycle and the estimated list slot */
   role?: 'leader' | 'member' | 'candidate'; slot?: { bonus: number; est: number }; mandate?: boolean
+  /** Phase 100: the recommendations-to-the-President round (a leader of a party that is not the largest) and, after it, the parallel talks while another leader holds the mandate */
+  recs?: ElRecs
+}
+export interface DealSnap { mode: 'join' | 'external'; portfolios: string[]; rotation: boolean; commitments: string[]; speech: boolean; extra?: { ministryIds: string[]; newMinistry?: string; deputies?: { ministryId: string; ministerial: boolean }[]; committee?: string; sectoral?: boolean; flagship?: { billId?: string; topic?: BillTopic; template?: number } } }
+export interface ElRecs {
+  stage: 'recommend' | 'holder'; /** the AI party that holds the mandate (holder stage) */ holder: string | null; /** party → the candidate it recommends / backs */ pledges: Record<string, string>
+  /** agreements the player signed with parties (applied when the mandate reaches the player) */ deals: Record<string, DealSnap>; noSit: boolean; second: boolean; rival: string; rounds: number
 }
 export interface ElectionSummary { knesset: number; lines: string[]; goals: ElGoal[]; reward: number; pm: string; coalitionSeats: number }
 export interface DirectorOp { kind: 'override' | 'inject' | 'command'; text: string }
