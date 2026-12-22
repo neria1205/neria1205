@@ -1,4 +1,5 @@
 import { worldRules } from './rules'
+import { capShares, collapsePenalty } from './pollguard'
 import { careerOnElection } from './career'
 import { logEvent } from './log'
 import type { CampaignFocus, ElectionRecord, GameState, PollPoint } from '../types'
@@ -18,6 +19,12 @@ export function normalizePopularity(s: GameState) {
   const active = s.parties.filter(p => p.seats > 0 || p.popularity > 0)
   const tot = sum(active.map(p => p.popularity)) || 1
   for (const p of active) p.popularity = round1(Math.max(0.1, (p.popularity / tot) * 100))
+  capShares(s, active) // Phase 98: no party above ~35 seats (45 only with high trust and stability)
+}
+/** Phase 98: an EARLY collapse (failed budget, no-confidence) – the PM's party and its partners are punished in the polls before the campaign opens */
+export function startCollapseCampaign(s: GameState, reason: string) {
+  if (!s.architect?.active) { normalizePopularity(s); const note = collapsePenalty(s); if (note) logEvent(s, 'system', 'campaign', note) }
+  startCampaign(s, reason)
 }
 
 export function pollPoint(s: GameState, rng?: Rng): PollPoint {

@@ -3,6 +3,7 @@ import { GameError } from '../types'
 import { assertDirect } from './powers'
 import { clone } from '../utils/misc'
 import { runAction } from './action'
+import { closeBudgetBill } from './budget'
 
 export interface PolicyDef {
   id: string; label: string; benefits: string; costs: string; politicalCost: string; risks: string; shortTerm: string; longTerm: string
@@ -51,7 +52,7 @@ export function approveBudget(input: GameState) {
   if (input.phase !== 'simulation') throw new GameError('אישור תקציב אפשרי בשלב הסימולציה.', 'WRONG_PHASE')
   if (input.economy.budgetApproved) throw new GameError('התקציב כבר אושר.', 'ALREADY_APPROVED')
   const s = clone(input)
-  s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0
+  s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false; closeBudgetBill(s)
   const report = runAction(s, { label: 'אישור תקציב המדינה', kind: 'economy', stance: { economy: 10 }, effects: [{ key: 'investment', delta: 1.5, reason: 'ודאות תקציבית' }], strength: 0.5 })
   s.lastReport = report
   return { state: s, report }

@@ -26,6 +26,8 @@ import { formationBroad, formationOffer } from './formation61'
 import { cabinetPull, cabinetVote, coalitionFunds, customDecision, dilemmaChoice, domainAction, financeLever, officialVisit, pressGovernor, reconcile, replaceMinister, resignPM, setSize, submitProposal, takeOver } from './cabinet24'
 import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
+import { pressConference } from './pressconf'
+import { submitBudget } from './budget'
 import { foundMovement, leaderAction, movementAct, movementToParty, movementJoin, MOVE_ACTS } from './movement'
 import { openRoom, meetingTurn, endRoom, MeetingTurnSchema } from './meetingroom'
 import { brewAction, campAction, crmAction, delegatePledge, recruitAction } from './phase67'
@@ -72,6 +74,8 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
   z.object({ type: z.literal('CAREER61_ALLY'), contactId: z.string().min(1).max(80), act: z.enum(ALLY_ACTS), target: z.enum(['donor', 'mk']).optional() }),
+  z.object({ type: z.literal('BUDGET_SUBMIT') }),
+  z.object({ type: z.literal('PRESS_CONF'), topic: z.string().min(2).max(20), tone: z.string().min(2).max(20), answers: z.array(z.string().min(2).max(20)).min(1).max(3) }),
   z.object({ type: z.literal('MOVEMENT_FOUND'), name: z.string().min(2).max(30), ideology: z.string().min(2).max(20), goals: z.array(z.string().min(2).max(20)).min(1).max(3) }),
   z.object({ type: z.literal('MOVEMENT_LEADER'), contactId: z.string().min(1).max(80), op: z.enum(['add', 'remove']) }),
   z.object({ type: z.literal('MOVEMENT_ACT'), act: z.enum(MOVE_ACTS), region: z.string().max(20).optional(), goal: z.string().max(20).optional() }),
@@ -176,6 +180,8 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
     case 'CAREER61_CAMP': campAction(w, a); break
     case 'CAREER61_ALLY': allyAction(w, a); break
+    case 'BUDGET_SUBMIT': submitBudget(w, new Rng(w), 'player'); break
+    case 'PRESS_CONF': pressConference(w, a); break
     case 'MOVEMENT_FOUND': foundMovement(w, a); break
     case 'MOVEMENT_LEADER': leaderAction(w, a); break
     case 'MOVEMENT_ACT': movementAct(w, a); break

@@ -115,7 +115,8 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
   for (const p of s.parties.filter(x => x.seats > 0)) {
     const al = alignment(bill.stance, p.positions); const co = inCo(s, p.id); const ext = s.government.externalSupportPartyIds.includes(p.id)
     let lean: number
-    if (bill.kind === 'government') lean = co ? 0.85 : ext ? 0.25 + al * 0.4 : al - 0.3
+    if (bill.x?.budget !== undefined) lean = co ? 0.9 : ext ? 0.25 : -0.85 // Phase 98: the opposition votes against the State Budget Law
+    else if (bill.kind === 'government') lean = co ? 0.85 : ext ? 0.25 + al * 0.4 : al - 0.3
     else if (bill.sponsorPartyId === p.id) lean = 0.9
     else if (inCo(s, bill.sponsorPartyId) && (co || ext)) lean = 0.6 + al * 0.2
     else lean = co ? al - 0.45 : al * 0.9 + (inCo(s, bill.sponsorPartyId) ? -0.3 : 0.05)
@@ -143,6 +144,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
 function logBill(b: Bill, s: GameState, text: string) { b.history.push({ date: s.currentDate, text }); if (b.history.length > 25) b.history.shift() }
 function applyPassed(s: GameState, b: Bill) {
   b.stage = 'passed'; logBill(b, s, 'התקבל בקריאה שנייה ושלישית'); enactLaw(s, b)
+  if (b.x?.budget !== undefined) { s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false }
   const eff = b.effects.map(e => ({ ...e }))
   if (s.settings.simulateOverrides) { const r = runAction(s, { label: `חוק התקבל: ${b.title}`, kind: 'event', stance: b.stance, effects: eff, strength: 0.5, overridden: false, actors: b.sponsorPartyId ? [b.sponsorPartyId] : [] }); s.lastReport = r }
   else for (const e of eff) { if (e.key === 'deficit') s.economy.deficit = round1(s.economy.deficit + e.delta) }
@@ -152,6 +154,7 @@ function applyPassed(s: GameState, b: Bill) {
 }
 function applyFailed(s: GameState, b: Bill, why: string) {
   b.stage = 'failed'; logBill(b, s, why)
+  if (b.x?.budget !== undefined) s.economy.budgetFailed = true
   if (b.kind === 'government') { s.indicators.coalitionStability = clamp(s.indicators.coalitionStability - 4); s.indicators.publicTrust = clamp(s.indicators.publicTrust - 1) }
   remember(s, b.sponsorId, { kind: 'denied', text: `ההצעה "${b.title}" נפלה`, weight: 0.4 })
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'event', text: `הצעת חוק נפלה: ${b.title}` })

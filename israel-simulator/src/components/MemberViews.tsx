@@ -114,7 +114,7 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
   return (
     <Modal open={!!id} onClose={() => { setTo(''); onClose() }} title={m.fullName} full>
       <div className="flex flex-wrap gap-1.5 mb-3">
-        <Badge tone={m.dataSource === 'verified' ? 'ok' : 'mute'}>{m.dataSource === 'verified' ? 'נתון מאומת' : 'מועמד/ת בדיוני/ת'}</Badge>
+        <Badge tone={m.dataSource === 'verified' ? 'ok' : 'mute'}>{m.dataSource === 'verified' ? 'נתון מאומת' : 'דמות בדיונית'}</Badge>
         {isLeader && <Badge tone="info">יו"ר המפלגה</Badge>}{m.isMinister && <Badge tone="warn">{m.governmentRole}</Badge>}
         {m.rebel && <Badge tone="bad">מורד/ת בקואליציה</Badge>}
         {m.entry === 'replacement' && <Badge tone="mute">נכנס/ה כמחליף/ה</Badge>}

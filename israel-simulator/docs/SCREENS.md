@@ -126,3 +126,7 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## התנועה שלי (Phase 97)
 `mv-progress` (כרטיס התקדמות בחוץ-פרלמנטרי) ← `mv-found-open` ← `mv-found-modal` (`mv-name`, `mv-dice`, `mv-ideo-*`, `mv-goal-*`, `mv-found-do`). המרכז `mv-hub`: `mv-kpi-*`, `mv-leaders` (`mv-leader-add`, `mv-picker`), `mv-act-crowd|petition|rally|branch`, `mv-exit` (`mv-party`, `mv-join` ← `mv-offers`). כניסה מהירה `mv-quick`.
+
+## מסיבת עיתונאים ותקציב המדינה (Phase 98)
+- `tile-press` בעמוד הממשלה: נעול (Lock + "נעול · נדרש תיק שר או ראשות מפלגה" + toast) או פותח `press-modal` (נושא, סגנון, שתי שאלות, כפתור קיימו, תוצאה).
+- `budget-card`: כרטיס ענבר עם תחזית הצבעה וכפתור `budget-submit` (48px) לרה"מ/שר האוצר; גם ב"השולחן שלך" ובמדיניות.

@@ -52,6 +52,6 @@ describe('bills', () => {
   it('characters set to player autonomy do not propose bills', () => {
     let s = base(); for (const p of s.politicians) p.autonomy = 'player'
     for (let i = 0; i < 30 && s.phase === 'simulation'; i++) s = advanceTurn(s, { force: true }).state
-    expect(s.bills.length).toBe(0); void TEMPLATES
+    expect(s.bills.filter(b => b.x?.budget === undefined).length).toBe(0); void TEMPLATES
   })
 })

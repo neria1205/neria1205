@@ -1,0 +1,28 @@
+{
+ "_note": "Phase 98: מסיבת עיתונאים. Design/tuning assumptions (verified:false). Questions come from outlets, not from named people.",
+ "verified": false,
+ "fitScale": 0.8, "pollFit": 0.3, "pollCap": 0.8, "trustCap": 3, "mediaCap": 2.5, "gaffe": { "trust": -1.5, "media": -1, "poll": -0.3 }, "reputation": 0.4,
+ "topics": [
+  { "id": "economy", "he": "כלכלה", "metric": "economyCondition" }, { "id": "security", "he": "ביטחון", "metric": "securityCondition" },
+  { "id": "legislation", "he": "חקיקה", "metric": "governmentPerformance" }, { "id": "crisis", "he": "תגובה למשבר", "metric": "crisis" },
+  { "id": "political", "he": "הכרזה פוליטית", "metric": "publicSupport" }
+ ],
+ "tones": [
+  { "id": "statesmanlike", "he": "ממלכתי", "trust": 1.2, "media": 1.0, "poll": 0.8, "gaffe": 0.05 },
+  { "id": "firm", "he": "תקיף", "trust": 1.0, "media": 1.0, "poll": 1.0, "gaffe": 0.1 },
+  { "id": "combative", "he": "לוחמני", "trust": 0.7, "media": 0.8, "poll": 1.5, "gaffe": 0.25 }
+ ],
+ "answers": [
+  { "id": "direct", "he": "תשובה ישירה עם נתונים", "trust": 1.0, "media": 0.6, "poll": 0.1 },
+  { "id": "deflect", "he": "התחמקות מהשאלה", "trust": -0.4, "media": -0.8, "poll": 0 },
+  { "id": "attack", "he": "מתקפת נגד על היריבים", "trust": -0.6, "media": -0.3, "poll": 0.5 }
+ ],
+ "outlets": ["o-n12", "o-kan11", "o-c14", "o-haaretz", "o-israelhayom", "o-ynet", "o-n13", "o-galatz"],
+ "questions": {
+  "economy": ["איך תסבירו לציבור את יוקר המחיה ומה תעשו בחודשים הקרובים?", "האם התקציב הנוכחי מספיק כדי לעמוד ביעדי הגירעון?"],
+  "security": ["מה התגובה לביקורת על המוכנות ועל ההחלטות בזירה הביטחונית?", "האם יש לכם תוכנית ברורה למצב הביטחוני בצפון ובדרום?"],
+  "legislation": ["מדוע החוק הזה נחוץ עכשיו, ומה תעשו מול ההתנגדות בכנסת?", "האם יש לכם רוב יציב להעביר את החקיקה שהבטחתם?"],
+  "crisis": ["למה לקח כל כך הרבה זמן להגיב למשבר?", "מי נושא באחריות ומה ייעשה כדי שזה לא יחזור?"],
+  "political": ["האם ההכרזה הזאת היא מהלך פוליטי לקראת הבחירות?", "מה תגובתכם לטענה שאתם מפצלים את המחנה?"]
+ }
+}

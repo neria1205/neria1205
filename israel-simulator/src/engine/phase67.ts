@@ -12,6 +12,7 @@ import c61Raw from '../../config/contacts61.json'
 import { ensureNation } from './nation'
 import { allyMonth, trustMult } from './allies'
 import { movementMonth } from './movement'
+import { recruitContactToParty } from './recruit'
 import { leaderParty } from './partylist'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
@@ -90,7 +91,8 @@ export function recruitState(s: GameState, id: string): RecruitState {
   if (s.career61?.crm?.recruited?.[id] !== undefined) return 'done'
   if (!leaderParty(s)) return 'notLeader'
   if (!hasMet(s, id)) return 'needMeet'
-  return crmRel(s, id) >= C61.recruit.trust ? 'ready' : 'needTrust'
+  if (crmRel(s, id) < C61.recruit.trust) return 'needTrust'
+  return 'ready'
 }
 export function recruitAction(s: GameState, a: { contactId: string }) {
   const { k } = need(s); const ct = contactOf(s, a.contactId); if (!ct) throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
@@ -102,9 +104,10 @@ export function recruitAction(s: GameState, a: { contactId: string }) {
   if (st === 'needTrust') throw new GameError(`נדרש אמון ${r.trust}+ לגיוס.`, 'NEED_TRUST')
   const n = ensureNation(s); if (n.capital < r.capital) throw new GameError(`אין מספיק הון פוליטי (נדרש ${r.capital}).`, 'NO_CAPITAL')
   spend(s); n.capital = round1(n.capital - r.capital)
-  const crm = crmOf(s); (crm.recruited ??= {})[ct.id] = k.month; applyFx(s, r.fx); note(s, ct.id, 'recruit', 0)
+  const crm = crmOf(s); recruitContactToParty(s, ct.id, leaderParty(s)!.id, crmRel(s, ct.id)) // first onto the list…
+  ;(crm.recruited ??= {})[ct.id] = k.month; applyFx(s, r.fx); note(s, ct.id, 'recruit', 0)
   logEvent(s, 'player', 'crm', `${ct.name} שוריין/ה ברשימת המפלגה`)
-  replaceContactWithFictionalSuccessor(s, ct.id, 'entered_politics') // the recruit leaves the contact list; a fictional successor takes the slot
+  replaceContactWithFictionalSuccessor(s, ct.id, 'entered_politics') // …then the recruit leaves the contact list; a fictional successor takes the slot
 }
 export const crmRel = (s: GameState, id: string) => s.career61?.crm?.rel[id] ?? P67.crm.startRel
 export function callsLeft(s: GameState) { const k = s.career61!; const st = s.career61?.crm; return P67.crm.callsPerMonth - (st && st.callsMonth === k.month ? st.callsUsed : 0) }

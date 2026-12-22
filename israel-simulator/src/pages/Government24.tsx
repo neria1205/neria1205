@@ -1,10 +1,12 @@
 import { lazy, Suspense, useState } from 'react'
+import { BudgetCard } from '../components/BudgetCard'
+import { PressConferenceModal } from '../components/PressConference'
+import { canHoldPressConference, LOCK_TEXT } from '../engine/pressconf'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Modal } from '../components/ui'
 import { C24, T24, previewCustom, domainById, isPM, ministerOf, playerDomains, scoreOf, situationRoom, deskView, cabOf, getPlayerCabinetRole, pendingDesk, whipOf, type Domain } from '../engine/cabinet24'
 import { FOREIGN_ACTORS } from '../engine/nation'
 import { eligibleForPost } from '../components/ministers'
-import { go } from '../utils/useRoute'
 import { brewOf } from '../engine/phase67'
 import { BrewScreen, ForeignScreen, InstitutionsBar, LockedCard, Strip, Chip, SubHead, metricText, metricTone, relOf, ScoreBar } from '../components/GovParts'
 import { govPick } from '../store/partyPick'
@@ -26,7 +28,7 @@ function Gauge({ v, label }: { v: number; label: string }) {
 }
 
 export default function Government24() {
-  const { game: g, apply } = useGame()
+  const { game: g, apply } = useGame(); const [press, setPress] = useState(false); const toast = useGame(s => s.toast)
   const [view, setView] = useState<'hub' | 'desk' | 'custom' | 'actions' | 'partners' | 'foreign' | 'brew' | 'cabinet' | 'policy'>(() => { const v = govPick.view || 'hub'; govPick.view = ''; return v }); const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
   const [adv, setAdv] = useState(false); const [resign, setResign] = useState(false); const [openMin, setOpenMin] = useState<string | null>(null)
   const [rep, setRep] = useState<string | null>(null); const [custom, setCustom] = useState<Record<string, string>>({}); const [prop, setProp] = useState<Record<string, string>>({})
@@ -138,6 +140,7 @@ export default function Government24() {
   const coalSeats = partyRows.reduce((t, x) => t + x.seats, 0)
   const mood = (v: number) => (v >= 65 ? ['מרוצה', 'ok'] : v >= 40 ? ['סבלני', 'warn'] : ['זועם', 'bad']) as [string, 'ok' | 'warn' | 'bad']
   const unlocked = mine.length > 0
+  const canPress = canHoldPressConference(g)
   const deskTiles = [
     <Tile key="desk" icon={<FolderOpen size={22} />} title="השולחן שלך" sub={pend ? `${pend} החלטות ממתינות` : 'השולחן נקי'} dot={pend > 0} tid="tile-desk" onClick={() => setView('desk')} />,
     <Tile key="custom" icon={<PenLine size={22} />} title="החלטה משלך" sub="פעולה אחת" tid="tile-custom" onClick={() => setView('custom')} />,
@@ -161,10 +164,12 @@ export default function Government24() {
           {metrics.map(([l, v, I, inv]) => <div key={l} className="grid gap-0.5 py-1"><span className="text-[10px] text-tx2 leading-tight">{l}</span><b className={`text-lg inline-flex items-center justify-center gap-1 ${metricText(metricTone(v, inv))}`} dir="ltr"><I size={12} strokeWidth={1.75} aria-hidden />{Math.round(v)}</b></div>)}
         </div>
         {roleBanner}
+        <BudgetCard compact />
         <div className="grid grid-cols-2 gap-2.5" data-testid="gov-tiles">
           {unlocked && deskTiles}
           {unlocked && (() => { const pa = policyAccess(g); const t = pa.economy && pa.security ? 'מדיניות כלכלית וביטחונית' : pa.economy ? 'מדיניות כלכלית' : pa.security ? 'מדיניות ביטחון' : ''; return t ? <Tile icon={<Landmark size={22} />} title={t} sub="הכרעות מדיניות גדולות" tid="tile-policy" onClick={() => setView('policy')} wide /> : null })()}
-          <Tile icon={<Mic size={22} />} title="מסיבת עיתונאים" sub="פעולה אחת" tid="tile-press" onClick={() => go('m-public')} />
+          {canPress ? <Tile icon={<Mic size={22} />} title="מסיבת עיתונאים" sub="פעולה אחת" tid="tile-press" onClick={() => setPress(true)} />
+            : <Tile icon={<Mic size={22} />} title="מסיבת עיתונאים" sub={LOCK_TEXT} tid="tile-press" locked onClick={() => toast('info', 'מסיבת עיתונאים זמינה רק לראש הממשלה, לשרים ולראשי מפלגות.')} />}
           <Tile icon={<Handshake size={22} />} title="השותפות" sub={`${partyRows.length} שותפות`} tid="tile-partners" onClick={() => setView('partners')} />
           <Tile icon={<Globe2 size={22} />} title="יחסי חוץ" sub={<>{FOREIGN_ACTORS.length} מדינות{lowest && <> · {lowest.v < T24.ui.countryLow && <i className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 me-1 align-middle" aria-hidden />}הכי נמוך: {lowest.name} {lowest.v}</>}</>} tid="tile-foreign" onClick={() => setView('foreign')} />
           <Tile icon={<Building2 size={22} />} title="הקבינט" sub={`${C24.domains.length} משרדים`} tid="tile-cabinet" onClick={() => setView('cabinet')} />
@@ -172,6 +177,7 @@ export default function Government24() {
         </div>
         {!unlocked && <section className="grid gap-2" aria-label="נעול לשרים ורה״מ" data-testid="locked-section"><h2 className="flex items-center gap-1.5 text-xs font-bold text-tx2"><Lock size={13} strokeWidth={1.75} aria-hidden />נעול לשרים ורה"מ</h2><div className="grid grid-cols-2 gap-2.5">{lockedTiles}</div></section>}
       </>}
+      {press && <PressConferenceModal onClose={() => setPress(false)} />}
       {view === 'desk' && (unlocked || pm ? <><MinistryDesk onBack={back} dilemmas={du => (du.domain && (mine.includes(du.domain.id)) ? deskFor(du.domain.id, 'dil') : null)} />{shortcuts}</> : <LockedMkDesk onBack={back} />)}
       {view === 'custom' && <><SubHead icon={PenLine} title="החלטה משלך" onBack={back} />{unlocked ? mine.map(id => deskFor(id, 'custom')) : <LockedCard kind="custom" onCabinet={() => setView('cabinet')} />}</>}
       {view === 'actions' && <><SubHead icon={Landmark} title="פעולות המשרד" onBack={back} />{unlocked ? mine.map(id => deskFor(id, 'act')) : <LockedCard kind="actions" onCabinet={() => setView('cabinet')} />}</>}

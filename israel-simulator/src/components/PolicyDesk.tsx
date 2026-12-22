@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Card, Confirm, Empty } from './ui'
 import { Btn } from './ui'
-import { POLICIES, applyPolicy, approveBudget } from '../engine/policy'
+import { POLICIES, applyPolicy } from '../engine/policy'
+import { BudgetCard } from './BudgetCard'
 import { mayDirect } from '../engine/powers'
 
 /** Economic and security policy live in the Government area, and only for the PM, the Finance/Economy minister (economy) and the Defence minister (security). */
@@ -20,7 +21,7 @@ export function PolicyDesk() {
   return (
     <div className="grid gap-3" data-testid="policy-desk">
       {!sim && <Badge tone="warn">מדיניות ניתנת ליישום רק כשיש ממשלה מכהנת</Badge>}
-      {acc.economy && sim && !g.economy.budgetApproved && <Card title="תקציב המדינה"><p className="text-sm mb-2">התקציב טרם אושר (באיחור {g.economy.budgetOverdueMonths} חודשים).</p><Btn variant="primary" className="min-h-[44px]" data-testid="approve-budget" onClick={() => act(s => approveBudget(s))}>אישור תקציב</Btn></Card>}
+      <BudgetCard />
       {group('מדיניות כלכלית', acc.economy, POLICIES.filter(x => !x.id.startsWith('defense')))}
       {group('מדיניות ביטחון', acc.security, POLICIES.filter(x => x.id.startsWith('defense')))}
       <Confirm open={!!p} onNo={() => setPol(null)} onYes={() => { act(s => applyPolicy(s, pol!)); setPol(null) }} yes="יישום מדיניות" text={p ? `ליישם: ${p.label}? מחיר פוליטי: ${p.politicalCost}. סיכון: ${p.risks}.` : ''} />

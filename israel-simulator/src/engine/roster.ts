@@ -5,6 +5,7 @@ import { Rng } from './rng'
 import { logEvent } from './log'
 import { baseMember, partyMembers, syncSeats } from './members'
 import { createPolitician } from './government'
+import { generateUniqueIsraeliName } from '../utils/israeliNames'
 
 /**
  * ROSTER MODES (docs/spec/03). real = data from the verified roster; fictional = every person and party is generated;
@@ -18,9 +19,6 @@ export const BACKGROUND_LABEL: Record<Background, string> = { military: 'צבא 
 export const TRAIT_KEYS = ['charisma', 'ambition', 'intelligence', 'experience', 'negotiation', 'media', 'leadership', 'integrity', 'loyalty', 'riskTolerance', 'ideologicalCommitment', 'strategy'] as const
 export type Traits = Record<(typeof TRAIT_KEYS)[number], number>
 
-const FIRST_M = ['נועם', 'אורי', 'עידו', 'גל', 'יובל', 'אסף', 'עמית', 'רן', 'איתי', 'תום', 'דור', 'שחר', 'ארז', 'אלון', 'מתן']
-const FIRST_F = ['מיכל', 'שירה', 'דנה', 'תמר', 'הילה', 'ליאת', 'נועה', 'ענת', 'רוני', 'יעל', 'מורן', 'עדי', 'אורית', 'קרן', 'שרון']
-const LAST = ['אלמוג', 'נריה', 'שלגי', 'ורדימון', 'כרמלי', 'אשכנזי-רם', 'הדרי', 'סלעי', 'זמיר', 'עינבר', 'טלמור', 'גבעתי', 'רוזנברג-ים', 'בןארי', 'פרחי', 'שמרוני', 'אופק', 'הראל-דן', 'לבנוני', 'ירדני', 'כספי', 'מגידו', 'דגן-רז', 'קדרון', 'אביבי']
 const PARTY_A = ['המסלול', 'הדרך', 'האופק', 'הבית', 'הקול', 'הכוח', 'האומה', 'העתיד', 'הנחל', 'ההר', 'השער', 'הגשר']
 const PARTY_B = ['החדש', 'המשותף', 'הדמוקרטי', 'הלאומי', 'החברתי', 'הירוק', 'הליברלי', 'הצעיר', 'האזרחי', 'הממלכתי']
 
@@ -31,12 +29,8 @@ export const realNames = (s: GameState): Set<string> => new Set([
 const usedNames = (s: GameState) => new Set([...s.members.map(m => m.fullName), ...s.politicians.map(p => p.name)])
 
 export function generateName(s: GameState, rng: Rng, gender?: 'm' | 'f'): { name: string; gender: 'm' | 'f' } {
-  const used = usedNames(s); const real = realNames(s)
-  for (let i = 0; i < 200; i++) {
-    const g = gender ?? (rng.chance(0.5) ? 'm' : 'f'); const name = `${rng.pick(g === 'm' ? FIRST_M : FIRST_F)} ${rng.pick(LAST)}`
-    if (!used.has(name) && !real.has(name)) return { name, gender: g }
-  }
-  const g = gender ?? 'm'; return { name: `${rng.pick(g === 'm' ? FIRST_M : FIRST_F)} ${rng.pick(LAST)} ${used.size}`, gender: g }
+  const g = gender ?? (rng.chance(0.5) ? 'm' : 'f'); const taken = new Set([...usedNames(s), ...realNames(s)])
+  const r = generateUniqueIsraeliName(taken, g === 'm' ? 'male' : 'female', rng.int(0, 1_000_000)); return { name: r.name, gender: g }
 }
 
 export interface GeneratedPerson { name: string; gender: 'm' | 'f'; birthYear: number; background: Background; ideology: Record<Axis, number>; traits: Traits }

@@ -10,7 +10,7 @@ import { MemberSeatMap, MemberSheet, orderedMembers } from '../components/Member
 import { SpeechCard } from '../components/Phase73'
 import { InstitutionsCard } from '../components/Phase71'
 import { inCoalition, isExternal, majorityInfo, oppositionParties } from '../engine/coalition'
-import { listSlot, partyChairName, partyMembers, sortMksByListPosition, mkInitials } from '../engine/members'
+import { listSlot, partyChairName, partyRoster, sortMksByListPosition, mkInitials } from '../engine/members'
 import { openBills } from '../engine/parliament'
 import { LOB } from '../engine/lobby'
 import { getPlayerCabinetRole } from '../engine/cabinet24'
@@ -52,7 +52,7 @@ function ListBody({ arch }: { arch?: boolean }) {
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [more, setMore] = useState<Record<string, boolean>>({}); const [sel, setSel] = useState<string | null>(null)
   const m = majorityInfo(g); const live = useMemo(() => g.parties.filter(p => p.seats > 0).slice().sort((a, b) => b.seats - a.seats), [g.parties])
   const needle = q.trim(); const match = (x: { fullName: string }) => !needle || x.fullName.includes(needle)
-  const groups = live.filter(p => !party || p.id === party).map(p => ({ p, all: sortMksByListPosition(partyMembers(g, p.id), p.id) })).map(x => ({ ...x, shown: x.all.filter(match) })).filter(x => !needle || x.shown.length > 0)
+  const groups = live.filter(p => !party || p.id === party).map(p => ({ p, all: sortMksByListPosition(partyRoster(g, p.id), p.id) })).map(x => ({ ...x, shown: x.all.filter(match) })).filter(x => !needle || x.shown.length > 0)
   const mapMembers = orderedMembers(g, x => match(x) && (!party || x.currentPartyId === party), 'spectrum')
   const LIMIT = 5
   return (<>

@@ -7,7 +7,7 @@ import { logEvent } from './log'
 import { grudge } from './nemesis'
 import { Rng } from './rng'
 import { tallyNoConfidence } from './members'
-import { startCampaign } from './campaign'
+import { startCollapseCampaign } from './campaign'
 import { worldRules } from './rules'
 import { clamp, round1, uid } from '../utils/misc'
 
@@ -83,7 +83,7 @@ export function clocksMonth(s: GameState): string[] {
     } else if (s.phase === 'simulation') {
       const co = new Set(s.government.coalitionPartyIds); const ext = new Set(s.government.externalSupportPartyIds)
       const t = tallyNoConfidence(s, s.parties.filter(p => p.seats > 0 && !co.has(p.id) && !ext.has(p.id)).map(p => p.id))
-      if (t.passes) { const m = `הצבעת אי-אמון עברה (${t.for} בעד) – הממשלה נפלה`; lines.push(m); startCampaign(s, 'הצעת אי-אמון עברה בכנסת') }
+      if (t.passes) { const m = `הצבעת אי-אמון עברה (${t.for} בעד) – הממשלה נפלה`; lines.push(m); startCollapseCampaign(s, 'הצעת אי-אמון עברה בכנסת') }
       else { const m = `הצבעת אי-אמון נכשלה (${t.for} בעד, נדרשו 61)`; lines.push(m); logEvent(s, 'system', 'clock', m); s.indicators.coalitionStability = clamp(s.indicators.coalitionStability + CK.noConfidence.survivedStability) }
     }
   }

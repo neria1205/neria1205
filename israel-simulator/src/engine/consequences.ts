@@ -10,7 +10,7 @@ import { addReason, checkDepartures, reactGroups, reactParties, recomputeDerived
 import { majorityInfo } from './coalition'
 import { Rng } from './rng'
 import { clamp, clone, round1, uid } from '../utils/misc'
-import { startCampaign } from './campaign'
+import { startCollapseCampaign } from './campaign'
 import { scheduleChain } from './chains'
 import { bumpStat } from './dirstats'
 import { intlReact, refreshProfile } from './context'
@@ -135,7 +135,7 @@ export function processDecision(input: GameState, d: DecisionInput): { state: Ga
     const pFail = grace * clamp(0.5 - m.margin * 0.06 - (m.reliable - 61) * 0.03 + (option.kind === 'firm' ? -0.05 : option.kind === 'negotiate' ? -0.1 : 0), 0.03, 0.95)
     if (rng.chance(pFail)) {
       longTerm.push('הצעת האי-אמון עברה – הממשלה נפלה והכנסת פוזרה. נפתח קמפיין בחירות.')
-      startCampaign(s, 'הצעת אי-אמון עברה בכנסת')
+      startCollapseCampaign(s, 'הצעת אי-אמון עברה בכנסת')
     } else { longTerm.push('הצעת האי-אמון נדחתה.'); bumpStat(s, 'noConfSurvived') }
   }
   capOngoing(s)

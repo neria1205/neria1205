@@ -7,7 +7,7 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 
 export function factionChat(g: GameState): ChatMsg[] {
   const k = g.career61; const c = g.career; if (!k || !c?.partyId) return []
-  const mates = g.members.filter(m => m.status === 'active' && m.currentPartyId === c.partyId && m.id !== c.personId)
+  const mates = g.members.filter(m => (m.status === 'active' || m.status === 'candidate') && m.currentPartyId === c.partyId && m.id !== c.personId)
   if (!mates.length) return []
   const who = (key: string) => mates[hash(`${g.id}|${key}`) % mates.length].fullName
   const out: ChatMsg[] = []

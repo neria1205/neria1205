@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { BudgetCard } from './BudgetCard'
 import { AlertTriangle, Award, BookOpen, Briefcase, Building2, Bus, Car, Clock, Coins, Cpu, Droplets, Dumbbell, Factory, FileCheck, FileSignature, FileText, Flag, Flame, FolderOpen, Gauge, Gavel, Globe2, GraduationCap, Hammer, Handshake, Heart, HeartPulse, Home, Hotel, Landmark, Leaf, Lock, Map as MapIcon, MapPin, Megaphone, Microscope, Music, Palette, Percent, Plane, Radio, Recycle, Rocket, Route, Scale, Scissors, Shield, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Store, Sun, Target, Timer, Train, Trophy, TrendingUp, Truck, Tv, UserPlus, Users, Wallet, Waves, Wheat, Wifi, Wind, Zap, ThumbsUp, Check, Ticket, Warehouse, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { SubHead } from './GovParts'
@@ -106,6 +107,7 @@ export function MinistryDesk({ onBack, dilemmas }: { onBack: () => void; dilemma
   return (
     <div className="grid gap-3 pb-28" data-testid="mdesk">
       <SubHead icon={FolderOpen} title="השולחן שלך" onBack={onBack} />
+      <BudgetCard />
       {(pm || units.length > 1) && <MinistrySwitcherBar units={units} sel={u.key} onSel={setSel} own={x => isOwnUnit(g, x)} />}
       {onb && <OnboardingBanner onClose={closeOnb} />}
       <section className="card p-3 grid gap-2" data-testid="mdesk-hero"><div className="flex items-center gap-2">

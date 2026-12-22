@@ -2,7 +2,7 @@ import type { GameState, SaveFile } from '../types'
 import { SCHEMA_VERSION } from './init'
 import { remapLegacyOutlets } from './media'
 import { sum } from '../utils/misc'
-import { initMembers } from './members'
+import { initMembers, renamePlaceholderMks } from './members'
 import { ensureIntl } from './context'
 
 export class SaveError extends Error {}
@@ -206,6 +206,7 @@ export function validateState(raw: unknown): GameState {
   if (st.formationReport === undefined) st.formationReport = null
   if (st.lastReport === undefined) st.lastReport = null
   if (!Array.isArray(st.members) || !st.members.length) initMembers(st, false)
+  renamePlaceholderMks(st) // Phase 98: old saves lose the "candidate N" placeholder names
   ensureIntl(st)
   if (typeof st.rngState !== 'number') st.rngState = (typeof st.seed === 'number' ? st.seed : 1) >>> 0
   return st

@@ -1,4 +1,6 @@
 import type { GameState, InternalFaction, KnessetMember, Party, Politician } from '../types'
+import { generateUniqueIsraeliName } from '../utils/israeliNames'
+import contactsCfg from '../../config/contactsRoster.json'
 import { GameError } from '../types'
 import { ROSTER_26, ROSTER_SOURCE, type RosterEntry } from '../data/knesset26'
 import { clamp, uid } from '../utils/misc'
@@ -31,6 +33,8 @@ export function partyChairName(s: Pick<GameState, 'politicians' | 'members'>, p:
   const own = s.members.filter(m => m.originalElectoralList === p.id); const pool = own.length ? own : s.members.filter(m => m.currentPartyId === p.id)
   return pool.slice().sort((a, b) => listSlot(a) - listSlot(b) || a.id.localeCompare(b.id))[0]?.fullName ?? '—'
 }
+/** Phase 98: seated members + list candidates (recruits) – the roster views use this; seat arithmetic keeps using partyMembers */
+export const partyRoster = (s: GameState, partyId: string) => s.members.filter(m => (m.status === 'active' || m.status === 'candidate') && m.currentPartyId === partyId)
 export const partyMembers = (s: GameState, partyId: string) => activeMembers(s).filter(m => m.currentPartyId === partyId)
 const party = (s: GameState, id: string): Party => {
   const p = s.parties.find(x => x.id === id); if (!p) throw new GameError('המפלגה לא נמצאה.', 'MISSING_PARTY'); return p
@@ -40,6 +44,25 @@ const member = (s: GameState, id: string): KnessetMember => {
 }
 const log = (s: GameState, kind: 'coalition' | 'system', text: string) => s.timeline.push({ id: uid('tl'), date: s.currentDate, kind, text })
 
+/** Phase 98: fictional MKs/candidates get a real-looking unique Israeli name (never a "candidate N" placeholder). */
+const reservedNames = (): Set<string> => new Set<string>([...CONTACT_NAMES])
+export const knownNames = (s: GameState): Set<string> => new Set<string>([...reservedNames(), ...s.members.map(m => m.fullName), ...s.politicians.map(p => p.name)])
+function placeholderMk(s: GameState, id: string, partyId: string, pos: number, used: Set<string>): KnessetMember {
+  const g = generateUniqueIsraeliName(used, undefined, `${s.seed ?? 0}|${id}`); used.add(g.name)
+  const m = baseMember(id, g.name, partyId, pos, 'elected', false); m.gender = g.gender; return m
+}
+export const PLACEHOLDER_RE = /מועמד\/ת בדיוני\/ת/
+/** one-time hydration for old saves: every "מועמד/ת בדיוני/ת N" MK gets a deterministic unique Israeli name (idempotent) */
+export function renamePlaceholderMks(s: GameState) {
+  const bad = s.members.filter(m => PLACEHOLDER_RE.test(m.fullName)); if (!bad.length) return
+  const used = knownNames(s)
+  for (const m of bad) {
+    const g = generateUniqueIsraeliName(used, undefined, `${s.seed ?? 0}|${m.id}`); used.add(g.name); m.fullName = g.name; m.gender = g.gender
+    const pol = s.politicians.find(x => x.id === m.id); if (pol) pol.name = g.name
+  }
+  for (const p of s.politicians) if (PLACEHOLDER_RE.test(p.name)) { const g = generateUniqueIsraeliName(used, undefined, `${s.seed ?? 0}|${p.id}`); used.add(g.name); p.name = g.name }
+}
+const CONTACT_NAMES: string[] = (() => { const c = contactsCfg as unknown as { mayors: { name: string }[]; journalists: { name: string }[]; fictional: { name: string }[] }; return [...c.mayors, ...c.journalists, ...c.fictional].map(x => x.name) })()
 export function baseMember(id: string, fullName: string, list: string, pos: number, entry: 'elected' | 'replacement', verified: boolean): KnessetMember {
   return {
     id, fullName, originalElectoralList: list, originalListPosition: pos, listPosition: pos, currentPartyId: list, currentFactionId: list,
@@ -75,13 +98,12 @@ export function ensurePoliticians(s: GameState) {
  *  migration of older saves and re-loading the verified roster. */
 export function initMembers(s: GameState, setLeaders = true) {
   s.members = []; s.factions = s.factions ?? []
+  const used = reservedNames(); for (const r of ROSTER_26) used.add(r.name)
   for (const p of s.parties) {
     const named = ROSTER_26.filter(r => r.list === p.id && r.status === 'active').sort((a, b) => a.pos - b.pos).slice(0, p.seats)
     for (const r of named) s.members.push(fromRoster(r))
     let pos = Math.max(0, ...named.map(r => r.pos), 0)
-    for (let i = named.length; i < p.seats; i++) {
-      pos++; s.members.push(baseMember(`mk-f-${p.id}-${pos}`, `מועמד/ת בדיוני/ת ${pos} – ${p.shortName}`, p.id, pos, 'elected', false))
-    }
+    for (let i = named.length; i < p.seats; i++) { pos++; s.members.push(placeholderMk(s, `mk-f-${p.id}-${pos}`, p.id, pos, used)) }
   }
   // resigned members recorded by the source (kept for history; they hold no seat)
   for (const r of ROSTER_26) if (r.status === 'resigned' && s.parties.some(p => p.id === r.list) && !s.members.some(m => m.id === r.id)) s.members.push(fromRoster(r))
@@ -117,9 +139,12 @@ export function reconcileMembersToSeats(s: GameState) {
     if (mine.length > p.seats) for (const m of mine.slice(p.seats)) m.status = 'replaced'
     else {
       let pos = Math.max(0, ...s.members.filter(m => m.originalElectoralList === p.id).map(m => m.originalListPosition))
-      for (let i = mine.length; i < p.seats; i++) {
+      // Phase 98: recruits on the list enter first, by list position
+      const cands = s.members.filter(m => m.status === 'candidate' && m.currentPartyId === p.id).sort((a, b) => listSlot(a) - listSlot(b))
+      let have = mine.length; for (const m of cands) { if (have >= p.seats) break; m.status = 'active'; m.entry = 'elected'; have++ }
+      for (let i = have; i < p.seats; i++) {
         pos++; const id = `mk-f-${p.id}-${pos}`
-        if (!s.members.some(m => m.id === id)) s.members.push(baseMember(id, `מועמד/ת בדיוני/ת ${pos} – ${p.shortName}`, p.id, pos, 'elected', false))
+        if (!s.members.some(m => m.id === id)) s.members.push(placeholderMk(s, id, p.id, pos, knownNames(s)))
         else { const m = member(s, id); m.status = 'active'; m.currentPartyId = p.id }
       }
     }

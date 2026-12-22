@@ -14,7 +14,9 @@ import { nationTick } from './nation'
 import { rosterTick } from './roster'
 import { worldRules } from './rules'
 import { careerTick } from './career'
-import { normalizePopularity, pollPoint, startCampaign } from './campaign'
+import { normalizePopularity, pollPoint, startCampaign, startCollapseCampaign } from './campaign'
+import { budgetTick } from './budget'
+import { guardPollDrift, snapshotPop } from './pollguard'
 
 const DRAG: Partial<Record<EventCategory, { key: Effect['key']; base: number; why: string }>> = {
   security: { key: 'securityCondition', base: -0.7, why: 'משבר ביטחוני מתמשך' },
@@ -79,6 +81,7 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   const crossedDec = new Date(prevDate).getUTCMonth() !== 11 && new Date(s.currentDate).getUTCMonth() === 11 && s.currentDate.slice(0, 4) !== '2026'
   if (crossedDec && s.economy.budgetApproved) { s.economy.budgetApproved = false; lines.push('נפתח מחזור התקציב השנתי – יש לאשר תקציב.') }
   if (!s.economy.budgetApproved) s.economy.budgetOverdueMonths += months
+  budgetTick(s, rng, lines) // Phase 98: the State Budget Law bill; AI governments submit it, a failed vote sets budgetFailed
 
   // party mood drift
   const perfNudge = (s.indicators.governmentPerformance - 50) * 0.2
@@ -96,9 +99,10 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   lines.push(...checkDepartures(s, rng, prevStatus))
 
   // national systems (Phase 5): security, foreign, media, local, advisors; polls move toward the electorate model
+  const popBefore = snapshotPop(s)
   nationTick(s, months, rng)
   rosterTick(s, months, rng)
-  normalizePopularity(s)
+  normalizePopularity(s); guardPollDrift(s, popBefore, months); normalizePopularity(s) // Phase 98: ±2.5 seats/month, diminishing returns above 32
   lines.push(...worldTick(s, rng))
   lines.push(...blackSwanTick(s))
   lines.push(...aiTick(s, rng, prevDate))
@@ -113,13 +117,13 @@ export function advanceTurn(input: GameState, opts: { force?: boolean; noEvent?:
   } else if (termEnded(s)) {
     lines.push('תמה כהונת הכנסת – נפתח קמפיין בחירות.')
     startCampaign(s, 'סיום כהונת הכנסת'); s.currentEventId = null
-  } else if (!s.economy.budgetApproved && s.economy.budgetOverdueMonths >= worldRules(s).budgetDeadlineMonths) {
-    lines.push('התקציב לא אושר במועד הסטטוטורי – הכנסת מתפזרת ונפתח קמפיין בחירות.')
-    startCampaign(s, 'אי-אישור התקציב במועד')
-    s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0
+  } else if (s.economy.budgetFailed) {
+    lines.push('חוק התקציב נפל בהצבעה – הכנסת מתפזרת ונפתח קמפיין בחירות.')
+    startCollapseCampaign(s, 'אי-אישור התקציב במועד')
+    s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false
     s.currentEventId = null
   } else if (s.indicators.coalitionStability < 8 && s.government.coalitionPartyIds.length === 0) {
-    startCampaign(s, 'התפרקות הקואליציה'); lines.push('הקואליציה התפרקה לחלוטין – בחירות.')
+    startCollapseCampaign(s, 'התפרקות הקואליציה'); lines.push('הקואליציה התפרקה לחלוטין – בחירות.')
   } else if (!opts.noEvent) {
     const ev = generateEvent(s, rng)
     s.events.push(ev); s.currentEventId = ev.id

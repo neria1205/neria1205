@@ -58,11 +58,14 @@ export interface KnessetMember {
   fullName: string
   originalElectoralList: string // party id of the electoral list the member was elected on – never overwritten
   originalListPosition: number
+  /** Phase 98: generated MKs / recruits carry a gender for titles and avatars */
+  gender?: 'male' | 'female'
   /** slot (1-based) on the party list the MK sits on now; falls back to originalListPosition for older saves */
   listPosition?: number
   currentPartyId: string // current parliamentary faction (party id)
   currentFactionId: string // same as currentPartyId (parliamentary faction)
-  status: 'active' | 'resigned' | 'replaced'
+  /** Phase 98: 'candidate' = a recruit on the party list who holds no seat yet (promoted when the party's seats grow at an election) */
+  status: 'active' | 'resigned' | 'replaced' | 'candidate'
   entry: 'elected' | 'replacement'
   isMinister: boolean
   governmentRole?: string
@@ -304,6 +307,8 @@ export interface Economy {
   housingIndex: number; investment: number; creditScore: number // 0-100 → rating letter
   budgetApproved: boolean
   budgetOverdueMonths: number
+  /** Phase 98: set when the State Budget Law vote failed (turn.ts then dissolves the Knesset) */
+  budgetFailed?: boolean
 }
 export interface ScheduledEffect { id: string; dueDate: string; effects: Effect[]; label: string }
 
@@ -364,6 +369,7 @@ export interface BillX {
   aide?: { byRole: string; fiscal: number; loophole: string; risk: number; riskLevel: 'low' | 'mid' | 'high'; rec: 'for' | 'against' | 'reserve'; recText: string }
   co?: { id: string; name: string; partyId: string }
   /** Phase 83: coalition-agreement flagship bill of a joining party */ deal?: { partyId: string }
+  /** Phase 98: the State Budget Law of this year */ budget?: number
   bias?: number; reserved?: number; flooded?: boolean; petition?: 'filed' | 'joined'; acted?: string[]
 }
 export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean }
@@ -551,6 +557,7 @@ export interface Career61State {
   /** Phase 96: category payoffs of allied contacts (additive, no schema bump) */
   ally?: AllyState
   /** Phase 97: the civic movement (תנועה אזרחית) and a list slot reserved by a party after joining it */
+  pressAt?: number; pressLast?: PressResult
   mov?: MovementState; reserved?: { partyId: string; slot: number }
   social?: { gained: Record<string, number>; last: Record<string, number>; visits: Record<string, number> }; regionBonus?: Record<string, number>
   /** Phase 63-D: a decision event waiting for an answer, and the log of past answers */
@@ -707,3 +714,4 @@ export interface MovementState {
   last?: MovementSummary
 }
 export interface MovementSummary { month: number; members: number; cash: number; followers: number; region: number; recognition: number; reported?: boolean }
+export interface PressResult { month: number; topic: string; tone: string; trust: number; media: number; poll: number; gaffe: boolean; headline: string }
