@@ -1,4 +1,5 @@
 import type { DirDone, DirElection, ElMonthReport, ElPoll, GameState, Party, Politician } from '../types'
+import { reservedSlot } from './movement'
 import c61Raw from '../../config/career61.json'
 import { passCareerMonth, careerBeforeElection, careerAfterElection, careerAfterGovernment } from './career61'
 import { GameError } from '../types'
@@ -126,7 +127,7 @@ const sgn = (n: number) => `${n > 0 ? '+' : ''}${round1(n)}`
 export const slotScore = (s: GameState, e: DirElection) => { const c = s.career!; return clamp((c.influence + c.recognition + c.closeness) / 3 + (e.slot?.bonus ?? 0)) }
 export function estSlot(s: GameState, e: DirElection): number {
   const seats = Math.max(1, s.polls.at(-1)?.seats[e.partyId] ?? s.parties.find(p => p.id === e.partyId)?.seats ?? 1)
-  return Math.max(1, Math.round((1 - slotScore(s, e) / 100) * seats * CE.slotSpread))
+  return reservedSlot(s, e.partyId, Math.max(1, Math.round((1 - slotScore(s, e) / 100) * seats * CE.slotSpread)))
 }
 export function listChance(s: GameState, def: LAct): { p: number; factors: { label: string; d: number }[] } {
   const e = getEl(s)!; const c = s.career!; const q = (c.influence + c.recognition + c.closeness) / 3
@@ -241,7 +242,7 @@ export function confirmNight(s: GameState) {
   const proposal = { ...s.campaign!.proposal! }
   if (isCareer(s)) {
     const seats = proposal[e.partyId] ?? 0
-    if (e.slot) e.slot.est = Math.max(1, Math.round((1 - slotScore(s, e) / 100) * Math.max(1, seats) * CE.slotSpread))
+    if (e.slot) e.slot.est = reservedSlot(s, e.partyId, Math.max(1, Math.round((1 - slotScore(s, e) / 100) * Math.max(1, seats) * CE.slotSpread)))
     careerBeforeElection(s, e.role ? e.partyId : undefined, e.slot?.est)
   }
   confirmElection(s, proposal)

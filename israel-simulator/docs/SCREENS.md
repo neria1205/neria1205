@@ -123,3 +123,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## קשרים: תגמולי בעלי ברית (Phase 96)
 בראש רשימת "אנשי קשר": שורת `ally-summary` ("תרומת הקשרים החודש", פילים עם מספרים `.num` ב-`dir="ltr"`). בכרטיס מורחב: שורת `ally-line` ("תועלת בברית"). בגיליון הפרטים: כרטיס `ally-card` (50/75 עם סימון מושג), כפתור `ally-intro` לתורמים (44px, תג קירור), `biz-demand` + `demand-accept`/`demand-refuse` לאנשי עסקים, `biz-big` לתרומה גדולה. קטגוריה "ועדים ותנועות אזרחיות" (Megaphone).
+
+## התנועה שלי (Phase 97)
+`mv-progress` (כרטיס התקדמות בחוץ-פרלמנטרי) ← `mv-found-open` ← `mv-found-modal` (`mv-name`, `mv-dice`, `mv-ideo-*`, `mv-goal-*`, `mv-found-do`). המרכז `mv-hub`: `mv-kpi-*`, `mv-leaders` (`mv-leader-add`, `mv-picker`), `mv-act-crowd|petition|rally|branch`, `mv-exit` (`mv-party`, `mv-join` ← `mv-offers`). כניסה מהירה `mv-quick`.

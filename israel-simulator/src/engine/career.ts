@@ -1,4 +1,5 @@
 import type { CareerState, GameState, KnessetMember, Party, SubStage } from '../types'
+import { reservedSlot, MV as MVC } from './movement'
 import { GameError } from '../types'
 import { logEvent } from './log'
 import { Rng } from './rng'
@@ -71,7 +72,7 @@ export function startCareer(s: GameState, name: string) {
 function note(s: GameState, text: string, source: 'player' | 'system' = 'system') {
   const c = s.career!; c.history.unshift({ date: s.currentDate, text }); c.history.length = Math.min(c.history.length, 60); logEvent(s, source, 'career', text)
 }
-function setStage(s: GameState, st: SubStage, why: string) {
+export function setStage(s: GameState, st: SubStage, why: string) {
   const c = s.career!; if (c.subStage === st) return
   const up = idx(st) > idx(c.subStage)
   c.subStage = st; c.tier = Number(st[0]) as 1 | 2 | 3
@@ -98,7 +99,7 @@ export function blockedReason(s: GameState, act: CareerActionId, params: { party
     case 'primaries': if (c.recognition < g.primaries.base * 0 + g['1.4'].primariesRecognition) return `נדרשת הכרות ${g['1.4'].primariesRecognition}`; if (c.closeness < g['1.4'].primariesCloseness) return `נדרשת קרבה ליו"ר ${g['1.4'].primariesCloseness}`; break
     case 'privateBill': if (s.phase !== 'simulation') return 'רק כשיש ממשלה מכהנת'; break
     case 'challengeLeader': if (!isMk(s)) return 'דורש ח"כ מכהן'; if (partyOf(s)?.leaderId === c.personId) return 'את/ה כבר היו"ר'; if (c.influence < g.challenge.minInfluence) return `נדרשת השפעה ${g.challenge.minInfluence}`; break
-    case 'foundParty': if (!isMk(s)) return 'דורש ח"כ מכהן'; if (partyOf(s)?.leaderId === c.personId) return 'את/ה כבר יו"ר'; if (c.recognition < g.foundParty.minRecognition) return `נדרשת הכרות ${g.foundParty.minRecognition}`; break
+    case 'foundParty': if (!isMk(s)) return 'דורש ח"כ מכהן'; if (partyOf(s)?.leaderId === c.personId) return 'את/ה כבר יו"ר'; if (c.recognition < g.foundParty.minRecognition) return `נדרשת הכרות ${g.foundParty.minRecognition}`; if (s.career61 && s.career61.funds < MVC.party.funds) return `נדרשים ₪${MVC.party.funds}K בקופה`; break
     case 'pressure': if (s.phase !== 'simulation') return 'רק כשיש ממשלה מכהנת'; break
   }
   return ''
@@ -257,7 +258,7 @@ export function careerOnElection(s: GameState) {
     const party = partyOf(s)
     const quality = clamp((c.influence + c.recognition + c.closeness) / 3) / 100
     const fought = s.career61?.election?.slot?.est
-    const pos = fought ?? Math.max(1, Math.ceil((1 - quality * cfg.gates.list.qualityWeight) * cfg.gates.list.size))
+    const pos = reservedSlot(s, c.partyId, fought ?? Math.max(1, Math.ceil((1 - quality * cfg.gates.list.qualityWeight) * cfg.gates.list.size)))
     if (party && pos <= party.seats) {
       const mine = partyMembers(s, party.id).sort((a, b) => b.originalListPosition - a.originalListPosition)
       if (mine[0]) mine[0].status = 'replaced'

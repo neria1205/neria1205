@@ -49,11 +49,10 @@ describe('שטח ופעילות ציבורית', () => {
     const w = clone(start()); const f0 = w.career61!.funds; fieldAct(w, 'fundraiser'); expect(w.career61!.funds).toBe(f0 + FLD.acts.fundraiser.funds)
     fieldAct(w, 'conference', { topic: 'econ' }); expect(w.career61!.field!.statesman).toBe(1)
   })
-  it('the movement is only for non-MKs without a party; momentum grows and converts on joining', () => {
-    expect(fieldBlocked(start('backbench'), 'movement')).toMatch(/מחוץ לכנסת/)
-    const w = clone(start('activist')); expect(fieldBlocked(w, 'movement')).toBe('')
-    fieldAct(w, 'movement'); const m0 = w.career61!.field!.movement!.momentum; w.career61!.month += 1; fieldMonth(w)
-    expect(w.career61!.field!.movement!.momentum).toBeGreaterThan(m0); expect(fieldBlocked(w, 'movement')).toMatch(/כבר/)
+  it('the old one-click movement act is retired (Phase 97); the legacy momentum still converts on joining a party', () => {
+    expect(fieldBlocked(clone(start('activist')), 'movement')).toMatch(/טופס החדש/)
+    const w = clone(start('activist')); w.career61!.field = { movement: { start: 0, momentum: 20 } }; w.career61!.month += 1; fieldMonth(w)
+    expect(w.career61!.field!.movement!.momentum).toBeGreaterThan(20)
     const inf = w.career!.influence; expect(movementJoinBonus(w)).toMatch(/בונוס/); expect(w.career!.influence).toBeGreaterThan(inf); expect(w.career61!.field!.movement).toBeUndefined()
   })
   it('a full month still ends cleanly after field activity and the state survives JSON', () => {

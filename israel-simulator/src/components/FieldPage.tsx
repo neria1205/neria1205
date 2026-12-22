@@ -7,6 +7,7 @@ import { FLD, activeCrisis, fieldBlocked, isMkNow, petitionPace, type FieldId } 
 import { REG } from '../engine/regions'
 import { useGame } from '../store/gameStore'
 import { BioHintPills } from './BioTraits'
+import { MovementEntry } from './Movement'
 import type { GameState } from '../types'
 
 /** "שטח ופעילות ציבורית": its own category on the month screen. Flagship (background) action + three segmented tabs. */
@@ -32,7 +33,6 @@ const DEFS: Def[] = [
   { id: 'court', tab: 'field', title: 'עתירה לבג"ץ / פנייה למבקר המדינה', desc: 'חשיפה ומוניטין של שמירה על טוהר המידות.', Icon: Gavel, tone: 'sky', tags: [['up', 'חשיפה גבוהה'], T('reputation', A.court.fx.reputation), ['warn', 'פוגע ביחסים בקואליציה']], cta: 'פעולה 1' },
   { id: 'fundraiser', tab: 'money', title: 'ערב התרמה וגיוס תרומות', desc: 'מוסיף כסף לפעילות ולקמפיינים.', Icon: Coins, tone: 'green', tags: [['up', `כסף +${A.fundraiser.funds}`], ['warn', 'סיכון לביקורת']], cta: 'פעולה 1' },
   { id: 'conference', tab: 'money', title: 'ועידה מקצועית', desc: 'פאנל בכנס מרכזי: קשרים עם בכירים ותדמית ממלכתית שמעלה סיכוי להתמנות לשר.', Icon: Landmark, tone: 'sky', tags: [T('network', A.conference.fx.network), T('reputation', A.conference.fx.reputation), ['up', 'תדמית ממלכתית']], cta: 'בחר ועידה ›', pick: 'conf' },
-  { id: 'movement', tab: 'out', title: 'הקמת תנועה אזרחית', desc: 'צוברת מומנטום ציבורי לאורך חודשים ונותנת בונוס לשיבוץ כשמצטרפים למפלגה.', Icon: Users, tone: 'indigo', tags: [['up', 'מומנטום חודשי'], ['up', 'בונוס שיבוץ'], ['down', `כסף −${-A.movement.funds}`]], cta: 'הקם תנועה', badge: 'חוץ-פרלמנטרי' },
   { id: 'digital', tab: 'field', title: 'קמפיין דיגיטל ושלטי חוצות', desc: 'חשיפה רחבה ברשת וברחוב. עולה כסף, מעלה הכרות.', Icon: Megaphone, tone: 'sky', tags: [T('recognition', A.digital.fx.recognition), ['down', `כסף −${-A.digital.funds}`]], cta: 'פעולה 1' },
   { id: 'crowdfund', tab: 'money', title: 'מימון המונים ציבורי', desc: 'גיוס כסף מקטן מתומכים ברחבי הארץ. משדר אמון ציבורי.', Icon: Users, tone: 'green', tags: [['up', `כסף +${A.crowdfund.funds}`], T('reputation', A.crowdfund.fx.reputation)], cta: 'פעולה 1' },
   { id: 'policyForum', tab: 'money', title: 'השקת פורום מדיניות', desc: 'במה מקצועית סביב נושא שלכם. בונה תדמית ממלכתית והשפעה.', Icon: Landmark, tone: 'sky', tags: [T('reputation', A.policyForum.fx.reputation), T('influence', A.policyForum.fx.influence), ['up', 'תדמית ממלכתית'], ['down', `כסף −${-A.policyForum.funds}`]], cta: 'פעולה 1' },
@@ -100,14 +100,14 @@ export function FieldPage({ g, acts, canAct, onPickParty, onTour }: { g: GameSta
           {DEFS.filter(d => d.tab === 'out' && d.mk).map(card)}</div>}
         {!outside && !isMk && <div className="rounded-2xl border border-line bg-white/[0.03] p-3 text-sm text-tx2" data-testid="out-note">{isMk ? 'המסלול החוץ-פרלמנטרי זמין רק למי שאינו חבר/ת כנסת מכהן/ת.' : party ? `אתם כבר משויכים ל${party.hebrewName}.` : 'המסלול זמין רק מחוץ לכנסת.'}</div>}
         {outside && <>
-          {f.movement && <div className="rounded-2xl border border-indigo-400/40 bg-indigo-500/5 p-3 grid gap-1" data-testid="movement-status"><b className="text-sm">התנועה האזרחית שלכם</b><span className="text-xs text-tx2">מומנטום {f.movement.momentum}/{A.movement.momentumCap}. הוא יהפוך לבונוס שיבוץ בהצטרפות למפלגה.</span></div>}
+          <MovementEntry g={g} />
           {DEFS.filter(d => d.tab === 'out' && !d.mk).map(card)}
-          <div className="rounded-2xl border border-indigo-400/40 bg-indigo-500/5 p-3.5 grid gap-2.5" data-testid="join-party-card">
+          {!k.mov && <div className="rounded-2xl border border-indigo-400/40 bg-indigo-500/5 p-3.5 grid gap-2.5" data-testid="join-party-card">
             <div className="flex items-start gap-3"><IconBox Icon={Flag} tone="indigo" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b className="text-base">הצטרפות למפלגה פוליטית</b><Badge tone="info">מועמד חוץ-פרלמנטרי</Badge></div>
               <p className="text-xs text-tx2 leading-snug mt-0.5">משייכת אתכם רשמית למפלגה, פותחת את אזור "המפלגה" ומאפשרת התמודדות על מקום ברשימה.</p></div></div>
             {join?.blocked && <p className="text-[11px] text-amber-300">{join.blocked}</p>}
             <div className="flex items-end justify-between gap-2"><div className="flex flex-wrap gap-1.5"><Tag tone="up">כניסה למפלגה</Tag><Tag tone="mute">פעולה 1</Tag></div>
-              <Btn variant="primary" className="min-h-[44px] px-4" disabled={!canAct || !!join?.blocked} onClick={onPickParty} data-testid="join-party">בחר מפלגה ›</Btn></div></div></>}
+              <Btn variant="primary" className="min-h-[44px] px-4" disabled={!canAct || !!join?.blocked} onClick={onPickParty} data-testid="join-party">בחר מפלגה ›</Btn></div></div>}</>}
       </>}
       {!canAct && !c.legacy && <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-sm font-bold text-amber-200 flex items-center gap-2" role="status" data-testid="no-actions-banner"><FileText size={16} aria-hidden />נגמרו הפעולות לחודש זה. לחצו על "סיום החודש" כדי להמשיך.</div>}
       <Modal open={!!sheet} onClose={() => setSheet(null)} title={sheet?.pick === 'region' ? 'באיזה אזור?' : sheet?.pick === 'topic' ? 'באיזה נושא?' : 'איזו ועידה?'}>

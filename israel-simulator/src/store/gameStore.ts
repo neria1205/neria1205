@@ -229,3 +229,5 @@ export const useGame = create<Store>((set, get) => {
     },
   }
 })
+// Playwright-only hook: inert unless a test sets `window.__IS_TEST__` before load (lets UI scripts seed career money / recognition)
+if (typeof window !== 'undefined' && (window as unknown as { __IS_TEST__?: boolean }).__IS_TEST__) (window as unknown as { __game: typeof useGame }).__game = useGame

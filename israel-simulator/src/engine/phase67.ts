@@ -11,6 +11,7 @@ export type { Contact }
 import c61Raw from '../../config/contacts61.json'
 import { ensureNation } from './nation'
 import { allyMonth, trustMult } from './allies'
+import { movementMonth } from './movement'
 import { leaderParty } from './partylist'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
@@ -166,4 +167,4 @@ export function brewMonth(s: GameState) {
   }
   while (list.length > P67.brewing.keep + P67.brewing.max) { const i = list.findIndex(b => b.done); if (i < 0) break; list.splice(i, 1) }
 }
-export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s); contactsMonth(s); allyMonth(s) }
+export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s); contactsMonth(s); allyMonth(s); movementMonth(s) }

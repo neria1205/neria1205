@@ -34,6 +34,7 @@ import { dilemmaOf, type DilemmaResult } from '../engine/clocks'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
+import { MyMovementPage, HubEntry } from '../components/Movement'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
 import { fmtMoney } from '../utils/money'
@@ -43,7 +44,7 @@ import { PartyHeader, OrgTab } from '../components/PartyOrg'
 import { PartyVoice } from '../components/PartyVoice'
 import { BioCard, PopularityCard } from '../components/Phase73'
 
-export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' }) {
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' | 'movement' }) {
   const { game: g, apply, enterArchitect } = useGame()
   const k = g.career61!; const c = g.career!
   const [tourOpen, setTourOpen] = useState(() => view === 'field' && !!tourPick.region); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState('');
@@ -193,6 +194,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
   if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { useRoom.getState().open(m.id); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
   if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} onTour={() => setTourOpen(true)} />, Megaphone)
+  if (view === 'movement') return sub('התנועה שלי', <MyMovementPage />, Megaphone, undefined, { label: 'שטח ופעילות ציבורית', fn: () => go('m-field') })
   if (view === 'bills') return kn('bills', <LegislationSheet onMeet={m => { useRoom.getState().open(m.id) }} />)
   if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
   if (view === 'knesset') return kn('plenum', <PlenumBody />)
@@ -234,6 +236,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <PulseChips />
       <RivalsCard />
       <Inbox />
+      {k.mov && !k.ending && <HubEntry g={g} />}
       {!k.ending && <LastElectionCard />}
       {!k.ending && <ProgressCard />}
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length

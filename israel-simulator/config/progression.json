@@ -64,7 +64,7 @@
       "cooldownWeeks": 52
     },
     "foundParty": {
-      "minRecognition": 50,
+      "minRecognition": 55,
       "popularityPerRecognition": 0.1,
       "maxPopularity": 8
     },

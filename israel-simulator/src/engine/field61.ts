@@ -48,7 +48,7 @@ export function fieldBlocked(s: GameState, id: FieldId): string {
   if (id === 'policyForum') return need(-A.policyForum.funds)
   if ((id === 'movementLink' || id === 'students' || id === 'volunteers') && !isMkNow(s)) return 'זמין רק לח"כ מכהן'
   if (id === 'petition') return f.petition ? 'כבר יש עצומה פעילה' : need(-A.petition.funds)
-  if (id === 'movement') return isMkNow(s) ? 'זמין רק מחוץ לכנסת' : c.partyId ? 'כבר משויכים למפלגה' : f.movement ? 'התנועה כבר קמה' : need(-A.movement.funds)
+  if (id === 'movement') return 'הקמת תנועה אזרחית עברה לטופס החדש'
   return ''
 }
 export function petitionPace(s: GameState): number { const c = s.career!; return Math.round(FLD.acts.petition.perMonthBase + c.recognition * FLD.acts.petition.perRecognition + c.network * FLD.acts.petition.perNetwork) }

@@ -12,6 +12,8 @@ import { nemesisMonth } from './nemesis'
 import { clocksMonth } from './clocks'
 import { delegationMonth } from './delegation'
 import { allySummaryLines } from './allies'
+import { movementSummaryLines, MV } from './movement'
+const MVP = { get funds() { return MV.party.funds } }
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -238,8 +240,8 @@ export function career61Act(s: GameState, act: string, params: { partyId?: strin
   } else {
     c.apLeft = 99
     try { careerAct(s, act as CareerActionId, { partyId: params.partyId }) } finally { c.apLeft = 0 }
-    if (act === 'foundParty') k.founded = true
-    if (act === 'joinParty') { const note = movementJoinBonus(s); if (note) logEvent(s, 'player', 'career', note) }
+    if (act === 'foundParty') { k.founded = true; k.funds = Math.max(0, k.funds - MVP.funds) }
+    if (act === 'joinParty') { const note = movementJoinBonus(s); if (note) logEvent(s, 'player', 'career', note); delete k.mov }
     if (act === 'retire') makeEnding(s, 'retire')
   }
   k.actionsLeft -= 1
@@ -327,6 +329,7 @@ export function endMonth(input: GameState): GameState {
   if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => x) })
   if (delegated.length) cards.push({ kind: 'delegation', title: 'מה עשו העוזרים', lines: delegated })
   { const al = s.career61?.ally?.last; const ln = al && !al.reported ? allySummaryLines(al) : []; if (al) al.reported = true; if (ln.length) cards.push({ kind: 'allies', title: 'תרומת הקשרים החודש', lines: ln }) }
+  { const mv = s.career61?.mov?.last; if (mv && !mv.reported) { mv.reported = true; cards.push({ kind: 'movement', title: 'התנועה שלי החודש', lines: movementSummaryLines(mv) }) } }
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []

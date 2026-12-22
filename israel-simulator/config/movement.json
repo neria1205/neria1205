@@ -1,0 +1,32 @@
+{
+ "_note": "Phase 97: תנועה אזרחית. All numbers are design/tuning assumptions (verified:false). Money is in thousands of shekels (80 = ₪80,000). See docs/BALANCE.md (Movement).",
+ "verified": false,
+ "found": { "funds": 80, "recognition": 45, "seedTreasury": 10, "startMembers": 300, "membersPerRecognition": 6, "startMomentum": 10 },
+ "party": { "funds": 120, "recognition": 55, "popBase": 1.0, "popPerSize": 0.35, "popMax": 6, "campPerMember": 0.01, "influencePerSize": 0.8, "closenessPerSize": 0.5 },
+ "maxLeaders": 6, "minTrustLeader": 45, "maxBranches": 7, "branchCost": 15, "regionCap": 20,
+ "acts": {
+  "crowd": { "base": 4, "perMember": 0.0025, "perFollower": 0.0003, "recognition": 0.3, "momentum": 3 },
+  "petition": { "base": 120, "perMember": 0.35, "perRecognition": 6, "milestones": [500, 1500, 3500, 7000], "recognition": 0.8, "publicTrust": 0.6, "momentum": 4 },
+  "rally": { "region": 3, "members": 60, "perRecognition": 1, "recognition": 0.8, "momentum": 4 },
+  "branch": { "members": 80, "region": 2, "recognition": 0.5, "momentum": 5 }
+ },
+ "monthly": { "base": 20, "perBranch": 45, "perLeader": 20, "perAlly": 25, "perRecognition": 3, "perMomentum": 1.5, "jitter": 0.1, "donorPerMember": 0.002, "allyCash": 1, "branchRegion": 0.8, "momentumDecay": 0.9, "momentumPerAct": 3, "recognitionAtMomentum": 20, "recognitionGain": 0.3 },
+ "leaderBonus": {
+  "union_civic": { "members": 35 }, "influencer": { "followers": 300 }, "donor": { "cash": 2 }, "business": { "cash": 3 },
+  "mayor": { "region": 1 }, "journalist": { "recognition": 0.15 }, "default": { "members": 10 }
+ },
+ "chance": { "base": 8, "perMember": 0.0075, "perBranch": 4.5, "perRecognition": 0.3, "perLeader": 2.5, "perMomentum": 0.25, "min": 1, "max": 95, "good": 60, "mid": 35 },
+ "slot": { "base": 26.5, "perSize": 2.3, "compatSpan": 40, "compatPenalty": 3, "min": 3, "max": 25, "halfRange": 2 },
+ "size": { "perMember": 0.001, "perBranch": 0.8, "perLeader": 0.5, "perMomentum": 0.02, "perRecognition": 0.03 },
+ "join": { "influencePerSize": 0.6, "closenessPerSize": 0.4, "statCap": 12 },
+ "ideologies": [
+  { "id": "civic", "he": "מרכז אזרחי", "spectrum": 50 }, { "id": "socecon", "he": "חברתי-כלכלי", "spectrum": 32 },
+  { "id": "security", "he": "ביטחוני-לאומי", "spectrum": 72 }, { "id": "liberal", "he": "ליברלי", "spectrum": 42 },
+  { "id": "traditional", "he": "מסורתי-לאומי", "spectrum": 78 }, { "id": "local", "he": "סביבתי-מקומי", "spectrum": 46 }
+ ],
+ "goals": [
+  { "id": "cost", "he": "הורדת יוקר המחיה" }, { "id": "rebuild", "he": "שיקום הצפון והעוטף" }, { "id": "burden", "he": "שוויון בנטל" },
+  { "id": "education", "he": "חיזוק החינוך" }, { "id": "safety", "he": "ביטחון אישי ושיטור" }, { "id": "transparency", "he": "שקיפות ומאבק בשחיתות" }
+ ],
+ "names": ["ישראל מתחדשת", "הבית האזרחי", "קול השטח", "עתיד משותף", "כאן ועכשיו", "אחריות משותפת", "דרך חדשה", "מעגל אזרחי", "ביחד בשטח", "הנהגה אזרחית"]
+}
