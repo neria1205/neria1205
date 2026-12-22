@@ -1,3 +1,4 @@
+import { GovBadge } from '../components/Realism2'
 import { GovChangeCard } from '../components/RebelsCard'
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, FileText, Folder, Handshake, Landmark, Lock, Pencil, ShieldCheck, Map as MapIcon, Scale, Search, TriangleAlert, Users } from 'lucide-react'
@@ -102,7 +103,7 @@ function CoalitionBody({ arch }: { arch?: boolean }) {
     <ul className="grid gap-2" data-testid="party-cards">{rows.map(p => { const co = inCoalition(g, p.id); const ex = isExternal(g, p.id); return (
       <li key={p.id} className="card p-3 grid gap-1.5" data-testid="party-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b><span className="num text-sm text-tx2 shrink-0">{p.seats}</span></span>
         <span className="shrink-0 flex items-center gap-1.5">{arch && <button type="button" className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-amber-500/50 text-amber-300" aria-label={`עריכת ${p.hebrewName}`} onClick={() => setEdit(p.id)} data-testid="party-edit"><Pencil size={15} strokeWidth={1.75} aria-hidden /></button>}{co ? <Pill tone="ok">בקואליציה</Pill> : ex ? <Pill tone="info">תמיכה חיצונית</Pill> : <Pill tone="mute">באופוזיציה</Pill>}</span></div>
-        <p className="text-xs text-tx2 truncate">יו"ר: {leaderName(g, p)} · אחדות <span className="num">{Math.round(p.unity)}</span> · נאמנות <span className="num">{Math.round(p.loyalty)}</span></p></li>) })}</ul>
+        <p className="text-xs text-tx2 truncate">יו"ר: {leaderName(g, p)} · אחדות <span className="num">{Math.round(p.unity)}</span> · נאמנות <span className="num">{Math.round(p.loyalty)}</span></p><GovBadge party={p} /></li>) })}</ul>
     {!arch && <CoalitionTalks open={talks} onClose={() => setTalks(false)} />}
     {arch && <PartyEditSheet id={edit} onClose={() => setEdit(null)} act={act} architectOp={architectOp} />}
   </>)
@@ -128,7 +129,7 @@ function OppositionBody() {
       <div className="flex justify-between text-[11px] text-tx2 num" dir="ltr"><span>0</span><span>61 (רוב)</span><span>120</span></div></section>
     <section className="card p-3" data-testid="gov-change-section"><h2 className="font-extrabold text-sm">הפלת הממשלה</h2><GovChangeCard /></section>
     <ul className="grid gap-2" data-testid="opp-cards">{opp.map(p => <li key={p.id} className="card p-3 grid gap-1.5" data-testid="opp-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b></span><span className="shrink-0 num text-xs font-bold px-2.5 py-1 rounded-full border border-line bg-white/5">{p.seats} מנדטים</span></div>
-      <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-tx2">יו"ר: {leaderName(g, p)}</span><span className="flex items-center gap-2 shrink-0"><span className="h-1.5 w-16 rounded-full bg-white/10 overflow-hidden block" dir="ltr"><span className="block h-full" style={{ width: `${Math.min(100, p.popularity / 40 * 100)}%`, background: p.color }} /></span><b className="num" dir="ltr">{p.popularity.toFixed(1)}%</b></span></div></li>)}</ul>
+      <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-tx2 min-w-0">יו"ר: {leaderName(g, p)}</span><span className="flex items-center gap-2 shrink-0"><span className="h-1.5 w-16 rounded-full bg-white/10 overflow-hidden block" dir="ltr"><span className="block h-full" style={{ width: `${Math.min(100, p.popularity / 40 * 100)}%`, background: p.color }} /></span><b className="num" dir="ltr">{p.popularity.toFixed(1)}%</b></span></div><GovBadge party={p} /></li>)}</ul>
     <p className="text-[11px] text-tx2 flex items-center gap-1.5"><FileText size={12} strokeWidth={1.75} aria-hidden /><Folder size={12} strokeWidth={1.75} aria-hidden />פופולריות לפי הסקרים הנוכחיים.</p>
   </>)
 }

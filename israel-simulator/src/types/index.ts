@@ -19,6 +19,8 @@ export interface ReasonEntry { date: string; text: string }
 export type PartyAIState = 'GROW' | 'SURVIVE' | 'GOVERN' | 'OPPOSE' | 'MERGE'
 export interface Party {
   id: string
+  /** Realism phase 2: how the party picks its list and leader */
+  governanceType?: GovernanceType
   name: string
   shortName: string
   hebrewName: string
@@ -328,7 +330,10 @@ export interface IndicatorPoint { date: string; turn: number; values: Indicators
 export interface ElectionRecord { id: string; knesset: number; date: string; results: Record<string, number>; names: Record<string, string>; colors: Record<string, string>; source: DataSource }
 export interface TimelineEntry { id: string; date: string; kind: 'decision' | 'event' | 'coalition' | 'election' | 'command' | 'economy' | 'system'; text: string }
 
-export interface Campaign { weeksLeft: number; strategy: Record<string, CampaignStrategy>; log: string[]; proposal: Record<string, number> | null; reason: string }
+/** Realism phase 2: deals struck during the campaign */
+export interface CampaignDeals { surplus: [string, string][]; blocs: { a: string; b: string; label: string }[]; gains?: Record<string, number>; split?: { label: string; seats: Record<string, number> }[] }
+export type GovernanceType = 'primaries' | 'leader_party' | 'council_haredi'
+export interface Campaign { deals?: CampaignDeals; weeksLeft: number; strategy: Record<string, CampaignStrategy>; log: string[]; proposal: Record<string, number> | null; reason: string }
 export type CampaignFocus = 'security' | 'economy' | 'religion' | 'judiciary' | 'personal'
 export interface CampaignStrategy { focus: CampaignFocus; spend: number }
 

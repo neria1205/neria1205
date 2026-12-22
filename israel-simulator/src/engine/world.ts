@@ -1,3 +1,4 @@
+import { coupFactor } from './realism2'
 import type { Effect, GameState, Politician, Storyline, StorylineKind } from '../types'
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
@@ -189,7 +190,7 @@ export function worldTick(s: GameState, rng: Rng): string[] {
       .map(x => ({ x, score: traitsOf(x).ambition + grievance(x) * 25 + (x.popularity - leader.popularity) * 0.4 })).sort((a, b) => b.score - a.score)[0]
     const mine = p.leaderId === s.career?.personId
     const weak = mine ? p.unity < 30 : p.unity < 42 && leader.popularity < 28
-    const resist = leader.loyalty >= 65 || p.seats <= 5 ? 0.35 : 1
+    const resist = (leader.loyalty >= 65 || p.seats <= 5 ? 0.35 : 1) * coupFactor(p)
     if (challenger && challenger.score > 85 && weak && rng.chance(0.04 * resist)) {
       startStoryline(s, 'leadership_challenge', { title: `אתגר מנהיגות ב${p.hebrewName}`, background: `${challenger.x.name} שאפתני/ת ולא מרוצה; אחדות המפלגה ${Math.round(p.unity)}.`, trigger: `${challenger.x.name} מאתגר/ת את ${leader.name}`, involved: [challenger.x.id], partyIds: [p.id], pressure: 30 })
       out.push(`אתגר מנהיגות ב${p.hebrewName}.`); if (active(s).length >= 3) return out

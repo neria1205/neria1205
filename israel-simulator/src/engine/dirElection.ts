@@ -19,6 +19,7 @@ import { logEvent } from './log'
 import { Rng } from './rng'
 import { pmBarredReason } from './law61'
 import { noteAiMandate } from './negotiation'
+import { addBloc, addSurplus, blocLabel, canBloc, canSurplus, slotGovernanceBonus, governanceOf, R2 } from './realism2'
 import { addDays, clamp, round1, uid } from '../utils/misc'
 
 /** Phase D-E: the election cycle as a milestone of the director loop. The stage is derived from the game phase; numbers: config/election.json. */
@@ -125,7 +126,8 @@ export function elChance(s: GameState, def: ActionCfg, target?: string): { p: nu
 const sgn = (n: number) => `${n > 0 ? '+' : ''}${round1(n)}`
 
 /** Phase 61-D: the list-slot fight of a non-leader (member/candidate). Score = (influence+recognition+closeness)/3 + accumulated bonus. */
-export const slotScore = (s: GameState, e: DirElection) => { const c = s.career!; return clamp((c.influence + c.recognition + c.closeness) / 3 + (e.slot?.bonus ?? 0)) }
+export const slotScore = (s: GameState, e: DirElection) => { const c = s.career!; const me = s.parties.find(p => p.id === e.partyId); const cw = me && governanceOf(me) === 'leader_party' ? R2.governance.leader_party.closenessWeight : 1 // a leader's party promotes by closeness to the leader
+  return clamp((c.influence + c.recognition + c.closeness * cw) / (2 + cw) + (e.slot?.bonus ?? 0) + slotGovernanceBonus(s, e.partyId)) }
 export function estSlot(s: GameState, e: DirElection): number {
   const seats = Math.max(1, s.polls.at(-1)?.seats[e.partyId] ?? s.parties.find(p => p.id === e.partyId)?.seats ?? 1)
   return reservedSlot(s, e.partyId, Math.max(1, Math.round((1 - slotScore(s, e) / 100) * seats * CE.slotSpread)))
@@ -162,6 +164,9 @@ export function electionAct(s: GameState, act: string, target?: string) {
   if (def.target !== 'none' && !elTargets(s, def).some(t => t.id === target)) throw new GameError('בחרו יעד תקף לפעולה.', 'BAD_TARGET')
   if (capOf(s) < def.capital) throw new GameError(`אין מספיק ${isCareer(s) ? 'כסף' : 'הון פוליטי'} (נדרש ${def.capital}, יש ${round1(capOf(s))}).`, 'NO_CAPITAL')
   const me = playerParty(s, e)!; const tg = s.parties.find(p => p.id === target)
+  if (isCareer(s) && e.role !== 'leader' && (def.id === 'surplus' || def.id === 'bloc')) throw new GameError('רק יו"ר מפלגה חותם על הסכמי בחירות.', 'NOT_LEADER')
+  if (def.id === 'surplus' && tg) { const why = canSurplus(s, me.id, tg.id, true); if (why) throw new GameError(why, 'BAD_DEAL') }
+  if (def.id === 'bloc' && tg) { const why = canBloc(s, me.id, tg.id); if (why) throw new GameError(why, 'BAD_DEAL') }
   const ch = elChance(s, def, target); const ok = ch.p === null ? true : new Rng(s).chance(ch.p)
   const eff = (ok ? def.ok : def.fail) ?? {}; const changes: string[] = []
   const b0 = { me: me.popularity, tg: tg?.popularity ?? 0 }
@@ -183,6 +188,8 @@ export function electionAct(s: GameState, act: string, target?: string) {
   if (tg?.leaderId && def.id === 'attack') remember(s, tg.leaderId, { kind: 'criticized', otherId: lead?.id, text: `הותקפה בקמפיין על ידי ${short(me)}`, weight: ok ? 0.8 : 0.4 })
   if (tg?.leaderId && def.id === 'veto') remember(s, tg.leaderId, { kind: 'excluded', otherId: lead?.id, text: `נפסלה כשותפה על ידי ${short(me)}`, weight: 0.8 })
   if (tg?.leaderId && ok && (def.id === 'court' || def.id === 'surplus')) remember(s, tg.leaderId, { kind: 'supported', otherId: lead?.id, text: `${short(me)} שלחה אות שותפות`, weight: 0.6 })
+  if (ok && tg && def.id === 'surplus') { addSurplus(s, me.id, tg.id); changes.push('נחתם הסכם עודפים') }
+  if (ok && tg && def.id === 'bloc') { addBloc(s, me.id, tg.id); changes.push(blocLabel(s, me.id, tg.id)) }
   if (def.capital) { spendCap(s, def.capital); changes.push(`${isCareer(s) ? 'כסף' : 'הון פוליטי'} −${def.capital}`) }
   const rec: DirDone = { act, label: def.label, cat: 'media', target, targetLabel: tg ? short(tg) : target && def.target === 'focus' ? FOCUS_LABEL[target as keyof typeof FOCUS_LABEL] : undefined, ok: ch.p === null ? null : ok, chance: ch.p, text: (ok ? def.okText : def.failText) ?? '', month: e.month, changes }
   e.actionsLeft -= 1; e.done.push(rec)

@@ -1,3 +1,4 @@
+import { GovBadge } from '../components/Realism2'
 import { useState, type ReactNode } from 'react'
 import { Award, BookOpen, Briefcase, Brain, ChevronLeft, GitBranch, Info, Landmark, Lock, Plus, Scale, ShieldCheck, Sparkles, UserCheck, Users, Vote } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -65,6 +66,7 @@ export function Bureau() {
       {!acc.free && <div className="flex flex-wrap gap-1.5"><Pill ok={acc.can.roles} icon={Briefcase}>תפקידים {acc.need.roles}</Pill><Pill ok={acc.can.ideology} icon={Brain}>אידיאולוגיה {acc.need.ideology}</Pill><Pill ok={acc.can.structure} icon={Landmark}>מבנה {need}</Pill></div>}</div>
     <div role="tablist" aria-label="לשכת המפלגה" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="bureau-tabs">{TABS.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`btab-${id}`} onClick={() => setTab(id)} className={`min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap ${tab === id ? 'bg-accent text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>
 
+    {tab === 'over' && <div className="card p-3 grid gap-1" data-testid="governance"><h2 className="font-extrabold text-sm">מבנה המפלגה</h2><GovBadge party={p} withHint /></div>}
     {(tab === 'over' || tab === 'lead') && <div className="card p-3 grid gap-1" data-testid="leadership"><h2 className="flex items-center gap-1.5 font-extrabold text-sm"><Users size={16} strokeWidth={1.75} className="text-accent" aria-hidden />הנהגת המפלגה</h2>
       <div className="flex items-center gap-2 min-h-[44px] text-sm"><Award size={17} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /><span className="flex-1 min-w-0">יו"ר המפלגה: <b>{nameOf(p.leaderId) ?? '—'}</b></span><Badge tone="info">{p.leaderId === g.career?.personId ? 'אתם' : 'מכהן/ת'}</Badge></div>
       {!acc.can.roles && lock(acc.need.roles, 'מינוי תפקידים')}{role('סגן/ית יו"ר', 'deputy', p.deputyId, UserCheck)}{role('מזכ"ל', 'secretaryGeneral', p.secretaryGeneralId, BookOpen)}</div>}

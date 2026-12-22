@@ -8,6 +8,7 @@ import { allocateSeats, validateElection, thresholdSeats } from './seats'
 import { Rng } from './rng'
 import { addDays, clamp, round1, uid, sum } from '../utils/misc'
 import { colorMap } from '../utils/partyColors'
+import { aiDeals, allocateWithDeals, announceDeals, dealsOf } from './realism2'
 import { reconcileMembersToSeats } from './members'
 import { ensureNation } from './nation'
 import { ecfg, makeNight, pollSupport, voteModel } from './electorate'
@@ -85,14 +86,16 @@ export function holdElection(s: GameState) {
   const model = voteModel(s)
   const shares: Record<string, number> = {}
   for (const p of s.parties) if (p.popularity > 0) shares[p.id] = (model.shares[p.id] ?? p.popularity) * 0.5 * (1 + rng.range(-ecfg.electionNoise, ecfg.electionNoise)) + p.popularity * 0.5 * (1 + rng.range(-ecfg.electionNoise, ecfg.electionNoise))
-  let alloc = allocateSeats(shares, s.settings.threshold)
+  aiDeals(s, s.settings.threshold)
+  let dl = allocateWithDeals(s, shares, s.settings.threshold); let alloc = dl.alloc
   // a list that passes the vote threshold but is allotted fewer seats than the threshold implies is treated as eliminated
   for (let k = 0; k < 5; k++) {
     const tiny = Object.entries(alloc).filter(([, n]) => n > 0 && n < thresholdSeats(s.settings.threshold)).map(([id]) => id)
     if (!tiny.length) break
     for (const id of tiny) delete shares[id]
-    alloc = allocateSeats(shares, s.settings.threshold)
+    dl = allocateWithDeals(s, shares, s.settings.threshold); alloc = dl.alloc
   }
+  const deals = dealsOf(s)!; deals.gains = dl.gains; deals.split = dl.split
   c.proposal = alloc
   const n = ensureNation(s)
   const total = Object.values(shares).reduce((a, b) => a + b, 0) || 1
@@ -104,6 +107,7 @@ export function holdElection(s: GameState) {
 
 /** Commit election results: validates, archives, resets government. */
 export function confirmElection(s: GameState, results: Record<string, number>) {
+  announceDeals(s)
   const check = validateElection(s.parties.map(p => ({ id: p.id, name: p.hebrewName, seats: results[p.id] ?? 0 })), s.settings)
   if (!check.valid) throw new GameError(check.errors[0], 'INVALID_ELECTION')
   const subsequent = s.campaign !== null

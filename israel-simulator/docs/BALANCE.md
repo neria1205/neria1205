@@ -414,3 +414,6 @@ Leadership challenge: unity < 42 and leader popularity < 28, 4%/month, 36-month 
 
 ## Realism phase 1 (`config/realism1.json`, verified:false)
 Ministerial committee: support if the PM party's alignment >= 0.35, oppose if <= -0.35, else delay (max 2 rounds); coalition lean +/-0.85. Compromise chance 0.40 + 0.30*trust; softens stance x0.7, conflict -10. Free vote on religion/society, unity -2 per coalition party. Pairing needs trust >= 25. Norwegian: unity +6, loyalty +8; the displaced replacement loses 25 loyalty. Dissolution needs 61; coalition parties join if satisfaction < 45 or threatening/demanding.
+
+## Realism phase 2 (`config/realism2.json`, verified:false)
+Surplus: AI pairs lists within distance 70, max 4 agreements, one per party. Technical bloc: both lists under 6% in the poll, AI blocs within distance 90 when the sum clears the threshold. Governance: primaries contact bonus 2 per allied mayor/civic/business contact (relationship >= 55) x1.4, cap 14, rally x1.4; leader_party closeness weight 2, coup x0.25; council_haredi religion weight 1.8, coup x0.1.

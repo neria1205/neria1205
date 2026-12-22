@@ -139,3 +139,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Realism phase 1 screens
 `ministerial-panel` (`gov-support/oppose/delay/free_vote`, `gov-compromise`, `free-vote`) on private bills; `gov-change` with `constructive-card` (`alt-pm`, `nc-for`, `constructive-go`) and `dissolve-card` (`dis-for`, `dissolve-go`) in the opposition tab; `norwegian-card` (`norwegian-go`) in Government24.
+
+## Realism phase 2
+`deals-list` card in the campaign page (`DealsCard`), `night-deals` on election night, `gov-type` badge on party cards and `governance` card in the party bureau.

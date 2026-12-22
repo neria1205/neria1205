@@ -1,3 +1,4 @@
+import { governanceOf, R2 } from './realism2'
 import type { GameState } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/phase67.json'
@@ -47,7 +48,7 @@ export function campAction(s: GameState, a: { act: 'rally' | 'ultimatum' | 'list
   if (a.act === 'rally') {
     if (k.funds < P67.camp.rallyCostFunds) throw new GameError(`כינוס מחנה עולה ₪${P67.camp.rallyCostFunds}K.`, 'NO_FUNDS')
     spend(s); k.funds -= P67.camp.rallyCostFunds
-    const gain = round1(rng.range(P67.camp.rallyGain[0], P67.camp.rallyGain[1])); camp.power = round1(clamp(camp.power + gain)); camp.rallies += 1
+    const gain = round1(rng.range(P67.camp.rallyGain[0], P67.camp.rallyGain[1]) * (governanceOf(s.parties.find(x => x.id === c.partyId) ?? { id: '' }) === 'primaries' ? R2.governance.primaries.rallyBoost : 1)); camp.power = round1(clamp(camp.power + gain)); camp.rallies += 1
     const pool = s.members.filter(m => m.status === 'active' && m.currentPartyId === c.partyId && m.id !== c.personId).sort((x, y) => trustOf(s, y.id) - trustOf(s, x.id))
     for (const m of pool.slice(0, P67.camp.rallyMks)) k.trust[m.id] = clamp((k.trust[m.id] ?? trustOf(s, m.id)) + P67.camp.rallyTrust)
     logEvent(s, 'player', 'camp', `כונס המחנה: כוח מיקוח +${gain}`)

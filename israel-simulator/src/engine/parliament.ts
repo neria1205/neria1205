@@ -21,6 +21,7 @@ import { afterRollCall, applyPairAndRoll, clearBillRequests, committeeForBill, e
 export const TOPIC_LABEL: Record<BillTopic, string> = { economy: 'כלכלה', security: 'ביטחון', religion: 'דת ומדינה', judiciary: 'משפט וממשל', society: 'חברה ורווחה' }
 export const STAGE_LABEL: Record<BillStage, string> = { proposed: 'קריאה ראשונה', committee: 'בוועדה', final: 'קריאה שנייה ושלישית', passed: 'התקבל', failed: 'נפל', withdrawn: 'נמשך' }
 import { applyLobbyToTally } from './lobby'
+import { ensureGovernance, religionWeight } from './realism2'
 import { isFreeVote, committeeLean, needsMinisterialReview, ministerialReview, ministerialDelay, norwegianTick } from './realism1'
 import cfg61 from '../../config/career61.json'
 const COALITION_BLOCK = (cfg61 as { bill: { coalitionBlock: number } }).bill.coalitionBlock
@@ -114,7 +115,7 @@ function assignVotes(s: GameState, partyId: string, lean: number, pf: number, pa
 export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
   const byParty: Tally['byParty'] = []; const members: MemberVote[] = []; let f = 0, a = 0, ab = 0
   for (const p of s.parties.filter(x => x.seats > 0)) {
-    const al = alignment(bill.stance, p.positions); const co = inCo(s, p.id); const ext = s.government.externalSupportPartyIds.includes(p.id)
+    let al = alignment(bill.stance, p.positions); if (bill.topic === 'religion') al = clamp(al * religionWeight(p), -1, 1); const co = inCo(s, p.id); const ext = s.government.externalSupportPartyIds.includes(p.id)
     let lean: number
     if (bill.x?.budget !== undefined) lean = co ? 0.9 : ext ? 0.25 : -0.85 // Phase 98: the opposition votes against the State Budget Law
     else if (co && committeeLean(bill) !== null) lean = committeeLean(bill)!
@@ -213,7 +214,7 @@ function pickTemplate(who: { positions: Politician['positions']; autonomy?: stri
   return pool.map(t => ({ t, a: alignment(t.stance, who.positions) + rng.range(-0.22, 0.22) })).sort((x, y) => y.a - x.a)[0].t
 }
 export function parliamentTick(s: GameState, rng: Rng): string[] {
-  const out: string[] = []; ensureCommittees(s); lawTick(s); scandalTick(s, rng); norwegianTick(s)
+  const out: string[] = []; ensureCommittees(s); lawTick(s); scandalTick(s, rng); norwegianTick(s); ensureGovernance(s)
   judicialTick(s, rng)
   // 1) existing bills progress
   for (const b of openBills(s)) {

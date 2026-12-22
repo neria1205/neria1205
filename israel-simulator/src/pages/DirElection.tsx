@@ -1,3 +1,4 @@
+import { DealsCard, NightDeals } from '../components/Realism2'
 import { useEffect, useState } from 'react'
 import { fmtMoney } from '../utils/money'
 import { ArrowLeft } from 'lucide-react'
@@ -77,6 +78,7 @@ export function ElectionMilestone() {
       {!e.slot && e.role === 'leader' && <p className="text-[11px] text-tx2 mb-2">אתם היו"ר: כדי לקבל את המנדט להרכבת הממשלה הסיעה צריכה להגיע ל-{Math.round(CE.mandateRatio * 100)}% מהמנדטים של הסיעה הגדולה.</p>}
       <Card title="יעדי הבחירות" className="mb-4"><ul className="text-sm space-y-1">{e.goals.map(x => <li key={x.id} className="flex justify-between gap-2"><span>{x.title}</span><span className="text-xs text-tx2">+{x.capital} הון</span></li>)}</ul>
         <p className="text-[11px] text-tx2 mt-1">התוצאה תיבדק בליל הבחירות ובהקמת הממשלה.</p></Card>
+      <Card title="הסכמי בחירות" className="mb-4"><DealsCard /><p className="text-[11px] text-tx2 mt-2">הסכם עודפים (בדר-עופר) מעביר מנדט עודף לאחת משתי המפלגות החתומות. בלוק טכני מאחד שתי מפלגות קטנות ברשימה אחת וקורס אחרי הבחירות. מפלגות AI חותמות על הסכמים בעצמן לקראת יום הבחירות.</p></Card>
       <Card title={`פעולות בקמפיין (${e.actionsLeft} נותרו)`} className="mb-4">
         <p className="text-xs text-tx2 mb-2">שלב {EC.stageLabels[sub]}. כל פעולה עולה פעולה אחת, ולעיתים הון פוליטי. המהלכים של המתחרים ממשיכים בלי קשר אליכם.</p>
         <div className="grid gap-2 sm:grid-cols-2">{avail.map(a => { const can = e.actionsLeft > 0 && n.capital >= a.capital; return (
@@ -109,6 +111,7 @@ export function ElectionMilestone() {
     const prop = g.campaign!.proposal!; const rows = Object.entries(prop).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
     return (<div data-testid="el-night">{header}<Stepper cur={cur} />
       {showRep && <MonthReport r={rep0} onClose={() => setHideRep(`${rep0.stage}${rep0.month}${e.reports.length}`)} />}
+      <NightDeals />
       <ElectionNight />
       <Card title="התוצאות הסופיות" className="my-4"><div className="space-y-1">{rows.map(([id, v]) => { const p = g.parties.find(x => x.id === id); return <div key={id} className="flex justify-between text-sm"><span>{p?.shortName}{id === e.partyId ? ' (אתם)' : ''}</span><b className="num">{v}</b></div> })}</div>
         <p className="text-xs text-tx2 mt-2">בסקר הפתיחה היו לכם {e.seatsStart} מנדטים.</p>
