@@ -12,10 +12,10 @@ export function MinisterialPanel({ b }: { b: Bill }) {
   const st = b.x?.govStance; const can = k.actionsLeft > 0 && !g.career?.legacy
   const mine = b.sponsorId === me; const setter = canSetGovStance(g)
   const chance = compromiseChance(g)
-  return (<div className="grid gap-1.5 rounded-xl border border-line p-2" data-testid="ministerial-panel">
-    <div className="flex items-center gap-2 flex-wrap text-xs"><Scale size={14} strokeWidth={1.75} className="text-sky-300" aria-hidden /><b>ועדת השרים לחקיקה</b>
-      {st ? <Badge tone={TONE[st]}>{STANCE_LABEL[st]}</Badge> : <Badge tone="mute">טרם נדונה</Badge>}{isFreeVote(b) && st !== 'free_vote' && <Badge tone="mute">חופש הצבעה</Badge>}</div>
-    {setter && <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="עמדת הממשלה">{(['support', 'oppose', 'delay', 'free_vote'] as GovStance[]).map(x =>
+  return (<div className="grid gap-2 rounded-xl border border-line bg-white/[.02] p-2.5 mt-1" data-testid="ministerial-panel">
+    <div className="flex items-center justify-between gap-2 text-xs"><span className="flex items-center gap-1.5 min-w-0"><Scale size={14} strokeWidth={1.75} className="text-sky-300 shrink-0" aria-hidden /><b className="truncate">ועדת השרים לחקיקה</b></span><span className="flex items-center gap-1.5 shrink-0">
+      {st ? <Badge tone={TONE[st]}>{STANCE_LABEL[st]}</Badge> : <Badge tone="mute">טרם נדונה</Badge>}{isFreeVote(b) && st !== 'free_vote' && <Badge tone="mute">חופש הצבעה</Badge>}</span></div>
+    {setter && <div className="grid grid-cols-2 gap-2" role="group" aria-label="עמדת הממשלה">{(['support', 'oppose', 'delay', 'free_vote'] as GovStance[]).map(x =>
       <button key={x} type="button" disabled={!can || (st === x && b.x?.govBy === 'player') || (b.stage !== 'proposed' && b.stage !== 'committee')} aria-pressed={st === x} data-testid={`gov-${x}`} onClick={() => apply({ type: 'REALISM1', act: 'govStance', billId: b.id, stance: x })}
         className={`min-h-[44px] rounded-xl border text-xs font-bold px-1 disabled:opacity-40 ${st === x ? 'border-accent bg-accent/10 text-sky-200' : 'border-line text-tx'}`}>{STANCE_LABEL[x]}</button>)}</div>}
     {mine && (st === 'oppose' || st === 'delay') && !b.x?.compromised && <Btn size="sm" className="min-h-[44px]" disabled={!can} data-testid="gov-compromise" onClick={() => apply({ type: 'REALISM1', act: 'compromise', billId: b.id })}><Gavel size={14} aria-hidden />פשרה בוועדת השרים <span className="num" dir="ltr">{Math.round(chance * 100)}%</span></Btn>}

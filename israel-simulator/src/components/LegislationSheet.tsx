@@ -84,12 +84,12 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     if (ok) { setDr({ open: false, name: '', text: '' }); setTab('mine') }
   }
 
-  const pillCls = 'min-h-[44px] rounded-xl border text-[11px] font-bold px-1 flex flex-col items-center justify-center gap-0.5 leading-tight disabled:opacity-40'
+  const pillCls = 'min-h-[44px] rounded-xl border text-xs font-bold px-1.5 flex flex-col items-center justify-center gap-0.5 leading-tight disabled:opacity-40'
   const [aideHint, setAideHint] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const toolbar = (b: Bill) => (
     <div className="grid gap-1.5" data-testid="bill-tools">
-      <div className="grid grid-cols-4 gap-1">
+      <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1.5">
         <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.pairs?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'pair', billId: b.id })} data-testid="pair"><Handshake size={14} aria-hidden />{k.pairs?.[b.id] ? 'קיזוז ✓' : 'בקשת קיזוז'}</button>
         <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.roll?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'roll', billId: b.id })} data-testid="rollcall"><Mic2 size={14} aria-hidden />{k.roll?.[b.id] ? 'שמית ✓' : 'הצבעה שמית'}</button>
         <button type="button" className={`${pillCls} border-rose-500/70 text-rose-300`} disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster"><Hourglass size={14} aria-hidden />פיליבסטר</button>
