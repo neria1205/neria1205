@@ -24,6 +24,7 @@ const pages: Record<string, React.ComponentType> = {
   director: lazy(() => import('./pages/Director')),
   elections: lazy(() => import('./pages/Elections')),
   government: lazy(() => import('./pages/Government24')),
+  negotiation: lazy(() => import('./pages/Negotiation')),
   parties: lazy(() => import('./pages/Parties')),
   politicians: lazy(() => import('./pages/Politicians')),
   media: lazy(() => import('./pages/Media')),

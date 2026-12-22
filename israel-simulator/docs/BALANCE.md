@@ -402,3 +402,6 @@ Money in thousands. Found: ₪80K + recognition 45 (seed treasury ₪10K, start 
 
 ## Phase 98 (budget / recruit / pollguard / press) — all `verified:false` design assumptions
 Budget (`config/budget.json`): majority 61, AI submits 1 month before the deadline (3 months), external support counts. Recruit (`config/recruit.json`): loyalty 40+0.5·trust, influence by category + 0.15·trust. Pollguard (`config/pollguard.json`): drift ±2.5 seats/month (1 seat = 0.833pp), soft cap 32 seats (gains ×0.4), cap 35 seats, 45 with trust ≥75 & stability ≥60; collapse penalty PM party −15..−25%, partners −5..−10%. Press (`config/pressconf.json`): trust cap ±3, media cap ±2.5, poll cap ±0.8, gaffe chance by tone 5/10/25%.
+
+## Phase 99 – coalition negotiation (`config/negotiation.json`, verified:false)
+Senior ministries (fin, defense, foreign, justice, interior): +6% to the party's acceptance, −5% to the PM's approval, weight ×2 in partner asks. Sectoral budget: +5% acceptance, −3% PM approval, deficit +0.2, trust −1, weight 0.5. Ask weights: ministry 1, new ministry 1.4, deputy 0.4, ministerial deputy 0.7, committee 0.6, flagship 0.5. Partner chance: leader = 0.18 + 4.5%/seat + alignment − 16%/weight (+10% if joining); MK = 0.10 + 35%·camp rank + 20%·trust − 16%/weight; counter-offer when ≥15%, lightened to 60% of the weight. Minority swearing-in from 50 seats.

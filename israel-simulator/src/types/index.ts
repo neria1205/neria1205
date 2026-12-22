@@ -557,6 +557,8 @@ export interface Career61State {
   /** Phase 96: category payoffs of allied contacts (additive, no schema bump) */
   ally?: AllyState
   /** Phase 97: the civic movement (תנועה אזרחית) and a list slot reserved by a party after joining it */
+  /** Phase 99: coalition negotiation – an open counter-offer from the PM and the latest mandate notice */
+  neg?: { counter?: { demand: { ministryIds: string[]; newMinistry?: string; deputies?: { ministryId: string; ministerial: boolean }[]; committee?: string; sectoral?: boolean; flagship?: { billId?: string; topic?: BillTopic; template?: number } }; text: string; month: number }; mandate?: { partyId: string; date: string; days: number; reason: string }; last?: { status: string; text: string; month: number } }
   pressAt?: number; pressLast?: PressResult
   mov?: MovementState; reserved?: { partyId: string; slot: number }
   social?: { gained: Record<string, number>; last: Record<string, number>; visits: Record<string, number> }; regionBonus?: Record<string, number>

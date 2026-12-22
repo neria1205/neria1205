@@ -9,10 +9,11 @@ import { bumpStat } from './dirstats'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
+import { NG, ST, applyDealExtras, checkDealNames, type StrengthenOffer } from './strengthen'
 import { clamp } from '../utils/misc'
 
 /** Phase C6: the formation mini-game. An offer = join or external support + portfolios + rotation + up to 4 commitments + a speech. Its chance is shown live in 4 levels. */
-export interface FormationOffer { mode: 'join' | 'external'; portfolios: string[]; rotation: boolean; commitments: string[]; speech: boolean }
+export interface FormationOffer { mode: 'join' | 'external'; portfolios: string[]; rotation: boolean; commitments: string[]; speech: boolean; /** Phase 99: new ministry / deputies / committee / flagship bill / sectoral budget */ extra?: StrengthenOffer }
 export const OFFER = EC.formation.offer
 export const emptyOffer = (): FormationOffer => ({ mode: 'join', portfolios: [], rotation: false, commitments: [], speech: false })
 
@@ -20,13 +21,23 @@ export function levelOf(p: number): { index: number; label: string } {
   let idx = 0; OFFER.levels.forEach((l, i) => { if (p >= l.min) idx = i }); return { index: idx, label: OFFER.levels[idx].label }
 }
 /** sanitised offer (external support takes no portfolios/rotation; caps from config) */
+const cleanExtra = (x?: StrengthenOffer): StrengthenOffer | undefined => { if (!x) return undefined; const y: StrengthenOffer = { ministryIds: [], newMinistry: x.newMinistry?.trim() || undefined, committee: x.committee?.trim() || undefined, sectoral: x.sectoral || undefined, flagship: x.flagship, deputies: (x.deputies ?? []).filter((d, i, a) => a.findIndex(z => z.ministryId === d.ministryId) === i).slice(0, ST.deputy.max) }; return y.newMinistry || y.committee || y.sectoral || y.flagship || y.deputies?.length ? y : undefined }
 export function normalizeOffer(o: FormationOffer): FormationOffer {
   const ext = o.mode === 'external'
-  return { mode: o.mode, portfolios: ext ? [] : [...new Set(o.portfolios)].slice(0, OFFER.maxPortfolios), rotation: ext ? false : !!o.rotation, commitments: [...new Set(o.commitments)].filter(id => OFFER.commitments.some(c => c.id === id)).slice(0, OFFER.maxCommitments), speech: !!o.speech }
+  return { mode: o.mode, portfolios: ext ? [] : [...new Set(o.portfolios)].slice(0, OFFER.maxPortfolios), rotation: ext ? false : !!o.rotation, commitments: [...new Set(o.commitments)].filter(id => OFFER.commitments.some(c => c.id === id)).slice(0, OFFER.maxCommitments), speech: !!o.speech, extra: ext ? undefined : cleanExtra(o.extra) }
 }
 export function offerChance(s: GameState, partyId: string, offer: FormationOffer): { p: number; factors: { label: string; d: number }[]; level: { index: number; label: string } } {
   const o = normalizeOffer(offer); const base = inviteChance(s, partyId, o.mode === 'external'); const f = [...base.factors]
   if (o.portfolios.length) f.push({ label: `תיקים שהוצעו (${o.portfolios.length})`, d: o.portfolios.length * OFFER.portfolioBonus })
+  const sen = o.portfolios.filter(id => { const d = s.government.ministries.find(m => m.id === id)?.domainId; return !!d && NG.senior.domains.includes(d) }).length
+  if (sen) f.push({ label: `תיקים בכירים (${sen})`, d: sen * NG.senior.extraBonus })
+  const x = o.extra; if (x) {
+    if (x.newMinistry) f.push({ label: 'תיק חדש בממשלה', d: ST.newMinistry.bonus })
+    for (const d of x.deputies ?? []) f.push({ label: d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר', d: d.ministerial ? ST.ministerialDeputy.bonus : ST.deputy.bonus })
+    if (x.committee) f.push({ label: 'ועדה חדשה בכנסת', d: ST.committee.bonus })
+    if (x.flagship) f.push({ label: 'חוק דגל', d: ST.flagship.bonus })
+    if (x.sectoral) f.push({ label: 'תקציב מגזרי', d: NG.sectoral.bonus })
+  }
   if (o.rotation) f.push({ label: 'רוטציה בראשות הממשלה', d: OFFER.rotationBonus })
   if (o.commitments.length) f.push({ label: `התחייבויות (${o.commitments.length})`, d: o.commitments.length * OFFER.commitmentBonus })
   if (o.speech) f.push({ label: 'נאום פומבי לטובת השותפות', d: OFFER.speechBonus })
@@ -66,6 +77,7 @@ function sign(s: GameState, partyId: string, o: FormationOffer): string[] {
     if (cand && !mi.ministerId) { try { appointMinister(s, mi.id, cand.id); changes.push(`${mi.name}: ${cand.name}`) } catch { /* ineligible: stays vacant */ } }
     addAgreement(s, { category: 'authority', text: `${short(party)}: ${mi.name}`, partyId }).fulfilled = !!mi.ministerId || null
   }
+  if (o.extra) applyDealExtras(s, party, o.extra, changes)
   if (o.rotation) { addAgreement(s, { category: 'promise', text: `${short(party)}: רוטציה בראשות הממשלה`, partyId, tag: 'rotation' }); changes.push('נחתמה רוטציה') }
   for (const id of o.commitments) { const c = OFFER.commitments.find(x => x.id === id)!; addAgreement(s, { category: 'promise', text: `${short(party)}: ${c.text}`, partyId, tag: `c-${id}` }); changes.push(`התחייבות: ${c.label}`) }
   return changes
@@ -75,6 +87,7 @@ export function formationOffer(s: GameState, partyId: string, offer: FormationOf
   const e = assertFormation(s); const o = normalizeOffer(offer); const tg = s.parties.find(p => p.id === partyId)
   if (!tg || tg.seats <= 0) throw new GameError('בחרו מפלגה בכנסת.', 'BAD_TARGET')
   if (!formTargets(s, 'invite').some(p => p.id === tg.id)) throw new GameError('המפלגה אינה זמינה להצעה.', 'BAD_TARGET')
+  if (o.extra) checkDealNames(s, o.extra)
   const changes: string[] = []
   if (o.speech) { if (capOf(s) < OFFER.speechCapital) throw new GameError('אין מספיק משאבים לנאום.', 'NO_CAPITAL'); spendCap(s, OFFER.speechCapital); changes.push(`${isCareer(s) ? 'כסף' : 'הון פוליטי'} −${OFFER.speechCapital}`) }
   const ch = offerChance(s, tg.id, o); const ok = new Rng(s).next() < ch.p

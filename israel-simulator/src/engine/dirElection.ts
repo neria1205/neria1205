@@ -18,6 +18,7 @@ import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { pmBarredReason } from './law61'
+import { noteAiMandate } from './negotiation'
 import { addDays, clamp, round1, uid } from '../utils/misc'
 
 /** Phase D-E: the election cycle as a milestone of the director loop. The stage is derived from the game phase; numbers: config/election.json. */
@@ -84,7 +85,7 @@ export function syncElection(s: GameState) {
     e.result = { seats: Object.fromEntries(live.map(p => [p.id, p.seats])), partySeats: me.seats, largestId: live[0]?.id ?? pid, knesset: s.currentKnesset }
     if (isCareer(s)) {
       e.mandate = role === 'leader' && me.seats > 0 && me.seats >= live[0].seats * CE.mandateRatio
-      if (!e.mandate) { setLead(s, e, live[0].id); finalize(s, autoComplete(s, e), role === 'leader' ? CE.texts.mandateNo : undefined); return }
+      if (!e.mandate) { setLead(s, e, live[0].id); noteAiMandate(s, live[0].id, 'לפי המלצות המפלגות בכנסת'); finalize(s, autoComplete(s, e), role === 'leader' ? CE.texts.mandateNo : undefined); return }
     }
     if (!s.government.primeMinisterId) setLead(s, e, me.seats > 0 ? pid : live[0].id)
   }
@@ -257,7 +258,7 @@ export function confirmNight(s: GameState) {
   e.round = 1; e.actionsMax = e.actionsLeft = EC.formation.actionsPerRound; e.done = []; e.refused = []; e.demands = []
   const mandate = !isCareer(s) || (e.role === 'leader' && mine > 0 && mine >= largest.seats * CE.mandateRatio)
   setLead(s, e, mandate ? e.partyId : largest.id); e.mandate = mandate
-  if (!mandate) { const minority = autoComplete(s, e); finalize(s, minority, e.role === 'leader' ? CE.texts.mandateNo : undefined); return }
+  if (!mandate) { if (isCareer(s)) noteAiMandate(s, largest.id, 'לפי המלצות המפלגות בכנסת'); const minority = autoComplete(s, e); finalize(s, minority, e.role === 'leader' ? CE.texts.mandateNo : undefined); return }
   logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים`)
 }
 

@@ -141,6 +141,7 @@ export function ElectionMilestone() {
     <Card title="הקמת הממשלה" className="mb-4">
       {m.paper < 61 && <label className="flex items-center gap-2 text-sm mb-2"><input type="checkbox" checked={minority} onChange={ev => setMinority(ev.target.checked)} />אני מאשר/ת ממשלת מיעוט ({m.paper} מנדטים, תלות בתמיכה חיצונית)</label>}
       <div className="flex flex-wrap gap-2"><Btn variant="primary" className="min-h-[48px]" disabled={m.paper < 61 && !minority} onClick={() => { if (apply({ type: 'DIRECTOR_ELECTION', op: 'finalize', minority: m.paper < 61 })) { const w = useGame.getState().game; const co = w.parties.filter(x => w.government.coalitionPartyIds.includes(x.id)); const colors = co.flatMap(x => Array.from({ length: x.seats }, () => x.color)); window.dispatchEvent(new CustomEvent('swear-in', { detail: { pm: w.politicians.find(x => x.id === w.government.primeMinisterId)?.name ?? '—', seats: colors.length, colors } })) } }}>הקמת הממשלה</Btn>
+        <Btn className="min-h-[48px]" onClick={() => go('negotiation')} data-testid="to-negotiation">מסך משא ומתן מלא</Btn>
         <Btn className="min-h-[48px]" onClick={() => apply({ type: 'DIRECTOR_ELECTION', op: 'formEnd' })}>סיום הסבב ({EC.formation.daysPerRound} ימים)</Btn><Btn size="sm" variant="ghost" onClick={() => go('coalition')}>ניהול מתקדם</Btn></div>
       <p className="text-[11px] text-tx2 mt-2">התיקים יחולקו לפי חלקן של המפלגות בקואליציה. אפשר לשנות אחר כך בעמוד "ממשלה".</p></Card>
     {disclaimer}

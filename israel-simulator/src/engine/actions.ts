@@ -28,6 +28,7 @@ import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
 import { pressConference } from './pressconf'
 import { submitBudget } from './budget'
+import { partnerAccept, partnerRequest, partnerWalk } from './negotiation'
 import { foundMovement, leaderAction, movementAct, movementToParty, movementJoin, MOVE_ACTS } from './movement'
 import { openRoom, meetingTurn, endRoom, MeetingTurnSchema } from './meetingroom'
 import { brewAction, campAction, crmAction, delegatePledge, recruitAction } from './phase67'
@@ -58,7 +59,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('DIRECTOR_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('DIRECTOR_END_MONTH') }),
   z.object({ type: z.literal('DIRECTOR_ADVANCED'), on: z.boolean() }),
-  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean() }).optional() }),
+  z.object({ type: z.literal('DIRECTOR_ELECTION'), op: z.enum(['sync', 'act', 'month', 'confirm', 'form', 'formEnd', 'finalize', 'auto', 'offer', 'broad']), act: z.string().min(2).max(30).optional(), target: z.string().max(60).optional(), minority: z.boolean().optional(), offer: z.object({ mode: z.enum(['join', 'external']), portfolios: z.array(z.string().max(60)).max(6), rotation: z.boolean(), commitments: z.array(z.string().max(30)).max(6), speech: z.boolean(), extra: z.object({ ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }).optional() }).optional() }),
   z.object({ type: z.literal('NATION_ACT'), act: z.string().min(2).max(30), target: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_START'), newParty: z.object({ name: z.string().max(30), orientation: z.string().max(20) }).partial().optional(), name: z.string().min(2).max(40), opening: z.enum(['backbench', 'founder', 'activist', 'realMk']), personId: z.string().optional(), bio: z.object({ age: z.string().max(12), city: z.string().max(40), why: z.string().max(400) }).partial().optional(), background: z.enum(['military', 'local', 'media', 'academia', 'business', 'activism', 'law', 'economist']), gender: z.enum(['m', 'f']).optional(), difficulty: z.enum(['easy', 'normal', 'hard']), partyId: z.string().optional(), weekly: z.string().regex(/^\d{4}-W\d{2}$/).optional() }),
   z.object({ type: z.literal('CAREER61_ACT'), act: z.string().min(2).max(30), partyId: z.string().optional(), targetId: z.string().optional() }),
@@ -75,6 +76,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_CAMP'), act: z.enum(['rally', 'ultimatum', 'listCampaign']), method: z.enum(['primaries', 'committee']).optional() }),
   z.object({ type: z.literal('CAREER61_ALLY'), contactId: z.string().min(1).max(80), act: z.enum(ALLY_ACTS), target: z.enum(['donor', 'mk']).optional() }),
   z.object({ type: z.literal('BUDGET_SUBMIT') }),
+  z.object({ type: z.literal('PARTNER_TALK'), op: z.enum(['request', 'accept', 'walk']), ministryIds: z.array(z.string().max(40)).max(3).optional(), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }),
   z.object({ type: z.literal('PRESS_CONF'), topic: z.string().min(2).max(20), tone: z.string().min(2).max(20), answers: z.array(z.string().min(2).max(20)).min(1).max(3) }),
   z.object({ type: z.literal('MOVEMENT_FOUND'), name: z.string().min(2).max(30), ideology: z.string().min(2).max(20), goals: z.array(z.string().min(2).max(20)).min(1).max(3) }),
   z.object({ type: z.literal('MOVEMENT_LEADER'), contactId: z.string().min(1).max(80), op: z.enum(['add', 'remove']) }),
@@ -116,7 +118,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY_CONVENE'), lobbyId: z.string().min(1).max(40) }),
   z.object({ type: z.literal('CAREER61_SPECIAL'), act: z.enum(['propose', 'demand', 'undemand', 'accelerate', 'bury', 'emergency']), topicId: z.string().max(20).optional(), name: z.string().max(60).optional(), focus: z.enum(['fast', 'oversight']).optional(), committeeId: z.string().max(60).optional(), billId: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_STRENGTHEN'), partyId: z.string().min(1).max(40), ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }),
+  z.object({ type: z.literal('CAREER61_STRENGTHEN'), partyId: z.string().min(1).max(40), ministryIds: z.array(z.string().max(40)).max(3), newMinistry: z.string().max(60).optional(), deputies: z.array(z.object({ ministryId: z.string().max(40), ministerial: z.boolean() })).max(2).optional(), committee: z.string().max(60).optional(), sectoral: z.boolean().optional(), flagship: z.object({ billId: z.string().max(60).optional(), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']).optional(), template: z.number().int().min(0).max(20).optional() }).optional() }),
   z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_DELEGATE'), domain: z.enum(['field', 'committee', 'desk']), stance: z.enum(['off', 'conservative', 'balanced', 'aggressive']) }),
   z.object({ type: z.literal('CAREER61_DILEMMA'), optionId: z.string().max(20) }),
@@ -180,6 +182,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break
     case 'CAREER61_CAMP': campAction(w, a); break
     case 'CAREER61_ALLY': allyAction(w, a); break
+    case 'PARTNER_TALK': if (a.op === 'request') partnerRequest(w, { ministryIds: a.ministryIds ?? [], newMinistry: a.newMinistry, deputies: a.deputies, committee: a.committee, sectoral: a.sectoral, flagship: a.flagship }); else if (a.op === 'accept') partnerAccept(w); else partnerWalk(w); break
     case 'BUDGET_SUBMIT': submitBudget(w, new Rng(w), 'player'); break
     case 'PRESS_CONF': pressConference(w, a); break
     case 'MOVEMENT_FOUND': foundMovement(w, a); break
@@ -219,7 +222,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_VOTE': declareVote(w, a.billId, a.vote); break
     case 'CAREER61_PUBLIC': publicAction(w, a); if (a.kind === 'tour') tourModifier(w, !!a.media); break
     case 'CAREER61_OUTSIDE': outsideAction(w, a); break
-    case 'CAREER61_STRENGTHEN': strengthenCoalition(w, a.partyId, { ministryIds: a.ministryIds, newMinistry: a.newMinistry, deputies: a.deputies, committee: a.committee, flagship: a.flagship }); break
+    case 'CAREER61_STRENGTHEN': strengthenCoalition(w, a.partyId, { ministryIds: a.ministryIds, newMinistry: a.newMinistry, deputies: a.deputies, committee: a.committee, sectoral: a.sectoral, flagship: a.flagship }); break
     case 'CAREER61_LOBBY': lobbyAction(w, a); break
     case 'CAREER61_LOBBY_FOUND': foundLobby(w, a); break
     case 'CAREER61_LOBBY_CONVENE': conveneLobby(w, a.lobbyId, new Rng(w).pick(REAL_OUTLETS).name); break

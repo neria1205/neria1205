@@ -14,6 +14,8 @@ import { inCoalition, isExternal, majorityInfo } from './coalition'
 import { remember } from './memory'
 import { logEvent } from './log'
 import { Rng } from './rng'
+import NG_RAW from '../../config/negotiation.json'
+export const NG = NG_RAW as unknown as { senior: { domains: string[]; extraBonus: number; pmPenalty: number; weight: number }; sectoral: { bonus: number; deficit: number; trust: number; pmPenalty: number; weight: number }; weights: Record<string, number>; partner: { base: number; perSeatEntitlement: number; perWeightPenalty: number; alignWeight: number; mkRankWeight: number; mkTrustWeight: number; mkBase: number; joinBonus: number; chance: { min: number; max: number }; counterMin: number; counterWeightCut: number }; mandateDays: number; minorityMinSeats: number }
 import { clamp } from '../utils/misc'
 
 /** Phase 82: strengthening the coalition during the government's term — offer a party seats at the cabinet table. */
@@ -42,8 +44,8 @@ export function offerablePortfolios(s: GameState): (Ministry & { holder: string 
   return s.government.ministries.filter(m => m.active && m.ministerId !== pm).map(m => { const h = s.politicians.find(p => p.id === m.ministerId); return { ...m, holder: h?.name ?? null, holderParty: h?.partyId ?? null } })
 }
 /** A coalition deal: cabinet seats, a new portfolio, deputies (plain / with ministerial status), a new Knesset committee, a flagship bill. */
-export interface StrengthenOffer { ministryIds: string[]; newMinistry?: string; deputies?: { ministryId: string; ministerial: boolean }[]; committee?: string; flagship?: { billId?: string; topic?: BillTopic; template?: number } }
-const norm = (o: StrengthenOffer | string[]): StrengthenOffer => { const x = Array.isArray(o) ? { ministryIds: o } : o; return { ...x, ministryIds: [...new Set(x.ministryIds)].slice(0, ST.maxPortfolios), newMinistry: x.newMinistry?.trim() || undefined, committee: x.committee?.trim() || undefined, deputies: (x.deputies ?? []).filter((d, i, a) => a.findIndex(y => y.ministryId === d.ministryId) === i).slice(0, ST.deputy.max) } }
+export interface StrengthenOffer { ministryIds: string[]; newMinistry?: string; deputies?: { ministryId: string; ministerial: boolean }[]; committee?: string; sectoral?: boolean; flagship?: { billId?: string; topic?: BillTopic; template?: number } }
+const norm = (o: StrengthenOffer | string[]): StrengthenOffer => { const x = Array.isArray(o) ? { ministryIds: o } : o; return { ...x, ministryIds: [...new Set(x.ministryIds)].slice(0, ST.maxPortfolios), newMinistry: x.newMinistry?.trim() || undefined, committee: x.committee?.trim() || undefined, sectoral: !!x.sectoral || undefined, deputies: (x.deputies ?? []).filter((d, i, a) => a.findIndex(y => y.ministryId === d.ministryId) === i).slice(0, ST.deputy.max) } }
 const alignOf = (st: Partial<Record<string, number>>, party: Party) => Object.entries(st).reduce((a, [k, v]) => a + (v ?? 0) * ((party.positions as unknown as Record<string, number>)[k] ?? 0), 0)
 /** flagship options: the party's own open bills first, then the templates that best match its positions (deterministic) */
 export function flagshipOptions(s: GameState, partyId: string) {
@@ -63,8 +65,11 @@ export function strengthenChance(s: GameState, partyId: string, offerIn: Strengt
   const f: { label: string; d: number }[] = [{ label: 'סיכוי בסיס', d: ST.base }, { label: 'קרבה אידיאולוגית', d: (0.5 - diff / 400) * ST.alignWeight * 2 }]
   if (picked.length) f.push({ label: `תיקים שהוצעו (${picked.length})`, d: picked.length * ST.portfolioBonus })
   const tradeoffs: { label: string; tone: 'ok' | 'warn' | 'bad' }[] = []
+  const senior = picked.filter(m => m.domainId && NG.senior.domains.includes(m.domainId)).length
+  if (senior) { f.push({ label: `תיקים בכירים (${senior})`, d: senior * NG.senior.extraBonus }); tradeoffs.push({ label: `תיק בכיר (${senior}) · רה"מ פחות מוכן/ה לוותר`, tone: 'warn' }) }
   const re = picked.filter(m => m.ministerId).length; if (re) f.push({ label: `תיקים שמועברים מהמחזיק/ה (${re})`, d: -re * ST.reassignPenalty })
-  let pmExtra = 0
+  let pmExtra = senior * NG.senior.pmPenalty
+  if (offer.sectoral) { f.push({ label: 'תקציב מגזרי', d: NG.sectoral.bonus }); pmExtra += NG.sectoral.pmPenalty; tradeoffs.push({ label: `תקציב מגזרי · גירעון +${NG.sectoral.deficit} · אמון −${NG.sectoral.trust}`, tone: 'warn' }) }
   if (offer.newMinistry) { f.push({ label: 'תיק חדש בממשלה', d: ST.newMinistry.bonus }); pmExtra += ST.newMinistry.pmPenalty; tradeoffs.push({ label: `ניפוח הממשלה · אמון −${ST.newMinistry.trust} · גירעון +${ST.newMinistry.deficit}`, tone: 'bad' }) }
   const dep = (offer.deputies ?? []).filter(d => offerable.some(m => m.id === d.ministryId) || s.government.ministries.some(m => m.id === d.ministryId && m.active))
   const plain = dep.filter(d => !d.ministerial).length, mind = dep.filter(d => d.ministerial).length
@@ -78,6 +83,42 @@ export function strengthenChance(s: GameState, partyId: string, offerIn: Strengt
   const after = before.paper + tg.seats; const gate = ST.pm
   const pmP = clamp(gate.base + (!before.hasMajority && after >= 61 ? gate.majorityBonus : 0) - picked.filter(m => m.holderParty === lead?.id).length * gate.perPmPortfolioPenalty - picked.length * gate.perPortfolioPenalty - pmExtra, ST.chance.min, ST.chance.max)
   return { p, label: level(p), tradeoffs, factors: f, offer, seats: tg.seats, paperAfter: after, majorityAfter: after >= 61, pmApproval: pmP, pmLabel: level(pmP), picked }
+}
+/** the non-cabinet parts of a deal (new ministry, deputies, a new committee, a flagship bill, a sectoral budget) – shared by mid-term talks, government formation and partner requests */
+export function applyDealExtras(s: GameState, tg: Party, o: StrengthenOffer, changes: string[], used: Set<string> = new Set(), forcedCand?: string) {
+  const g = s.government; const k = s.career61
+  const cands = () => s.politicians.filter(x => x.partyId === tg.id && !holdsAnyPost(s, x.id) && !used.has(x.id)).sort((a, b) => (forcedCand ? (a.id === forcedCand ? -1 : 0) - (b.id === forcedCand ? -1 : 0) : 0) || b.influence - a.influence || a.id.localeCompare(b.id))
+  if (o.newMinistry) {
+    const nm = createMinistry(s, o.newMinistry); const cand = cands()[0]
+    if (cand) { try { appointMinister(s, nm.id, cand.id); used.add(cand.id) } catch { /* stays vacant */ } }
+    s.economy.deficit = Math.round((s.economy.deficit + ST.newMinistry.deficit) * 100) / 100; s.indicators.publicTrust = clamp(s.indicators.publicTrust - ST.newMinistry.trust)
+    addAgreement(s, { category: 'authority', text: `${tg.shortName}: ${nm.name} (משרד חדש)`, partyId: tg.id }).fulfilled = true; changes.push(`משרד חדש: ${nm.name}`)
+  }
+  for (const d of o.deputies ?? []) {
+    const mi = g.ministries.find(m => m.id === d.ministryId && m.active); const cand = cands()[0]; if (!mi || !cand) continue
+    mi.deputyIds.push(cand.id); used.add(cand.id)
+    if (d.ministerial) {
+      mi.ministerialDeputyIds = [...(mi.ministerialDeputyIds ?? []), cand.id]; s.indicators.publicTrust = clamp(s.indicators.publicTrust - ST.ministerialDeputy.trust)
+      for (const q of s.parties) if (g.coalitionPartyIds.includes(q.id) && q.id !== tg.id) q.satisfaction = clamp(q.satisfaction - ST.ministerialDeputy.friction)
+    }
+    cand.history.push({ date: s.currentDate, text: `מונה/תה ${d.ministerial ? 'לסגן/ית שר במעמד שר' : 'לסגן/ית שר'} ב${mi.name}` })
+    addAgreement(s, { category: 'authority', text: `${tg.shortName}: ${d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר'} ב${mi.name}`, partyId: tg.id }).fulfilled = true; changes.push(`${d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר'} ב${mi.name}: ${cand.name}`)
+  }
+  if (o.committee) {
+    const mem = partyMembers(s, tg.id).sort((a, b) => b.politicalInfluence - a.politicalInfluence || a.id.localeCompare(b.id)); const chair = mem[0]
+    const others = s.members.filter(m => m.status === 'active' && m.id !== chair?.id).sort((a, b) => (a.currentPartyId === tg.id ? -1 : 0) - (b.currentPartyId === tg.id ? -1 : 0) || a.id.localeCompare(b.id)).slice(0, ST.committee.memberCount - 1).map(m => m.id)
+    const cm: Committee = { id: uid('cm'), name: o.committee, topic: null, chairId: chair?.id ?? null, memberIds: chair ? [chair.id, ...others] : others, special: { focus: 'oversight', month: k?.month ?? 0, via: 'coalition' } }
+    s.committees.push(cm); addAgreement(s, { category: 'authority', text: `${tg.shortName}: הקמת ${cm.name}`, partyId: tg.id }).fulfilled = true; changes.push(`ועדה חדשה: ${cm.name}`)
+  }
+  if (o.flagship) {
+    let bill = o.flagship.billId ? s.bills.find(b => b.id === o.flagship!.billId) : undefined
+    if (!bill && o.flagship.topic) { const lead = s.politicians.find(x => x.id === tg.leaderId) ?? cands()[0]; bill = proposeBill(s, { topic: o.flagship.topic, sponsorId: lead?.id ?? null, kind: 'private', template: o.flagship.template ?? 0 }) }
+    if (bill) { bill.x = { ...(bill.x ?? {}), deal: { partyId: tg.id } }; addAgreement(s, { category: 'legislation', text: `${tg.shortName}: קידום ${bill.title}`, partyId: tg.id, tag: `flagship-${bill.id}` }); changes.push(`חוק דגל: ${bill.title}`) }
+  }
+  if (o.sectoral) {
+    s.economy.deficit = Math.round((s.economy.deficit + NG.sectoral.deficit) * 100) / 100; s.indicators.publicTrust = clamp(s.indicators.publicTrust - NG.sectoral.trust)
+    addAgreement(s, { category: 'promise', text: `${tg.shortName}: תקציב מגזרי`, partyId: tg.id, tag: 'sectoral' }); changes.push('תקציב מגזרי')
+  }
 }
 /** Seated: the offer is made, the PM gate is rolled (unless the player is the PM), then the party rolls. On success it joins and the offered seats pass to its senior members. */
 export function strengthenCoalition(s: GameState, partyId: string, offerIn: StrengthenOffer | string[]) {
@@ -103,35 +144,15 @@ export function strengthenCoalition(s: GameState, partyId: string, offerIn: Stre
       if (prevParty && prevParty.id !== tg.id) prevParty.satisfaction = clamp(prevParty.satisfaction - ST.displacedSatisfactionPenalty)
     } catch { /* ineligible: seat stays as it was */ }
   }
-  if (o.newMinistry) {
-    const nm = createMinistry(s, o.newMinistry); const cand = cands()[0]
-    if (cand) { try { appointMinister(s, nm.id, cand.id); used.add(cand.id) } catch { /* stays vacant */ } }
-    s.economy.deficit = Math.round((s.economy.deficit + ST.newMinistry.deficit) * 100) / 100; s.indicators.publicTrust = clamp(s.indicators.publicTrust - ST.newMinistry.trust)
-    addAgreement(s, { category: 'authority', text: `${tg.shortName}: ${nm.name} (משרד חדש)`, partyId: tg.id }).fulfilled = true; changes.push(`משרד חדש: ${nm.name}`)
-  }
-  for (const d of o.deputies ?? []) {
-    const mi = g.ministries.find(m => m.id === d.ministryId && m.active); const cand = cands()[0]; if (!mi || !cand) continue
-    mi.deputyIds.push(cand.id); used.add(cand.id)
-    if (d.ministerial) {
-      mi.ministerialDeputyIds = [...(mi.ministerialDeputyIds ?? []), cand.id]; s.indicators.publicTrust = clamp(s.indicators.publicTrust - ST.ministerialDeputy.trust)
-      for (const q of s.parties) if (g.coalitionPartyIds.includes(q.id) && q.id !== tg.id) q.satisfaction = clamp(q.satisfaction - ST.ministerialDeputy.friction)
-    }
-    cand.history.push({ date: s.currentDate, text: `מונה/תה ${d.ministerial ? 'לסגן/ית שר במעמד שר' : 'לסגן/ית שר'} ב${mi.name}` })
-    addAgreement(s, { category: 'authority', text: `${tg.shortName}: ${d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר'} ב${mi.name}`, partyId: tg.id }).fulfilled = true; changes.push(`${d.ministerial ? 'סגן שר במעמד שר' : 'סגן שר'} ב${mi.name}: ${cand.name}`)
-  }
-  if (o.committee) {
-    const mem = partyMembers(s, tg.id).sort((a, b) => b.politicalInfluence - a.politicalInfluence || a.id.localeCompare(b.id)); const chair = mem[0]
-    const others = s.members.filter(m => m.status === 'active' && m.id !== chair?.id).sort((a, b) => (a.currentPartyId === tg.id ? -1 : 0) - (b.currentPartyId === tg.id ? -1 : 0) || a.id.localeCompare(b.id)).slice(0, ST.committee.memberCount - 1).map(m => m.id)
-    const cm: Committee = { id: uid('cm'), name: o.committee, topic: null, chairId: chair?.id ?? null, memberIds: chair ? [chair.id, ...others] : others, special: { focus: 'oversight', month: k.month, via: 'coalition' } }
-    s.committees.push(cm); addAgreement(s, { category: 'authority', text: `${tg.shortName}: הקמת ${cm.name}`, partyId: tg.id }).fulfilled = true; changes.push(`ועדה חדשה: ${cm.name}`)
-  }
-  if (o.flagship) {
-    let bill = o.flagship.billId ? s.bills.find(b => b.id === o.flagship!.billId) : undefined
-    if (!bill && o.flagship.topic) { const lead = s.politicians.find(x => x.id === tg.leaderId) ?? cands()[0]; bill = proposeBill(s, { topic: o.flagship.topic, sponsorId: lead?.id ?? null, kind: 'private', template: o.flagship.template ?? 0 }) }
-    if (bill) { bill.x = { ...(bill.x ?? {}), deal: { partyId: tg.id } }; addAgreement(s, { category: 'legislation', text: `${tg.shortName}: קידום ${bill.title}`, partyId: tg.id, tag: `flagship-${bill.id}` }); changes.push(`חוק דגל: ${bill.title}`) }
-  }
+  applyDealExtras(s, tg, o, changes, used)
   remember(s, tg.leaderId, { kind: 'promoted', text: 'הצטרפה לקואליציה', weight: 0.5 })
   tg.reasonLog.unshift({ date: s.currentDate, text: 'הצטרפה לקואליציה' }); void isExternal; void TOPIC_LABEL
   logEvent(s, 'player', 'coalition', `${tg.shortName} הצטרפה לקואליציה (${changes.join(', ') || 'ללא תמורות'}). קואליציה: ${majorityInfo(s).paper} מנדטים`)
   return { joined: true, text: `${tg.shortName} הצטרפה לקואליציה${changes.length ? `: ${changes.join(' · ')}` : ''}.` }
+}
+
+/** name/uniqueness checks for the free-text parts of a deal (shared with formation) */
+export function checkDealNames(s: GameState, o: StrengthenOffer) {
+  if (o.newMinistry) { if (o.newMinistry.length < 3 || o.newMinistry.length > ST.newMinistry.nameMax || !isSafe(o.newMinistry, s)) throw new GameError('שם המשרד אינו תקין.', 'BAD_NAME'); if (s.government.ministries.some(m => m.active && m.name === o.newMinistry)) throw new GameError('כבר יש משרד בשם הזה.', 'BAD_NAME') }
+  if (o.committee) { if (o.committee.length < 3 || o.committee.length > ST.committee.nameMax || !isSafe(o.committee, s)) throw new GameError('שם הוועדה אינו תקין.', 'BAD_NAME'); if (s.committees.some(x => x.name === o.committee)) throw new GameError('כבר יש ועדה בשם הזה.', 'BAD_NAME') }
 }

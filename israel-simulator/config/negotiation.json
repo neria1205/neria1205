@@ -1,0 +1,12 @@
+{
+ "_note": "Phase 99: coalition negotiation screen. Design/tuning assumptions (verified:false).",
+ "verified": false,
+ "senior": { "domains": ["fin", "defense", "foreign", "justice", "interior"], "extraBonus": 0.06, "pmPenalty": 0.05, "weight": 2.0 },
+ "sectoral": { "bonus": 0.05, "deficit": 0.2, "trust": 1, "pmPenalty": 0.03, "weight": 0.5 },
+ "weights": { "ministry": 1.0, "newMinistry": 1.4, "deputy": 0.4, "ministerialDeputy": 0.7, "committee": 0.6, "flagship": 0.5 },
+ "partner": {
+  "base": 0.18, "perSeatEntitlement": 0.045, "perWeightPenalty": 0.16, "alignWeight": 0.2, "mkRankWeight": 0.35, "mkTrustWeight": 0.2, "mkBase": 0.1,
+  "joinBonus": 0.1, "chance": { "min": 0.04, "max": 0.92 }, "counterMin": 0.15, "counterWeightCut": 0.6
+ },
+ "mandateDays": 28, "minorityMinSeats": 50
+}

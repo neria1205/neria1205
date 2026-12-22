@@ -130,3 +130,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 ## מסיבת עיתונאים ותקציב המדינה (Phase 98)
 - `tile-press` בעמוד הממשלה: נעול (Lock + "נעול · נדרש תיק שר או ראשות מפלגה" + toast) או פותח `press-modal` (נושא, סגנון, שתי שאלות, כפתור קיימו, תוצאה).
 - `budget-card`: כרטיס ענבר עם תחזית הצבעה וכפתור `budget-submit` (48px) לרה"מ/שר האוצר; גם ב"השולחן שלך" ובמדיניות.
+
+## משא ומתן קואליציוני (Phase 99, `#/negotiation`)
+`neg-screen[data-mode=formation|strengthen|partner]`: `neg-head` (+`neg-days`), `neg-meter` (`neg-signed`, `neg-gap`, `neg-chips`), `neg-table` (`neg-gauge`, `neg-concessions` עם `add-min/new/dep/com/flag/sectoral`, `neg-submit`, `neg-clear`, `neg-counter` עם `neg-accept/walk`), `neg-targets` (`neg-party` → `neg-party-open`), `neg-bar`/`neg-swear` (formation בלבד, מעל הניווט התחתון).

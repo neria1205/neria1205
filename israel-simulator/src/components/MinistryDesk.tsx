@@ -149,7 +149,7 @@ export function LockedMkDesk({ onBack }: { onBack: () => void }) {
           <div className="text-sm font-bold">כוח מחנה פנימי: <span className="num" data-testid="camp-power">{power} מתוך {need}</span></div>
           <div className="h-2.5 rounded-full bg-white/10 overflow-hidden" dir="ltr" role="progressbar" aria-valuenow={power} aria-valuemin={0} aria-valuemax={need} aria-label="כוח מחנה פנימי"><div className="h-full bg-accent" style={{ width: `${pct}%` }} /></div>
         </div>
-        <button type="button" className="w-full min-h-[48px] rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2" data-testid="to-coalition" onClick={() => go('coalition')}><Handshake size={16} strokeWidth={1.75} aria-hidden />למשא ומתן קואליציוני</button>
+        <button type="button" className="w-full min-h-[48px] rounded-xl bg-sky-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2" data-testid="to-coalition" onClick={() => go('negotiation')}><Handshake size={16} strokeWidth={1.75} aria-hidden />למשא ומתן קואליציוני</button>
         <button type="button" className="w-full min-h-[48px] rounded-xl border border-sky-400/50 text-sky-300 font-extrabold text-sm flex items-center justify-center gap-2" data-testid="to-camp" onClick={() => { partyPick.tab = 'camp'; go('m-party') }}><Users size={16} strokeWidth={1.75} aria-hidden />למעמד שלי במפלגה</button>
       </div>
     </div>
