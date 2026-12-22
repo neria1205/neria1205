@@ -8,6 +8,7 @@ import { realNames } from './roster'
 import { trustOf } from './career61'
 import { contactById } from './contactsRoster'
 import { addPledge } from './pledges'
+import { trustMult } from './allies'
 import { clamp, round1, addMonths } from '../utils/misc'
 
 /** PHASE 95 – the live 1-on-1 meeting room. One unified target model for MKs / ministers, mayors, journalists, donors, business leaders, union chairs and influencers.
@@ -34,7 +35,7 @@ export interface RoomMsg { role: 'player' | 'char'; text: string; mood?: Mood; t
 export interface RoomSession { targetId: string; month: number; startedDate: string; msgs: RoomMsg[]; used: number; trustStart: number; trustNow: number; outcomes: OutcomeType[]; commitment?: { kind: string; text: string }; locked?: boolean }
 export interface RoomSummary { targetId: string; name: string; month: number; turns: number; trustFrom: number; trustTo: number; outcomes: string[] }
 
-const catOf = (c: string): RoomCat | null => c === 'mayor' ? 'mayor' : c === 'journalist' ? 'journalist' : c === 'donor' ? 'donor' : c === 'business' ? 'business' : c === 'chair' || c === 'orgLeader' ? 'union' : c === 'influencer' ? 'influencer' : null
+const catOf = (c: string): RoomCat | null => c === 'mayor' ? 'mayor' : c === 'journalist' ? 'journalist' : c === 'donor' ? 'donor' : c === 'business' ? 'business' : c === 'union_civic' || c === 'chair' || c === 'orgLeader' ? 'union' : c === 'influencer' ? 'influencer' : null
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
 const k61 = (s: GameState) => { const k = s.career61; if (!k || !s.career) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); return k }
 
@@ -103,7 +104,7 @@ export function meetingTurn(s: GameState, raw: MeetingTurnInput) {
     ;((k as unknown as { roomMet?: Record<string, number> }).roomMet ??= {})[t.id] = k.month
     if (t.kind === 'contact') { const crm = (k.crm ??= { rel: {}, callsMonth: k.month, callsUsed: 0, lastMeet: {} }); crm.lastMeet[t.id] = k.month; (crm.met ??= {})[t.id] ??= k.month; s.career!.network = round1(clamp(s.career!.network + MR.meetNetwork)) }
   }
-  const delta = Math.round(clamp(a.trustDelta, MR.trustDeltaMin, MR.trustDeltaMax)); const before = room.trustNow; const after = clamp(before + delta); setTrust(s, t, after); room.trustNow = after
+  let delta = Math.round(clamp(a.trustDelta, MR.trustDeltaMin, MR.trustDeltaMax)); if (delta > 0 && t.kind === 'contact') delta = Math.round(delta * trustMult(t.cat === 'union' ? 'union_civic' : t.cat)); const before = room.trustNow; const after = clamp(before + delta); setTrust(s, t, after); room.trustNow = after
   let commitment = false
   if (a.commitment && !room.commitment) {
     room.commitment = a.commitment; commitment = true

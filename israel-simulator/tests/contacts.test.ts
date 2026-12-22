@@ -13,7 +13,7 @@ const mayor = () => ALL_CONTACTS.find(c => !c.real && c.cat === 'donor')!.id
 
 describe('קשרים: contacts + recruitment', () => {
   it('real media figures: unverified, neutral, not recruitable, outlets from the brief', () => {
-    const real = ALL_CONTACTS.filter(c => c.real && c.cat === 'journalist'); expect(real).toHaveLength(39); expect(real.every(c => c.lean === 50 && c.isRealPerson)).toBe(true)
+    const real = ALL_CONTACTS.filter(c => c.real && c.cat === 'journalist'); expect(real).toHaveLength(40); expect(real.every(c => c.lean === 50 && c.isRealPerson)).toBe(true)
     expect(real.find(c => c.name === 'עמית סגל')!.outlet).toBe('חדשות 12')
     expect(ALL_CONTACTS.filter(c => !c.real).every(c => !/\(בדיוני\)/.test(c.role))).toBe(true)
     expect(recruitState(begin(), real[0].id)).toBe('real')

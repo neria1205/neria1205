@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { fmtMoney } from '../utils/money'
-import { Landmark, Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
+import { Handshake, Landmark, Minus, TrendingDown, BarChart3, CalendarCheck, Coins, Crown, ShieldCheck, Users, Zap, Hourglass, MessageCircle, Newspaper, Sparkles, TrendingUp, TriangleAlert, Vote, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Confirm, Modal } from './ui'
 import { publicTrust, withYou } from '../engine/career61'
@@ -16,7 +16,7 @@ import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { STAGE_LABEL } from '../engine/career'
 import { DISCLAIMER } from '../utils/disclaimer'
 
-const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass, delegation: Users }
+const ICON: Record<string, LucideIcon> = { headline: Newspaper, poll: BarChart3, vote: Vote, reaction: MessageCircle, opportunity: Sparkles, threat: TriangleAlert, stats: TrendingUp, delayed: Hourglass, delegation: Users, allies: Handshake }
 
 export function ReportView({ r }: { r: MonthlyReport }) {
   return (

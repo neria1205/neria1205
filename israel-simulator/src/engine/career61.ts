@@ -11,6 +11,7 @@ import { brewMonth, P67, phase67Month } from './phase67'
 import { nemesisMonth } from './nemesis'
 import { clocksMonth } from './clocks'
 import { delegationMonth } from './delegation'
+import { allySummaryLines } from './allies'
 import { outsideMonth } from './outside'
 import { decisionMonth } from './decision'
 import { socialMonth } from './social'
@@ -325,6 +326,7 @@ export function endMonth(input: GameState): GameState {
   cards.push({ kind: 'stats', title: 'שינויים בנתונים', lines: ch.length ? ch : ['ללא שינוי משמעותי'] })
   if (unlocked.length) cards.push({ kind: 'headline', title: 'הישג חדש', lines: unlocked.map(x => x) })
   if (delegated.length) cards.push({ kind: 'delegation', title: 'מה עשו העוזרים', lines: delegated })
+  { const al = s.career61?.ally?.last; const ln = al && !al.reported ? allySummaryLines(al) : []; if (al) al.reported = true; if (ln.length) cards.push({ kind: 'allies', title: 'תרומת הקשרים החודש', lines: ln }) }
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []

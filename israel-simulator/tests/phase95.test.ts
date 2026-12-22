@@ -18,7 +18,7 @@ const turn = (w: GameState, id: string, o: Record<string, unknown> = {}) => appl
 describe('phase 95: live meeting room', () => {
   it('unifies the 7 character types as meeting targets, real ones flagged', () => {
     const w = begin(); const cats = new Set<string>([roomTarget(w, mk(w))!.cat])
-    for (const c of ['mayor', 'journalist', 'donor', 'business', 'chair', 'influencer']) cats.add(roomTarget(w, contactsOf(w).find(x => x.cat === c)!.id)!.cat)
+    for (const c of ['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer']) cats.add(roomTarget(w, contactsOf(w).find(x => x.cat === c)!.id)!.cat)
     expect([...cats].sort()).toEqual(['business', 'donor', 'influencer', 'journalist', 'mayor', 'mk', 'union'])
     expect(roomTarget(w, contact(w, 'journalist', true))!.isReal).toBe(true); expect(roomTarget(w, contact(w, 'donor'))!.isReal).toBe(false)
   })

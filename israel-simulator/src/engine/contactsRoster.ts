@@ -1,7 +1,6 @@
 import type { GameState } from '../types'
 import cfgRaw from '../../config/contactsRoster.json'
 import { Rng } from './rng'
-import { clamp } from '../utils/misc'
 import { MEDIA_PERSUADE, MEDIA_WANT } from '../data/mediaFigures'
 
 /** Phase 89: the "קשרים" roster. Real mayors/journalists are data-file entries (verified:false, role-based text only, neutral lean);
@@ -18,7 +17,7 @@ export interface Roster { archived: Record<string, { status: 'entered_politics' 
 interface Cfg {
   outlets: MediaOutlet[]
   mayors: { id: string; name: string; city: string; regionId: string; politicalAffinity: string; profile: string; declineKnessetRecruitment?: boolean; retireYear?: number }[]
-  journalists: { id: string; name: string; outletId: string; outletName: string }[]
+  journalists: { id: string; name: string; outletId: string; outletName: string; role?: string; beat?: string; want?: string; persuade?: string }[]
   fictional: { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string }[]
   mayorWants: [string, string][]; profiles: Record<string, string[]>; names: { m: string[]; f: string[]; last: string[] }
   municipal: { startYear: number; cycle: number; month: number; loseChance: number; trustBoostFrom: number; loseChanceBoosted: number; successorTrust: [number, number]; regionBonusTrust: number; regionBonusPerMonth: number; regionBonusCap: number; headlineCities: number }
@@ -27,11 +26,11 @@ export const RC = cfgRaw as unknown as Cfg
 export const MEDIA_OUTLETS: MediaOutlet[] = RC.outlets
 export const OUTLET_KIND_LABEL: Record<MediaOutlet['kind'], string> = { tv: 'טלוויזיה', paper: 'עיתונות ודיגיטל', radio: 'רדיו', sectoral: 'מגזרי' }
 /** first names of the authored fictional contacts that are female (so a successor keeps the role's grammatical gender) */
-const FEMALE = new Set(['אילנה', 'סטלה', 'תמר', 'רונית', 'נעמי', 'דליה', 'אורנה', 'מיכל', 'שרון', 'יעל', 'ליאת', 'רחל', 'רוני', 'חגית', 'שולמית', 'סיגלית', 'הדס', 'שני', 'הילה', 'דנה', 'סיוון'])
+const FEMALE = new Set(['מאיה', 'ליאורה', 'שירי', 'אילנה', 'סטלה', 'תמר', 'רונית', 'נעמי', 'דליה', 'אורנה', 'מיכל', 'שרון', 'יעל', 'ליאת', 'רחל', 'רוני', 'חגית', 'שולמית', 'סיגלית', 'הדס', 'שני', 'הילה', 'דנה', 'סיוון'])
 const gOf = (name: string): 'm' | 'f' => FEMALE.has(name.split(' ')[0]) ? 'f' : 'm'
 
 const MAYORS: Contact[] = RC.mayors.map(m => ({ id: m.id, name: m.name, role: `ראש עיריית ${m.city}`, cat: 'mayor', sector: 'שלטון מקומי', lean: 50, want: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][0], persuade: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][1], real: true, isRealPerson: true, city: m.city, regionId: m.regionId, politicalAffinity: m.politicalAffinity, profile: m.profile, ...(m.declineKnessetRecruitment ? { declineKnessetRecruitment: true } : {}), ...(m.retireYear ? { retireYear: m.retireYear } : {}), g: 'm', status: 'active' }))
-const JOURNALISTS: Contact[] = RC.journalists.map(j => ({ id: j.id, name: j.name, role: `עיתונאי/ת · ${j.outletName}`, cat: 'journalist', sector: j.outletName, lean: 50, want: MEDIA_WANT, persuade: MEDIA_PERSUADE, real: true, isRealPerson: true, outlet: j.outletName, outletId: j.outletId, outletName: j.outletName, status: 'active' }))
+const JOURNALISTS: Contact[] = RC.journalists.map(j => ({ id: j.id, name: j.name, role: j.role ? `${j.role} · ${j.outletName}` : `עיתונאי/ת · ${j.outletName}`, cat: 'journalist', sector: j.outletName, lean: 50, want: j.want ?? MEDIA_WANT, persuade: j.persuade ?? MEDIA_PERSUADE, real: true, isRealPerson: true, beat: j.beat, outlet: j.outletName, outletId: j.outletId, outletName: j.outletName, status: 'active' }))
 const FICTIONAL: Contact[] = RC.fictional.map(f => ({ ...f, real: false, isRealPerson: false, g: gOf(f.name), status: 'active' }))
 /** the authored roster (static) */
 export const BASE_CONTACTS: Contact[] = [...MAYORS, ...JOURNALISTS, ...FICTIONAL]
@@ -112,12 +111,10 @@ export function runMunicipalElections(s: GameState, year: number): string[] {
 }
 export const isMunicipalYear = (year: number) => year >= RC.municipal.startYear && (year - RC.municipal.startYear) % RC.municipal.cycle === 0
 
-/** monthly hook (end of month): politics sync, municipal cycle, passive regional support from trusted mayors */
+/** monthly hook (end of month): politics sync and the municipal cycle (allied-contact payoffs live in allies.ts) */
 export function contactsMonth(s: GameState) {
   const k = s.career61; if (!k) return
   syncContactsWithPolitics(s)
   const y = yearOf(s); const r = rosterOf(s)
   if (isMunicipalYear(y) && monthOf(s) >= RC.municipal.month && r.lastMuniYear < y) runMunicipalElections(s, y)
-  const M = RC.municipal; const rb = (k.regionBonus ??= {})
-  for (const c of contactsOf(s)) if (c.cat === 'mayor' && c.regionId && (k.crm?.rel[c.id] ?? 0) >= M.regionBonusTrust) rb[c.regionId] = Math.round(clamp((rb[c.regionId] ?? 0) + M.regionBonusPerMonth, 0, M.regionBonusCap) * 100) / 100
 }

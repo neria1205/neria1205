@@ -464,7 +464,7 @@ export interface CareerState {
 export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk'
 export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
-export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed' | 'delegation'; title: string; lines: string[] }
+export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed' | 'delegation' | 'allies'; title: string; lines: string[] }
 /** C1: the short end-of-month summary shown first: 3 headlines, the poll change and what is coming next month */
 export interface MonthlySummary { headlines: string[]; poll: string; next: string[] }
 export interface MonthlyReport { month: number; date: string; cards: ReportCard[]; summary?: MonthlySummary }
@@ -548,6 +548,8 @@ export interface Career61State {
   /** Phase 63-C: personal support earned by touring a group, the last tour and the player's own posts */
   groupBonus?: Record<string, number>; lastTour?: { month: number; segId: string }; posts?: { month: number; text: string; likes: number; net?: string }[]
   /** Phase 64-A: social networks and region visits */
+  /** Phase 96: category payoffs of allied contacts (additive, no schema bump) */
+  ally?: AllyState
   social?: { gained: Record<string, number>; last: Record<string, number>; visits: Record<string, number> }; regionBonus?: Record<string, number>
   /** Phase 63-D: a decision event waiting for an answer, and the log of past answers */
   decision?: { id: string; month: number }; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
@@ -691,3 +693,7 @@ export interface AiData { v: 1; convos: Record<string, AiConversation>; memories
 
 /** Phase 87: a biography-derived trait with its numeric modifiers (see config/biography.json) */
 export interface BioTrait { id: string; label: string; mods: Record<string, number>; tag?: string }
+
+/** Phase 96: ally bookkeeping on career61.ally */
+export interface AllySummary { month: number; allies: number; cash: number; region: number; warmth: number; followers: number; members: number; media: number; segment: number; publicTrust: number; field: number; reported?: boolean }
+export interface AllyState { mediaTrust: number; partyMembers: number; fieldBoost: number; carry: number; introAt: Record<string, number>; bigAt: Record<string, number>; demandLast: Record<string, number>; demands: Record<string, { id: string; text: string; month: number }>; last?: AllySummary }

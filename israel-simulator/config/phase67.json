@@ -5,8 +5,8 @@
   "crm": { "callsPerMonth": 3, "startRel": 25, "callGain": 4, "meetGain": 11, "meetNetwork": 0.5, "favorNeed": 60, "decay": 1.2, "floor": 15 },
   "pledge": { "delegatePenaltyFactor": 0.5, "roles": ["media", "strategist", "campaign"] },
   "brewing": { "max": 3, "spawnChance": 0.5, "durMin": 2, "durMax": 4, "keep": 6 },
-  "contactCats": { "mayor": "ראשי עיר", "journalist": "עיתונאים", "donor": "תורמים", "orgLeader": "מנהיגי ארגונים", "chair": "יו\"ר ועדים", "business": "אנשי עסקים", "influencer": "משפיענים" },
-  "favor": { "mayor": { "localStanding": 2.5 }, "journalist": { "recognition": 2 }, "donor": { "funds": 12 }, "orgLeader": { "reputation": 2 }, "chair": { "influence": 1.5 }, "business": { "funds": 8, "network": 0.5 }, "influencer": { "recognition": 1.5, "reputation": 0.5 } },
+  "contactCats": { "mayor": "ראשי עיר", "journalist": "עיתונאים", "donor": "תורמים", "orgLeader": "מנהיגי ארגונים", "union_civic": "ועדים ותנועות אזרחיות", "business": "אנשי עסקים", "influencer": "משפיענים" },
+  "favor": { "mayor": { "localStanding": 2.5 }, "journalist": { "recognition": 2 }, "donor": { "funds": 12 }, "orgLeader": { "reputation": 2 }, "union_civic": { "influence": 1.5 }, "business": { "funds": 8, "network": 0.5 }, "influencer": { "recognition": 1.5, "reputation": 0.5 } },
   "contacts": [
     { "id": "c-mayor-1", "name": "סיגל אורן", "role": "ראשת עיריית עיר בדרום (בדיוני)", "cat": "mayor", "sector": "שלטון מקומי", "lean": 50, "want": "תקציב לתחבורה ולמעונות", "persuade": "הצעה קונקרטית לתקציב עירוני" },
     { "id": "c-mayor-2", "name": "משה ברק-לוי", "role": "ראש עיר בצפון (בדיוני)", "cat": "mayor", "sector": "שלטון מקומי", "lean": 40, "want": "הגנה מפני קיצוצים בחינוך", "persuade": "ביקור בעיר וסיוע בתקציב" },

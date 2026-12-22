@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useRoom } from './MeetingRoom'
-import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { AL, allyBenefits, allySummaryItems, allyTier, bigLeft, introLeft, trustMult } from '../engine/allies'
+import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, Megaphone, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { RivalsCard } from './Rivals'
@@ -17,7 +18,7 @@ const CATS: { id: string; label: string; icon: LucideIcon; color: string }[] = [
   { id: 'mayor', label: 'ראשי עיר', icon: Landmark, color: '#f59e0b' },
   { id: 'journalist', label: 'עיתונאים', icon: Mic, color: '#38bdf8' },
   { id: 'donor', label: 'תורמים', icon: HandCoins, color: '#10b981' },
-  { id: 'chair', label: 'יו"ר ועדים', icon: Gavel, color: '#ec4899' },
+  { id: 'union_civic', label: 'ועדים ותנועות אזרחיות', icon: Megaphone, color: '#ec4899' },
   { id: 'business', label: 'אנשי עסקים', icon: Briefcase, color: '#6366f1' },
   { id: 'influencer', label: 'משפיענים', icon: Radio, color: '#f43f5e' },
 ]
@@ -40,7 +41,7 @@ function Trust({ rel, big, label }: { rel: number; big?: boolean; label?: boolea
 }
 function gains(g: GameState, ct: Contact) {
   const c = g.career!; const p = g.parties.find(x => x.id === c.partyId); const f = p ? Math.max(0, 1 - Math.abs(p.spectrum - ct.lean) / 100) : 0.5
-  return { call: Math.round(P67.crm.callGain * (0.6 + 0.8 * f)), meet: Math.round(P67.crm.meetGain * (0.6 + 0.8 * f)) }
+  return { call: Math.round(P67.crm.callGain * (0.6 + 0.8 * f) * trustMult(ct.cat)), meet: Math.round(P67.crm.meetGain * (0.6 + 0.8 * f) * trustMult(ct.cat)) }
 }
 const PRIORITY = { ready: 45, attention: 30 }
 
@@ -70,6 +71,7 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
       </button>
       {open && <div className="grid gap-2" data-testid="crm-expanded">
         <div className="rounded-xl bg-[#0b1120] border border-line p-2.5 grid gap-1 text-[13px] leading-snug"><div><b className="text-tx2 font-semibold">רוצה: </b>{ct.want}</div><div><b className="text-tx2 font-semibold">מה ישכנע: </b>{ct.persuade}</div></div>
+        <AllyLine ct={ct} />
         <div className="grid grid-cols-2 gap-1.5">
           <Btn className="min-h-[52px] text-[13px]" disabled={left <= 0 || called} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'call' })} data-testid="crm-call">{called ? <><Check size={14} aria-hidden />שוחחתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><Phone size={14} aria-hidden />שיחה (חינם)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.call}</span> אמון</span></span>}</Btn>
           <Btn variant="primary" className="min-h-[52px] text-[13px]" disabled={met} onClick={() => useRoom.getState().open(ct.id)} data-testid="crm-meet">{met ? <><Check size={14} aria-hidden />נפגשתם החודש</> : <span className="grid justify-items-center leading-tight whitespace-nowrap"><span className="inline-flex items-center gap-1"><CalendarCheck size={14} aria-hidden />פגישה (פעולה)</span><span className="text-[11px] opacity-80"><span className="num" dir="ltr">+{gn.meet}</span> אמון</span></span>}</Btn>
@@ -83,6 +85,45 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
 /** loading placeholder with the collapsed card's height */
 export function ContactSkeleton() {
   return <div className="grid gap-3" data-testid="crm-skeleton" aria-busy="true" aria-label="טוען אנשי קשר">{[0, 1, 2, 3].map(i => <div key={i} className="card p-3 h-[88px] grid gap-2 motion-safe:animate-pulse" aria-hidden><div className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-xl bg-slate-700/60" /><span className="flex-1 grid gap-1.5"><i className="h-3 w-1/2 rounded bg-slate-700/60" /><i className="h-2.5 w-3/4 rounded bg-slate-700/40" /></span></div><i className="h-2 rounded-full bg-slate-700/50" /></div>)}</div>
+}
+
+/** one compact line inside the expanded card: what this category unlocks */
+function AllyLine({ ct }: { ct: Contact }) {
+  const { game: g } = useGame(); const b = allyBenefits(g, ct); if (!b) return null
+  return <p className="flex items-start gap-1.5 text-[12px] text-sky-200 leading-snug" data-testid="ally-line"><Handshake size={14} className="shrink-0 mt-0.5" aria-hidden /><span><b>תועלת בברית:</b> {b.summary}</span></p>
+}
+const TIER_ICON = { mayor: Landmark, journalist: Mic, donor: HandCoins, business: Briefcase, union_civic: Megaphone, influencer: Radio } as Record<string, LucideIcon>
+/** the sheet card: what the category pays at 50 / 75, plus the active ally actions (warm intro, business demand, big donation) */
+function AllyCard({ ct }: { ct: Contact }) {
+  const { game: g, apply } = useGame(); const k = g.career61!; const b = allyBenefits(g, ct); if (!b) return null
+  const rel = crmRel(g, ct.id); const tr = allyTier(rel); const I = TIER_ICON[ct.cat] ?? Handshake; const st = k.ally
+  const introCd = introLeft(g, ct.id); const bigCd = bigLeft(g, ct.id); const dm = st?.demands[ct.id]; const [pick, setPick] = useState(false)
+  return (
+    <section className="rounded-xl border border-sky-500/40 bg-[#0b1120] p-3 grid gap-2" data-testid="ally-card" aria-label="תועלת בברית">
+      <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-sky-200"><I size={16} aria-hidden />תועלת בברית</h4>
+      <ul className="grid gap-1.5 text-[12px]">{([[AL.tiers.active, 'תמיכה פעילה', b.tiers[0], 1], [AL.tiers.strategic, 'בעל ברית אסטרטגי', b.tiers[1], 2]] as [number, string, string, number][]).map(([v, l, tx, n]) =>
+        <li key={v} className={`flex items-start gap-2 ${tr >= n ? 'text-tx' : 'text-tx2'}`}>{tr >= n ? <Check size={14} className="text-emerald-300 shrink-0 mt-0.5" aria-hidden /> : <Lock size={14} className="shrink-0 mt-0.5" aria-hidden />}<span><b><span className="num" dir="ltr">{v}</span>+ {l}:</b> {tx}</span></li>)}</ul>
+      {ct.cat === 'business' && <p className="text-[11px] text-amber-300" data-testid="biz-slow">אמון נבנה לאט יותר: ×<span className="num" dir="ltr">{AL.business.trustGainMultiplier}</span> מכל שיחה או פגישה.</p>}
+      {ct.cat === 'donor' && <div className="grid gap-1.5">
+        <button type="button" className="min-h-[44px] rounded-lg border border-sky-500/50 bg-sky-500/10 text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40" data-testid="ally-intro" disabled={rel < AL.donor.intro.minTrust || introCd > 0} onClick={() => setPick(v => !v)} aria-expanded={pick}>
+          <Handshake size={16} aria-hidden />בקש חיבור לתורם או ח"כ{introCd > 0 && <span className="text-[11px] rounded-full border border-line px-2 whitespace-nowrap" data-testid="intro-cd">עוד <span className="num" dir="ltr">{introCd}</span> חודשים</span>}{rel < AL.donor.intro.minTrust && <span className="text-[11px] whitespace-nowrap">נפתח באמון <span className="num" dir="ltr">{AL.donor.intro.minTrust}</span></span>}</button>
+        {pick && introCd === 0 && rel >= AL.donor.intro.minTrust && <div className="grid grid-cols-2 gap-1.5" data-testid="intro-pick">
+          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-donor" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'donor' }, 'החיבור נעשה: אמון עם תורם אחר'); setPick(false) }}>לתורם אחר<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.donor.intro.donorTrust}</span></Btn>
+          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-mk" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'mk' }, 'החיבור נעשה: אמון עם ח"כ'); setPick(false) }}>לח"כ שהוא תומך<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.donor.intro.mkTrust}</span></Btn></div>}</div>}
+      {ct.cat === 'business' && dm && <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 grid gap-2" data-testid="biz-demand"><p className="text-[12px] flex items-start gap-1.5"><TriangleAlert size={14} className="shrink-0 mt-0.5 text-amber-300" aria-hidden /><span><b>דרישה פתוחה:</b> {dm.text}. (תוקף: עוד <span className="num" dir="ltr">{Math.max(0, AL.business.demandExpireMonths - (k.month - dm.month))}</span> חודשים)</span></p>
+        <div className="grid grid-cols-2 gap-1.5"><Btn variant="primary" className="min-h-[44px] text-[13px]" data-testid="demand-accept" onClick={() => apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'accept' }, 'נענית לדרישה')}>להיענות<span className="text-[10px] opacity-80 ms-1">סיכון קל לאמון הציבור</span></Btn>
+          <Btn className="min-h-[44px] text-[13px]" data-testid="demand-refuse" onClick={() => apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'refuse' }, 'הדרישה נדחתה')}>לדחות<span className="num text-[11px] opacity-80 ms-1" dir="ltr">{AL.business.refuseTrust}</span></Btn></div></div>}
+      {ct.cat === 'business' && rel >= AL.business.big.minTrust && <Btn className="min-h-[44px] text-[13px]" data-testid="biz-big" disabled={bigCd > 0} onClick={() => apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'big' }, `התקבלה תרומה גדולה (₪${AL.business.big.funds}K)`)}><HandCoins size={15} aria-hidden />בקש תרומה חד-פעמית גדולה{bigCd > 0 ? <span className="text-[11px] whitespace-nowrap">עוד <span className="num" dir="ltr">{bigCd}</span> חודשים</span> : <span className="num text-[11px] opacity-80" dir="ltr">₪{AL.business.big.funds}K</span>}</Btn>}
+    </section>)
+}
+/** "תרומת הקשרים החודש": what allied contacts paid at the last month turn */
+function AllySummaryRow() {
+  const { game: g } = useGame(); const m = g.career61?.ally?.last; const items = m ? allySummaryItems(m) : []
+  return (
+    <div className="rounded-xl border border-line bg-[#131c31] p-2.5 grid gap-1.5" data-testid="ally-summary">
+      <b className="text-xs flex items-center gap-1.5"><Handshake size={14} className="text-sky-300" aria-hidden />תרומת הקשרים החודש<span className="text-[11px] text-tx2 font-normal">· <span className="num" dir="ltr">{m?.allies ?? 0}</span> בעלי ברית</span></b>
+      {items.length ? <ul className="flex flex-wrap gap-1.5">{items.map(([l, v]) => <li key={l} className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 min-h-[24px] inline-flex items-center gap-1 text-[11px] whitespace-nowrap">{l}<span dir="ltr" className="num font-bold">{v}</span></li>)}</ul> : <p className="text-[11px] text-tx2">עוד אין תרומה. הגיעו לאמון 50+ עם איש קשר כדי להתחיל.</p>}
+    </div>)
 }
 
 function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
@@ -105,6 +146,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
           <li key={v} className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full ${col}`} aria-hidden /><span className="num" dir="ltr">{v}</span><span>{l}</span>{rel >= v ? <Check size={12} className="text-emerald-300" aria-hidden /> : <span className="text-tx2">· עוד {Math.ceil(v - rel)} נק׳</span>}</li>)}</ul>
         {next && <p className="text-xs text-tx2" data-testid="remaining">היעד הבא: {next[1]} (עוד {Math.ceil(next[0] - rel)} נק׳)</p>}
         <div className="grid gap-1 text-sm"><div><span className="text-tx2">רוצה: </span>{ct.want}</div><div><span className="text-tx2">מה ישכנע: </span>{ct.persuade}</div></div>
+        <AllyCard ct={ct} />
         <div className="grid grid-cols-2 gap-2 text-xs" data-testid="preview"><div className="rounded-lg border border-line p-2">שיחה: <b className="num" dir="ltr">+{callD}</b> אמון<br /><span className="text-tx2">חינם, {left} נותרו</span></div><div className="rounded-lg border border-line p-2">פגישה: <b className="num" dir="ltr">+{meetD}</b> אמון<br /><span className="text-tx2">פעולה אחת, +{P67.crm.meetNetwork} קשרים</span></div></div>
         <div><h4 className="text-xs font-bold text-tx2 mb-1">היסטוריית קשר</h4>
           {hist.length === 0 ? <p className="text-xs text-tx2" data-testid="hist-empty">עוד לא היה קשר.</p> :
@@ -151,6 +193,7 @@ function PeopleTab({ outlet, onOutlet }: { outlet: string | null; onOutlet: (o: 
           <span className="flex gap-1" aria-hidden>{Array.from({ length: total }, (_, i) => <span key={i} className={`w-2.5 h-2.5 rounded-full ${i < left ? 'bg-sky-400' : 'bg-slate-700'}`} />)}</span></span>
         <span className="stat-chip" data-testid="meets-done">פגישות: {meetsDone} פעולות</span>
       </div>
+      <AllySummaryRow />
       <label className="relative block"><Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3 text-tx2" aria-hidden />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, תפקיד או גוף..." aria-label="חיפוש אנשי קשר" data-testid="crm-search" className="w-full min-h-[44px] rounded-xl border border-line bg-black/20 ps-9 pe-10 text-sm" />
         {q && <button type="button" className="absolute top-1/2 -translate-y-1/2 end-1 w-10 h-10 grid place-items-center text-tx2" aria-label="נקה חיפוש" data-testid="crm-search-clear" onClick={() => setQ('')}><X size={16} aria-hidden /></button>}</label>

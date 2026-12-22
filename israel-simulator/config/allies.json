@@ -1,0 +1,18 @@
+{
+  "_note": "Phase 96: category payoffs of allied contacts (קשרים). All numbers and the outlet→audience mapping are tuning assumptions / design data (verified:false). The outlet audience is a generic design label, not a claim about any person.",
+  "verified": false,
+  "tiers": { "active": 50, "strategic": 75 },
+  "followersNet": "instagram",
+  "cashCarryDigits": 2,
+  "mayor": { "region": [1.5, 3], "regionCap": 20, "spill": [1, 2], "spillCap": 65, "affinityParties": { "ליכוד": ["ליכוד"], "יהדות התורה": ["יהדות התורה"], "ש\"ס": ["ש\"ס"], "הציונות הדתית": ["ציונות", "הציונות"], "דתי-לאומי": ["ציונות", "הציונות"], "רע\"מ": ["רע\"מ", "רעם"] }, "spectrumAffinity": { "מרכז-שמאל": [0, 45], "מרכז": [40, 60] } },
+  "journalist": { "segment": [0.4, 0.8], "segmentCap": 20, "mediaTrust": [0.6, 1.2], "mediaTrustCap": 40, "interviewReach": 0.01, "interviewGaffe": 0.002,
+    "outletSegment": { "o-kan11": "mainstream", "o-n12": "mainstream", "o-n13": "mainstream", "o-c14": "right_national", "o-i24": "right_national", "o-ynet": "mainstream", "o-israelhayom": "right_national", "o-haaretz": "liberal_left", "o-maariv": "mainstream", "o-galatz": "mainstream", "o-103fm": "right_national", "o-kanb": "mainstream", "o-kikar": "haredi", "o-mishpacha": "haredi", "o-kolhai": "haredi", "o-annas": "arab", "o-makor": "religious_zionism" },
+    "segmentGroups": { "mainstream": ["sg-traditional", "sg-hightech", "sg-secular-urban"], "right_national": ["sg-traditional", "sg-periphery"], "liberal_left": ["sg-secular-urban", "sg-hightech", "sg-young"], "haredi": ["sg-haredi"], "arab": ["sg-arab"], "religious_zionism": ["sg-religious-zionist"] },
+    "segmentLabel": { "mainstream": "הקהל הרחב", "right_national": "ימין לאומי", "liberal_left": "ליברלי-שמאל", "haredi": "חרדים", "arab": "ערבים", "religious_zionism": "ציונות דתית" } },
+  "donor": { "cash": [3, 7], "intro": { "minTrust": 60, "cooldownMonths": 3, "donorTrust": 12, "mkTrust": 10, "mkPool": 5 } },
+  "business": { "trustGainMultiplier": 0.75, "cash": [8, 18], "demandEveryMonths": 3, "demandExpireMonths": 2, "acceptTrust": 3, "acceptPublicTrust": [-2, -4], "acceptIntegrityFactor": 0.5, "refuseTrust": -8,
+    "big": { "minTrust": 75, "cooldownMonths": 6, "funds": 60, "integrity": -2 },
+    "demands": [ { "id": "dereg", "text": "מבקש/ת להקל רגולציה בענף: ביטול אישורים כפולים" }, { "id": "tax", "text": "מבקש/ת הפחתת מס על השקעות חדשות" }, { "id": "contract", "text": "מבקש/ת שתפעיל/י לחץ לטובת מכרז ממשלתי" } ] },
+  "union_civic": { "members": [40, 90], "field": [0.1, 0.2], "fieldCap": 0.3, "small": [2, 4], "followers": [150, 400], "campPowerPerMember": 0.02 },
+  "influencer": { "followers": [500, 1500], "publicTrust": [1, 2], "small": [1.5, 3.5] }
+}

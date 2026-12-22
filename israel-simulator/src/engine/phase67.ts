@@ -10,6 +10,7 @@ import { BASE_CONTACTS, contactsOf, contactById, replaceContactWithFictionalSucc
 export type { Contact }
 import c61Raw from '../../config/contacts61.json'
 import { ensureNation } from './nation'
+import { allyMonth, trustMult } from './allies'
 import { leaderParty } from './partylist'
 
 /** Phase 67: intra-party camp, external contacts CRM, simmering storylines, promise delegation. Fictional figures only. */
@@ -113,12 +114,12 @@ export function crmAction(s: GameState, a: { contactId: string; act: 'call' | 'm
   const before = crmRel(s, ct.id)
   if (a.act === 'call') {
     if (st.callsUsed >= P67.crm.callsPerMonth) throw new GameError('נגמרו שיחות הטלפון החינמיות החודש.', 'NO_CALLS')
-    st.callsUsed += 1; st.rel[ct.id] = clamp(before + Math.round(P67.crm.callGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15)))
+    st.callsUsed += 1; st.rel[ct.id] = clamp(before + Math.round(P67.crm.callGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15) * trustMult(ct.cat)))
     note(s, ct.id, 'call', st.rel[ct.id] - before)
     logEvent(s, 'player', 'crm', `שיחת טלפון עם ${ct.name}: יחסים ${before}→${st.rel[ct.id]}`)
   } else {
     if (st.lastMeet[ct.id] === k.month) throw new GameError('כבר נפגשתם החודש.', 'ALREADY')
-    spend(s); st.lastMeet[ct.id] = k.month; (st.met ??= {})[ct.id] ??= k.month; st.rel[ct.id] = clamp(before + Math.round(P67.crm.meetGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15)))
+    spend(s); st.lastMeet[ct.id] = k.month; (st.met ??= {})[ct.id] ??= k.month; st.rel[ct.id] = clamp(before + Math.round(P67.crm.meetGain * (0.6 + 0.8 * fit) * rng.range(0.85, 1.15) * trustMult(ct.cat)))
     c.network = round1(clamp(c.network + P67.crm.meetNetwork))
     let fav = ''
     if (st.rel[ct.id] >= P67.crm.favorNeed && before < P67.crm.favorNeed) { applyFx(s, P67.favor[ct.cat] ?? {}); fav = ' · טובת הנאה ראשונה' }
@@ -165,4 +166,4 @@ export function brewMonth(s: GameState) {
   }
   while (list.length > P67.brewing.keep + P67.brewing.max) { const i = list.findIndex(b => b.done); if (i < 0) break; list.splice(i, 1) }
 }
-export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s); contactsMonth(s) }
+export function phase67Month(s: GameState) { campMonth(s); crmMonth(s); brewMonth(s); contactsMonth(s); allyMonth(s) }

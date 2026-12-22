@@ -1,4 +1,6 @@
 import type { GameState } from '../types'
+import { mediaTrustOf, AL as ALL_ } from './allies'
+const ALMEDIA = ALL_.journalist
 import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
 import { OUTLETS } from '../data/world'
@@ -33,11 +35,11 @@ export function publicAction(s: GameState, a: { kind: PublicKind; outletId?: str
   } else if (a.kind === 'interview') {
     const o = OUTLETS.find(x => x.id === a.outletId); if (!o) throw new GameError('בחרו כלי תקשורת לראיון.', 'NO_OUTLET')
     const ro = REAL_OUTLETS.find(x => x.id === o.id)!; const att = attitudeTo(s, ro); const friendly = att === 'friendly'; const hostile = att === 'hostile'; const oe = MED.interview[o.orientation]
-    const reach = o.reach / 100
+    const reach = (o.reach / 100) * (1 + mediaTrustOf(s) * ALMEDIA.interviewReach)
     const tone = SOC.interview.tones[a.tone ?? 'calm']; if (!tone) throw new GameError('סגנון ראיון לא מוכר.', 'BAD_TONE')
     bump('recognition', (P.interview.recognition + skill) * reach * tone.recMult * (oe.recognitionMult ?? 1))
     const gaffe = (hostile ? P.interview.hostileGaffeChance : P.interview.friendlyGaffeChance) * tone.gaffeMult
-    if (rng.chance(clamp(gaffe - skill * 0.05, 0.02, 0.8))) { bump('reputation', P.interview.gaffeReputation); bump('integrity', P.interview.gaffeIntegrity); text = `ראיון ב${o.name}: פליטת פה שהפכה לכותרת` }
+    if (rng.chance(clamp(gaffe - skill * 0.05 - mediaTrustOf(s) * ALMEDIA.interviewGaffe, 0.02, 0.8))) { bump('reputation', P.interview.gaffeReputation); bump('integrity', P.interview.gaffeIntegrity); text = `ראיון ב${o.name}: פליטת פה שהפכה לכותרת` }
     else { bump('reputation', (P.interview.reputation + (friendly ? P.interview.friendlyBonus : 0) + tone.repBonus + (oe.reputation ?? 0)) * reach); const gb = (k.groupBonus ??= {}); for (const [gid, v] of Object.entries(oe.groups ?? {})) gb[gid] = round1(Math.min(FEED.tour.bonusCap, (gb[gid] ?? 0) + v * reach)); text = `ראיון ב${o.name}: ${friendly ? 'שיחה ידידותית' : hostile ? 'ראיון עוין שעבר בשלום' : 'ראיון מאוזן'}` }
   } else {
     const seg = a.segmentId ? segmentOf(a.segmentId) : undefined

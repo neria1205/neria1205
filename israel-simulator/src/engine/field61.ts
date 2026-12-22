@@ -1,5 +1,6 @@
 import type { BillTopic, GameState } from '../types'
 import { bioMod, BIO } from './biographyTraits'
+import { fieldBoostOf } from './allies'
 import { GameError } from '../types'
 import cfgRaw from '../../config/field.json'
 import { REG } from './regions'
@@ -97,7 +98,7 @@ export function fieldAct(s: GameState, id: string, p: { region?: string; topic?:
     applyFx(s, A.movement.fx); fundsFx(A.movement.funds); f.movement = { start: k.month, momentum: A.movement.momentumStart }
     logEvent(s, 'player', 'career', 'הוקמה תנועה אזרחית')
   }
-  { const fb = bioMod(s, 'fieldActionBonus') * BIO.field.effectScale
+  { const fb = bioMod(s, 'fieldActionBonus') * BIO.field.effectScale + fieldBoostOf(s)
     if (fb) for (const key of ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation'] as const) { const d = (c[key] as number) - (before[key] as number); if (d > 0) c[key] = round1(clamp(c[key] + d * fb)) }
     const fr = fid === 'fundraiser' || fid === 'crowdfund' ? bioMod(s, 'fundraisingBonus') : 0; if (fr && k.funds > fundsBefore) k.funds = Math.round(k.funds + (k.funds - fundsBefore) * fr) }
   ;(f.uses ??= {})[fid] = k.month; k.actionsLeft -= 1

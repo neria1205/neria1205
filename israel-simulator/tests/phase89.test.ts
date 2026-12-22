@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { BASE_CONTACTS, MEDIA_OUTLETS, contactsOf, archivedOf, contactsMonth, replaceContactWithFictionalSuccessor, runMunicipalElections, isMunicipalYear } from '../src/engine/contactsRoster'
+import { allyMonth } from '../src/engine/allies'
 import { crmRel } from '../src/engine/phase67'
 import type { GameState } from '../src/types'
 
@@ -13,7 +14,7 @@ const count = (s: GameState, cat: string) => contactsOf(s).filter(c => c.cat ===
 describe('phase 89: expanded roster', () => {
   it('category counts and outlets', () => {
     const s = begin()
-    expect(['mayor', 'journalist', 'donor', 'business', 'chair', 'influencer'].map(c => count(s, c))).toEqual([25, 39, 12, 12, 10, 12])
+    expect(['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer'].map(c => count(s, c))).toEqual([25, 40, 14, 14, 14, 13])
     expect(MEDIA_OUTLETS).toHaveLength(17); expect(new Set(MEDIA_OUTLETS.map(o => o.kind))).toEqual(new Set(['tv', 'paper', 'radio', 'sectoral']))
     expect(BASE_CONTACTS.filter(c => c.cat === 'journalist').every(c => MEDIA_OUTLETS.some(o => o.id === c.outletId))).toBe(true)
   })
@@ -30,14 +31,14 @@ describe('phase 89: expanded roster', () => {
     expect(n.isRealPerson).toBe(false); expect(n.cat).toBe('donor'); expect(n.sector).toBe(old.sector)
     expect(crmRel(s, n.id)).toBeGreaterThanOrEqual(20); expect(crmRel(s, n.id)).toBeLessThanOrEqual(30)
     expect(s.news[0].headline).toContain(old.name); expect(s.news[0].headline).toContain(n.name)
-    expect(archivedOf(s).find(c => c.id === old.id)!.status).toBe('entered_politics'); expect(count(s, 'donor')).toBe(12)
+    expect(archivedOf(s).find(c => c.id === old.id)!.status).toBe('entered_politics'); expect(count(s, 'donor')).toBe(14)
   })
   it('a real journalist who becomes an MK is replaced in the same outlet slot', () => {
     const s = begin(); const j = contactsOf(s).find(c => c.name === 'עמית סגל')!
     s.members[0].fullName = j.name // simulate: the contact now sits in the Knesset
     contactsMonth(s)
     expect(contactsOf(s).some(c => c.name === 'עמית סגל')).toBe(false)
-    const succ = contactsOf(s).find(c => c.cat === 'journalist' && c.outletId === j.outletId && !c.isRealPerson)!; expect(succ.outletName).toBe('חדשות 12'); expect(count(s, 'journalist')).toBe(39)
+    const succ = contactsOf(s).find(c => c.cat === 'journalist' && c.outletId === j.outletId && !c.isRealPerson)!; expect(succ.outletName).toBe('חדשות 12'); expect(count(s, 'journalist')).toBe(40)
   })
   it('municipal cycle: 2028 retires Huldai and Yahav, others roll, headline; repeats in 2032', () => {
     expect([2027, 2028, 2030, 2032, 2036].map(isMunicipalYear)).toEqual([false, true, false, true, true])
@@ -58,6 +59,6 @@ describe('phase 89: expanded roster', () => {
   })
   it('trusted mayors in a region give passive map support', () => {
     const s = begin(); const m = contactsOf(s).find(c => c.cat === 'mayor' && c.regionId === 'south')!
-    s.career61!.crm!.rel[m.id] = 60; contactsMonth(s); expect(s.career61!.regionBonus!.south).toBeGreaterThan(0)
+    s.career61!.crm!.rel[m.id] = 60; allyMonth(s); expect(s.career61!.regionBonus!.south).toBeGreaterThan(0)
   })
 })
