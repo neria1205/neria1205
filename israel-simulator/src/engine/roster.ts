@@ -108,7 +108,12 @@ export function rosterTick(s: GameState, months: number, rng: Rng) {
   }
   for (const party of s.parties.filter(p => p.leaderId && p.seats > 0 && p.leaderId !== s.career?.personId)) {
     const pol = s.politicians.find(x => x.id === party.leaderId); if (!pol || pol.source !== 'verified') continue
-    if (rng.chance(c.leaderRetirePerYear * f * (Number(s.currentDate.slice(0, 4)) - Number(s.createdAt.slice(0, 4)) >= c.leaderHandoverYears ? 2 : 0.25))) {
+    const yearNow = Number(s.currentDate.slice(0, 4)); const elapsed = yearNow - Number(s.createdAt.slice(0, 4))
+    if (elapsed < 4) continue // nobody retires in the first four years
+    if (s.storylines.some(x => x.kind === 'leadership_challenge' && x.partyIds.includes(party.id) && Date.parse(s.currentDate) - Date.parse(x.startDate) < 1095 * 864e5)) continue
+    const old68 = pol.birthYear ? yearNow - pol.birthYear >= 68 : false; const worn = elapsed >= c.leaderHandoverYears && pol.popularity < 35
+    if (pol.birthYear ? !(old68 || worn) : elapsed < c.leaderHandoverYears) continue
+    if (rng.chance(c.leaderRetirePerYear * f * (elapsed >= c.leaderHandoverYears ? 2 : 0.25))) {
       const old = pol.name; const nn = fictionalizeCharacter(s, pol.id, rng); logEvent(s, 'system', 'roster', `${old} סיים/ה את תפקידו/ה כיו״ר ${party.shortName}; ${nn} (דמות בדיונית) מנהיג/ה את המפלגה`)
     }
   }

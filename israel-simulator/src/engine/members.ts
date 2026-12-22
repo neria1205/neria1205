@@ -135,7 +135,7 @@ export function syncSeats(s: GameState) {
  *  lowest-ranked members; gaining parties get flagged fictional candidates (never invented "real" names). */
 export function reconcileMembersToSeats(s: GameState) {
   for (const p of s.parties) {
-    const mine = partyMembers(s, p.id).sort((a, b) => a.originalListPosition - b.originalListPosition)
+    const mine = partyMembers(s, p.id).sort((a, b) => (a.id === p.leaderId ? -1 : 0) - (b.id === p.leaderId ? -1 : 0) || a.originalListPosition - b.originalListPosition)
     if (mine.length > p.seats) for (const m of mine.slice(p.seats)) m.status = 'replaced'
     else {
       let pos = Math.max(0, ...s.members.filter(m => m.originalElectoralList === p.id).map(m => m.originalListPosition))

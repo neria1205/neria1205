@@ -41,6 +41,9 @@ const active = (s: GameState, kind?: StorylineKind) => s.storylines.filter(x => 
 const busy = (s: GameState, kind: StorylineKind, key: string) => s.storylines.some(x => x.status === 'active' && x.kind === kind && (x.partyIds.includes(key) || x.involved.includes(key)))
 const recently = (s: GameState, kind: StorylineKind, key: string) => s.storylines.some(x => x.kind === kind && (x.partyIds.includes(key) || x.involved.includes(key)) && Date.parse(s.currentDate) - Date.parse(x.startDate) < 120 * 864e5)
 
+/** a party that had a leadership fight (won or lost) in the last 36 months is not challenged again */
+export const recentlyLeadership = (s: GameState, partyId: string) => s.storylines.some(x => x.kind === 'leadership_challenge' && x.partyIds.includes(partyId) && Date.parse(s.currentDate) - Date.parse(x.startDate) < 1095 * 864e5)
+
 /** Start a storyline (also used by the player in god mode). Returns it. */
 export function startStoryline(s: GameState, kind: StorylineKind, d: { title: string; background: string; trigger: string; involved?: string[]; partyIds?: string[]; pressure?: number }): Storyline {
   const st: Storyline = { id: uid('sl'), kind, title: d.title, background: d.background, trigger: d.trigger, involved: d.involved ?? [], partyIds: d.partyIds ?? [], startDate: s.currentDate, stage: 0, stages: STAGES[kind], pressure: d.pressure ?? 25, status: 'active', log: [], interventions: [] }
@@ -102,7 +105,7 @@ function resolve(s: GameState, st: Storyline, bad: boolean, forced = false) {
     case 'power_base':
       if (bad && who) { const p = s.politicians.find(x => x.id === who); if (p) { p.popularity = clamp(p.popularity + 8); p.loyalty = clamp(p.loyalty - 15) }
         const mk = s.members.find(m => m.id === who && m.status === 'active'); if (mk) mk.rebel = true; if (party) party.unity = clamp(party.unity - 8); cons.push(`${nm(s, who)} התחזק/ה והפך/ה למורד/ת`)
-        if (party && !busy(s, 'leadership_challenge', party.id)) startStoryline(s, 'leadership_challenge', { title: `אתגר מנהיגות ב${party.hebrewName}`, background: `${nm(s, who)} בנה/תה בסיס כוח עצמאי.`, trigger: `${nm(s, who)} מאתגר/ת את ההנהגה אחרי שבנה/תה בסיס כוח`, involved: [who], partyIds: [party.id], pressure: 35 }) }
+        if (party && party.unity < 48 && !recentlyLeadership(s, party.id) && !busy(s, 'leadership_challenge', party.id)) startStoryline(s, 'leadership_challenge', { title: `אתגר מנהיגות ב${party.hebrewName}`, background: `${nm(s, who)} בנה/תה בסיס כוח עצמאי.`, trigger: `${nm(s, who)} מאתגר/ת את ההנהגה אחרי שבנה/תה בסיס כוח`, involved: [who], partyIds: [party.id], pressure: 35 }) }
       else { const p = s.politicians.find(x => x.id === who); if (p) p.loyalty = clamp(p.loyalty + 8); cons.push('הבסיס שלו התפוגג') } break
     case 'minister_dissent': {
       const m = s.government.ministries.find(x => x.ministerId === who)
@@ -125,6 +128,7 @@ function drift(s: GameState, st: Storyline): number {
   let d = 4 + st.stage * 2
   const party = s.parties.find(p => p.id === st.partyIds[0])
   if (st.kind === 'coalition_ultimatum' && party) d += (50 - party.satisfaction) * 0.15
+  if ((st.kind === 'leadership_challenge' || st.kind === 'power_base') && party && party.unity >= 55) d -= 6 // a united party lets the challenge cool down
   if (st.kind === 'leadership_challenge' && party) d += (60 - party.unity) * 0.12
   if (st.kind === 'opposition_campaign') d += (50 - s.indicators.publicSupport) * 0.18
   if (st.kind === 'recession') d += s.economy.gdpGrowth < 0 ? 3 : -2
@@ -155,7 +159,11 @@ export function worldTick(s: GameState, rng: Rng): string[] {
     st.pressure = clamp(round1(st.pressure + drift(s, st) + rng.range(-1.5, 1.5)))
     const need = (st.stage + 1) * (100 / st.stages.length)
     if (st.pressure >= need && st.stage < st.stages.length - 1) { st.stage++; log(st, s, `שלב חדש: ${st.stages[st.stage]}`); out.push(`${st.title}: ${st.stages[st.stage]}`) }
-    else if (st.stage === st.stages.length - 1) { const bad = st.pressure >= 60 || rng.chance(st.pressure / 150); resolve(s, st, bad); out.push(`${st.title} הסתיימה: ${st.outcome}`) }
+    else if (st.stage === st.stages.length - 1) { let bad = st.pressure >= 60 || rng.chance(st.pressure / 150)
+      if (st.kind === 'leadership_challenge') { // incumbent-favoured: the final vote is a real contest, not a foregone conclusion
+        const pa = s.parties.find(p => p.id === st.partyIds[0]); const ld = s.politicians.find(x => x.id === pa?.leaderId); const ch = s.politicians.find(x => x.id === st.involved[0])
+        bad = rng.chance(clamp(0.18 + Math.max(0, 50 - (pa?.unity ?? 50)) * 0.006 + ((ch?.popularity ?? 40) - (ld?.popularity ?? 50)) * 0.005, 0.10, 0.50)) }
+      resolve(s, st, bad); out.push(`${st.title} הסתיימה: ${st.outcome}`) }
     else if (st.pressure < 8) { resolve(s, st, false); out.push(`${st.title} דעכה`) }
   }
   // 4) new developments from real conditions (max 3 active at once)
@@ -175,12 +183,14 @@ export function worldTick(s: GameState, rng: Rng): string[] {
     }
   }
   for (const p of s.parties.filter(x => x.seats >= 3 && x.leaderId)) {
-    if (busy(s, 'leadership_challenge', p.id) || recently(s, 'leadership_challenge', p.id)) continue
+    if (busy(s, 'leadership_challenge', p.id) || recentlyLeadership(s, p.id)) continue
     const leader = s.politicians.find(x => x.id === p.leaderId); if (!leader) continue
     const challenger = partyMembers(s, p.id).map(m => s.politicians.find(x => x.id === m.id)!).filter(x => x && x.id !== p.leaderId && allows(s, x.id, 'storylines'))
       .map(x => ({ x, score: traitsOf(x).ambition + grievance(x) * 25 + (x.popularity - leader.popularity) * 0.4 })).sort((a, b) => b.score - a.score)[0]
-    const weak = p.unity < 62 || leader.popularity < 38
-    if (challenger && challenger.score > 75 && weak && rng.chance(0.2)) {
+    const mine = p.leaderId === s.career?.personId
+    const weak = mine ? p.unity < 30 : p.unity < 42 && leader.popularity < 28
+    const resist = leader.loyalty >= 65 || p.seats <= 5 ? 0.35 : 1
+    if (challenger && challenger.score > 85 && weak && rng.chance(0.04 * resist)) {
       startStoryline(s, 'leadership_challenge', { title: `אתגר מנהיגות ב${p.hebrewName}`, background: `${challenger.x.name} שאפתני/ת ולא מרוצה; אחדות המפלגה ${Math.round(p.unity)}.`, trigger: `${challenger.x.name} מאתגר/ת את ${leader.name}`, involved: [challenger.x.id], partyIds: [p.id], pressure: 30 })
       out.push(`אתגר מנהיגות ב${p.hebrewName}.`); if (active(s).length >= 3) return out
     }

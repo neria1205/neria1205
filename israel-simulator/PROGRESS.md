@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Leader-turnover fix
+- `world.ts`: `leadership_challenge` needs `unity < 42 && leader.popularity < 28`, challenger score > 85, 4%/month (x0.35 for loyal leaders or parties of up to 5 seats), 36-month per-party cooldown (`recentlyLeadership`), against the player's own leadership only below unity 30. The final stage is an incumbent-favoured vote (`ousterProb` 10-50%); a survivor gives the party +unity. `drift()` cools challenges and power bases when unity >= 55; a power base chains into a challenge only when unity < 48 and outside the cooldown.
+- `roster.ts` / `config/roster.json`: `leaderRetirePerYear` 0.03, `leaderHandoverYears` 12; no retirement in the first 4 years, only at 68+ (or a worn-out leader after the handover years), never within 36 months of a leadership fight.
+- `members.ts`: `reconcileMembersToSeats` pins the party leader to slot 0, so a shrinking party keeps its leader's seat.
+- Check: 10 simulated years, 12 parties -> 1 leader change (11 kept). Tests 686 pass, 30y sim 0 violations.
+
 ## Phase 100 — מגעי המלצות ומנדט לכל יו"ר מפלגה
 - **סבב המלצות לנשיא:** אחרי ליל הבחירות, יו"ר שמפלגתו אינה הגדולה (ולא עברה את סף המנדט) כבר לא מודרת. נפתח `election.recs` (`src/engine/recs.ts`) והמסך `#/negotiation` נפתח במצב `recs`: מונה `N / 61 המלצות לנשיא`, מתחרה (הגדולה), פנייה לכל מפלגה עם 6 התמורות הקיימות + **רוטציה בראשות הממשלה** (בונוס `rotationBonus` מוגדל לפי יחס הגודל של המפלגה הנפנית אליכם). 3 סבבים של 4 ימים. 61 המלצות, או יותר המלצות מהמתחרה בסוף הסבבים = `הטלת המנדט` עליכם, וההסכמים שנחתמו נרשמים על הלוח (`sign`).
 - **מנדט אצל מפלגת AI:** שתי לשוניות (`neg-tabs`): **מגעים עם בעל המנדט** (בקשת תיק/תיק חדש/סגן/ועדה/חוק דגל דרך `PARTNER_TALK`, או `לא נשב עם בעל המנדט`) ו**יוזמה לקואליציה חלופית** (גוש חוסם/61 עם רוטציה). בעל המנדט מגייס מפלגות כל סבב; 7 סבבים (28 ימים). אם נחתמה ממשלה, היא מושבעת; אם המנדט פג והגוש שלכם חזק מ-61 או מבעל המנדט, **המנדט השני** עובר אליכם עם ההסכמים החתומים.

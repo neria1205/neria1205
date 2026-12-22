@@ -408,3 +408,6 @@ Senior ministries (fin, defense, foreign, justice, interior): +6% to the party's
 
 ## Phase 100 – recommendations round (`config/negotiation.json` → `recs`, verified:false)
 `rounds` 3 (4 days each) before the President decides; `holderRounds` 7 (28 days); `aiJoinPerRound` 2 parties the AI holder recruits per round; `abstainDistance` 150: an AI party farther than this from both candidates recommends nobody; `rotationMaxScale` 2.5: the rotation bonus (`formation.rotationBonus`) is multiplied by 1 + (seat gap / own seats), capped.
+
+## Leader turnover (verified:false)
+Leadership challenge: unity < 42 and leader popularity < 28, 4%/month, 36-month cooldown; ouster probability 0.18 + 0.006*(50-unity) + 0.005*(challenger pop - leader pop), clamped 0.10-0.50. Roster: leaderRetirePerYear 0.03, leaderHandoverYears 12, retirement from age 68 only.
