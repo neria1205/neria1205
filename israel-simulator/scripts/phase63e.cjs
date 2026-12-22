@@ -22,7 +22,6 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
     await q.screenshot({ path: `${OUT}/63e-leader-${w}.png` })
     await q.getByTestId('method-committee').click(); await q.waitForTimeout(300)
     ok(await q.getByTestId('method-committee').isDisabled(), `${w} method changed (button now current)`)
-    ok(await q.locator('[data-testid^=star-st-]').count() === 6, `${w} six stars`)
     ok(!(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${w} no horizontal overflow`)
     const small = await q.evaluate(() => [...document.querySelectorAll('main button:not([aria-label="סגירה"])')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 40 }).length); const smallL = await q.evaluate(() => [...document.querySelectorAll('main button')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 40 }).map(e => e.outerHTML.slice(0, 140))); ok(small === 0, `${w} tap targets (${small}) ${smallL.join('~')}`)
     ok(errs.length + e2.length === 0, `${w} no page errors ${errs.concat(e2).join('|')}`)

@@ -37,7 +37,6 @@ import { go } from '../utils/useRoute'
 import { MyMovementPage, HubEntry } from '../components/Movement'
 import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
 import { pollPoint } from '../engine/campaign'
-import { fmtMoney } from '../utils/money'
 import { FieldPage } from '../components/FieldPage'
 import { CareerMoves } from '../components/CareerMoves'
 import { PartyHeader, OrgTab } from '../components/PartyOrg'
@@ -152,15 +151,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
             {(['leader', 'committee'] as const).map(m => <Btn key={m} variant={st.method === m ? 'primary' : 'default'} className="min-h-[48px] text-start" disabled={st.method === m || since < PL.method.cooldownMonths} data-testid={`method-${m}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'method', method: m })}>{PL.method.label[m]}{st.method === m ? ' (נוכחי)' : ''}</Btn>)}
             {since < PL.method.cooldownMonths && <p className="text-[11px] text-tx2">אפשר לשנות שוב בעוד {PL.method.cooldownMonths - since} חודשים.</p>}
           </div>
-        </Card>
-        <Card title={`גיוס כוכבים (${st.stars.length}/${PL.star.max})`} id="list-stars">
-          <div className="grid gap-2"><p className="text-xs text-tx2">דמויות מוכרות (בדיוניות) שמוסיפות לסקרים. עולות כסף ופוגעות מעט באחדות.</p>
-            {PL.stars.map(x => { const on = st.stars.includes(x.id); return (
-              <div key={x.id} className="border border-line rounded-lg p-2.5 grid gap-1" data-testid={`star-${x.id}`}>
-                <div className="font-bold text-sm">{x.name}</div><p className="text-xs text-tx2">{x.blurb}</p>
-                <div className="flex items-center justify-between gap-2 text-xs"><span>{fmtMoney(x.price)} · +{x.pop}% בסקרים</span>
-                  <Btn variant="primary" className="min-h-[44px]" disabled={on || !canAct || k.funds < x.price || st.stars.length >= PL.star.max} onClick={() => apply({ type: 'CAREER61_LIST', act: 'star', starId: x.id })}>{on ? 'ברשימה' : 'לצרף לרשימה'}</Btn></div>
-              </div>) })}</div>
         </Card>
         <Card title="איחוד מפלגות" id="list-merge">
           <div className="grid gap-2"><p className="text-xs text-tx2">הצעה לרשימה משותפת. מפלגות קטנות (עד {PL.merge.smallSeats} מנדטים) נוטות להסכים. האיחוד סופי ומשנה את המפה.</p>
