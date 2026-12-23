@@ -163,3 +163,5 @@ body:has([data-overlay="onboarding"]) [data-testid="toasts"] { display: none !im
 @keyframes alert-in { 0% { transform: translateY(-6px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .seat-flip, .alert-in { animation: none !important; } }
 body:has([data-overlay="onboarding"]) [data-testid="results-wrap"] { display: none !important; }
+/* a toast never covers the text of an open dialog (confirmations, previews) */
+body:has([role="dialog"]) [data-testid="toasts"] { display: none !important; }

@@ -1,0 +1,12 @@
+{
+ "_header": "Phase 4 balance targets for scripts/balanceSim.ts. DESIGN GOALS (game assumptions, not real-world facts); see docs/BALANCE.md.",
+ "games": 100, "months": 60,
+ "bands": {
+  "reachedMkPct":   { "min": 40, "max": 95, "why": "most careers should reach the Knesset within 5 years, but not all" },
+  "endedEarlyPct":  { "min": 0,  "max": 35, "why": "few runs should end (retire / lose seat) inside 5 years" },
+  "pmPct":          { "min": 0,  "max": 25, "why": "reaching PM in 5 years must be rare but possible" },
+  "fundsBrokePct":  { "min": 0,  "max": 25, "why": "being at ~0 funds at the end should not be the norm" },
+  "violations":     { "min": 0,  "max": 0,  "why": "engine invariants must hold in every game" },
+  "trustMedian":    { "min": 25, "max": 75, "why": "public trust should not pin to an extreme" }
+ }
+}

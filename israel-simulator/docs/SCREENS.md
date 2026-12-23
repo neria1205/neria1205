@@ -168,3 +168,7 @@ Under the trust bar: "מה {שם} חושב/ת עליך" card (collapsed by defau
 - Plenum + coalition tabs: "מפת הכנסת" card at the top (filters, party chips, party card).
 - News hub, tab "סקרים": "מגמות בסקרים" with range selector, toggleable party chips and threshold line.
 - Month screen: "כותרת ראשית" card (only when a big story exists) + full-screen front-page modal that opens once per story.
+
+
+## Phase 4 additions
+Settings ("המשחק הנוכחי") and the home "טעינה" list: "ייצוא שמירה" / "ייבוא שמירה"; importing opens a confirmation with the save's name, game date and size.

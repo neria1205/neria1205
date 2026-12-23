@@ -1,6 +1,7 @@
+import { SaveTransfer } from '../components/SaveTransfer'
 import { resetOnboarding } from '../components/Phase1'
-import { useRef, useState } from 'react'
-import { Download, Trash2, Upload } from 'lucide-react'
+import { useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal, PageTitle, Prompt } from '../components/ui'
 import { useEffect } from 'react'
@@ -52,16 +53,13 @@ function AutoPauseCard() {
 }
 
 export default function SettingsPage() {
-  const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, exportJson, importJson, mutate, saveStatus, lastSavedAt, toast } = useGame()
+  const { game: g, saves, saveNow, loadSave, removeSave, renameSave, startNew, mutate, saveStatus, lastSavedAt, toast } = useGame()
   const [hap, setHap] = useState(hapticsOn); const [snd, setSnd] = useState(sfxOn)
   useEffect(() => { if (settingsPick.target === 'saves') { settingsPick.target = null; window.setTimeout(() => document.getElementById('saves')?.scrollIntoView({ block: 'start' }), 60) } }, [])
   const [name, setName] = useState(g.name); const [del, setDel] = useState<string | null>(null); const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [newOk, setNewOk] = useState(false)
   const [as, setAs] = useState<AutosaveConfig>(getAutosave()); const upd = (p: Partial<AutosaveConfig>) => { const n = { ...as, ...p }; setAs(n); setAutosave(n) }
   const { saveAs } = useGame(); const [sa, setSa] = useState('')
-  const file = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<GameSettings>) => mutate(s => { Object.assign(s.settings, patch) }, { silent: true })
-  const download = () => { const blob = new Blob([exportJson()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `israel-sim-${g.name.replace(/\s+/g, '-')}-${g.currentDate}.json`; a.click(); URL.revokeObjectURL(a.href); toast('success', 'הקובץ יוצא') }
-  const onFile = async (f?: File) => { if (!f) return; const t = await f.text(); await importJson(t); if (file.current) file.current.value = '' }
   return (<>
     <PageTitle title="שמירות והגדרות" />
     <div className="grid lg:grid-cols-2 gap-4">
@@ -80,7 +78,7 @@ export default function SettingsPage() {
       <Card title="המשחק הנוכחי">
         <div className="flex gap-2 items-end"><Field label="שם השמירה"><input className="input" value={name} onChange={e => setName(e.target.value)} /></Field><Btn variant="primary" onClick={() => void saveNow(name.trim() || g.name)}>שמירה ידנית</Btn></div>
         <p className="text-xs text-tx2 mt-2" role="status">מצב: {{ saved: 'נשמר', saving: 'שומר…', unsaved: 'שינויים ממתינים לשמירה אוטומטית', error: 'שגיאת שמירה' }[saveStatus]}{lastSavedAt && ` · שמירה אחרונה ${new Date(lastSavedAt).toLocaleTimeString('he-IL')}`}. השמירה האוטומטית פועלת לאחר כל פעולה חשובה.</p>
-        <div className="flex flex-wrap gap-2 mt-3"><Btn onClick={download}><Download size={14} />ייצוא JSON</Btn><Btn onClick={() => file.current?.click()}><Upload size={14} />ייבוא JSON</Btn><input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="בחירת קובץ שמירה" onChange={e => void onFile(e.target.files?.[0])} /><Btn variant="danger" onClick={() => setNewOk(true)}>משחק חדש</Btn></div>
+        <div className="flex flex-wrap gap-2 mt-3"><SaveTransfer /><Btn variant="danger" onClick={() => setNewOk(true)}>משחק חדש</Btn></div>
       </Card>
       <Card title="הגדרות משחק">
         <div className="grid sm:grid-cols-2 gap-3">

@@ -1,7 +1,8 @@
+import { SaveTransfer } from '../components/SaveTransfer'
 import { ROSTER_LABEL, type RosterMode } from '../engine/roster'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useRef, useState } from 'react'
-import { Copy, Dices, Download, FolderOpen, Info, Landmark, Pencil, Play, Plus, TrendingUp, User, UserCheck, UserPlus, Check, FileText, Settings, Trash2, Trophy, Upload, Wrench } from 'lucide-react'
+import { Copy, Dices, Download, FolderOpen, Info, Landmark, Pencil, Play, Plus, TrendingUp, User, UserCheck, UserPlus, Check, FileText, Settings, Trash2, Trophy, Wrench } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
 import { go } from '../utils/useRoute'
@@ -43,7 +44,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 
 
 export default function Home({ onEnter }: { onEnter: () => void }) {
   const deleteCareer = useGame(s => s.deleteCurrent)
-  const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow } = useGame()
+  const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, startScenario, saveNow } = useGame()
   const [delCareer, setDelCareer] = useState(false); const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
@@ -57,7 +58,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const bioTraits = useMemo(() => (cf.opening === 'realMk' ? [] : parseBiographyTraits({ bioText: cf.why, age: Number(cf.age) || undefined, city: cf.city })), [cf.opening, cf.why, cf.age, cf.city])
   const realRows = useMemo(() => (cOpen && cf.opening === 'realMk' ? realMkRoster(newDefaultGame('x', 1)) : []), [cOpen, cf.opening])
   const actives = g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)
-  const file = useRef<HTMLInputElement>(null); const list = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
   const worlds = saves.filter(s => s.kind === 'save' || !s.kind); const backups = saves.filter(s => s.kind === 'backup')
   const download = async (id: string, name: string) => { const t = await exportById(id); if (!t) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = `israel-sim-${name.replace(/\s+/g, '-')}.json`; a.click(); URL.revokeObjectURL(a.href) }
   const enter = (fn?: () => void | Promise<unknown>) => async () => { await fn?.(); onEnter() }
@@ -98,8 +99,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
       <Modal open={loadOpen} onClose={() => setLoadOpen(false)} title={`עולמות שמורים (${worlds.length})`}>
         <div ref={list} className="grid gap-2">
           <div className="flex items-center justify-between gap-2"><span className="text-xs text-tx2">לחיצה על "טעינה" פותחת את העולם</span>
-            <div className="flex gap-2"><Btn size="sm" onClick={() => file.current?.click()}><Upload size={14} />ייבוא</Btn><Btn size="sm" onClick={() => void saveNow()}>שמור עכשיו</Btn></div>
-            <input ref={file} type="file" accept="application/json,.json" className="hidden" aria-label="בחירת קובץ שמירה" onChange={async e => { const f = e.target.files?.[0]; if (f) { if (await importJson(await f.text())) onEnter() } if (file.current) file.current.value = '' }} /></div>
+            <div className="flex gap-2"><SaveTransfer size="sm" onImported={onEnter} /><Btn size="sm" onClick={() => void saveNow()}>שמור עכשיו</Btn></div>
+</div>
           {worlds.length === 0 && <Card><Empty>אין עדיין שמירות. המשחק הנוכחי יישמר אוטומטית.</Empty></Card>}
           {worlds.map(s => (
             <article key={s.id} className={`card p-3 grid gap-2 ${s.id === g.id ? 'border-accent/60' : ''}`}>

@@ -454,3 +454,7 @@ Institutions can be built only by the party chair (`partyAccess.open`). Game ass
 ## Phase 3 — `config/phase3.json`
 - `front`: windowDays 40 (a story older than that never makes the front page), minSeverity high, subHeadlines 2, openDelayMs 900 (wait so overlays/ceremonies open first).
 - The front page never auto-opens in month 1 (opening-scenario news); the month-screen card still opens it by hand.
+
+
+## Phase 4 — `config/balanceTargets.json`
+Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reachedMkPct 40-95, endedEarlyPct 0-35, pmPct 0-25, fundsBrokePct 0-25, violations 0, trustMedian 25-75. Latest run and analysis: `docs/BALANCE_REPORT.md`. Bundle budget (`npm run size`): entry chunk <= 320 KB raw, initial payload <= 620 KB gzip, lazy chunks <= 900 KB raw.

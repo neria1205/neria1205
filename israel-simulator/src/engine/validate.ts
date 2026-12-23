@@ -224,6 +224,16 @@ export function parseSaveFile(text: string): GameState {
   return validateState(obj.state)
 }
 
+export interface SavePreview { name: string; date: string; month?: number; role?: string; schema: number; kb: number; migrated: boolean }
+export const MAX_SAVE_BYTES = 30 * 1024 * 1024
+/** Reads a save file WITHOUT importing it: validates + migrates a copy and reports what is inside (so the player can confirm). Throws SaveError. */
+export function previewSaveFile(text: string): SavePreview {
+  if (text.length > MAX_SAVE_BYTES) throw new SaveError('הקובץ גדול מדי (מעל 30MB).')
+  let schema = 0; try { const o = JSON.parse(text) as { schemaVersion?: number }; schema = typeof o?.schemaVersion === 'number' ? o.schemaVersion : 0 } catch { /* parseSaveFile reports it */ }
+  const g = parseSaveFile(text)
+  return { name: g.name, date: g.currentDate, month: g.career61?.month, role: g.career?.subStage, schema, kb: Math.round(text.length / 1024), migrated: schema !== SCHEMA_VERSION }
+}
+
 export function exportSave(state: GameState, exportedAt: string = state.currentDate): string {
   const file: SaveFile = { format: 'israel-sim-save', schemaVersion: SCHEMA_VERSION, exportedAt, state }
   return JSON.stringify(file, null, 1)

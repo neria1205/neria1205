@@ -11,6 +11,8 @@
     "test": "vitest run",
     "e2e": "node scripts/e2e.cjs",
     "sim": "tsx scripts/sim.ts",
+    "sim:balance": "tsx scripts/balanceSim.ts",
+    "size": "node scripts/bundleReport.cjs",
     "balance": "tsx scripts/balance.ts",
     "check": "tsc -b --noEmit && vitest run && tsx scripts/sim.ts --years 30 --seed 42",
     "build:single": "vite build --config vite.single.config.ts"
