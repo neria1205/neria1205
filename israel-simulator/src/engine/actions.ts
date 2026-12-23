@@ -28,6 +28,7 @@ import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
 import { pressConference } from './pressconf'
 import { playerRunsBudget, submitBudget } from './budget'
+import { decideInbox } from './inbox'
 import { respondLeak } from './realism4'
 import { setDemand as setBudgetDemand, setCycle, toggleReform } from './realism3'
 import { recsAuto, recsEnd, recsOffer, recsRefuse } from './recs'
@@ -129,6 +130,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_LOBBY'), lobbyId: z.string().min(1).max(40), act: z.enum(['join', 'leave', 'recruit']), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_DELEGATE'), domain: z.enum(['field', 'committee', 'desk']), stance: z.enum(['off', 'conservative', 'balanced', 'aggressive']) }),
   z.object({ type: z.literal('CAREER61_DILEMMA'), optionId: z.string().max(20) }),
+  z.object({ type: z.literal('CAREER61_INBOX'), choiceId: z.string().max(30).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('REALISM1'), act: z.enum(['govStance', 'compromise', 'freeVote', 'norwegian']), billId: z.string().max(80).optional(), stance: z.enum(['support', 'oppose', 'delay', 'free_vote']).optional(), personId: z.string().max(80).optional() }),
   z.object({ type: z.literal('GOV_CHANGE'), act: z.enum(['constructive', 'dissolve']), votingFor: z.array(z.string().max(60)).max(40), altPartyId: z.string().max(60).optional() }),
@@ -247,6 +249,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
       break
     case 'CAREER61_DELEGATE': setDelegation(w, a.domain, a.stance); break
     case 'CAREER61_DILEMMA': decideDilemma(w, a.optionId); break
+    case 'CAREER61_INBOX': decideInbox(w, a); break
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'GOV_CHANGE': if (a.act === 'constructive') constructiveNoConfidence(w, a.votingFor, a.altPartyId ?? ''); else dissolveKnesset(w, a.votingFor); break

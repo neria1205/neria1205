@@ -423,3 +423,6 @@ Demand size per partner: Shas 0.40, UTJ 0.30, others 0.025 x seats clamped to 0.
 
 ## Realism phase 4 (`config/realism4.json`, verified:false)
 AG: conflict >= 30 reservations, >= 55 opposed; petition x0.7/1/1.3 and strike x0.65/1/1.35. Interim order: 0.35 x conflict/100 (+0.2 if opposed), only for conflict >= 40. Leaks: 12% per week, max 6 kept, 35% aimed at the player's party; deny holds 55% and refunds half. Fatigue: +9/month at full mobilization, -6/month otherwise, warning at 50 (confidence -3, support -0.8, tension +1.2 per month at the top). Rally: tension relief 3 x rally, blame x(1-0.2 x rally), extra decay 0.25 x fatigue/100.
+
+## Character inbox (`src/engine/inbox.ts`, game assumptions)
+Cooldown 6 months per (trigger, sender), 12 for party-leader merger offers; max 2 messages per month. Thresholds: defect offer loyalty < 45 and trust >= 55 and spectrum distance <= 25; merger spectrum distance <= 22 and a party under 6% (threshold 3.25%), or elections within 6 months with a top-2 list, or trust >= 60 in the same bloc; counter-offer odds 0.25 + influence/250 + recognition/300 + trust/300 (10-85%); donor amount 30 + 0.5 x relationship (K shekels). Merger friction: -4% of combined polls, or +0.5 momentum + 2% when a small party crosses the threshold.

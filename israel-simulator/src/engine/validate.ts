@@ -147,6 +147,9 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => Record<string, 
   },
 }
 
+/** the old anonymous "החלטה ממתינה" has no sender: clear it (the log of past answers stays) */
+export function clearLegacyDecision(st: GameState) { const k = st.career61; if (k?.decision && !k.decision.triggerType) { k.decision = undefined; k.inboxQueue = undefined } }
+
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {
   let v = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 1
   if (v > SCHEMA_VERSION) throw new SaveError(`הקובץ נשמר בגרסה חדשה יותר (${v}) מהנתמכת (${SCHEMA_VERSION}).`)
@@ -206,6 +209,7 @@ export function validateState(raw: unknown): GameState {
   if (st.formationReport === undefined) st.formationReport = null
   if (st.lastReport === undefined) st.lastReport = null
   if (!Array.isArray(st.members) || !st.members.length) initMembers(st, false)
+  clearLegacyDecision(st) // inbox: a generic anonymous decision of an old save is dropped
   renamePlaceholderMks(st) // Phase 98: old saves lose the "candidate N" placeholder names
   ensureIntl(st)
   if (typeof st.rngState !== 'number') st.rngState = (typeof st.seed === 'number' ? st.seed : 1) >>> 0

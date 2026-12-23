@@ -399,6 +399,7 @@ export interface Committee { id: string; name: string; topic: BillTopic | null; 
 export interface GameState {
   /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
   enactedLaws?: EnactedLaw[]
+  /** Inbox: technical blocs agreed with another party leader, registered when the campaign opens */ plannedBlocs?: [string, string][]
   /** Realism phase 4: 20:00 news leaks */ leaks?: Leak[]
   pmWeeks?: Record<string, number>
   architect?: ArchitectState
@@ -507,6 +508,13 @@ export interface Pledge {
   /** Phase 67: follow-up delegated to hired staff (advisor role); halves the breach penalty */
   delegated?: string
 }
+export type InboxTrigger = 'mk_defect_offer' | 'mk_vote_reaction' | 'mk_vote_trade' | 'mk_pairing_offer' | 'mk_faction_ultimatum' | 'contact_slot_request' | 'mayor_local_request' | 'journalist_pre_2000' | 'donor_strings_attached' | 'union_civic_influencer_collab' | 'advisor_crisis_alert' | 'advisor_pledge_warning' | 'advisor_opportunity' | 'party_merger_offer' | 'party_leader_merger_offer'
+export interface InboxChoice { id: string; label: string; hint: string; tone?: 'primary' | 'default' | 'danger'; costFunds?: number }
+/** State-driven character inbox message: always from a named entity in the game state. A message of a no-win dilemma carries only id and month. */
+export interface DecisionState {
+  id: string; month: number; triggerType?: InboxTrigger; senderType?: 'mk' | 'contact' | 'advisor' | 'party_leader'; senderId?: string; senderName?: string; senderRole?: string; senderOrg?: string; senderTrust?: number
+  isRealPerson?: boolean; contextReason?: string; title?: string; body?: string; payload?: Record<string, unknown>; choices?: InboxChoice[]
+}
 export interface Career61State {
   /** Phase 90: active nemeses (יריבים מושבעים) */
   nemesis?: import('../engine/nemesis').NemesisBook
@@ -581,7 +589,7 @@ export interface Career61State {
   mov?: MovementState; reserved?: { partyId: string; slot: number }
   social?: { gained: Record<string, number>; last: Record<string, number>; visits: Record<string, number> }; regionBonus?: Record<string, number>
   /** Phase 63-D: a decision event waiting for an answer, and the log of past answers */
-  decision?: { id: string; month: number }; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
+  decision?: DecisionState; /** further messages of the same month, shown one after another */ inboxQueue?: DecisionState[]; /** cooldowns: `trigger|sender` → month */ inboxCd?: Record<string, number>; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
   /** Phase 63-E: how the player's list is chosen, bought stars and merged parties */
   list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
   lobby?: import('../engine/lobby').LobbyState

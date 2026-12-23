@@ -36,7 +36,7 @@ export function headlineRisks(g: GameState): RiskChip[] {
 
 export function monthFocus(g: GameState): Focus {
   const k = g.career61!
-  if (k.decision && !k.ending) return { id: 'decision', title: 'החלטה ממתינה', sub: 'אירוע שדורש תשובה לפני סוף החודש', to: '#decision', tone: 'warn' }
+  if (k.decision && !k.ending) return { id: 'decision', title: 'החלטה ממתינה', sub: k.decision.senderName ? `${k.decision.senderName}: ${k.decision.title ?? 'פנייה'}` : 'פנייה שדורשת תשובה', to: '#decision', tone: 'warn' }
   const od = overdue(g); if (od.length) return { id: 'overdue', title: 'הבטחה שמתקרבת לאיחור', sub: od[0].text, to: 'm-ach', tone: 'bad' }
   const undone = (['meet', 'law', 'post'] as const).find(t => !taskDone(g, t) && k.actionsLeft > 0)
   if (undone) return undone === 'meet' ? { id: 'meet', title: 'לקבוע פגישה', sub: 'חבר/ת כנסת או פעיל/ת מפלגה: פעולה אחת', to: 'm-public', tone: 'info' }

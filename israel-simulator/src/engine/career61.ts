@@ -40,7 +40,6 @@ import { logEvent } from './log'
 import { Rng } from './rng'
 import { gnd } from '../utils/gender'
 import { clamp, round1 } from '../utils/misc'
-import { scenarioOf } from './decision'
 import { DLY, applyFx, delayedMonth, fxText, monthsWord, pendingDelayed, queueDelayed, splitFx, whenLine } from './delayed'
 import { CAREER_ACTIONS } from './career'
 
@@ -333,7 +332,7 @@ export function endMonth(input: GameState): GameState {
   if (landed.length) cards.push({ kind: 'delayed', title: 'השפעות שהבשילו החודש', lines: landed })
   // C1: the short summary: 3 headlines, the poll change, what is coming next month
   const next: string[] = []
-  if (k.decision) next.push(`ממתינה לך החלטה: ${scenarioOf(k.decision.id)?.title ?? 'אירוע'}`)
+  if (k.decision) next.push(`ממתינה לך פנייה מ${k.decision.senderName ?? 'דמות'}: ${k.decision.title ?? 'החלטה'}`)
   for (const d of pendingDelayed(s, 1)) next.push(`צפוי החודש: ${d.label} (${fxText(d.fx)})`)
   for (const d of (k.delayed ?? []).filter(x => x.dueMonth > k.month && x.dueMonth <= k.month + 2)) next.push(`${monthsWord(d.dueMonth - k.month)}: ${d.label}`)
   const soon = k.pledges.filter(pl => pl.status === 'open' && pl.dir === 'mine' && pl.dueDate <= new Date(Date.parse(s.currentDate) + 31 * 864e5).toISOString().slice(0, 10)).length

@@ -51,8 +51,8 @@ export function canBloc(s: GameState, a: string, b: string): string | null {
   if (inBloc(d, a) || inBloc(d, b) || inSurplus(d, a) || inSurplus(d, b)) return 'אחת המפלגות כבר חתומה על הסכם.'
   return null
 }
-export function addBloc(s: GameState, a: string, b: string, byPlayer = true) {
-  const why = canBloc(s, a, b); if (why) throw new GameError(why, 'BAD_DEAL')
+export function addBloc(s: GameState, a: string, b: string, byPlayer = true, force = false) {
+  const why = force ? (par(s, a) && par(s, b) && a !== b ? null : 'בחרו שתי מפלגות שונות.') : canBloc(s, a, b); if (why) throw new GameError(why, 'BAD_DEAL')
   const label = blocLabel(s, a, b); dealsOf(s)!.blocs.push({ a, b, label }); s.campaign!.log.push(`בלוק טכני: ${label}`)
   s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${label}: ריצה משותפת לקראת הבחירות`, summary: 'שתי מפלגות קטנות מאחדות רשימה כדי לעבור את אחוז החסימה.', category: 'politics', severity: 'moderate', partyIds: [a, b], outlet: 'הערכת מצב (בדיוני)' })
   logEvent(s, byPlayer ? 'player' : 'ai', 'election', `${label}`)
@@ -60,6 +60,8 @@ export function addBloc(s: GameState, a: string, b: string, byPlayer = true) {
 /** the AI parties strike realistic deals in the last stretch before election day */
 export function aiDeals(s: GameState, threshold: number) {
   const d = dealsOf(s); if (!d) return
+  for (const [a, b] of s.plannedBlocs ?? []) if (par(s, a) && par(s, b) && !inBloc(d, a) && !inBloc(d, b)) { d.surplus = d.surplus.filter(x => !x.includes(a) && !x.includes(b)); addBloc(s, a, b, true, true) } // blocs agreed in the inbox
+  s.plannedBlocs = undefined
   const live = s.parties.filter(p => p.popularity > 0 && p.kind !== 'faction').sort((a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id))
   // technical blocs: two close small lists, each under the threshold, that clear it together
   const small = live.filter(p => p.popularity < threshold && p.popularity >= threshold * 0.3 && !inBloc(d, p.id))

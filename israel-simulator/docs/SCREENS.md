@@ -148,3 +148,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Realism phase 4
 `ag-badge` and `interim-badge` on bill cards; `leaks-card` and `fatigue-card` in the government hub.
+
+## Character inbox
+`decision-open` (InboxCard) on the month screen; `decision-modal` with `sender-header`, `context-reason`, `satire` (real people only), `decision-choices`, `free-toggle` (AI only), `defer`.

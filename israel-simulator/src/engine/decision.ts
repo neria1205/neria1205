@@ -4,8 +4,8 @@ import cfgRaw from '../../config/decisions.json'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { isSafe, SAFE_NOTE, blocked } from './safety'
-import { clamp, round1 } from '../utils/misc'
-import { dilemmaOf, pickDilemma } from './clocks'
+import { dilemmaOf } from './clocks'
+import { inboxMonth } from './inbox'
 import { DLY, FX_HE, applyFx, fxText, monthsWord, queueDelayed, splitFx, whenLine } from './delayed'
 
 /** Phase 63-D: decision events. The answer (a ready-made response or free text) is read LOCALLY into one of a few styles; the style, never any model's text, decides the effect. */
@@ -39,18 +39,12 @@ export function readStyle(text: string): { style: Style; hits: number } {
 }
 export interface DecisionResult { id: string; month: number; style: Style; text: string; lines: string[] }
 
-/** end of month: maybe a new decision; an unanswered one expires with a small penalty */
-export function decisionMonth(s: GameState, rng: Rng) {
+/** end of month: a pending message expires (no penalty; "לא עכשיו" keeps it only within its own month); then the state decides which named characters write */
+export function decisionMonth(s: GameState, _rng: Rng) {
   const k = s.career61; const c = s.career; if (!k || !c || c.legacy) return
-  if (k.decision) { for (const [key, v] of Object.entries(DEC.ignorePenalty)) (c as unknown as Record<string, number>)[key] = round1(clamp((c as unknown as Record<string, number>)[key] + v)); logEvent(s, 'system', 'decision', `לא הגבת לאירוע "${scenarioOf(k.decision.id)?.title}"`); k.decision = undefined }
-  const recent = (k.decisionLog ?? []).slice(0, DEC.avoidRepeat).map(x => x.id)
-  // Phase 91: a no-win dilemma replaces the ordinary decision some months (own side stream, does not shift the main rng)
-  const nw = pickDilemma(s, roleKey(s), recent); if (nw) { k.decision = { id: nw, month: k.month }; return }
-  if (rng.chance(DEC.chance)) { const pool = DEC.scenarios.filter(x => !x.dilemma && !recent.includes(x.id)); if (pool.length) { k.decision = { id: rng.pick(pool).id, month: k.month }; return } }
-  // C3: no dead months. With no decision and no pending event, a small dilemma for the player's role.
-  if (s.events.some(e => e.status === 'pending')) return
-  const role = roleKey(s); const mine = DEC.scenarios.filter(x => x.dilemma && x.roles?.includes(role)); const fresh = mine.filter(x => !recent.includes(x.id))
-  const pick = fresh.length ? fresh : mine; if (pick.length) k.decision = { id: rng.pick(pick).id, month: k.month }
+  if (k.decision) { logEvent(s, 'system', 'decision', `הפנייה של ${k.decision.senderName ?? 'דמות'} (${k.decision.title ?? ''}) פגה ללא מענה`); k.decision = undefined }
+  k.inboxQueue = undefined
+  inboxMonth(s)
 }
 
 export function decide(s: GameState, a: { presetId?: string; text?: string }): DecisionResult {

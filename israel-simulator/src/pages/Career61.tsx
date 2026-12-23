@@ -3,10 +3,10 @@ import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
 import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
-import { DEC, scenarioOf, previewOf, type DecisionResult } from '../engine/decision'
+import { DecisionModal, InboxCard } from '../components/DecisionModal'
 import { LOB } from '../engine/lobby'
 import { useEffect, useMemo, useState } from 'react'
-import { MessageSquareQuote, Bell, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -29,8 +29,7 @@ import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { FocusCard, Inbox, PulseChips } from '../components/MonthFocus'
 import { RivalsCard } from '../components/Rivals'
-import { ClocksStrip, DilemmaPanel, DilemmaResultView } from '../components/Clocks'
-import { dilemmaOf, type DilemmaResult } from '../engine/clocks'
+import { ClocksStrip } from '../components/Clocks'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
 import { go } from '../utils/useRoute'
@@ -55,7 +54,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
   const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
   useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
-  const [decOpen, setDecOpen] = useState(false); const [decText, setDecText] = useState(''); const [decRes, setDecRes] = useState<DecisionResult | null>(null); const [decPresets, setDecPresets] = useState(false); const [dilRes, setDilRes] = useState<DilemmaResult | null>(null)
+  const [decOpen, setDecOpen] = useState(false)
   const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>(() => { const t = partyPick.tab || 'org'; partyPick.tab = ''; return t }); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
   const [spotOff, setSpotOff] = useState(false)
   const [, bump] = useState(0)
@@ -72,20 +71,7 @@ export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'new
       <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
         <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
       </Modal>
-      <Modal open={decOpen} onClose={() => { setDecOpen(false); setDecRes(null); setDilRes(null) }} title={decRes || dilRes ? 'התוצאה' : scenarioOf(k.decision?.id ?? '')?.title ?? 'אירוע'}>
-        {dilRes ? <DilemmaResultView r={dilRes} onClose={() => { setDecOpen(false); setDilRes(null) }} /> : dilemmaOf(k.decision?.id ?? '') ? <DilemmaPanel onDone={setDilRes} onClose={() => setDecOpen(false)} /> : decRes ? (<div className="grid gap-2" data-testid="decision-result"><p className="text-sm">נקרא כסגנון: <b>{DEC.styleLabel[decRes.style]}</b></p><p className="text-xs text-tx2">{decRes.lines.join(' · ')}</p><Btn variant="primary" className="min-h-[48px]" onClick={() => { setDecOpen(false); setDecRes(null) }}>סגירה</Btn></div>) : (
-          <div className="grid gap-3" data-testid="decision-modal">
-            <p className="text-sm">{scenarioOf(k.decision?.id ?? '')?.text}</p>
-            <textarea aria-label="התגובה שלך" className="input min-h-[110px]" maxLength={DEC.maxText} placeholder="מה אתה עושה או אומר? כתוב בחופשיות" value={decText} onChange={e => setDecText(e.target.value)} />
-            <div className="text-[11px] text-tx2">אין עלות בפעולה. התגובה נקראת מקומית ומתורגמת לסגנון (תקיף, מפויס, הומור…), והסגנון קובע את התוצאה. אי אפשר לכתוב על אדם אמיתי.</div>
-            <div className="grid grid-cols-2 gap-2">
-              <Btn variant="primary" className="min-h-[48px]" disabled={decText.trim().length < 2} onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', text: decText }); if (r) { setDecText(''); setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) } }}>שליחה</Btn>
-              <Btn className="min-h-[48px]" onClick={() => setDecPresets(v => !v)} aria-expanded={decPresets}>או לבחור תגובה מוכנה</Btn>
-            </div>
-            {decPresets && <div className="grid gap-2" data-testid="decision-presets">{scenarioOf(k.decision?.id ?? '')?.presets.map(([st, label]) => <Btn key={st} className="min-h-[48px] text-start" data-testid="preset" onClick={() => { const r = apply({ type: 'CAREER61_DECIDE', presetId: st }); if (r) setDecRes(useGame.getState().game.career61?.decisionLog?.[0] as DecisionResult | undefined ?? null) }}><span className="grid text-start"><span>{label}</span><span className="text-[11px] font-normal opacity-80" data-testid="preset-when">{previewOf(scenarioOf(k.decision?.id ?? '') ?? {}, st)}</span></span></Btn>)}</div>}
-            <Btn className="min-h-[44px]" onClick={() => setDecOpen(false)}>לא עכשיו</Btn>
-          </div>)}
-      </Modal>
+      <DecisionModal open={decOpen} onClose={() => setDecOpen(false)} />
       <Modal open={showRep} onClose={() => setShowRep(false)} title={`דוח חודש ${k.report?.month}`} full>{k.report && <ReportView r={k.report} />}</Modal>
   </>)
 
@@ -231,7 +217,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!k.ending && <ProgressCard />}
       {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
         return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
-      {k.decision && !k.ending && <button className="card p-3 text-start min-h-[56px] border-warn/60" data-testid="decision-open" onClick={() => setDecOpen(true)}><div className="text-[11px] text-warn inline-flex items-center gap-1"><Bell size={12} strokeWidth={1.75} aria-hidden />אירוע שמחכה להחלטה</div><div className="font-bold text-sm">{scenarioOf(k.decision.id)?.title}</div><div className="text-xs text-tx2">לא עולה פעולה. אם לא תגיבו עד סוף החודש, המוניטין ייפגע מעט.</div></button>}
+      {k.decision && !k.ending && <InboxCard d={k.decision} onOpen={() => setDecOpen(true)} />}
       <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
         {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, רשתות ותקשורת', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).map(([I, t, d, to, id, tone, badge]) => (
           <button key={id} className="card bento" data-testid={id} data-tour-id={({ "grp-knesset": "knesset", "grp-public": "people-media" } as Record<string, string>)[id]} onClick={() => go(to)}>
