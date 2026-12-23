@@ -10,10 +10,12 @@ interface Props {
   selectedId?: string | null
   onSelect?: (id: string) => void
   height?: number
+  /** Phase 3: parties drawn faded, a gold ring on the player's own party, and an option to hide the built-in legend */
+  dimIds?: string[]; markId?: string; noLegend?: boolean
 }
 
 /** 120-seat hemicycle. One circle per MP; colour from Party.color (central registry). Coalition seats get a white ring. */
-export function SeatMap({ parties, coalitionIds, externalIds, selectedId, onSelect, height = 300 }: Props) {
+export function SeatMap({ parties, coalitionIds, externalIds, selectedId, onSelect, height = 300, dimIds, markId, noLegend }: Props) {
   const ordered = useMemo(() => bySpectrum(parties.filter(p => p.seats > 0)), [parties])
   const total = ordered.reduce((a, p) => a + p.seats, 0)
   const pts = useMemo(() => hemicycle(total, 640, height), [total, height])
@@ -27,18 +29,18 @@ export function SeatMap({ parties, coalitionIds, externalIds, selectedId, onSele
       <svg viewBox={`0 0 640 ${height}`} className="w-full h-auto" role="img" aria-label={`מפת ${total} מושבי הכנסת`} direction="ltr" style={{ direction: 'ltr' }}>
         {seats.map((s, i) => {
           const co = coalitionIds?.includes(s.p.id); const ext = externalIds?.includes(s.p.id)
-          const dim = selectedId && selectedId !== s.p.id
+          const dim = (selectedId && selectedId !== s.p.id) || dimIds?.includes(s.p.id); const mine = markId === s.p.id
           return (
             <circle key={i} className="seat" cx={s.x} cy={s.y} r={height > 250 ? 10.5 : 8} fill={s.p.color} opacity={dim ? 0.25 : 1}
-              stroke={co ? '#fff' : ext ? '#fff' : 'transparent'} strokeWidth={co || ext ? 2 : 0} strokeDasharray={ext && !co ? '3 2' : undefined}
+              stroke={mine ? '#fde047' : co ? '#fff' : ext ? '#fff' : 'transparent'} strokeWidth={mine || co || ext ? 2 : 0} strokeDasharray={ext && !co ? '3 2' : undefined}
               onClick={() => onSelect?.(s.p.id)} style={{ cursor: onSelect ? 'pointer' : 'default' }}><title>{s.p.hebrewName}</title></circle>
           )
         })}
         <text x="320" y={height - 42} textAnchor="middle" fill="#f5f7fa" fontSize="40" fontWeight="800">{total}</text>
         <text x="320" y={height - 18} textAnchor="middle" fill="#a8b3c2" fontSize="13">מושבים בכנסת</text>
       </svg>
-      {coalitionIds && <p className="text-[11px] text-tx2 text-center">טבעת לבנה רציפה = קואליציה · מקווקוות = תמיכה חיצונית</p>}
-      <Legend parties={ordered} coalitionIds={coalitionIds} externalIds={externalIds} selectedId={selectedId} onSelect={onSelect} />
+      {coalitionIds && !noLegend && <p className="text-[11px] text-tx2 text-center">טבעת לבנה רציפה = קואליציה · מקווקוות = תמיכה חיצונית</p>}
+      {!noLegend && <Legend parties={ordered} coalitionIds={coalitionIds} externalIds={externalIds} selectedId={selectedId} onSelect={onSelect} />}
     </div>
   )
 }

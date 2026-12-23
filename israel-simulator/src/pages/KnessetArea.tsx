@@ -1,3 +1,4 @@
+import { KnessetMap } from '../components/KnessetMap'
 import { MinorityBanner } from '../components/Phase1'
 import { GovBadge } from '../components/Realism2'
 import { GovChangeCard } from '../components/RebelsCard'
@@ -41,6 +42,7 @@ export function PlenumBody() {
   const bills = openBills(g).length; const cms = g.committees.filter(x => me && x.memberIds.includes(me)).length; const joined = g.career61?.lobby?.joined.length ?? 0
   const tile = (I: typeof Scale, t: string, badge: string, to: string, id: string) => <button type="button" onClick={() => go(to)} data-testid={id} className="card min-h-[76px] p-3 flex items-center justify-between gap-2 text-start active:scale-[.98] transition"><span className="grid gap-1.5 min-w-0"><b className="text-[15px] leading-tight">{t}</b><span className="self-start px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-400/20 text-sky-200 num whitespace-nowrap">{badge}</span></span><I size={26} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /></button>
   return (<>
+    <KnessetMap compact />
     <div className="card p-3 flex items-center justify-between gap-2 flex-wrap" data-testid="plenum-strip"><span className="flex items-center gap-2 font-extrabold"><Landmark size={20} strokeWidth={1.75} className="text-accent" aria-hidden />קואליציה <span className="num" dir="ltr">{m.paper} / 61</span></span>
       <span className="flex items-center gap-1.5">{!m.hasMajority && <Pill tone="warn">ממשלת מיעוט</Pill>}<Pill tone="bad">מורדים: <span className="num">{m.rebels}</span></Pill></span></div>
     <div className="grid grid-cols-2 gap-2" data-testid="plenum-tiles">
@@ -98,6 +100,7 @@ function CoalitionBody({ arch }: { arch?: boolean }) {
   const missing = Math.max(0, 61 - m.paper)
   return (<>
     {!arch && <MinorityBanner />}
+    {!arch && <KnessetMap compact />}
     <section className="card p-3 grid gap-3" data-testid="pm-card"><div className="flex items-center justify-between gap-2"><b className="text-sm">ראש הממשלה: {pm?.name ?? 'טרם נבחר'}{pmParty ? ` (${pmParty.shortName})` : ''}</b>{m.minority ? <Pill tone="bad">מיעוט (חסרים {missing})</Pill> : <Pill tone="ok">רוב (+{m.margin})</Pill>}</div>
       <MajBar seats={m.paper} label={`קואליציה ${m.paper} מתוך 120`} />
       <div className="grid grid-cols-3 gap-1.5 text-center" data-testid="maj-metrics">{([['על הנייר', m.paper], ['אמינה', m.reliable], ['מורדים', m.rebels]] as const).map(([l, v]) => <div key={l} className="rounded-lg border border-line bg-black/20 py-1.5"><span className="block text-[11px] text-tx2">{l}</span><b className="num text-lg">{v}</b></div>)}</div>

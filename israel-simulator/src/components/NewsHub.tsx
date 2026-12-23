@@ -1,5 +1,5 @@
+import { PollTrends } from './PollTrends'
 import { useMemo, useState } from 'react'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChevronDown, ChevronUp, ExternalLink, Globe, Heart, Info, Mic, MessageCircle, Newspaper as PaperIcon, Repeat2, Search, TrendingUp, Tv, X } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Empty, SevBadge } from './ui'
@@ -87,20 +87,17 @@ function PollsTab() {
   const rows = g.parties.filter(p => p.kind !== 'faction' && (cur[p.id] ?? 0) > 0).map(p => ({ p, n: cur[p.id] ?? 0, d: prev ? (cur[p.id] ?? 0) - (prev[p.id] ?? 0) : 0 })).sort((a, b) => b.n - a.n)
   const max = Math.max(1, ...rows.map(r => r.n)); const mine = g.career?.partyId
   const multi = hist.length >= 2
-  const data = hist.map(h => ({ d: `ח׳ ${h.month}`, ...h.seats }))
-  const lines = rows.slice(0, 8)
   const pdata = (id: string) => g.publicOpinion.groups[id] ?? 50
   const avg = GROUPS.reduce((a, x) => a + pdata(x.id), 0) / GROUPS.length
   const gprev = hist.length >= 2 ? hist[hist.length - 2].groups : undefined
   return (
     <div className="grid gap-3">
       <section className="card p-3 grid gap-3" data-testid="polls-seats" aria-label="סקרי מנדטים">
-        <h2 className="font-extrabold text-sm flex items-center gap-2"><TrendingUp size={16} className="text-accent" aria-hidden />מגמת מנדטים לאורך זמן</h2>
+        <h2 className="font-extrabold text-sm flex items-center gap-2"><TrendingUp size={16} className="text-accent" aria-hidden />מגמות בסקרים</h2>
         {!multi ? (
           <div className="rounded-xl border-2 border-dashed border-line p-5 grid gap-1 justify-items-center text-center" data-testid="polls-empty"><TrendingUp size={28} className="text-accent" aria-hidden /><b>הגרף ייפתח בחודש הבא</b><p className="text-xs text-tx2">בחודש הראשון מוצג סקר הפתיחה בלבד. בסיום החודש תיווצר מגמת מנדטים.</p></div>
         ) : <>
-          <div style={{ direction: 'ltr' }}><ResponsiveContainer width="100%" height={220}><LineChart data={data}><CartesianGrid stroke="#334155" strokeDasharray="3 3" /><XAxis dataKey="d" stroke="#a8b3c2" fontSize={11} /><YAxis stroke="#a8b3c2" fontSize={11} width={28} /><Tooltip contentStyle={{ background: '#1c2939', border: '1px solid #334155', fontSize: 12 }} />{lines.map(r => <Line key={r.p.id} dataKey={r.p.id} name={r.p.shortName} stroke={r.p.color} strokeWidth={r.p.id === mine ? 3.5 : 2} dot={false} />)}</LineChart></ResponsiveContainer></div>
-          <Strip label="מקרא מפלגות" tid="polls-legend">{lines.map(r => <span key={r.p.id} role="tab" aria-selected={false} className="shrink-0 inline-flex items-center gap-1.5 text-[11px] px-2 min-h-[28px] rounded-full border border-line"><i className="w-2.5 h-2.5 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.shortName}</span>)}</Strip>
+          <PollTrends g={g} />
         </>}
       </section>
       <section className="card p-3 grid gap-2" data-testid="polls-table">

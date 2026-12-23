@@ -95,7 +95,7 @@ export function pendingTick(s: GameState): PendingConsequence[] {
     for (const e of p.effects) applyEffect(s, { key: e.key as EffectKey, delta: e.delta, reason: p.title })
     if (p.career && s.career61 && s.career) applyFx(s, p.career)
     logEvent(s, 'system', 'consequence', `${p.title}: ${p.summary}`)
-    s.news.unshift({ id: `news-${p.id}`, date: s.currentDate, headline: p.title, summary: p.summary, category: 'politics', severity: 'moderate', partyIds: [], outlet: 'כל המדיה (בדיוני)' })
+    s.news.unshift({ id: `news-${p.id}`, date: s.currentDate, headline: p.title, summary: p.summary, category: 'politics', severity: 'high', partyIds: [], outlet: 'כל המדיה (בדיוני)' })
   }
   return due
 }

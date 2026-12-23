@@ -162,3 +162,9 @@ Top to bottom: minority banner (amber, only <61 seats) -> "מה עכשיו?" (or
 
 ## Phase 2 additions (chat thread)
 Under the trust bar: "מה {שם} חושב/ת עליך" card (collapsed by default: verdict badge; expanded: reasons + "הבטחות שנתת" with ממתינה/קוימה/הופרה badges).
+
+
+## Phase 3 additions
+- Plenum + coalition tabs: "מפת הכנסת" card at the top (filters, party chips, party card).
+- News hub, tab "סקרים": "מגמות בסקרים" with range selector, toggleable party chips and threshold line.
+- Month screen: "כותרת ראשית" card (only when a big story exists) + full-screen front-page modal that opens once per story.

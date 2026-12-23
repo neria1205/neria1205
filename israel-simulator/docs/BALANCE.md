@@ -449,3 +449,7 @@ Institutions can be built only by the party chair (`partyAccess.open`). Game ass
 - `domains`: 6 domains mapped to an axis (security, economy, religion, judiciary; foreign -> security, social -> economy) with 2 template lines per band. `topicDomain` maps chat topics to a domain.
 - `opinion`: verdict thresholds (score >= 60 warm, < 35 cold), grievanceBad 3, ideological distance close <= 30, far >= 70.
 - `promises`: max 12 pending, 40 recorded actions; 6 kinds with detection regex, label, due 6 months (same as aichat `promiseMonths`); break/keep triggers by NATION_ACT key, a vote for, or a later meeting.
+
+
+## Phase 3 — `config/phase3.json`
+- `front`: windowDays 40 (a story older than that never makes the front page), minSeverity high, subHeadlines 2, openDelayMs 900 (wait so overlays/ceremonies open first).

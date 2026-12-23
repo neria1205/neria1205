@@ -34,7 +34,7 @@ input, select, textarea { font: inherit; }
 .btn-danger { background: #7f1d1d; border-color: #b91c1c; }
 .btn-danger:hover:not(:disabled) { background: #991b1b; }
 .btn-ghost { background: transparent; }
-.btn-sm { min-height: 40px; padding: .15rem .7rem; font-size: .8rem; }
+.btn-sm { min-height: 44px; min-width: 44px; padding: .15rem .7rem; font-size: .8rem; }
 .input { background: #0f172a; border: 1px solid var(--color-line); border-radius: 10px; padding: .5rem .7rem; color: var(--color-tx); width: 100%; min-height: 40px; }
 .input:focus { border-color: var(--color-accent); outline: none; }
 .label { font-size: .75rem; color: var(--color-tx2); margin-bottom: .2rem; display: block; }

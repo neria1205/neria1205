@@ -1,3 +1,4 @@
+import { FrontPageModal } from '../components/FrontPageModal'
 import { KnessetShell, type KnTab } from '../components/KnessetShell'
 import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
@@ -207,6 +208,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {k.ending && <EndingCard />}
       <ClocksStrip />
       {!k.ending && <MinorityBanner />}
+      {!k.ending && <FrontPageModal />}
       {!k.ending && (recommendations(g).length ? <WhatNowCard onDecision={() => setDecOpen(true)} /> : <FocusCard onDecision={() => setDecOpen(true)} />)}
       {!k.ending && <StarterMissions />}
       <OnboardingIntro />
