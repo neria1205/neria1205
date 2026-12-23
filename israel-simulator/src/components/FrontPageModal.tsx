@@ -14,7 +14,7 @@ const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 
 export function FrontPageModal() {
   const { game: g } = useGame(); const fp = frontPage(g); const [open, setOpen] = useState(false)
   useEffect(() => {
-    if (!fp || seen(g.id) === fp.lead.id) return
+    if (!fp || seen(g.id) === fp.lead.id || (g.career61?.month ?? 0) < 2) return // not over the first month: the scenario's opening news is not breaking news
     const t = setTimeout(() => { if (!document.querySelector('[data-overlay],[data-testid=month-edition],[role=dialog]')) setOpen(true) }, P3.front.openDelayMs)
     return () => clearTimeout(t)
   }, [fp?.lead.id, g.id]) // eslint-disable-line react-hooks/exhaustive-deps

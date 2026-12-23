@@ -453,3 +453,4 @@ Institutions can be built only by the party chair (`partyAccess.open`). Game ass
 
 ## Phase 3 — `config/phase3.json`
 - `front`: windowDays 40 (a story older than that never makes the front page), minSeverity high, subHeadlines 2, openDelayMs 900 (wait so overlays/ceremonies open first).
+- The front page never auto-opens in month 1 (opening-scenario news); the month-screen card still opens it by hand.
