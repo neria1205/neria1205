@@ -1,5 +1,8 @@
 # PROGRESS
 
+## iPhone: no more blank screen
+A boot splash inside `#root` (replaced by React on mount), a `<noscript>` explanation (previews that block JS, e.g. WhatsApp/Quick Look), a classic-script error catcher that after 6 s shows the failure and the first error, dark `html/body` background and `color-scheme: dark`. Playwright `scripts/phase42ui.cjs` (local file, no-JS, failed start). Not verified on real WebKit/iOS (no WebKit in the sandbox).
+
 ## Party system: bug-fix and UI polish
 - **Engine:** `mergeParties` also moves `candidate` recruits to the surviving party (after its last list slot, politician `partyId` updated); `reconcileMembersToSeats` sorts by `listSlot`, and `careerBeforeElection` now writes the earned slot to `listPosition` too (otherwise the earned slot would be ignored once `listSlot` decides); institutions in career mode cost party funds + one action, only for the chair (`nationAct`), and pay monthly funds (`orgFundsPerMonth`).
 - **Party screens:** header shows the party fund instead of political capital in career mode (collapsed header: name, seats, role, governance badge); org tab locked for non-chairs; list-method toggle locked for non-chairs; one compact quick-bar (bureau / split-merge / directory) under the header instead of three buttons per tab; signed numbers, currencies and ratios isolated LTR; PR chips are structured (label + LTR delta or arrow icon); `pb-32` clearance.
