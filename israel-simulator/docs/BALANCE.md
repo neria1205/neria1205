@@ -442,3 +442,10 @@ Institutions can be built only by the party chair (`partyAccess.open`). Game ass
 - `recs`: max 3; lowUnity 40; lowFunds 10 (K); electionMonths 6; manyActions 2.
 - `coalitionRepair`: maxDistance 42 (spectrum points a recruited party may be from the PM), departureDamp 0.25 (departure probability multiplier when it would topple a 61+ majority), minSeats 61.
 - `consequences`: 10 entries `{on, delay[min,max] months (2-6), effects, career}`; delay picked deterministically by hash of (id, month, seed).
+
+
+## Phase 2 — `config/phase2.json` (game assumptions)
+- `bands`: party axis value <= -25 = low, >= 25 = high, else mid (axes: -100..100).
+- `domains`: 6 domains mapped to an axis (security, economy, religion, judiciary; foreign -> security, social -> economy) with 2 template lines per band. `topicDomain` maps chat topics to a domain.
+- `opinion`: verdict thresholds (score >= 60 warm, < 35 cold), grievanceBad 3, ideological distance close <= 30, far >= 70.
+- `promises`: max 12 pending, 40 recorded actions; 6 kinds with detection regex, label, due 6 months (same as aichat `promiseMonths`); break/keep triggers by NATION_ACT key, a vote for, or a later meeting.

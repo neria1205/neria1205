@@ -7,7 +7,7 @@ import { sanitizePlayerLine } from '../narrative/guard'
 
 /** Builds the small context the model sees: card + relevant memories + summary + last turns. Hard budget, never the whole state. */
 export interface ChatContext {
-  card: { name: string; party: string; role: string; voice: string; redLines: string[]; trust: number; traits: string[]; real: boolean; ideology: string; wants: string[] }
+  card: { name: string; party: string; role: string; voice: string; redLines: string[]; trust: number; traits: string[]; real: boolean; ideology: string; wants: string[]; positions?: import('../types').Positions }
   meeting?: { intent: string; outcome: string }
   memories: string[]; summary: string; recent: string[]; playerLine: string; date: string
   /** C7: a broken / pending promise this character brings up */
@@ -20,7 +20,7 @@ export function buildChatContext(s: GameState, charId: string, line: string, mee
   const san = sanitizePlayerLine(line); const playerLine = san.ok ? san.text : ''
   const convo = s.ai?.convos[charId]
   return {
-    card: { name: c.name, party: c.party, role: c.role, voice: c.voice, redLines: c.redLines.slice(0, 3), trust: c.trust, traits: c.traits, real: c.real, ideology: c.ideology, wants: c.wants },
+    card: { name: c.name, party: c.party, role: c.role, voice: c.voice, redLines: c.redLines.slice(0, 3), trust: c.trust, traits: c.traits, real: c.real, ideology: c.ideology, wants: c.wants, positions: c.positions },
     meeting,
     memories: [...retrieveMemories(s, charId, playerLine).map(m => m.text), ...c.engineMemories].slice(0, AI.retrieve),
     summary: (convo?.summary ?? '').slice(-AI.summaryMax),

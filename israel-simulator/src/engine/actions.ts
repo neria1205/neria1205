@@ -1,3 +1,4 @@
+import { recordPromiseAct } from './phase2'
 import { parseBiographyTraits } from './biographyTraits'
 import { fieldAct } from './field61'
 import { holdHearing, persuadeMember } from './committee61'
@@ -295,7 +296,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   if (w.director || w.career61) syncElection(w)
-  if (a.type === 'NATION_ACT') scheduleConsequence(w, `NATION_ACT:${a.act}`)
+  if (a.type === 'NATION_ACT') { scheduleConsequence(w, `NATION_ACT:${a.act}`); recordPromiseAct(w, a.act) }
   else if (a.type === 'BUDGET_SUBMIT') scheduleConsequence(w, 'BUDGET_SUBMIT')
   else if (a.type === 'CAREER61_INBOX' && prevDecision?.triggerType && a.choiceId) scheduleConsequence(w, `CAREER61_INBOX:${prevDecision.triggerType}:${a.choiceId}`)
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }

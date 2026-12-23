@@ -1,3 +1,4 @@
+import { makePromise } from './phase2'
 import type { AiConversation, AiData, AiMemory, AiMemoryKind, GameState } from '../types'
 import { GameError } from '../types'
 import { uid } from '../utils/misc'
@@ -77,6 +78,7 @@ export function recordTurn(s: GameState, t: TurnInput) {
       pid = pl.id; logEvent(s, 'player', 'promise', `הבטחה בשיחה: ${pl.text}`)
     }
   }
+  if (t.promise && s.career61) makePromise(s, t.charId, t.promise, pid)
   for (const m of t.memories.slice(0, AI.memoriesPerTurn)) addMemory(s, t.charId, m)
   if (pid) addMemory(s, t.charId, { kind: 'relationship', text: `השחקן הבטיח: ${t.promise}`, importance: 5, confidence: 1 }, pid)
 }

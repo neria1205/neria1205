@@ -1,3 +1,4 @@
+import { domainOfTopic, stanceLine } from '../engine/phase2'
 import type { MemoryInput } from '../engine/aichat'
 import type { ChatContext } from './context'
 
@@ -42,7 +43,8 @@ export const detectPromise = (line: string): string | undefined => (PROMISE_RE.t
 const hash = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h }
 
 function topicBody(c: ChatContext, t: Topic, pick: <T>(a: T[]) => T, want: string, idl: string, warm: boolean, cold: boolean): string {
-  const base = pick(t.say).replaceAll('{p}', c.card.party || 'המפלגה שלי')
+  const dom = domainOfTopic(t.id); const st = dom ? stanceLine(c.card.positions, c.card.party, dom, c.card.name + t.id) : ''
+  const base = st || pick(t.say).replaceAll('{p}', c.card.party || 'המפלגה שלי')
   const red = c.card.redLines[0]
   const tail = cold ? (red ? ` הקו האדום שלי: ${red}.` : '') : warm ? (want ? ` מה שחשוב לי: ${want.slice(0, 60)}.` : '') : idl ? ` עמדת המפלגה: ${idl}.` : ''
   return base + tail

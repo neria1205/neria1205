@@ -398,7 +398,11 @@ export interface Committee { id: string; name: string; topic: BillTopic | null; 
 
 /** a follow-up that a past decision schedules: it fires on `triggerMonth` and explicitly references the decision */
 export interface PendingConsequence { id: string; triggerMonth: number; sourceEventId: string; choiceId: string; title: string; summary: string; effects: { key: string; delta: number }[]; career?: Record<string, number> }
+/** Phase 2: a binding promise made in conversation; evaluated every month against what the player actually does */
+export interface BindingPromise { id: string; charId: string; charName: string; kind: string; domain: string; label: string; text: string; madeOn: string; madeMonth: number; dueMonth: number; status: 'pending' | 'kept' | 'broken'; pledgeId?: string; note?: string }
 export interface GameState {
+  /** Phase 2: binding conversation promises + a short record of the player's national actions they are judged by */
+  promises?: BindingPromise[]; promiseActs?: { month: number; key: string }[]
   /** Phase 1: delayed consequences of earlier decisions */ pendingConsequences?: PendingConsequence[]
   /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
   enactedLaws?: EnactedLaw[]

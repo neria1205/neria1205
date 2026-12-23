@@ -1,3 +1,4 @@
+import { opinionOf } from '../engine/phase2'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, PageTitle, Bar } from '../components/ui'
@@ -33,6 +34,25 @@ function Picker() {
         <ul className="grid gap-1.5 mt-2">{found.map(x => <li key={x.id}><button className="card p-2.5 w-full text-start min-h-[44px]" onClick={() => openChat(x.id)}>{x.name} <span className="text-[11px] text-tx2">· {x.party}</span></button></li>)}</ul>
       </Card>
     </div>)
+}
+
+const PSTAT: Record<string, { l: string; tone: 'warn' | 'ok' | 'bad' }> = { pending: { l: 'ממתינה', tone: 'warn' }, kept: { l: 'קוימה', tone: 'ok' }, broken: { l: 'הופרה', tone: 'bad' } }
+/** "מה הדמות חושבת עליך" + the binding promises made to this character */
+function OpinionCard({ id, name }: { id: string; name: string }) {
+  const { game: g } = useGame(); const [open, setOpen] = useState(false)
+  const op = opinionOf(g, id); const pr = (g.promises ?? []).filter(x => x.charId === id)
+  if (!op) return null
+  return (
+    <section className="card p-3 grid gap-2" data-testid="opinion-card">
+      <button type="button" className="min-h-[44px] flex items-center justify-between gap-2 text-start" aria-expanded={open} onClick={() => setOpen(v => !v)} data-testid="opinion-toggle"><b className="text-sm">מה {name} חושב/ת עליך</b>
+        <Badge tone={op.verdict === 'warm' ? 'ok' : op.verdict === 'cold' ? 'bad' : 'mute'}>{op.label}</Badge></button>
+      {open && <>
+        <ul className="grid gap-1 text-xs text-tx2 list-disc ps-4" data-testid="opinion-lines">{op.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+        {pr.length > 0 && <div className="grid gap-1" data-testid="promise-list"><b className="text-xs">הבטחות שנתת</b>
+          {pr.slice(0, 5).map(p => <div key={p.id} className="flex items-center gap-2 text-xs" data-testid={`promise-${p.status}`}><Badge tone={PSTAT[p.status].tone}>{PSTAT[p.status].l}</Badge><span className="flex-1 min-w-0">{p.label}{p.status === 'pending' ? <> · עד חודש <span className="num" dir="ltr">{p.dueMonth}</span></> : null}</span></div>)}</div>}
+        <p className="text-[11px] text-tx2">נגזר ממצב המשחק: אמון, הבטחות, היסטוריה ומרחק עמדות. סימולציה בדיונית.</p>
+      </>}
+    </section>)
 }
 
 function Thread({ id }: { id: string }) {
@@ -77,6 +97,7 @@ function Thread({ id }: { id: string }) {
       {(convo?.turns.length ?? 0) > 4 && <input className="input w-full min-h-[44px]" placeholder="חיפוש בשיחה" aria-label="חיפוש בשיחה" value={find} onChange={e => setFind(e.target.value)} />}
       {usage && <p className="text-[11px] text-tx2" data-testid="chat-usage">שימוש היום (במכשיר הזה): {usage.llm}{AI.dailyLlmLimit > 0 ? ` / ${AI.dailyLlmLimit}` : ''} קריאות למודל · {hePlural(usage.template, TEMPLATE_REPLIES)}</p>}
       <Bar value={card.trust} label={`אמון ${card.name}`} />
+      <OpinionCard id={id} name={card.name} />
       {showMem && <Card title="מה הדמות זוכרת" ><div data-testid="memory-panel">
         {convo?.summary && <p className="text-xs text-tx2 mb-2">תקציר: {convo.summary}</p>}
         {mems.length === 0 && <Empty>אין זיכרונות עדיין.</Empty>}

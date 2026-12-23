@@ -7,7 +7,7 @@ import { realNames } from '../engine/roster'
 export interface CharacterCard {
   id: string; name: string; party: string; partyId: string | null; role: string; voice: string; redLines: string[]
   trust: number; real: boolean; traits: string[]; engineMemories: string[]
-  ideology: string; wants: string[]
+  ideology: string; wants: string[]; positions?: import('../types').Positions
 }
 const trait = (v: number, hi: string, lo: string) => (v >= 66 ? hi : v <= 34 ? lo : '')
 
@@ -24,7 +24,7 @@ export function characterCard(s: GameState, id: string): CharacterCard | null {
   return {
     id, name, party: party?.hebrewName ?? 'ללא מפלגה', partyId, role, voice, redLines, trust, traits,
     real: realNames(s).has(name), engineMemories: (p?.memory ?? []).slice(-3).map(x => x.text),
-    ideology: party?.ideology ?? '',
+    ideology: party?.ideology ?? '', positions: party?.positions,
     wants: [p?.ambitions ? `שאיפה: ${p.ambitions}` : '', partyId && s.government.coalitionPartyIds.includes(partyId) ? 'מפלגתו/ה בקואליציה: רוצה להראות הישגים לבוחרים' : 'מפלגתו/ה באופוזיציה: רוצה להציג חלופה ולהשיג משהו מוחשי', m?.isMinister ? 'מחזיק/ה בתיק ומגן/ה עליו' : 'מחפש/ת קידום, תפקיד או השפעה'].filter(Boolean),
   }
 }
