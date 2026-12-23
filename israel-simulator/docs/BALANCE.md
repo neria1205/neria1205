@@ -426,3 +426,11 @@ AG: conflict >= 30 reservations, >= 55 opposed; petition x0.7/1/1.3 and strike x
 
 ## Character inbox (`src/engine/inbox.ts`, game assumptions)
 Cooldown 6 months per (trigger, sender), 12 for party-leader merger offers; max 2 messages per month. Thresholds: defect offer loyalty < 45 and trust >= 55 and spectrum distance <= 25; merger spectrum distance <= 22 and a party under 6% (threshold 3.25%), or elections within 6 months with a top-2 list, or trust >= 60 in the same bloc; counter-offer odds 0.25 + influence/250 + recognition/300 + trust/300 (10-85%); donor amount 30 + 0.5 x relationship (K shekels). Merger friction: -4% of combined polls, or +0.5 momentum + 2% when a small party crosses the threshold.
+
+## Party screens polish (career mode)
+| Key | Value | Meaning |
+|---|---|---|
+| `nation.organization.buildingFunds` | 25 | Career mode: build/upgrade cost of a party institution in thousands of shekels x (level + 1), plus one monthly action. Director mode keeps `buildingCost` in political capital. |
+| `nation.organization.fundsPerPoint` | 8 | Career mode: monthly party-funds income (K) per weighted institution level (hq 1, region 0.5, volunteers 0.6, policy 0.8). |
+| `progression.actions.meetLeader.ap / ally.ap` | 2 -> 1 | A party-leader meeting and alliance building cost one action, like the PR actions. |
+Institutions can be built only by the party chair (`partyAccess.open`). Game assumptions, not real-world data.

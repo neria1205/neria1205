@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Handshake } from 'lucide-react'
+import { Handshake, Lock } from 'lucide-react'
+import { partyAccess } from '../engine/access'
 import { useGame } from '../store/gameStore'
 import { Badge, Bar, Btn, Card, Empty, Modal } from './ui'
 import { factionChat } from '../engine/factionchat'
@@ -43,6 +44,7 @@ export function CampCard() {
   const k = g.career61!; const c = g.career!; const camp = campOf(g); const al = alignedMks(g)
   const canAct = k.actionsLeft > 0 && !c.legacy; const canMoney = k.funds >= P67.camp.rallyCostFunds
   const method = camp.listMethod ?? 'committee'; const [more, setMore] = useState(false)
+  const chair = !!c.partyId && partyAccess(g, c.partyId).open
   const name = (id: string) => g.members.find(m => m.id === id)?.fullName ?? id
   return (
     <>
@@ -54,9 +56,9 @@ export function CampCard() {
           <Bar value={camp.power} label="כוח מיקוח פנימי" showNum={false} />
           <i className="absolute bottom-0 w-0.5 h-3 bg-amber-300" style={{ insetInlineStart: `${P67.camp.ministerPower}%` }} aria-hidden />
         </div>
-        {al.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="camp-mks">{al.slice(0, 3).map(id => <span key={id} className="stat-chip border border-line bg-white/5 text-xs">{name(id)} <span className="text-tx2">אמון</span> <b className="tabular-nums">{trustOf(g, id)}</b></span>)}{al.length > 3 && <button type="button" className="stat-chip border border-accent/50 text-accent text-xs min-h-[32px]" onClick={() => setMore(true)} data-testid="camp-more">נוספים <span dir="ltr">+{al.length - 3}</span></button>}</div>}
+        {al.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="camp-mks">{al.slice(0, 3).map(id => <span key={id} className="stat-chip border border-line bg-white/5 text-xs">{name(id)} <span className="text-tx2">אמון</span> <b className="tabular-nums">{trustOf(g, id)}</b></span>)}{al.length > 3 && <button type="button" className="stat-chip border border-accent/50 text-accent text-xs min-h-[32px]" onClick={() => setMore(true)} data-testid="camp-more"><span className="num" dir="ltr">+{al.length - 3}</span> נוספים</button>}</div>}
         <div className="grid grid-cols-2 gap-2">
-          <Btn variant="primary" className="min-h-[48px] text-sm" disabled={!canAct || !canMoney} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'rally' })} data-testid="camp-rally">כנס מחנה ({fmtMoney(P67.camp.rallyCostFunds)})</Btn>
+          <Btn variant="primary" className="min-h-[48px] text-sm" disabled={!canAct || !canMoney} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'rally' })} data-testid="camp-rally">כנס מחנה <span className="num" dir="ltr">{fmtMoney(P67.camp.rallyCostFunds)}</span></Btn>
           <Btn className="min-h-[48px] text-sm" disabled={!canAct || al.length < P67.camp.ultimatumAligned} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'ultimatum' })} data-testid="camp-ultimatum">אולטימטום פנימי</Btn>
         </div>
         {al.length < P67.camp.ultimatumAligned && <p className="text-[11px] text-tx2">אולטימטום דורש {P67.camp.ultimatumAligned} ח"כים במחנה. כל מהלך עולה פעולה.</p>}
@@ -64,8 +66,9 @@ export function CampCard() {
     </Card>
     <Card title="שיטת בחירת הרשימה" id="camp-list">
       <div className="grid gap-2">
-        <div className="seg !mb-0" role="radiogroup" aria-label="שיטת בחירת הרשימה">{(['committee', 'primaries'] as const).map(m => <button key={m} role="radio" aria-checked={m === method} aria-selected={m === method} disabled={!canAct && m !== method} data-testid={`camp-list-${m}`} onClick={() => { if (m !== method) apply({ type: 'CAREER61_CAMP', act: 'listCampaign', method: m }) }}>{m === 'primaries' ? 'לפריימריז' : 'לוועדה מסדרת'}</button>)}</div>
-        <p className="text-xs text-tx2">היום: {method === 'primaries' ? 'פריימריז (מעדיפים מוכרות)' : 'ועדה מסדרת (מעדיפה קשרים)'}.{camp.listProgress ? ` קמפיין בעיצומו: ${Math.round(camp.listProgress)}%.` : ''}</p>
+        <div className="seg !mb-0" role="radiogroup" aria-label="שיטת בחירת הרשימה">{(['committee', 'primaries'] as const).map(m => <button key={m} role="radio" aria-checked={m === method} aria-selected={m === method} disabled={!chair || (!canAct && m !== method)} data-testid={`camp-list-${m}`} onClick={() => { if (m !== method) apply({ type: 'CAREER61_CAMP', act: 'listCampaign', method: m }) }}>{m === 'primaries' ? 'לפריימריז' : 'לוועדה מסדרת'}</button>)}</div>
+        <p className="text-xs text-tx2">היום: {method === 'primaries' ? 'פריימריז (מעדיפים מוכרות)' : 'ועדה מסדרת (מעדיפה קשרים)'}.{camp.listProgress ? <> קמפיין בעיצומו: <span className="num" dir="ltr">{Math.round(camp.listProgress)}%</span>.</> : ''}</p>
+        {!chair && <p className="text-[11px] text-amber-300 flex items-center gap-1.5" data-testid="camp-list-locked"><Lock size={12} strokeWidth={1.75} aria-hidden />שינוי שיטת בחירת הרשימה פתוח ליו״ר המפלגה בלבד.</p>}
       </div>
     </Card>
     <Modal open={more} onClose={() => setMore(false)} title="ח&quot;כים במחנה"><ul className="grid gap-1.5" data-testid="camp-list-all">{al.map(id => <li key={id} className="card p-2.5 flex justify-between min-h-[44px] items-center"><b>{name(id)}</b><span className="tabular-nums text-tx2">נאמנות {trustOf(g, id)}</span></li>)}</ul></Modal>

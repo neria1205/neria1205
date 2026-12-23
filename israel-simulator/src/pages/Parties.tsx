@@ -37,8 +37,9 @@ export default function Parties() {
   const toPlayer = own && own.id !== p.id ? Math.round(AXES.reduce((t, k) => t + Math.abs(own.positions[k] - p.positions[k]), 0) / 4) : null
   const hist = [...p.history].sort((a, b) => a.knesset - b.knesset).map(h => ({ name: `כנסת ${h.knesset}`, seats: h.seats }))
   const shown = mks.filter(m => !q.trim() || m.fullName.includes(q.trim()) || (m.governmentRole ?? '').includes(q.trim()) || (m.recordedRole ?? '').includes(q.trim()))
-  const TABS = [['mks', `חברי כנסת (${mks.length})`], ['stance', 'עמדות'], ['hist', 'היסטוריה וקרבה']] as const
-  return (<div className="grid gap-3 pb-24" data-testid="parties-dir">
+  const seated = mks.filter(m => m.status === 'active').length
+  const TABS = [['mks', seated === mks.length ? `חברי כנסת (${mks.length})` : `ח״כים ומועמדים (${mks.length})`], ['stance', 'עמדות'], ['hist', 'היסטוריה וקרבה']] as const
+  return (<div className="grid gap-3 pb-32" data-testid="parties-dir">
     <div className="flex items-center justify-between gap-2 min-h-[44px]" data-testid="dir-head"><h1 className="flex items-center gap-2 text-xl font-black min-w-0"><Building2 size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><span className="truncate">מפלגות וח"כים</span></h1>
       <button type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => go(g.career61 ? 'month' : 'overview')} data-testid="dir-back"><ChevronLeft size={15} strokeWidth={1.75} aria-hidden />חזרה</button></div>
     <div className="relative"><div className="chip-scroll pe-8" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (

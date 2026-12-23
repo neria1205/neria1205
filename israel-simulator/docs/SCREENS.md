@@ -151,3 +151,6 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Character inbox
 `decision-open` (InboxCard) on the month screen; `decision-modal` with `sender-header`, `context-reason`, `satire` (real people only), `decision-choices`, `free-toggle` (AI only), `defer`.
+
+## Party area (polish)
+`party-links` (quick bar), `org-locked`, `camp-list-locked`, `merge-live` / `merge-locked`, `question-card` in the plenum.

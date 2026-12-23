@@ -15,7 +15,7 @@ const DESC: Record<string, string> = {
   speech: 'נאום במליאה: פעילות פרלמנטרית והכרות.', question: 'שאילתה לשר: פעילות פרלמנטרית.', ally: 'בניית בריתות שמגדילות קרבה ליו"ר וקשרים.', hearing: 'דיון בוועדה שמחזק מוניטין פרלמנטרי.', expose: 'חשיפת כשל בממשלה. מוניטין והכרות, אבל בסיכון.',
   ministryWork: 'עבודה שוטפת במשרד שמחזקת מוניטין.', challengeLeader: 'אתגור יו"ר המפלגה. הצלחה פותחת את הדרך למעלה; כישלון פוגע בהשפעה.', foundParty: 'הקמת מפלגה חדשה. דורש הכרות גבוהה.', rally: 'כנס תמיכה שמעלה את המפלגה בסקרים.', partyMedia: 'קמפיין תקשורתי למפלגה.', pressure: 'לחץ על הממשלה שמערער את יציבות הקואליציה.', runCouncil: 'התמודדות למועצה המקומית. דורש מעמד מקומי.',
 }
-const HIDDEN = new Set(['post', 'oped', 'retire', 'joinMovement', 'joinParty', 'demo', 'ngo']) // demo/ngo moved to the field category
+const HIDDEN = new Set(['post', 'oped', 'retire', 'joinMovement', 'joinParty', 'demo', 'ngo', 'speech', 'question']) // speech/question live in "בכנסת" // demo/ngo moved to the field category
 const apOf = (id: string) => (prog.actions as Record<string, { ap?: number }>)[id]?.ap ?? 1
 const fx = (id: string) => (prog.actions as Record<string, Record<string, unknown>>)[id] ?? {}
 

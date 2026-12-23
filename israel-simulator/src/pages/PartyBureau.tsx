@@ -4,9 +4,10 @@ import { Award, BookOpen, Briefcase, Brain, ChevronLeft, GitBranch, Info, Landma
 import type { LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Modal } from '../components/ui'
-import { ACC, partyAccess } from '../engine/access'
-import { assignFaction, createFaction, dissolveFaction, holdInternalElection, partyRoster, sortMksByListPosition, setPartyRole, setPartyStrategy } from '../engine/members'
+import { partyAccess } from '../engine/access'
+import { assignFaction, createFaction, dissolveFaction, holdInternalElection, partyMembers, partyRoster, sortMksByListPosition, setPartyRole, setPartyStrategy } from '../engine/members'
 import { inCoalition } from '../engine/coalition'
+import { leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
 import { LS, splitState } from '../engine/legalSplit'
 import { partyPick } from '../store/partyPick'
 import { go } from '../utils/useRoute'
@@ -33,12 +34,14 @@ export function Bureau() {
   const p = g.parties.find(x => x.id === g.career?.partyId)
   const [tab, setTab] = useState<'over' | 'lead' | 'wings' | 'strat'>('over'); const [pick, setPick] = useState<null | 'deputy' | 'secretaryGeneral'>(null)
   const [wname, setWname] = useState(''); const [elect, setElect] = useState<string | null>(null)
-  if (!p) return <div className="grid gap-3 pb-24"><Head icon={Landmark} title="לשכת המפלגה" back={['המפלגה', 'm-party']} /><Empty>אינכם משויכים למפלגה.</Empty></div>
+  if (!p) return <div className="grid gap-3 pb-32"><Head icon={Landmark} title="לשכת המפלגה" back={['המפלגה', 'm-party']} /><Empty>אינכם משויכים למפלגה.</Empty></div>
   const acc = partyAccess(g, p.id); const need = acc.need.structure; const st = splitState(g)
-  const mine = sortMksByListPosition(partyRoster(g, p.id), p.id); const nameOf = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? g.politicians.find(x => x.id === id)?.name
+  const mine = sortMksByListPosition(partyMembers(g, p.id), p.id) // seated MKs only: roles and internal elections need status 'active'
+  const candidates = partyRoster(g, p.id).length - mine.length
+  const nameOf = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? g.politicians.find(x => x.id === id)?.name
   if (!acc.open) {
     const pct = Math.min(100, Math.round((acc.power / need) * 100))
-    return (<div className="grid gap-3 pb-24" data-testid="bureau-locked">
+    return (<div className="grid gap-3 pb-32" data-testid="bureau-locked">
       <Head icon={Landmark} title="לשכת המפלגה" back={['המפלגה', 'm-party']} />
       <div className="card p-4 grid gap-2 text-center border-amber-500/40 bg-amber-500/5"><span className="mx-auto w-14 h-14 rounded-full grid place-items-center border-2 border-amber-400/60 text-amber-300 bg-amber-500/10" aria-hidden><Lock size={26} strokeWidth={1.75} /></span>
         <span className="mx-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/40 text-[11px] font-extrabold text-amber-300">הדרך ללשכה · נעול לח"כ רגיל</span>
@@ -60,7 +63,7 @@ export function Bureau() {
   const TABS = [['over', 'סקירה'], ['lead', 'הנהגה'], ['wings', 'אגפים'], ['strat', 'אסטרטגיה']] as const
   const wings = g.factions.filter(f => f.partyId === p.id)
   const addWing = (n: string) => { if (n.trim().length < 2) return; if (mutate(s => { createFaction(s, p.id, n.trim()); return 'האגף נוצר' })) setWname('') }
-  return (<div className="grid gap-3 pb-24" data-testid="bureau">
+  return (<div className="grid gap-3 pb-32" data-testid="bureau">
     <Head icon={Landmark} title={`לשכת המפלגה · ${p.hebrewName}`} back={['המפלגה', 'm-party']} />
     <div className="card p-3 grid gap-2" data-testid="chair-power"><div className="flex items-center justify-between text-sm font-extrabold"><span className="flex items-center gap-1.5"><ShieldCheck size={16} strokeWidth={1.75} className="text-accent" aria-hidden />כוח כיו"ר</span><span className="num" dir="ltr">{acc.free ? '∞' : `${Math.round(acc.power)} / ${need}`}</span></div>{!acc.free && <Bar v={(acc.power / need) * 100} />}<p className="text-xs text-accent flex items-center gap-1.5"><Info size={13} strokeWidth={1.75} aria-hidden />{hint}</p>
       {!acc.free && <div className="flex flex-wrap gap-1.5"><Pill ok={acc.can.roles} icon={Briefcase}>תפקידים {acc.need.roles}</Pill><Pill ok={acc.can.ideology} icon={Brain}>אידיאולוגיה {acc.need.ideology}</Pill><Pill ok={acc.can.structure} icon={Landmark}>מבנה {need}</Pill></div>}</div>
@@ -72,7 +75,7 @@ export function Bureau() {
       {!acc.can.roles && lock(acc.need.roles, 'מינוי תפקידים')}{role('סגן/ית יו"ר', 'deputy', p.deputyId, UserCheck)}{role('מזכ"ל', 'secretaryGeneral', p.secretaryGeneralId, BookOpen)}</div>}
     {tab === 'over' && <>
       <div className="grid grid-cols-2 gap-2"><div className="card p-3 grid gap-1.5"><span className="text-xs text-tx2">אחדות פנימית</span><b className="num text-lg" dir="ltr">{Math.round(p.unity)}</b><Bar v={p.unity} color="#22c55e" /></div><div className="card p-3 grid gap-1.5"><span className="text-xs text-tx2">נאמנות</span><b className="num text-lg" dir="ltr">{Math.round(p.loyalty)}</b><Bar v={p.loyalty} /></div></div>
-      <div className="card p-3 flex items-center justify-between gap-2 text-sm"><span>חברי כנסת: <b className="num">{mine.length}</b></span>{inCoalition(g, p.id) ? <Badge tone="ok">קואליציה</Badge> : <Badge tone="mute">אופוזיציה</Badge>}</div>
+      <div className="card p-3 flex items-center justify-between gap-2 text-sm"><span>חברי כנסת: <b className="num">{mine.length}</b>{candidates > 0 && <span className="text-tx2"> · <span className="num" dir="ltr">+{candidates}</span> מועמדים</span>}</span>{inCoalition(g, p.id) ? <Badge tone="ok">קואליציה</Badge> : <Badge tone="mute">אופוזיציה</Badge>}</div>
       <button type="button" className="card min-h-[56px] px-3 flex items-center gap-2 text-start border-sky-500/40 text-accent" onClick={() => go('m-split')} data-testid="to-split"><GitBranch size={18} strokeWidth={1.75} aria-hidden /><span className="flex-1 text-sm font-bold">התפלגות ומיזוג סיעה (חוק הכנסת)</span><ChevronLeft size={16} strokeWidth={1.75} aria-hidden /></button></>}
     {tab === 'lead' && <div className="card p-3 grid gap-2"><h2 className="flex items-center gap-1.5 font-extrabold text-sm"><Vote size={16} strokeWidth={1.75} className="text-accent" aria-hidden />בחירות פנימיות</h2><p className="text-xs text-tx2">הכרעת ההנהגה בקלפי המפלגה. התוצאה נקבעת לפי נאמנות ושאפתנות חברי הסיעה.</p>
       <button type="button" className="min-h-[48px] rounded-xl bg-accent text-slate-950 font-extrabold text-sm disabled:opacity-40" disabled={!acc.can.roles || mine.length < 2} onClick={() => mutate(s => { const r = holdInternalElection(s, p.id); setElect(`${r.winner.fullName} ${r.changed ? 'נבחר/ה ליו"ר' : 'נשאר/ה יו"ר'}`); return 'התקיימו בחירות פנימיות' })} data-testid="internal-election">קיום בחירות פנימיות</button>
@@ -102,10 +105,10 @@ export function Bureau() {
 export function SplitMerge() {
   const { game: g, apply } = useGame()
   const p = g.parties.find(x => x.id === g.career?.partyId); const [tab, setTab] = useState<'split' | 'merge'>('split'); const [name, setName] = useState('המחנה החדש'); const [step, setStep] = useState<1 | 2>(1); const [done, setDone] = useState<string | null>(null)
-  if (!p) return <div className="grid gap-3 pb-24"><Head icon={GitBranch} title="התפלגות ומיזוג" back={['המפלגה', 'm-party']} /><Empty>אינכם משויכים לסיעה.</Empty></div>
+  if (!p) return <div className="grid gap-3 pb-32"><Head icon={GitBranch} title="התפלגות ומיזוג" back={['המפלגה', 'm-party']} /><Empty>אינכם משויכים לסיעה.</Empty></div>
   const st = splitState(g); const canAct = (g.career61?.actionsLeft ?? 0) > 0 && !g.career?.legacy; const arch = !!g.architect?.active
-  const share = st.seats ? st.newSeats / st.seats : 0; const nameOk = name.trim().length >= LS.nameMin
-  return (<div className="grid gap-3 pb-24" data-testid="split-page">
+  const chair = !!leaderParty(g) && partyAccess(g, p.id).open && !arch; const share = st.seats ? st.newSeats / st.seats : 0; const nameOk = name.trim().length >= LS.nameMin
+  return (<div className="grid gap-3 pb-32" data-testid="split-page">
     <Head icon={GitBranch} title="התפלגות ומיזוג" back={['המפלגה', 'm-party']} />
     <div role="tablist" aria-label="סוג מהלך" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1">{([['split', 'התפלגות (סעיף 59)'], ['merge', 'מיזוג סיעות (סעיף 60)']] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`stab-${id}`} onClick={() => setTab(id)} className={`min-h-[44px] rounded-lg text-xs font-bold whitespace-nowrap ${tab === id ? 'bg-accent text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>
     {tab === 'split' && (done ? <div className="card p-4 grid gap-2 text-center border-emerald-500/40" data-testid="split-done"><ShieldCheck size={28} className="mx-auto text-emerald-300" strokeWidth={1.75} aria-hidden /><b>{done}</b><p className="text-sm text-tx2">ההודעה אושרה בוועדת הכנסת והסיעה החדשה פועלת.</p><button type="button" className="min-h-[48px] rounded-xl border border-line font-bold text-sm" onClick={() => go('m-party')}>חזרה למפלגה</button></div> : <>
@@ -123,7 +126,16 @@ export function SplitMerge() {
           <button type="button" className="min-h-[48px] rounded-xl bg-red-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-40" disabled={!canAct} onClick={() => { if (apply({ type: 'CAREER61_LEGAL_SPLIT', name: name.trim() })) setDone(`${name.trim()} נפרדה מ${p.hebrewName}`); else setStep(1) }} data-testid="split-step2-confirm"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden />אשר הגשה סופית לוועדת הכנסת (שלב 2/2)</button>
           <div className="pt-2 border-t border-line"><button type="button" className="w-full min-h-[44px] rounded-xl border border-line text-sm font-bold text-tx2" onClick={() => setStep(1)} data-testid="split-cancel">ביטול</button></div></div>}
       {!st.met && <p className="text-xs text-tx2">כדי לצבור ח"כים במחנה: חזקו מחנה ופריימריז באזור "המפלגה".</p>}</>)}
-    {tab === 'merge' && <div className="grid gap-3" data-testid="merge-tab"><div className="card p-3 grid gap-2 text-sm"><h2 className="font-extrabold flex items-center gap-1.5"><GitBranch size={16} strokeWidth={1.75} className="text-accent" aria-hidden />מיזוג סיעות (סעיף 60)</h2><p className="text-tx2 leading-snug">מיזוג סיעות מחייב החלטה משותפת והודעה לוועדת הכנסת. במשחק, איחוד מפלגות הוא שינוי מבני בעולם ולכן מתבצע במצב ארכיטקט בלבד.</p>
-      {arch ? <button type="button" className="min-h-[48px] rounded-xl bg-accent text-slate-950 font-extrabold text-sm" onClick={() => go('parties')}>לכלי איחוד ופיצול (ספריית המפלגות)</button> : <p className="text-xs text-amber-300 border border-amber-500/30 rounded-xl p-2 flex items-center gap-1.5" data-testid="merge-locked"><Lock size={13} strokeWidth={1.75} aria-hidden />{ACC.texts.partyLocked}</p>}</div></div>}
+    {tab === 'merge' && <div className="grid gap-3" data-testid="merge-tab"><div className="card p-3 grid gap-2 text-sm"><h2 className="font-extrabold flex items-center gap-1.5"><GitBranch size={16} strokeWidth={1.75} className="text-accent" aria-hidden />מיזוג סיעות (סעיף 60)</h2><p className="text-tx2 leading-snug">מיזוג סיעות מחייב החלטה משותפת והודעה לוועדת הכנסת. יו״ר מפלגה יכול להציע איחוד למפלגה קטנה, והיא תחליט לפי הקרבה האידיאולוגית וההשפעה שלו.</p></div>
+      {chair && <div className="grid gap-2" data-testid="merge-live">
+        {mergeCandidates(g).length === 0 && <div className="card p-3 text-sm text-tx2" data-testid="merge-none">אין כרגע מפלגות קטנות שאפשר להציע להן איחוד.</div>}
+        {mergeCandidates(g).map(o => { const ch = mergeChance(g, o.id); return (
+          <div key={o.id} className="card p-3 grid gap-2" data-testid={`merge-${o.id}`}>
+            <div className="flex items-start justify-between gap-2"><b className="text-[15px] leading-tight min-w-0">{o.hebrewName}</b><span className="shrink-0 px-2 py-0.5 rounded-full border border-line text-[11px] font-bold whitespace-nowrap"><span className="num" dir="ltr">{o.seats}</span> מנדטים</span></div>
+            <div className="flex flex-wrap gap-1.5 text-[11px]"><span className="px-2 py-0.5 rounded-full border border-line text-tx2">קרבה אידיאולוגית: <span className="num" dir="ltr">{Math.round(Math.abs(p.spectrum - o.spectrum))}</span> מרחק</span><span className="px-2 py-0.5 rounded-full border border-accent/40 text-accent">סיכוי להסכמה: <span className="num" dir="ltr">{Math.round(ch.p)}%</span></span></div>
+            <button type="button" className="min-h-[48px] rounded-xl bg-accent text-slate-950 font-extrabold text-sm disabled:opacity-40" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_LIST', act: 'merge', partyId: o.id })} data-testid={`merge-offer-${o.id}`}>הצע איחוד (פעולה <span className="num" dir="ltr">1</span>)</button>
+          </div>) })}</div>}
+      {!chair && !arch && <p className="card p-3 text-sm text-amber-300 border-amber-500/30 flex items-center gap-1.5" data-testid="merge-locked"><Lock size={14} strokeWidth={1.75} aria-hidden />מיזוג סיעות (סעיף 60) פתוח ליו״ר המפלגה בלבד.</p>}
+      {arch && <button type="button" className="min-h-[48px] rounded-xl border border-accent/50 text-accent font-extrabold text-sm" onClick={() => go('parties')} data-testid="merge-arch">לכלי איחוד ופיצול (ספריית המפלגות)</button>}</div>}
   </div>)
 }

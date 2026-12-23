@@ -135,7 +135,7 @@ export function syncSeats(s: GameState) {
  *  lowest-ranked members; gaining parties get flagged fictional candidates (never invented "real" names). */
 export function reconcileMembersToSeats(s: GameState) {
   for (const p of s.parties) {
-    const mine = partyMembers(s, p.id).sort((a, b) => (a.id === p.leaderId ? -1 : 0) - (b.id === p.leaderId ? -1 : 0) || a.originalListPosition - b.originalListPosition)
+    const mine = partyMembers(s, p.id).sort((a, b) => (a.id === p.leaderId ? -1 : 0) - (b.id === p.leaderId ? -1 : 0) || listSlot(a) - listSlot(b))
     if (mine.length > p.seats) for (const m of mine.slice(p.seats)) m.status = 'replaced'
     else {
       let pos = Math.max(0, ...s.members.filter(m => m.originalElectoralList === p.id).map(m => m.originalListPosition))
@@ -233,6 +233,12 @@ export function mergeParties(s: GameState, keepId: string, absorbId: string, opt
   const keep = party(s, keepId); const ab = party(s, absorbId)
   const ka = keep.seats; const kb = ab.seats
   for (const m of partyMembers(s, ab.id)) moveMember(s, m.id, keep.id, false)
+  // recruited candidates (not yet seated) follow the surviving party, after its current last list slot
+  let slot = Math.max(0, ...s.members.filter(m => m.currentPartyId === keep.id && m.status !== 'replaced').map(m => listSlot(m)))
+  for (const m of s.members.filter(x => x.status === 'candidate' && x.currentPartyId === ab.id).sort((x, y) => listSlot(x) - listSlot(y))) {
+    m.currentPartyId = keep.id; m.currentFactionId = keep.id; m.listPosition = ++slot
+    const pol = s.politicians.find(x => x.id === m.id); if (pol) pol.partyId = keep.id
+  }
   const w = ka + kb || 1
   for (const k of ['security', 'economy', 'religion', 'judiciary'] as const) keep.positions[k] = Math.round((keep.positions[k] * ka + ab.positions[k] * kb) / w)
   keep.popularity = Math.round((keep.popularity + ab.popularity) * 10) / 10

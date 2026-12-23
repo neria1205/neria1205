@@ -17,6 +17,7 @@ import { openBills } from '../engine/parliament'
 import { LOB } from '../engine/lobby'
 import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { partyAccess } from '../engine/access'
+import { availableActions61 } from '../engine/career61'
 import { CoalitionTalks } from '../components/CoalitionTalks'
 import { canNegotiate } from '../engine/strengthen'
 import { go } from '../utils/useRoute'
@@ -35,7 +36,7 @@ function MajBar({ seats, label }: { seats: number; label: string }) {
 }
 
 export function PlenumBody() {
-  const { game: g } = useGame(); const m = majorityInfo(g); const me = g.career?.personId
+  const { game: g, apply } = useGame(); const m = majorityInfo(g); const me = g.career?.personId
   const bills = openBills(g).length; const cms = g.committees.filter(x => me && x.memberIds.includes(me)).length; const joined = g.career61?.lobby?.joined.length ?? 0
   const tile = (I: typeof Scale, t: string, badge: string, to: string, id: string) => <button type="button" onClick={() => go(to)} data-testid={id} className="card min-h-[76px] p-3 flex items-center justify-between gap-2 text-start active:scale-[.98] transition"><span className="grid gap-1.5 min-w-0"><b className="text-[15px] leading-tight">{t}</b><span className="self-start px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-400/20 text-sky-200 num whitespace-nowrap">{badge}</span></span><I size={26} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /></button>
   return (<>
@@ -45,6 +46,10 @@ export function PlenumBody() {
       {tile(Scale, 'חוקים והצבעות', `${bills} פתוחות`, 'm-bills', 'task-bills')}{tile(Users, 'ועדות הכנסת', `${cms} חברות`, 'm-committees', 'grp-committees')}
       {tile(Handshake, 'שדולות', `${joined}/${LOB.maxJoined}`, 'm-lobby', 'grp-lobby')}{tile(Landmark, 'קואליציה ואופוזיציה', `${m.paper} מול ${m.opposition}`, 'coalition', 'knesset-coalition')}</div>
     <SpeechCard kind="plenum" compact hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
+    {g.career61 && (() => { const q = availableActions61(g).find(x => x.id === 'question'); if (!q) return null; const k = g.career61!; const off = !!q.blocked || k.actionsLeft < 1 || !!g.career?.legacy
+      return <section className="card p-3 grid gap-2" data-testid="question-card"><div className="flex items-center gap-3"><span className="w-11 h-11 rounded-xl grid place-items-center border text-amber-300 bg-amber-500/10 border-amber-500/30 shrink-0" aria-hidden><Search size={22} strokeWidth={1.75} /></span><div className="min-w-0 flex-1"><b className="text-base leading-tight block">שאילתה לשר</b><p className="text-xs text-tx2 leading-snug">פעילות פרלמנטרית מול הממשלה.</p></div>
+        <button type="button" className="min-h-[44px] shrink-0 px-4 rounded-xl bg-accent text-slate-950 font-extrabold text-sm disabled:opacity-40" disabled={off} onClick={() => apply({ type: 'CAREER61_ACT', act: 'question' })} data-testid="question-go">פעולה <span className="num" dir="ltr">1</span></button></div>
+        {q.blocked && <p className="text-[11px] text-amber-300 flex items-center gap-1"><Lock size={11} aria-hidden />{q.blocked}</p>}</section> })()}
     <InstitutionsCard />
   </>)
 }

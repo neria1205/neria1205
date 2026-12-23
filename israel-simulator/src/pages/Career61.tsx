@@ -6,7 +6,7 @@ import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../eng
 import { DecisionModal, InboxCard } from '../components/DecisionModal'
 import { LOB } from '../engine/lobby'
 import { useEffect, useMemo, useState } from 'react'
-import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Crown, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, GitBranch, Library, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
@@ -121,10 +121,11 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
   const PLEDGES = <PledgesTwoSided />
   const leadP = leaderParty(g)
   const PARTY = (
-    <div className="grid gap-3" data-testid="party-hub">
+    <div className="grid gap-3 pb-32" data-testid="party-hub">
       <PartyHeader collapsed={partyTab !== 'org'} />
+      <div className="grid grid-cols-3 gap-2" data-testid="party-links">{([[Landmark, 'לשכה', 'm-bureau', 'to-bureau'], [GitBranch, 'פיצול ומיזוג', 'm-split', 'to-split-merge'], [Library, 'ספרייה', 'parties', 'to-directory']] as const).map(([I, l, to, id]) => <button key={id} type="button" className="min-h-[44px] rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center justify-center gap-1.5 px-1 whitespace-nowrap" onClick={() => go(to)} data-testid={id}><I size={15} strokeWidth={1.75} aria-hidden />{l}</button>)}</div>
       <div role="tablist" aria-label="אזור מפלגה" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="ptab-rail">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה'], ['moves', 'מהלכים']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-0 whitespace-nowrap tracking-tight ${partyTab === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
-      {partyTab === 'org' && <OrgTab />}
+      {partyTab === 'org' && <OrgTab onCamp={() => setPartyTab('camp')} />}
       {partyTab === 'camp' && <>
       <CampCard />
       <button type="button" className="card p-3 flex items-center gap-3 min-h-[56px] text-start" data-testid="meet-activists" onClick={() => setPickTalk(true)}><span className="w-10 h-10 rounded-xl grid place-items-center border text-sky-300 bg-sky-500/10 border-sky-500/30 shrink-0" aria-hidden><Users size={20} strokeWidth={1.75} /></span><span className="min-w-0 flex-1" data-testid="primaries-info"><b className="block text-sm">פריימריז ופעילים</b><span className="block text-[11px] text-tx2 leading-snug">פגישה עם פעילי המפלגה · פעולה 1</span></span><ChevronLeft size={18} aria-hidden /></button>
@@ -148,11 +149,6 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       </>}
       {partyTab === 'voice' && <PartyVoice />}
       {partyTab === 'moves' && ACTIONS}
-      <div className="grid gap-2" data-testid="party-links">
-        <Btn className="min-h-[48px]" onClick={() => go('m-bureau')} data-testid="to-bureau">לשכת המפלגה</Btn>
-        <Btn className="min-h-[48px]" onClick={() => go('m-split')} data-testid="to-split-merge">התפלגות ומיזוג</Btn>
-        <Btn className="min-h-[48px]" onClick={() => go('parties')} data-testid="to-directory">מפלגות וח"כים (ספרייה)</Btn>
-      </div>
     </div>
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />

@@ -10,6 +10,7 @@ import { Rng } from './rng'
 import { applyEffect, scheduleEffects } from './economy'
 import { blendPopularity } from './electorate'
 import { worldRules } from './rules'
+import { partyAccess } from './access'
 
 /** National systems (docs/spec/09–12). All coefficients live in config/nation.json; design data in data/*.json (unverified). */
 export const ncfg = cfgAll
@@ -62,6 +63,11 @@ export function advisorSlots(s: GameState): number {
   const base = ncfg.advisor.slotsByTier[String(s.career?.tier ?? 3) as '1' | '2' | '3']
   if (s.career61 && s.career && s.career.tier === 2 && s.government.ministries.some(m => m.ministerId === s.career!.personId)) return Math.max(base, ncfg.advisor.slotsMinister)
   return base
+}
+/** career mode: monthly party-funds income (thousands of shekels) from the institutions the chair built */
+export function orgFundsPerMonth(s: GameState): number {
+  const n = ensureNation(s); const o = ncfg.organization
+  return round1((n.org.hq * o.hq + n.org.region * o.region + n.org.volunteers * o.volunteers + n.org.policy * o.policy) * o.fundsPerPoint)
 }
 export function capitalRegen(s: GameState): number {
   const n = ensureNation(s); const o = ncfg.organization
@@ -215,6 +221,7 @@ export function nationTick(s: GameState, months: number, rng: Rng) {
   }
   localTick(s, months, rng); advisorTick(s, months, rng)
   n.capital = clamp(round1(n.capital + capitalRegen(s) * months), 0, ncfg.organization.capitalMax)
+  if (s.career61) s.career61.funds = round1(s.career61.funds + orgFundsPerMonth(s) * months)
 }
 
 // ---------- player / Architect actions ----------
@@ -240,6 +247,17 @@ export function nationAct(s: GameState, act: string, target?: string) {
   if (def.target && !target) throw new GameError('בחרו יעד לפעולה.', 'NO_TARGET')
   let cost = def.cost
   if (act === 'build') { const lvl = n.org[target!]; if (lvl === undefined) throw new GameError('מוסד לא מוכר.', 'BAD_TARGET'); if (lvl >= ncfg.organization.maxLevel) throw new GameError('המוסד כבר ברמה המרבית.', 'MAX_LEVEL'); cost = ncfg.organization.buildingCost * (lvl + 1) }
+  if (act === 'build' && s.career61 && s.career) {
+    // career mode has ONE currency: party funds (thousands of shekels) plus one monthly action; only the party chair builds institutions
+    const k = s.career61; const pid = s.career.partyId
+    if (!pid || !partyAccess(s, pid).open) throw new GameError('הקמת ושדרוג מוסדות המפלגה פתוחים ליו"ר המפלגה בלבד.', 'NOT_LEADER')
+    if (s.career.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
+    const fcost = ncfg.organization.buildingFunds * ((n.org[target!] ?? 0) + 1)
+    if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות החודש.', 'NO_ACTIONS')
+    if (k.funds < fcost) throw new GameError(`אין מספיק כסף (נדרש ₪${fcost}K).`, 'NO_FUNDS')
+    k.funds -= fcost; k.actionsLeft -= 1; n.org[target!] += 1
+    logEvent(s, 'player', 'nation', `${def.label} (${target}) · ₪${fcost}K`); return
+  }
   if (n.capital < cost) throw new GameError(`אין מספיק הון פוליטי (נדרש ${cost}, יש ${round1(n.capital)}).`, 'NO_CAPITAL')
   const econ = n.advisors.find(a => a.role === 'economic' && a.status === 'active')
   const sched = (label: string, key: Parameters<typeof applyEffect>[1]['key'], d: number) => scheduleEffects(s, label, [{ key, reason: label, delta: round1(d * rng.range(0.75 + (econ ? econ.skill / 400 : 0), 1.25)) }], 3 + rng.int(0, 3), `nat-${s.currentTurn}-${act}-${key}`)

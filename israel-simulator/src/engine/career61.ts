@@ -31,7 +31,7 @@ import { GameError } from '../types'
 import cfgRaw from '../../config/career61.json'
 import { advanceTurn } from './turn'
 import { careerAct, careerTick, refresh, startCareer, availableActions, type CareerActionId } from './career'
-import { baseMember, createParty, partyMembers, syncSeats } from './members'
+import { baseMember, createParty, listSlot, partyMembers, syncSeats } from './members'
 import { appointMinister, createPolitician, dismissMinister } from './government'
 import prog from '../../config/progression.json'
 import { STAGE_LABEL, STAGE_ORDER } from './career'
@@ -381,9 +381,10 @@ export function careerBeforeElection(s: GameState, partyId: string | undefined, 
   k.wasMk = !!mkNow(s)
   const me = mkNow(s)
   if (me && partyId && pos !== undefined && me.currentPartyId === partyId) {
-    const others = partyMembers(s, partyId).filter(m => m.id !== me.id).sort((a, b) => a.originalListPosition - b.originalListPosition)
-    const lo = others[pos - 2]?.originalListPosition ?? 0; const hi = others[pos - 1]?.originalListPosition
-    me.originalListPosition = hi !== undefined ? (lo + hi) / 2 : (others.at(-1)?.originalListPosition ?? 0) + 1
+    const others = partyMembers(s, partyId).filter(m => m.id !== me.id).sort((a, b) => listSlot(a) - listSlot(b))
+    const lo = others[pos - 2] ? listSlot(others[pos - 2]) : 0; const hi = others[pos - 1] ? listSlot(others[pos - 1]) : undefined
+    me.originalListPosition = hi !== undefined ? (lo + hi) / 2 : (others.length ? listSlot(others[others.length - 1]) : 0) + 1
+    me.listPosition = me.originalListPosition // the earned slot is the one that counts (listSlot prefers listPosition)
     logEvent(s, 'player', 'career', C61.election.texts.slotLine.replace('{slot}', String(pos)).replace('{seats}', String(s.parties.find(p => p.id === partyId)?.seats ?? '?')))
   }
 }

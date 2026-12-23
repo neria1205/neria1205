@@ -202,7 +202,7 @@
       "cooldownWeeks": 26
     },
     "meetLeader": {
-      "ap": 2,
+      "ap": 1,
       "stages": [
         "1.4",
         "1.5",
@@ -256,7 +256,7 @@
       "recognition": 1
     },
     "ally": {
-      "ap": 2,
+      "ap": 1,
       "stages": [
         "2.1",
         "2.2",

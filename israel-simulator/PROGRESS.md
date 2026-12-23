@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Party system: bug-fix and UI polish
+- **Engine:** `mergeParties` also moves `candidate` recruits to the surviving party (after its last list slot, politician `partyId` updated); `reconcileMembersToSeats` sorts by `listSlot`, and `careerBeforeElection` now writes the earned slot to `listPosition` too (otherwise the earned slot would be ignored once `listSlot` decides); institutions in career mode cost party funds + one action, only for the chair (`nationAct`), and pay monthly funds (`orgFundsPerMonth`).
+- **Party screens:** header shows the party fund instead of political capital in career mode (collapsed header: name, seats, role, governance badge); org tab locked for non-chairs; list-method toggle locked for non-chairs; one compact quick-bar (bureau / split-merge / directory) under the header instead of three buttons per tab; signed numbers, currencies and ratios isolated LTR; PR chips are structured (label + LTR delta or arrow icon); `pb-32` clearance.
+- **Bureau / merger:** appointments and internal elections use seated MKs only (candidates counted separately); the merger tab is live for the chair (`mergeCandidates` / `mergeChance`, `CAREER61_LIST merge`), a lock card for a regular MK, the Architect shortcut kept.
+- **Moves:** plenum speech and questions removed from the party moves (speech stays in the plenum card, the question became a card in "בכנסת"); `meetLeader` and `ally` cost 1 action.
+- Tests: `tests/partyfix.test.ts`; Playwright `scripts/phase41ui.cjs`.
+
 ## Home: delete the career
 A trash button (`delete-career`) on the continue card, with a confirmation naming the career. It deletes the open game's save (`deleteCurrent` in the store) and starts a fresh default world; cancel keeps everything. Playwright `scripts/phase40ui.cjs` ALL PASS at 360/412.
 
