@@ -32,7 +32,7 @@
   "showMonths": 4
  },
  "recs": {
-  "max": 3,
+  "max": 2,
   "lowUnity": 40,
   "lowFunds": 10,
   "electionMonths": 6,

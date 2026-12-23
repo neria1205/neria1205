@@ -91,7 +91,7 @@ export function nemesisMonth(s: GameState) {
     const p = s.politicians.find(x => x.id === e.id); const g = p ? playerGrievance(s, p) : 0
     if (!p || !mkOf(s, e.id) || g < NM.reconcileAt) {
       b.active = b.active.filter(x => x !== e); b.cool[e.id] = k.month; b.reconciled += 1
-      const t = p && mkOf(s, e.id) ? `${nameOf(s, e.id)} מרגיע/ה את הטונים — היריבות נחלשה` : `${nameOf(s, e.id)} כבר לא יריב/ה פעיל/ה`
+      const t = p && mkOf(s, e.id) ? `${nameOf(s, e.id)} מרגיע/ה את הטונים - היריבות נחלשה` : `${nameOf(s, e.id)} כבר לא יריב/ה פעיל/ה`
       b.history.unshift({ month: k.month, text: t }); logEvent(s, 'ai', 'nemesis', t); continue
     }
     e.level = levelOf(g)

@@ -6,7 +6,7 @@ import { bumpStat, hasEditorOverride, statOf } from './dirstats'
 import { ncfg, ensureNation } from './nation'
 import { clamp, round1 } from '../utils/misc'
 
-/** Phase D-D: short/medium/long objectives generated from the live state, and achievements that need real play (counters and state — never menu clicks). Numbers: config/objectives.json. */
+/** Phase D-D: short/medium/long objectives generated from the live state, and achievements that need real play (counters and state - never menu clicks). Numbers: config/objectives.json. */
 interface Tmpl { id: string; tier: ObjTier; priority: number; title: string; metric: string; op: '>=' | '+='; target: number; months: number; param?: 'worstCoalitionParty' | 'lowestUnityCoalitionParty'; when: { metric: string; op: '<'; value: number }; why: string; helpers: string[] }
 interface Ach { id: string; title: string; desc: string; metric: string; target: number; also?: { metric: string; target: number } }
 export const OC = cfgRaw as unknown as { slots: Record<ObjTier, number>; rewardCapital: Record<ObjTier, number>; cooldownMonths: number; stableStabilityThreshold: number; localHappyThreshold: number; templates: Tmpl[]; achievements: Ach[] }

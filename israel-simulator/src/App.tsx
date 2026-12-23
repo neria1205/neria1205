@@ -113,7 +113,7 @@ export default function App() {
         <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 bg-bg2 border-b border-line text-sm sm:flex-wrap sticky top-0 z-20 backdrop-blur-md bg-bg2/95 pt-[max(.5rem,env(safe-area-inset-top))]">
           <button className="lg:hidden font-extrabold text-accent flex items-center gap-1 px-2 py-1 min-h-[44px] min-w-[44px] justify-center rounded-lg bg-accent/10 border border-accent/30" onClick={() => nav('home')} aria-label="מסך הבית"><Landmark size={16} strokeWidth={1.75} aria-hidden /><span className="max-[400px]:hidden">ישראל</span></button>
           <div className="min-w-0 leading-tight flex-1 sm:flex-none">
-            <div className="flex items-center gap-1.5 min-w-0"><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate">{pm?.name ?? 'טרם נבחר'}</b><span className="text-tx2 hidden sm:inline">· כנסת <span className="num">{game.currentKnesset}</span></span></div>
+            <div className="flex items-center gap-1.5 min-w-0"><span className="text-tx2 shrink-0 sm:hidden">רה״מ:</span><span className="text-tx2 hidden sm:inline">ראש הממשלה:</span><b className="truncate">{pm?.name ?? 'טרם נבחר'}</b><span className="text-tx2 hidden sm:inline">· כנסת <span className="num">{game.currentKnesset}</span></span></div>
             <div className="text-[11px] text-tx2 whitespace-nowrap">{formatDate(game.currentDate)}{game.settings.paused && <span className="text-orange-300"> · מושהה</span>}</div></div>
           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/40 whitespace-nowrap max-sm:hidden">{PHASE_LABEL[game.phase]}</span>
           <div className="ms-auto flex items-center gap-2">
@@ -154,7 +154,7 @@ export default function App() {
       </Modal>
       {game.architect?.active && <ArchitectPendingBar />}
       <ResultsSheet />
-      <div style={{ bottom: 'calc(8.2rem + env(safe-area-inset-bottom))' }} className="fixed inset-x-3 z-[60] flex flex-col-reverse items-center gap-2 pointer-events-none" aria-live="assertive" data-testid="toasts">
+      <div style={{ top: 'calc(env(safe-area-inset-top) + 9.5rem)' }} className="fixed inset-x-3 z-[60] flex flex-col items-center gap-2 pointer-events-none" aria-live="assertive" data-testid="toasts">
         {toasts.map(t => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>
             <span className="flex-1" onClick={() => dismissToast(t.id)}>{t.text}</span><button aria-label="סגירה" onClick={() => dismissToast(t.id)}><X size={14} /></button></div>))}

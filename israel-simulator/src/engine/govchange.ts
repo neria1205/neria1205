@@ -39,6 +39,6 @@ export function constructiveNoConfidence(s: GameState, votingFor: string[], altP
   if (alt) setPrimeMinister(s, leaderOf(s, alt).id)
   autoAllocate(s); s.government.minorityAccepted = false
   confirmGovernment(s)
-  logEvent(s, 'player', 'government', `אי-אמון קונסטרוקטיבי: ממשלה חלופית בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'} הושבעה בלי בחירות`)
+  logEvent(s, 'player', 'government', `אי-אמון קונסטרוקטיבי: ממשלה חלופית בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '-'} הושבעה בלי בחירות`)
   return t
 }

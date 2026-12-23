@@ -57,7 +57,7 @@ export type SubStage = 'prep' | 'campaign' | 'final'
 export const electionStage = (s: GameState): ElStageNow => (s.phase === 'campaign' && s.campaign ? (s.campaign.proposal ? 'night' : 'campaign') : s.phase === 'formation' ? 'formation' : null)
 export const subStage = (e: DirElection): SubStage => (e.month >= e.months ? 'final' : e.month === 1 ? 'prep' : 'campaign')
 const playerParty = (s: GameState, e: DirElection) => s.parties.find(p => p.id === e.partyId)
-export const short = (p?: Party) => p?.shortName || p?.hebrewName || '—'
+export const short = (p?: Party) => p?.shortName || p?.hebrewName || '-'
 
 /** Create/clear the milestone state to follow the game phase (safe to call after any action). */
 export function syncElection(s: GameState) {
@@ -383,8 +383,8 @@ export function finalize(s: GameState, minority: boolean, note?: string) {
   const reward = e.goals.filter(g => g.state === 'done').reduce((a, g) => a + g.capital, 0)
   gainCap(s, reward)
   const career = isCareer(s) ? careerAfterGovernment(s, e.partyId) : []
-  const lines = [`הממשלה הוקמה בראשות ${pm?.name ?? '—'} עם ${m.paper} מנדטים${minority ? ' (ממשלת מיעוט)' : ''}.`, ...(note ? [note] : []), ...career, ...(kingmaker ? ['הרכבתם ממשלה בלי להיות המפלגה הגדולה.'] : []), ...(reward ? [`יעדי הבחירות הניבו ${reward} ${isCareer(s) ? 'כסף' : 'הון פוליטי'}.`] : [])]
-  const summary = { knesset: s.currentKnesset, lines, goals: e.goals.map(g => ({ ...g })), reward, pm: pm?.name ?? '—', coalitionSeats: m.paper }
+  const lines = [`הממשלה הוקמה בראשות ${pm?.name ?? '-'} עם ${m.paper} מנדטים${minority ? ' (ממשלת מיעוט)' : ''}.`, ...(note ? [note] : []), ...career, ...(kingmaker ? ['הרכבתם ממשלה בלי להיות המפלגה הגדולה.'] : []), ...(reward ? [`יעדי הבחירות הניבו ${reward} ${isCareer(s) ? 'כסף' : 'הון פוליטי'}.`] : [])]
+  const summary = { knesset: s.currentKnesset, lines, goals: e.goals.map(g => ({ ...g })), reward, pm: pm?.name ?? '-', coalitionSeats: m.paper }
   const h = (s.director ?? s.career61)!
   h.lastElection = summary
   delete h.election

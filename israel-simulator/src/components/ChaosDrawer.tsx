@@ -11,7 +11,7 @@ const BTNS: { kind: 'crisis' | 'polls' | 'leader' | 'nemesis' | 'swan'; label: s
 ]
 export default function ChaosDrawer() {
   const { game: g, architectOp } = useGame()
-  return (<details className="card p-3 border-amber-500/40" data-testid="chaos-drawer"><summary className="min-h-[44px] flex items-center gap-2 font-extrabold text-sm cursor-pointer"><Dices size={18} className="text-amber-400" aria-hidden />מגירת "מה אם?"<span className="text-[11px] text-tx2 font-normal">לחיצה אחת — כאוס מיידי</span></summary>
+  return (<details className="card p-3 border-amber-500/40" data-testid="chaos-drawer"><summary className="min-h-[44px] flex items-center gap-2 font-extrabold text-sm cursor-pointer"><Dices size={18} className="text-amber-400" aria-hidden />מגירת "מה אם?"<span className="text-[11px] text-tx2 font-normal">לחיצה אחת - כאוס מיידי</span></summary>
     <div className="grid grid-cols-2 gap-2 mt-3">{BTNS.map(({ kind, label, sub, Icon, needsCareer }) => { const off = !!needsCareer && !g.career61
       return <button key={kind} type="button" disabled={off} data-testid={`chaos-${kind}`} onClick={() => architectOp({ op: 'chaos', kind }, label)} className="min-h-[56px] rounded-xl border border-amber-500/40 bg-[#0b1120] p-2 text-start flex items-center gap-2 disabled:opacity-40"><Icon size={20} className="text-amber-400 shrink-0" aria-hidden /><span className="grid min-w-0"><b className="text-xs leading-tight">{label}</b><span className="text-[10px] text-tx2 leading-tight">{off ? 'אין קריירה פעילה' : sub}</span></span></button> })}</div></details>)
 }

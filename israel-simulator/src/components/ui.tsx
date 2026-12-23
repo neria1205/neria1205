@@ -34,7 +34,7 @@ export const StatusBadge = ({ s }: { s: Party['status'] }) => <Badge tone={statu
 
 /** Party identity chip: colour comes ONLY from the party object (central registry). */
 export function PartyChip({ party, label, extra }: { party?: Party; label?: string; extra?: ReactNode }) {
-  if (!party) return <span className="text-tx2">—</span>
+  if (!party) return <span className="text-tx2">-</span>
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0">
       <span aria-hidden className="inline-block w-3 h-3 rounded-full shrink-0" style={{ background: party.color, outline: `1px solid ${onColor(party.color)}33` }} />

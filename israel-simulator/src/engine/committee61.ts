@@ -8,7 +8,7 @@ import { logEvent } from './log'
 import { aidePersuadeBonus, coRipe } from './law61'
 import { clamp, round1 } from '../utils/misc'
 
-/** Phase 69 — the committee stage of the player's own bill: ripeness 0..needed, hearings with fictional invitees, persuading committee members. */
+/** Phase 69 - the committee stage of the player's own bill: ripeness 0..needed, hearings with fictional invitees, persuading committee members. */
 export interface Invitee { id: string; name: string; lean: number }
 export const CM = cfgRaw as unknown as {
   needed: number; initBase: number; memberBonus: number; supportWeight: number; monthly: number

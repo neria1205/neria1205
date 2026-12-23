@@ -95,7 +95,7 @@ export function runSim(o: SimOptions): SimSummary {
   const aiDecisions: SimSummary['aiDecisions'] = []; let seenSeq = 0; let earlyElections = 0
   const end = Date.parse(s.currentDate) + o.years * 365.25 * 864e5
   let weeks = 0, guard = 0
-  const noteGov = () => { const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'; governments.push({ from: s.currentDate, pm, coalitionSeats: s.government.coalitionPartyIds.reduce((t, id) => t + (s.parties.find(p => p.id === id)?.seats ?? 0), 0), parties: s.government.coalitionPartyIds.map(id => s.parties.find(p => p.id === id)?.shortName ?? id) }) }
+  const noteGov = () => { const pm = s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '-'; governments.push({ from: s.currentDate, pm, coalitionSeats: s.government.coalitionPartyIds.reduce((t, id) => t + (s.parties.find(p => p.id === id)?.seats ?? 0), 0), parties: s.government.coalitionPartyIds.map(id => s.parties.find(p => p.id === id)?.shortName ?? id) }) }
   if (s.phase === 'simulation') noteGov()
   let prev = { date: s.currentDate, seq: 0 }
   while (Date.parse(s.currentDate) < end && guard++ < o.years * 80) {

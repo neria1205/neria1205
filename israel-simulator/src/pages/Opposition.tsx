@@ -21,7 +21,7 @@ export default function Opposition() {
       <div className="grid lg:grid-cols-3 gap-4">
         <Card title="כוחות האופוזיציה" className="lg:col-span-2"><SeatBar parties={op} />
           <Scroll><table className="tbl mt-3"><thead><tr><th>מפלגה</th><th>מנדטים</th><th>מנהיג/ה</th><th>פופולריות</th><th>אסטרטגיה</th></tr></thead><tbody>
-            {op.map((p, i) => <tr key={p.id}><td><PartyChip party={p} /></td><td className="num">{p.seats}</td><td>{g.politicians.find(x => x.id === p.leaderId)?.name ?? '—'}</td><td className="min-w-24"><Bar value={p.popularity} max={40} color={p.color} /></td>
+            {op.map((p, i) => <tr key={p.id}><td><PartyChip party={p} /></td><td className="num">{p.seats}</td><td>{g.politicians.find(x => x.id === p.leaderId)?.name ?? '-'}</td><td className="min-w-24"><Bar value={p.popularity} max={40} color={p.color} /></td>
               <td className="text-xs text-tx2 min-w-[200px]">{i === 0 ? 'ראשות האופוזיציה: בניית חלופה שלטונית ופגיעה בשותפים החלשים' : p.positions.security < -40 ? 'בלימת חקיקה ותביעת סדר יום חברתי' : p.ambition > 60 ? 'מיצוב עצמאי לקראת בחירות' : 'התנגדות נקודתית ושיתוף פעולה מותנה'}</td></tr>)}</tbody></table></Scroll></Card>
         <div className="space-y-4">
           <Card title="סיכוי להצעת אי-אמון"><div className="text-3xl font-extrabold num">{Math.round(pCall * 100)}%</div><p className="text-xs text-tx2">בתור הקרוב. מבוסס על מתח קואליציוני, מרווח הרוב ושאפתנות המנהיג.</p>

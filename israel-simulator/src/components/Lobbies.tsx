@@ -11,7 +11,7 @@ const chip = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bor
 
 export const lobbySlots = (g: ReturnType<typeof useGame.getState>['game']) => g.career61?.lobby?.joined.length ?? 0
 
-/** Phase 5: lobbies screen — recommended lobby for the player's background, founded lobbies pinned on top, "found a lobby" sheet. */
+/** Phase 5: lobbies screen - recommended lobby for the player's background, founded lobbies pinned on top, "found a lobby" sheet. */
 export function LobbyScreen() {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!

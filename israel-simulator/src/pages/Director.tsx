@@ -15,7 +15,7 @@ import { go } from '../utils/useRoute'
 import type { DirDone, DirectorReport } from '../types'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
 
-const pct = (p: number | null) => (p === null ? '—' : `${Math.round(p * 100)}%`)
+const pct = (p: number | null) => (p === null ? '-' : `${Math.round(p * 100)}%`)
 
 function ReportCard({ r, onClose }: { r: DirectorReport; onClose: () => void }) {
   const sign = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}`
@@ -105,7 +105,7 @@ function ActorsCard({ fold, onFold }: { fold: boolean; onFold: () => void }) {
             <div className="text-xs mt-2 space-y-1">
               <div><b>למה: </b>{a.reason}</div>
               {lead.ambitions && <div><b>יעד ארוך טווח: </b>{lead.ambitions}</div>}
-              <div className="flex flex-wrap gap-x-4"><span><b>יריב/ה: </b>{nm(a.rivalId) ?? '—'}</span><span><b>בעל/ת ברית: </b>{nm(a.allyId) ?? '—'}</span></div>
+              <div className="flex flex-wrap gap-x-4"><span><b>יריב/ה: </b>{nm(a.rivalId) ?? '-'}</span><span><b>בעל/ת ברית: </b>{nm(a.allyId) ?? '-'}</span></div>
               <div><b>יחס אליכם: </b>{gr >= 3 ? 'טינה' : gr <= -2 ? 'רצון טוב' : 'ניטרלי'}{mem ? ` · זוכר/ת: ${mem.text}` : ''}</div>
               {a.lastMove && <div className={a.lastMove.ok ? 'text-emerald-200' : 'text-orange-200'}><b>מהלך אחרון: </b>{a.lastMove.text}</div>}
               <Btn size="sm" onClick={() => apply({ type: 'DIRECTOR_ACT', act: 'meetLeader', target: party.id })} disabled={(g.director?.actionsLeft ?? 0) <= 0}>פגישה אישית</Btn>

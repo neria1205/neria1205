@@ -18,7 +18,7 @@ export default function Storylines() {
   const [sel, setSel] = useState<string | null>(null); const [edit, setEdit] = useState<{ id: string; title: string; severity: NonNullable<Storyline['severity']>; pressure: number; stage: number } | null>(null)
   const [del, setDel] = useState<string | null>(null); const [delay, setDelay] = useState<{ id: string; months: number } | null>(null)
   const list = (t: Tab) => g.storylines.filter(x => (t === 'active' ? x.status === 'active' : t === 'scheduled' ? x.status === 'scheduled' : x.status === 'resolved' || x.status === 'cancelled'))
-  const shown = list(tab); const name = (id: string) => g.politicians.find(p => p.id === id)?.name ?? '—'; const pName = (id: string) => g.parties.find(p => p.id === id)?.hebrewName ?? '—'
+  const shown = list(tab); const name = (id: string) => g.politicians.find(p => p.id === id)?.name ?? '-'; const pName = (id: string) => g.parties.find(p => p.id === id)?.hebrewName ?? '-'
   const s = g.storylines.find(x => x.id === sel)
   const run = (fn: (x: typeof g) => string | void) => act(x => { const m = fn(x); return { state: x, message: typeof m === 'string' ? m : 'בוצע.' } })
   const sev = (st: Storyline) => st.severity ?? (st.pressure > 66 ? 'major' : st.pressure > 40 ? 'moderate' : 'minor')
@@ -36,7 +36,7 @@ export default function Storylines() {
           {st.status === 'active' && <div><div className="text-[11px] text-tx2">לחץ העלילה</div><Bar value={st.pressure} /></div>}
           {st.status === 'scheduled' && <Badge tone="warn">מתוזמן ל-{st.startAt}</Badge>}
           {st.mode === 'player' && <Badge tone="warn">בשליטת השחקן – לא מתקדם לבד</Badge>}
-          {st.linkedTo && <div className="text-[11px] text-tx2">מקושר להמשך: {g.storylines.find(x => x.id === st.linkedTo)?.title ?? '—'}</div>}
+          {st.linkedTo && <div className="text-[11px] text-tx2">מקושר להמשך: {g.storylines.find(x => x.id === st.linkedTo)?.title ?? '-'}</div>}
           {st.involved.length > 0 && <div className="text-xs">מעורבים: {st.involved.map(name).join(', ')}{st.partyIds.length ? ` · ${st.partyIds.map(pName).join(', ')}` : ''}</div>}
           {st.status === 'resolved' && <div className="text-xs text-tx2">{st.outcome}: {st.consequences?.join(' · ')}</div>}
           <div className="flex flex-wrap gap-1.5">

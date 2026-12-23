@@ -14,7 +14,7 @@ export default function Legislation() {
   const [nf, setNf] = useState({ topic: 'economy' as BillTopic, sponsor: '', title: '', tpl: 0, kind: 'private' as 'private' | 'government' })
   useEffect(() => { if (g.committees.length === 0 && g.government.primeMinisterId) act(s => { ensureCommittees(s); return { state: s } }, { silent: true }) }, [g.committees.length, g.government.primeMinisterId, act])
   const open = openBills(g); const closed = g.bills.filter(b => !open.includes(b)).slice().reverse()
-  const name = (id: string | null) => g.politicians.find(p => p.id === id)?.name ?? '—'
+  const name = (id: string | null) => g.politicians.find(p => p.id === id)?.name ?? '-'
   const pn = (id: string | null) => g.parties.find(p => p.id === id)?.shortName ?? ''
   const bill = g.bills.find(b => b.id === sel); const tally = useMemo(() => (bill && open.includes(bill) ? projectVote(g, bill) : null), [bill, g, open])
   const run = (fn: (s: typeof g, r: Rng) => void, msg: string) => act(s => { fn(s, new Rng(s)); return { state: s, message: msg } })

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, ChevronLeft, ChevronUp, Circle, Compass, Landmark, ShieldAlert, Target, X } from 'lucide-react'
+import { Bell, Check, ChevronDown, ChevronLeft, ChevronUp, Circle, Compass, Handshake, Hourglass, Landmark, ShieldAlert, Target, TriangleAlert, Users, Vote, Wallet, X, Zap, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { go } from '../utils/useRoute'
 import { majorityInfo } from '../engine/coalition'
-import { P1, missionsVisible, recommendations, starterMissions, type Rec } from '../engine/phase1'
+import { P1, minorityCovered, minorityCrisis, missionsVisible, recommendations, starterMissions, type Rec, type RecId } from '../engine/phase1'
+import { clocksOf } from '../engine/clocks'
+import { headlineRisks } from '../engine/focus61'
 import { buzz } from '../utils/haptics'
 
 const LS_INTRO = 'israel-intro-seen'; const LS_MISSIONS = 'israel-missions-hidden'
@@ -61,20 +63,23 @@ export function OnboardingIntro() {
     </div>)
 }
 
-/** "משימות התחלה": a collapsible tracker for the first months; ticks itself off from the live state. */
+/** "משימות התחלה": a slim one-row tracker (collapsed by default); tap to open the 4 goals. Ticks itself off from the live state. */
 export function StarterMissions() {
-  const { game: g } = useGame(); const [open, setOpen] = useState(true); const [hidden, setHidden] = useState(() => seen(LS_MISSIONS))
+  const { game: g } = useGame(); const [open, setOpen] = useState(false); const [hidden, setHidden] = useState(() => seen(LS_MISSIONS))
   if (hidden || !missionsVisible(g)) return null
   const ms = starterMissions(g); const n = ms.filter(m => m.done).length
   return (
-    <section className="card p-3 grid gap-2" aria-label="משימות התחלה" data-testid="starter-missions">
-      <div className="flex items-center justify-between gap-2"><button type="button" className="flex items-center gap-2 min-h-[44px] text-start flex-1" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="missions-toggle"><Target size={16} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><b className="text-sm">משימות התחלה</b><span className="num text-xs text-tx2" dir="ltr">{n} / {ms.length}</span>{open ? <ChevronUp size={16} className="text-tx2" aria-hidden /> : <ChevronDown size={16} className="text-tx2" aria-hidden />}</button>
-        <button type="button" className="w-11 h-11 grid place-items-center text-tx2" aria-label="הסתר משימות" onClick={() => { mark(LS_MISSIONS, true); setHidden(true) }}><X size={16} aria-hidden /></button></div>
-      {open && <ul className="grid gap-1">{ms.map(m => <li key={m.id}><button type="button" disabled={m.done || !m.to} onClick={() => m.to && go(m.to)} data-testid={`mission-${m.id}`} data-done={m.done} className={`w-full min-h-[44px] flex items-center gap-2 text-sm text-start rounded-lg px-1 ${m.done ? 'text-tx2 line-through' : ''}`}>{m.done ? <Check size={16} className="text-emerald-300 shrink-0" aria-hidden /> : <Circle size={16} className="text-tx2 shrink-0" aria-hidden />}<span className="flex-1">{m.label}</span>{!m.done && m.to && <ChevronLeft size={16} className="text-tx2" aria-hidden />}</button></li>)}</ul>}
+    <section className="card px-3 py-1 grid gap-1" aria-label="משימות התחלה" data-testid="starter-missions">
+      <div className="flex items-center gap-1"><button type="button" className="flex items-center gap-2 min-h-[44px] text-start flex-1 min-w-0" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="missions-toggle"><Target size={15} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><b className="text-sm whitespace-nowrap">משימות התחלה</b><bdi dir="ltr" className="num text-xs text-tx2">{n}/{ms.length}</bdi>
+        <span className="flex-1 h-[3px] rounded-full bg-white/10 overflow-hidden mx-1" dir="ltr" role="progressbar" aria-valuemin={0} aria-valuemax={ms.length} aria-valuenow={n}><i className="block h-full bg-sky-400 rounded-full" style={{ width: `${(n / ms.length) * 100}%` }} /></span>
+        {open ? <ChevronUp size={16} className="text-tx2 shrink-0" aria-hidden /> : <ChevronDown size={16} className="text-tx2 shrink-0" aria-hidden />}</button>
+        <button type="button" className="w-11 h-11 grid place-items-center text-tx2 shrink-0" aria-label="הסתר משימות" data-testid="missions-dismiss" onClick={() => { mark(LS_MISSIONS, true); setHidden(true) }}><X size={16} aria-hidden /></button></div>
+      {open && <ul className="grid gap-0.5 pb-1">{ms.map(m => <li key={m.id}><button type="button" disabled={m.done || !m.to} onClick={() => m.to && go(m.to)} data-testid={`mission-${m.id}`} data-done={m.done} className={`w-full min-h-[44px] flex items-center gap-2 text-sm text-start rounded-lg px-1 ${m.done ? 'text-tx2 line-through' : ''}`}>{m.done ? <Check size={16} className="text-emerald-300 shrink-0" aria-hidden /> : <Circle size={16} className="text-tx2 shrink-0" aria-hidden />}<span className="flex-1">{m.label}</span>{!m.done && m.to && <ChevronLeft size={16} className="text-tx2" aria-hidden />}</button></li>)}</ul>}
     </section>)
 }
 
-/** "מה עכשיו?": 2-3 state-driven recommendations, each one tap away from the right screen. */
+const REC_ICON: Record<RecId, LucideIcon> = { decision: Bell, coalition: ShieldAlert, pledge: Handshake, election: Vote, unity: Users, funds: Wallet, actions: Zap }
+/** "מה עכשיו?": at most 2 state-driven recommendations, each one tap away from the right screen. */
 export function WhatNowCard({ onDecision }: { onDecision: () => void }) {
   const { game: g } = useGame(); const recs = recommendations(g)
   if (!recs.length) return null
@@ -82,22 +87,38 @@ export function WhatNowCard({ onDecision }: { onDecision: () => void }) {
   return (
     <section className="card p-3 grid gap-1.5 border-accent/40" aria-label="מה עכשיו" data-testid="what-now">
       <b className="flex items-center gap-1.5 text-sm"><Compass size={16} strokeWidth={1.75} className="text-accent" aria-hidden />מה עכשיו?</b>
-      {recs.map(r => <button key={r.id} type="button" className="min-h-[56px] flex items-center gap-3 text-start rounded-xl border border-line bg-white/[.03] px-3" onClick={() => tap(r)} data-testid={`rec-${r.id}`}>
-        <span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${TONE[r.tone]}`} aria-hidden><Target size={16} strokeWidth={1.75} /></span>
-        <span className="min-w-0 flex-1"><b className="block text-[14px] leading-tight">{r.title}</b><span className="block text-[11px] text-tx2 leading-snug">{r.reason}</span></span><ChevronLeft size={16} className="text-tx2 shrink-0" aria-hidden /></button>)}
+      {recs.map(r => { const I = REC_ICON[r.id]; return <button key={r.id} type="button" className="min-h-[56px] flex items-center gap-3 text-start rounded-xl border border-line bg-white/[.03] px-3" onClick={() => tap(r)} data-testid={`rec-${r.id}`} data-icon={r.id}>
+        <span className={`w-9 h-9 rounded-xl grid place-items-center border shrink-0 ${TONE[r.tone]}`} aria-hidden><I size={16} strokeWidth={1.75} /></span>
+        <span className="min-w-0 flex-1"><b className="block text-[14px] leading-tight">{r.title}</b><span className="block text-[11px] text-tx2 leading-snug">{r.reason}</span></span><ChevronLeft size={16} className="text-tx2 shrink-0" aria-hidden /></button> })}
     </section>)
 }
 
-/** Amber warning while the government has fewer than 61 coalition seats, with the three ways out. */
+/** Prime-minister-only coalition crisis (fewer than 61 even with outside support), or a calm note when outside support covers the gap. A regular MK never sees it. */
 export function MinorityBanner() {
-  const { game: g } = useGame(); const m = majorityInfo(g)
-  if (!m.minority || !g.government.coalitionPartyIds.length || g.phase !== 'simulation') return null
+  const { game: g } = useGame(); const crisis = minorityCrisis(g); const covered = minorityCovered(g)
+  if (g.career61?.ending) return null
+  if (covered) { const m = majorityInfo(g); return <p className="card px-3 py-2 text-[12px] text-tx2 flex items-center gap-2 min-h-[44px]" data-testid="minority-note"><Landmark size={15} strokeWidth={1.75} className="text-sky-300 shrink-0" aria-hidden />קואליציית מיעוט עם רשת ביטחון מבחוץ <bdi dir="ltr" className="num">{m.paper}+{m.externalSeats}</bdi></p> }
+  if (!crisis) return null
   return (
     <section className="card p-3 grid gap-2 border-amber-500/50 bg-amber-500/5" role="alert" data-testid="minority-banner">
-      <p className="flex items-start gap-2 text-sm"><ShieldAlert size={18} strokeWidth={1.75} className="text-amber-300 shrink-0 mt-0.5" aria-hidden /><span><b>ממשלת מיעוט — חשופה להצבעות אי-אמון</b><span className="block text-[11px] text-tx2">לקואליציה <span className="num" dir="ltr">{m.paper} / 61</span> מנדטים{m.externalSeats ? <> · תמיכה מבחוץ <span className="num" dir="ltr">{m.externalSeats}</span></> : null}</span></span></p>
+      <p className="flex items-start gap-2 text-sm"><ShieldAlert size={18} strokeWidth={1.75} className="text-amber-300 shrink-0 mt-0.5" aria-hidden /><span><b>ממשלת מיעוט - חשופה להצבעות אי-אמון</b><span className="block text-[11px] text-tx2">לקואליציה <bdi dir="ltr" className="num inline-block">{crisis.paper}/61</bdi> מנדטים{crisis.external ? <> · תמיכה מבחוץ <bdi dir="ltr" className="num">{crisis.external}</bdi></> : null}</span></span></p>
       <div className="grid grid-cols-3 gap-1.5">
         <button type="button" className="min-h-[44px] rounded-xl border border-amber-500/50 text-amber-200 text-[11px] font-bold px-1 leading-tight" onClick={() => go('coalition')} data-testid="minority-partner">חפש שותפה נוספת</button>
         <button type="button" className="min-h-[44px] rounded-xl border border-amber-500/50 text-amber-200 text-[11px] font-bold px-1 leading-tight" onClick={() => go('coalition')} data-testid="minority-external">הסכם תמיכה מבחוץ</button>
         <button type="button" className="min-h-[44px] rounded-xl border border-rose-500/50 text-rose-200 text-[11px] font-bold px-1 leading-tight flex items-center justify-center gap-1" onClick={() => go('opposition')} data-testid="minority-dissolve"><Landmark size={13} aria-hidden />פזר את הכנסת</button></div>
     </section>)
+}
+
+/** One scrollable chip row: ticking clocks + headline risks. Renders nothing when there is nothing to warn about. */
+export function StatusStrip() {
+  const { game: g } = useGame(); const k = g.career61
+  if (!k || k.ending) return null
+  const clocks = clocksOf(g).slice(0, 3); const risks = headlineRisks(g)
+  if (!clocks.length && !risks.length) return null
+  const CT = { urgent: TONE.bad, soon: TONE.warn, calm: TONE.info } as Record<string, string>
+  return (
+    <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1" data-testid="status-strip" role="list" aria-label="מצב החודש">
+      {clocks.map(c => <button key={c.id} type="button" role="listitem" data-testid="clock-chip" onClick={() => go('month')} className={`shrink-0 min-h-[44px] px-3 rounded-full border text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${CT[c.tone] ?? TONE.info}`}><Hourglass size={13} strokeWidth={1.75} aria-hidden />{c.label}</button>)}
+      {risks.map(x => <span key={x.id} role="listitem" data-testid="risk-chip-month" className={`shrink-0 min-h-[44px] px-3 rounded-full border text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${x.tone === 'bad' ? TONE.bad : TONE.warn}`}><TriangleAlert size={13} strokeWidth={1.75} aria-hidden />{x.label}</span>)}
+    </div>)
 }

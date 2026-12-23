@@ -54,7 +54,7 @@ export default function Parties() {
       <div className="flex items-start gap-3">
         <div className="w-14 h-14 rounded-xl grid place-items-center text-xl font-black shrink-0 shadow-lg" style={{ background: p.color, color: '#fff' }} aria-label="סמל המפלגה (מציין מיקום, לא לוגו רשמי)">{p.shortName.slice(0, 2)}</div>
         <div className="min-w-0 flex-1 grid gap-1 text-sm"><b className="text-lg leading-tight">{p.hebrewName}</b><span className="text-[11px] text-tx2 truncate" dir="ltr" style={{ textAlign: 'start' }}>{p.name}</span>
-          <span>מנהיג/ה: <b>{leader?.name ?? '—'}</b></span><span className="text-tx2 text-[13px]">אידיאולוגיה: {p.ideology}</span>
+          <span>מנהיג/ה: <b>{leader?.name ?? '-'}</b></span><span className="text-tx2 text-[13px]">אידיאולוגיה: {p.ideology}</span>
           <div className="flex flex-wrap items-center gap-1.5"><Badge tone="info"><span className="num">{p.seats}</span> מנדטים</Badge>{inCoalition(g, p.id) ? <><Badge tone="ok">קואליציה</Badge>{g.phase === 'simulation' && <StatusBadge s={p.status} />}</> : isExternal(g, p.id) ? <Badge tone="info">תמיכה חיצונית</Badge> : <Badge tone="mute">אופוזיציה</Badge>}{p.aiState && <Badge tone="info" title={p.aiState.reason}>{AI_STATE_LABEL[p.aiState.state]}</Badge>}{p.source !== 'verified' && <Badge tone="warn" title="נתון ברירת מחדל של המשחק">{p.source === 'player' ? 'נוצרה ע"י שחקן' : 'הנחת משחק'}</Badge>}</div></div></div>
       <div className="grid grid-cols-2 gap-2"><Kpi label="פופולריות בסקרים (%)" v={p.popularity} max={40} dec /><Kpi label="אחדות פנימית" v={p.unity} /><Kpi label="נאמנות לממשלה" v={p.loyalty} /><Kpi label="שביעות רצון מההסכם" v={p.satisfaction} /></div>
     </div>

@@ -199,7 +199,7 @@ export function replaceMinister(s: GameState, ministryId: string, politicianId: 
   if (po && co(po.id) && po.id !== pn?.id) po.satisfaction = clamp(po.satisfaction + T24.replace.loseSat)
   if (pn && co(pn.id) && po?.id !== pn.id) pn.satisfaction = clamp(pn.satisfaction + T24.replace.gainSat)
   const d = domainOfMin(s, m); if (d) headline(s, d, `${np.name} מונה/תה לשר/ה במקום ${old?.name ?? 'התפקיד הפנוי'}`)
-  logEvent(s, 'player', 'cabinet', `החלפת שר ב${m.name}: ${old?.name ?? '—'} ← ${np.name}`)
+  logEvent(s, 'player', 'cabinet', `החלפת שר ב${m.name}: ${old?.name ?? '-'} ← ${np.name}`)
 }
 export function setSize(s: GameState, mode: 'full' | 'merged') {
   assertPM(s); const c = cabOf(s); if (c.size === mode) throw new GameError('זה כבר המצב הנוכחי.', 'SAME')

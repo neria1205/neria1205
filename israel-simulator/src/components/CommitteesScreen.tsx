@@ -12,7 +12,7 @@ import type { KnessetMember, Committee } from '../types'
 
 const chip = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-line bg-white/5 text-[11px] font-semibold whitespace-nowrap'
 
-/** Phase 5: the Knesset committees screen — member/chair status, committee cards with live bills, special committees with chair perks. */
+/** Phase 5: the Knesset committees screen - member/chair status, committee cards with live bills, special committees with chair perks. */
 export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => void }) {
   const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!
   const me = c.personId; const isMk = g.members.some(m => m.id === me && m.status === 'active'); const can = k.actionsLeft > 0 && !c.legacy && isMk

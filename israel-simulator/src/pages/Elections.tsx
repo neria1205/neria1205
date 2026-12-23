@@ -23,13 +23,13 @@ function Results({ g }: { g: GameState }) {
         <Card title="התפלגות יחסית"><SeatBar parties={g.parties} /></Card>
         <Card title="המפלגה הגדולה והגושים">
           <p className="text-sm mb-2">המפלגה הגדולה: {a.largest && <b><PartyChip party={a.largest} label={`${a.largest.hebrewName} (${a.largest.seats})`} /></b>}</p>
-          <ul className="space-y-1 text-sm">{a.blocs.map(b => <li key={b.id} className="flex justify-between gap-2"><span>{b.label}: {b.parties.map(p => p.shortName).join(', ') || '—'}</span><b className="num">{b.seats}</b></li>)}</ul></Card>
+          <ul className="space-y-1 text-sm">{a.blocs.map(b => <li key={b.id} className="flex justify-between gap-2"><span>{b.label}: {b.parties.map(p => p.shortName).join(', ') || '-'}</span><b className="num">{b.seats}</b></li>)}</ul></Card>
       </div>
       <Card title="אפשרויות קואליציה" className="lg:col-span-2">
         <div className="grid md:grid-cols-3 gap-3">{a.options.map(o => (
           <div key={o.leader.id} className="border border-line rounded-xl p-3 text-sm">
             <div className="flex justify-between mb-1"><b>בהובלת <PartyChip party={o.leader} /></b><Badge tone={o.feasible ? 'ok' : 'bad'}>{o.seats} מנדטים</Badge></div>
-            <div className="text-tx2 text-xs mb-1">שותפות: {o.parties.slice(1).map(p => p.shortName).join(', ') || '—'}</div>
+            <div className="text-tx2 text-xs mb-1">שותפות: {o.parties.slice(1).map(p => p.shortName).join(', ') || '-'}</div>
             <div className="text-xs">אופוזיציה: <span className="num">{120 - o.seats}</span></div>
             {o.pivotal.length > 0 && <div className="text-xs text-orange-300 mt-1">כוח מיקוח: {o.pivotal.map(p => p.shortName).join(', ')}</div>}
             {o.outside.length > 0 && <div className="text-xs text-sky-300 mt-1">תמיכה מבחוץ אפשרית: {o.outside.map(p => p.shortName).join(', ')}</div>}
@@ -81,7 +81,7 @@ function Editor({ initial, source }: { initial: Record<string, number>; source: 
         <Scroll><table className="tbl mt-3"><thead><tr><th>מפלגה</th><th>מנהיג</th><th>מנדטים</th><th>סטטוס</th><th></th></tr></thead><tbody>
           {parties.map(p => { const n = draft[p.id] ?? 0; const below = n > 0 && n < min
             return <tr key={p.id}><td><PartyChip party={p} label={p.hebrewName} /></td>
-              <td className="text-tx2">{game.politicians.find(x => x.id === p.leaderId)?.name ?? '—'}</td>
+              <td className="text-tx2">{game.politicians.find(x => x.id === p.leaderId)?.name ?? '-'}</td>
               <td><div className="flex items-center gap-1"><Btn size="sm" aria-label={`הפחת ${p.shortName}`} onClick={() => set(p.id, n - 1)}><Minus size={12} /></Btn>
                 <input aria-label={`מנדטים ${p.shortName}`} type="number" min={0} max={120} className="input !w-20 num text-center" value={n} onChange={e => set(p.id, +e.target.value)} />
                 <Btn size="sm" aria-label={`הוסף ${p.shortName}`} onClick={() => set(p.id, n + 1)}><Plus size={12} /></Btn></div></td>

@@ -155,7 +155,7 @@ export interface Cabinet24 {
   used: Record<string, number>; proposals: CabProposal[]; size: 'full' | 'merged'; sizeMonth?: number
   take?: { domain: string; month: number }; takeUsed?: number; reconUsed?: number; lever?: number; governorUsed?: number
   funds: Record<string, number>; fundsMonth: number; visits: Record<string, number>
-  /** Phase 84: ministerial desk (budget points, local KPIs, delayed projects) — additive, optional */
+  /** Phase 84: ministerial desk (budget points, local KPIs, delayed projects) - additive, optional */
   mdesk?: MDesk
 }
 export interface MDeskProject { id: string; unit: string; lever: number; label: string; left: number; total: number; fx: Record<string, number> }

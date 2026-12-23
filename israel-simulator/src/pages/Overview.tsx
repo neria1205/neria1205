@@ -38,7 +38,7 @@ export default function Overview() {
   const d = (k: keyof typeof i) => prev ? i[k] - prev[k] : undefined
   const tone = (v: number, bad = 40, good = 65) => (v < bad ? 'bad' : v >= good ? 'good' : undefined) as 'bad' | 'good' | undefined
   return (<>
-    <PageTitle title="מרכז הפיקוד הממשלתי" sub={`${pm?.name ?? '—'} · ${formatDate(g.currentDate)} · כנסת ${g.currentKnesset} · תור ${g.currentTurn}`}
+    <PageTitle title="מרכז הפיקוד הממשלתי" sub={`${pm?.name ?? '-'} · ${formatDate(g.currentDate)} · כנסת ${g.currentKnesset} · תור ${g.currentTurn}`}
       right={<div className="flex items-center gap-2 text-sm"><label className="text-tx2" htmlFor="tl">אורך תור:</label>
         <select id="tl" className="input !w-auto !min-h-[34px]" value={g.settings.turnLength} onChange={ev2 => mutate(s => { s.settings.turnLength = ev2.target.value as TurnLength }, { silent: true })}>
           <option value="week">שבוע</option><option value="month">חודש</option><option value="quarter">רבעון</option><option value="halfyear">חצי שנה</option></select></div>} />

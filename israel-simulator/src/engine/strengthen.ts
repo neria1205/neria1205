@@ -18,7 +18,7 @@ import NG_RAW from '../../config/negotiation.json'
 export const NG = NG_RAW as unknown as { senior: { domains: string[]; extraBonus: number; pmPenalty: number; weight: number }; sectoral: { bonus: number; deficit: number; trust: number; pmPenalty: number; weight: number }; weights: Record<string, number>; partner: { base: number; perSeatEntitlement: number; perWeightPenalty: number; alignWeight: number; mkRankWeight: number; mkTrustWeight: number; mkBase: number; joinBonus: number; chance: { min: number; max: number }; counterMin: number; counterWeightCut: number }; mandateDays: number; minorityMinSeats: number; recs: { rounds: number; aiJoinPerRound: number; abstainDistance: number; rotationMaxScale: number; holderRounds: number } }
 import { clamp } from '../utils/misc'
 
-/** Phase 82: strengthening the coalition during the government's term — offer a party seats at the cabinet table. */
+/** Phase 82: strengthening the coalition during the government's term - offer a party seats at the cabinet table. */
 export const ST = cfgRaw as unknown as {
   base: number; alignWeight: number; portfolioBonus: number; maxPortfolios: number; minorityBonus: number; reassignPenalty: number; displacedSatisfactionPenalty: number
   newMinistry: { bonus: number; deficit: number; trust: number; nameMax: number; pmPenalty: number; presets: string[] }; deputy: { bonus: number; max: number; pmPenalty: number }; ministerialDeputy: { bonus: number; trust: number; friction: number; pmPenalty: number }

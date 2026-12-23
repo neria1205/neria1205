@@ -27,7 +27,7 @@ export function headlineRisks(g: GameState): RiskChip[] {
   const out: RiskChip[] = []
   if (c.integrity < cfg.risk.integrityBelow) out.push({ id: 'integrity', label: 'יושרה נמוכה', tone: 'bad' })
   if (publicTrust(g) < cfg.risk.trustBelow) out.push({ id: 'trust', label: 'אמון ציבורי נמוך', tone: 'bad' })
-  if (c.reputation < cfg.risk.reputationBelow) out.push({ id: 'rep', label: 'מוניטין בירידה', tone: 'warn' })
+  if (k.month > 0 && c.reputation < cfg.risk.reputationBelow) out.push({ id: 'rep', label: 'מוניטין בירידה', tone: 'warn' })
   if (k.funds < cfg.risk.fundsBelow) out.push({ id: 'funds', label: 'חוב בקופה', tone: 'warn' })
   if (k.pledges.filter(p => p.status === 'broken').length >= cfg.risk.brokenPledges) out.push({ id: 'broken', label: 'הבטחה שהופרה', tone: 'bad' })
   if (overdue(g).length >= cfg.risk.overduePledges) out.push({ id: 'overdue', label: 'הבטחה באיחור', tone: 'warn' })

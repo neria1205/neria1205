@@ -1,3 +1,4 @@
+import { gnd, type Gender } from '../utils/gender'
 import type { CareerState, GameState, KnessetMember, Party, SubStage } from '../types'
 import { reservedSlot, MV as MVC } from './movement'
 import { GameError } from '../types'
@@ -21,6 +22,8 @@ export const STAGE_LABEL: Record<SubStage, string> = {
   '2.1': 'ח"כ מן השורה', '2.2': 'חבר/ת ועדה', '2.3': 'סגן/ית שר', '2.4': 'שר/ה',
   '3.1': 'יו"ר מפלגה קטנה', '3.2': 'ראש/ת האופוזיציה', '3.3': 'שותף/ה בכיר/ה בקואליציה', '3.4': 'ראש/ת הממשלה',
 }
+/** The stage title in the player's own gender ("חברת ועדה", "סגנית שר", "שרה", "ראשת הממשלה"); without a gender the slash form is kept. */
+export const stageLabel = (sub: SubStage, gender?: Gender): string => gnd(STAGE_LABEL[sub], gender)
 export const CAREER_ACTIONS: { id: CareerActionId; label: string; hint: string }[] = [
   { id: 'post', label: 'פוסט ברשת', hint: 'זול ומהיר, מעט חשיפה' },
   { id: 'demo', label: 'הפגנה', hint: 'חשיפה גבוהה, מעט סיכון' },

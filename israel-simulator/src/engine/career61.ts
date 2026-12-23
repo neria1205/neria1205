@@ -406,7 +406,7 @@ export function careerAfterElection(s: GameState) {
   if (now) k.outStreak = 0
   else if (k.wasMk || STAGE_ORDER.indexOf(c.peak) >= STAGE_ORDER.indexOf('2.1')) {
     k.outStreak = (k.outStreak ?? 0) + 1
-    logEvent(s, 'player', 'career', C61.election.texts.outLine.replace('{slot}', '—').replace('{seats}', String(party?.seats ?? 0)))
+    logEvent(s, 'player', 'career', C61.election.texts.outLine.replace('{slot}', '-').replace('{seats}', String(party?.seats ?? 0)))
     if (k.outStreak >= C61.ending.maxOutElections) makeEnding(s, 'lostSeat')
   }
   trackTick(s)

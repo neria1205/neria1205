@@ -10,6 +10,7 @@ import { taskDone } from './tasks61'
 import { contactById } from './contactsRoster'
 import { clocksOf } from './clocks'
 import { round1, clamp } from '../utils/misc'
+import { getPlayerCabinetRole } from './cabinet24'
 import type { EffectKey } from '../types'
 
 export const P1 = cfgRaw as unknown as {
@@ -52,19 +53,31 @@ export function starterMissions(s: GameState): Mission[] {
     { id: 'talk', label: 'דבר עם דמות מפתח', done: spoke, to: 'm-public' },
     { id: 'bond', label: 'חזק ברית או קואליציה', done: bond, to: 'm-party' },
     { id: 'move', label: 'קדם הצעת חוק או מהלך פוליטי', done: move, to: 'm-bills' },
-    { id: 'month', label: 'סיים את החודש הראשון', done: k.month >= 2, to: '' },
+    { id: 'month', label: 'סיים את החודש הראשון', done: k.month >= 1, to: '' },
   ]
 }
 export const missionsVisible = (s: GameState) => !!s.career61 && s.career61.month <= P1.missions.showMonths && !starterMissions(s).every(m => m.done)
 
 /* ───────── "what now?" ───────── */
-export interface Rec { id: string; title: string; reason: string; to: string; tone: 'ok' | 'warn' | 'bad' | 'info' }
+/** The coalition crisis a PRIME MINISTER faces: fewer than 61 seats even counting outside support. Never shown to a regular MK. */
+export function minorityCrisis(s: GameState): { paper: number; external: number } | null {
+  if (!s.career61 || !s.career || s.phase !== 'simulation' || !s.government.coalitionPartyIds.length) return null
+  if (!getPlayerCabinetRole(s).isPM) return null
+  const m = majorityInfo(s); return m.minority && m.paper + m.externalSeats < P1.coalitionRepair.minSeats ? { paper: m.paper, external: m.externalSeats } : null
+}
+/** A PM whose minority coalition is covered by outside support: a calm one-line note instead of an alarm. */
+export function minorityCovered(s: GameState): boolean {
+  if (!s.career61 || !s.career || s.phase !== 'simulation' || !s.government.coalitionPartyIds.length || !getPlayerCabinetRole(s).isPM) return false
+  const m = majorityInfo(s); return m.minority && m.paper + m.externalSeats >= P1.coalitionRepair.minSeats
+}
+export type RecId = 'decision' | 'coalition' | 'pledge' | 'election' | 'unity' | 'funds' | 'actions'
+export interface Rec { id: RecId; title: string; reason: string; to: string; tone: 'ok' | 'warn' | 'bad' | 'info' }
 export function recommendations(s: GameState): Rec[] {
   const k = s.career61; const c = s.career; if (!k || !c || c.legacy) return []
   const out: Rec[] = []; const R = P1.recs
   if (k.decision && !k.ending) out.push({ id: 'decision', title: 'פנייה ממתינה', reason: `${k.decision.senderName ?? 'דמות'}: ${k.decision.title ?? 'פנייה שדורשת תשובה'}`, to: '#decision', tone: 'warn' })
   const mj = majorityInfo(s)
-  if (mj.minority && s.government.coalitionPartyIds.length) out.push({ id: 'coalition', title: 'ממשלת מיעוט', reason: `לקואליציה ${mj.paper} מנדטים מתוך 61 הנדרשים`, to: 'coalition', tone: 'bad' })
+  if (getPlayerCabinetRole(s).isPM && mj.minority && s.government.coalitionPartyIds.length && !minorityCrisis(s)) out.push({ id: 'coalition', title: 'ממשלת מיעוט', reason: `לקואליציה ${mj.paper} מנדטים, ועוד ${mj.externalSeats} תמיכה מבחוץ`, to: 'coalition', tone: 'warn' })
   const od = k.pledges.filter(p => p.status === 'open' && p.dir === 'mine' && p.dueDate < s.currentDate)[0]
   if (od) out.push({ id: 'pledge', title: 'הבטחה באיחור', reason: od.text, to: 'm-ach', tone: 'bad' })
   const me = s.parties.find(p => p.id === c.partyId)
@@ -72,7 +85,7 @@ export function recommendations(s: GameState): Rec[] {
   if (mte !== null && mte <= R.electionMonths) out.push({ id: 'election', title: 'בחירות מתקרבות', reason: `עוד ${mte <= 1 ? 'פחות מחודש' : `${mte} חודשים`} לבחירות: זמן לחזק את המחנה והרשימה`, to: 'm-party', tone: 'warn' })
   if (me && me.unity < R.lowUnity) out.push({ id: 'unity', title: 'אחדות המפלגה נמוכה', reason: `האחדות ירדה ל-${Math.round(me.unity)}: כנס את המחנה`, to: 'm-party', tone: 'warn' })
   if (k.funds < R.lowFunds) out.push({ id: 'funds', title: 'הקופה כמעט ריקה', reason: `נשארו ₪${Math.round(k.funds)}K: תרומות ופגישות עם תורמים`, to: 'm-public', tone: 'warn' })
-  if (k.actionsLeft >= R.manyActions) out.push({ id: 'actions', title: 'פעולות פנויות', reason: `נותרו ${k.actionsLeft} פעולות החודש`, to: 'm-field', tone: 'info' })
+  if (k.actionsLeft >= R.manyActions && !missionsVisible(s)) out.push({ id: 'actions', title: 'פעולות פנויות', reason: `נותרו ${k.actionsLeft} פעולות החודש`, to: 'm-field', tone: 'info' })
   return out.slice(0, R.max)
 }
 

@@ -129,7 +129,7 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 .flash-up { animation: flashup .4s ease-out; } .flash-dn { animation: flashdn .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .hud-pill, .flash-up, .flash-dn { animation: none !important; } }
 
-/* Phase 2 — chrome */
+/* Phase 2 - chrome */
 .end-pulse { animation: endpulse 2s ease-in-out infinite; box-shadow: 0 0 0 0 rgb(56 189 248 / .55), 0 6px 18px rgb(0 0 0 / .4); }
 @keyframes endpulse { 0%,100% { box-shadow: 0 0 0 0 rgb(56 189 248 / .5), 0 6px 18px rgb(0 0 0 / .4) } 50% { box-shadow: 0 0 0 9px rgb(56 189 248 / 0), 0 6px 18px rgb(0 0 0 / .4) } }
 @media (prefers-reduced-motion: reduce) { .end-pulse { animation: none } }
@@ -141,7 +141,7 @@ main { background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 
 .arena-stripe { height: 2px; background: linear-gradient(90deg, transparent, var(--arena-accent), transparent); opacity: .8 }
 .sheet-full.card { background: #0f172a; backdrop-filter: none; -webkit-backdrop-filter: none }
 
-/* Phase 4 — flagship focus card + bento tiles */
+/* Phase 4 - flagship focus card + bento tiles */
 .focus-card { position: relative; border-color: rgb(56 189 248 / .5) !important; background: radial-gradient(120% 140% at 50% -30%, rgb(56 189 248 / .18), transparent 60%), rgba(19,28,49,.9) !important; box-shadow: 0 0 0 1px rgb(56 189 248 / .12), 0 8px 24px -12px rgb(56 189 248 / .45); }
 .focus-card::before, .focus-card::after { content: ""; position: absolute; width: 12px; height: 12px; border: 1.5px solid rgb(56 189 248 / .7); pointer-events: none; }
 .focus-card::before { top: 6px; right: 6px; border-left: 0; border-bottom: 0; border-top-right-radius: 5px; }
@@ -165,3 +165,5 @@ body:has([data-overlay="onboarding"]) [data-testid="toasts"] { display: none !im
 body:has([data-overlay="onboarding"]) [data-testid="results-wrap"] { display: none !important; }
 /* a toast never covers the text of an open dialog (confirmations, previews) */
 body:has([role="dialog"]) [data-testid="toasts"] { display: none !important; }
+
+.no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}

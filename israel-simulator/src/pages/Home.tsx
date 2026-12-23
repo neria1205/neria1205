@@ -104,8 +104,8 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           {worlds.length === 0 && <Card><Empty>אין עדיין שמירות. המשחק הנוכחי יישמר אוטומטית.</Empty></Card>}
           {worlds.map(s => (
             <article key={s.id} className={`card p-3 grid gap-2 ${s.id === g.id ? 'border-accent/60' : ''}`}>
-              <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-bold truncate">{s.name}</h3><div className="text-[11px] text-tx2">{s.scenario ?? '—'} · {s.date} · תור {s.turn}</div></div>{s.id === g.id ? <Badge tone="ok">פעיל</Badge> : <Badge tone="mute">שמור</Badge>}</div>
-              <div className="text-xs text-tx2">ראש הממשלה: <b className="text-tx">{s.pm ?? '—'}</b>{s.career ? <> · קריירה: {s.career}</> : null}{s.government ? <> · {s.government}</> : null}</div>
+              <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-bold truncate">{s.name}</h3><div className="text-[11px] text-tx2">{s.scenario ?? '-'} · {s.date} · תור {s.turn}</div></div>{s.id === g.id ? <Badge tone="ok">פעיל</Badge> : <Badge tone="mute">שמור</Badge>}</div>
+              <div className="text-xs text-tx2">ראש הממשלה: <b className="text-tx">{s.pm ?? '-'}</b>{s.career ? <> · קריירה: {s.career}</> : null}{s.government ? <> · {s.government}</> : null}</div>
               <div className="text-[11px] text-tx2">נשמר: {fmt(s.updatedAt)}</div>
               <div className="flex flex-wrap gap-1.5">
                 <Btn size="sm" variant="primary" onClick={enter(() => s.id === g.id ? undefined : loadSave(s.id))}>{s.id === g.id ? 'המשך' : 'טעינה'}</Btn>
@@ -149,7 +149,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           <dl className="grid grid-cols-2 gap-2"><div className="card p-2"><dt className="text-[11px] text-tx2">פתיחה</dt><dd className="font-bold">{OPENINGS.find(o => o.id === wsu.opening)!.label}</dd></div>
             <div className="card p-2"><dt className="text-[11px] text-tx2">רקע</dt><dd className="font-bold">{C61.backgrounds[wsu.background].label}</dd></div>
             <div className="card p-2"><dt className="text-[11px] text-tx2">אורך</dt><dd className="font-bold">{wsu.months} חודשים</dd></div>
-            <div className="card p-2"><dt className="text-[11px] text-tx2">השיא האישי השבוע</dt><dd className="font-bold">{bestOf(wHist, week) || '—'}</dd></div></dl>
+            <div className="card p-2"><dt className="text-[11px] text-tx2">השיא האישי השבוע</dt><dd className="font-bold">{bestOf(wHist, week) || '-'}</dd></div></dl>
           {wHist.length > 0 && <div><div className="text-[11px] font-bold text-tx2 mb-1">ההיסטוריה שלכם (במכשיר הזה)</div><ul className="grid gap-1 text-xs">{wHist.slice(0, 6).map((r, i) => <li key={i} className="flex justify-between gap-2 bg-white/5 rounded-lg px-2 py-1"><span>{r.week} · {r.grade}</span><b className="num">{r.score}</b></li>)}</ul></div>}
           <p className="text-[11px] text-tx2">אין לוח תוצאות עולמי: זה דורש שרת. ההיסטוריה נשמרת רק אצלכם, והציון ניתן לשיתוף.</p>
           <div className="flex gap-2 justify-end"><Btn onClick={() => setWOpen(false)}>ביטול</Btn><Btn variant="primary" className="min-h-[48px]" data-testid="weekly-start" onClick={async () => { await saveNow(); if (await startWeekly(week)) { setWOpen(false); onEnter(); go('month') } }}>התחל את האתגר</Btn></div>

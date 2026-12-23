@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Briefcase, CheckCircle2, Circle, Clock, Gavel, Handshake, LogOut, Medal, ScrollText, Shield, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Briefcase, ChevronLeft, CheckCircle2, Circle, Clock, Gavel, Handshake, LogOut, Medal, ScrollText, Shield, TrendingUp, type LucideIcon } from 'lucide-react'
 import { recordWeekly } from '../utils/weeklyHistory'
 import { Badge, Btn, Card } from '../components/ui'
 import { useGame } from '../store/gameStore'
 import { C61, currentTracks } from '../engine/career61'
 import { go } from '../utils/useRoute'
 import { achievementProgress, goalsOf, stageBar, PRG } from '../engine/progress61'
+import { gnd } from '../utils/gender'
 
 /** Phase C8: where you are on the career ladder, and the 2–3 nearest goals. */
+const GOAL_TO: Record<string, string> = { laws: 'm-bills', pledges: 'm-ach', due: 'm-ach', trust: 'm-public', stage: 'm-party' }
 export function ProgressCard() {
-  const { game: g } = useGame(); const b = stageBar(g); const goals = goalsOf(g)
+  const { game: g } = useGame(); const b = stageBar(g); const goals = goalsOf(g).slice(0, 2)
   return (
     <div data-testid="progress-card" className="card p-3 grid gap-2">
-      <div className="text-[11px] text-tx2 font-bold">סולם קריירה</div>
-      <div className="flex items-center gap-2 text-sm font-extrabold flex-wrap"><span data-testid="stage-label">{b.label}</span>{b.next && <><ArrowLeft size={14} strokeWidth={1.75} className="text-accent" aria-hidden /><span className="text-tx2 font-bold">הבא: <span className="text-tx">{b.next}</span></span></>}{!b.next && <span className="text-tx2 font-bold">פסגת הסולם</span>}</div>
-      <div className="seg-bar" style={{ gridTemplateColumns: `repeat(${b.total}, minmax(0, 1fr))` }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} aria-label="התקדמות בסולם הקריירה">{Array.from({ length: b.total }, (_, i) => <i key={i} className={`block h-2 rounded-full ${i <= b.index ? 'bg-sky-400' : 'bg-white/10'}`} />)}</div>
-      {goals.length > 0 && <ul className="grid gap-1.5 text-[13px]" data-testid="goals">{goals.map(x => <li key={x.id} className="flex items-center gap-2">{x.remaining <= 0 ? <CheckCircle2 size={16} strokeWidth={1.75} className="text-sky-400 shrink-0" aria-hidden /> : <Circle size={9} strokeWidth={2} className="text-tx2 shrink-0 mx-[3.5px]" aria-hidden />}<span className={x.remaining <= 0 ? '' : 'text-tx2'}>{x.text}</span></li>)}</ul>}
+      <div className="flex items-center justify-between"><span className="text-[11px] text-tx2 font-bold">סולם קריירה</span><bdi dir="ltr" className="num text-[11px] text-tx2" data-testid="stage-index">{b.index + 1} / {b.total}</bdi></div>
+      <div className="flex items-center gap-2 text-sm font-extrabold flex-wrap"><span data-testid="stage-label">{b.label}</span>{b.next && <><ArrowLeft size={14} strokeWidth={1.75} className="text-accent" aria-hidden /><span className="text-tx2 font-bold">{b.next}</span></>}{!b.next && <span className="text-tx2 font-bold">פסגת הסולם</span>}</div>
+      <div className="seg-bar" style={{ gridTemplateColumns: `repeat(${b.total}, minmax(0, 1fr))` }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b.pct} aria-label="התקדמות בסולם הקריירה">{Array.from({ length: b.total }, (_, i) => <i key={i} className={`block h-2 rounded-full ${i < b.index ? 'bg-sky-400' : i === b.index ? 'bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,.8)]' : 'bg-white/10'}`} />)}</div>
+      {goals.length > 0 && <ul className="grid gap-1" data-testid="goals">{goals.map(x => <li key={x.id}><button type="button" onClick={() => go(GOAL_TO[x.id] ?? 'm-ach')} data-testid={`goal-${x.id}`} className="w-full min-h-[44px] flex items-center gap-2 text-[13px] text-start">{x.remaining <= 0 ? <CheckCircle2 size={16} strokeWidth={1.75} className="text-sky-400 shrink-0" aria-hidden /> : <Circle size={9} strokeWidth={2} className="text-tx2 shrink-0 mx-[3.5px]" aria-hidden />}<span className={`flex-1 ${x.remaining <= 0 ? '' : 'text-tx2'}`}>{x.text}</span><ChevronLeft size={15} className="text-tx2 shrink-0" aria-hidden /></button></li>)}</ul>}
     </div>)
 }
 const ACH_ICON: Record<string, LucideIcon> = { firstLaw: ScrollText, fiveLaws: Gavel, keeper: Handshake, clean: CheckCircle2, trusted: Shield, climber: TrendingUp, minister: Briefcase, dealmaker: Handshake, veteran: Clock }
@@ -32,7 +34,7 @@ export function AchievementsCard() {
 }
 
 /** Phase 61-D: the career ladder as a stepper (MK -> committee -> chair -> minister -> PM) plus side-track pills. */
-const LADDER: [string, string][] = [['mk', 'ח"כ'], ['committee', 'חבר ועדה'], ['chair', 'יו"ר ועדה'], ['minister', 'שר/ה'], ['pm', 'רה"מ']]
+const LADDER: [string, string][] = [['mk', 'ח"כ'], ['committee', 'חבר/ת ועדה'], ['chair', 'יו"ר ועדה'], ['minister', 'שר/ה'], ['pm', 'רה"מ']]
 export function TracksCard() {
   const { game: g } = useGame(); const k = g.career61!
   const now = currentTracks(g); const reached = k.tracks ?? {}
@@ -40,10 +42,10 @@ export function TracksCard() {
   const side = ['partyLeader', 'oppLeader', 'founder']
   return (
     <div data-testid="tracks-card"><Card title={<span className="inline-flex items-center gap-1.5"><Briefcase size={16} aria-hidden />מסלולי קריירה</span>}>
-      <ol className="flex items-start justify-between" aria-label="סולם הקריירה">{LADDER.map(([id, l], i) => <li key={id} className="flex-1 flex flex-col items-center gap-1 relative">
+      <ol className="flex items-start justify-between" aria-label="סולם הקריירה">{LADDER.map(([id, l0], i) => { const l = gnd(l0, k.gender); return <li key={id} className="flex-1 flex flex-col items-center gap-1 relative">
         {i > 0 && <i className={`absolute top-3 end-1/2 w-full h-0.5 ${i <= idx ? 'bg-accent' : 'bg-white/10'}`} aria-hidden />}
         <span className={`relative z-10 w-6 h-6 rounded-full border-2 grid place-items-center bg-[#0b1120] ${i < idx ? 'border-accent' : i === idx ? 'border-emerald-400 text-emerald-300' : 'border-slate-600'}`}>{i <= idx && <CheckCircle2 size={14} aria-hidden />}</span>
-        <span className={`text-[10px] text-center leading-tight ${i <= idx ? 'text-tx1 font-bold' : 'text-tx2'}`}>{l}</span></li>)}</ol>
+        <span className={`text-[10px] text-center leading-tight ${i <= idx ? 'text-tx1 font-bold' : 'text-tx2'}`}>{l}</span></li> })}</ol>
       <ul className="flex flex-wrap gap-1.5 mt-3">{side.map(t => <li key={t}><Badge tone={now.includes(t) ? 'ok' : reached[t] !== undefined ? 'info' : 'mute'}>{C61.tracks.labels[t]}</Badge></li>)}</ul>
     </Card></div>)
 }

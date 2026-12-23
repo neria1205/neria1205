@@ -76,7 +76,7 @@ export function toneOfKpi(k: Kpi, v: number): { pct: number; tone: Tone } {
   return { pct: Math.round(n * 100), tone: g >= BAND.good ? 'emerald' : g >= BAND.mid ? 'amber' : 'red' }
 }
 
-/* ───────── pipeline (including a predecessor's project, derived deterministically — never stored until it lands) ───────── */
+/* ───────── pipeline (including a predecessor's project, derived deterministically - never stored until it lands) ───────── */
 function inheritedOf(s: GameState, u: DeskUnit): (MDeskProject & { end: number }) | null {
   if (!u.domain || u.domain.id === 'pm') return null
   if (s.cabinet24?.mdesk?.inhDone[u.key]) return null
@@ -173,7 +173,7 @@ export function mdeskMonth(s: GameState) {
   for (const u of deskUnits(s)) { const inh = inheritedOf(s, u); if (inh && inh.end <= c.month) { done.push({ ...inh, left: 0 }); md.inhDone[u.key] = true } }
   for (const p of done) {
     const u = byKey.get(p.unit); if (!u) continue
-    applyKpiFx(s, u, p.fx, u.name); news(s, u, `פרויקט הושלם: ${p.label}`, catOf(u)); logEvent(s, 'system', 'cabinet', `${u.name}: פרויקט הושלם — ${p.label}`)
+    applyKpiFx(s, u, p.fx, u.name); news(s, u, `פרויקט הושלם: ${p.label}`, catOf(u)); logEvent(s, 'system', 'cabinet', `${u.name}: פרויקט הושלם - ${p.label}`)
   }
   md.snap = {}; for (const u of all) for (const k of u.cfg.kpis) md.snap[localKey(u.key, k.id)] = kpiRaw(s, u.key, k)
 }

@@ -1,7 +1,7 @@
 import type { Party, Politician, Positions } from '../types'
 
 /**
- * DEFAULT STARTING DATABASE — "initial game assumptions" (source: 'assumption').
+ * DEFAULT STARTING DATABASE - "initial game assumptions" (source: 'assumption').
  * Seat counts, leaders and positions are configurable starting values, NOT verified election results.
  * Leader names are the publicly reported leaders at time of writing and must be re-verified before
  * being treated as fact. The ONLY place default party colours are defined is this file; every

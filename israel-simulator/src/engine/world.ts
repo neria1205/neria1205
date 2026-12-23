@@ -37,7 +37,7 @@ export const INTERVENTIONS: Record<StorylineKind, { id: string; label: string; h
   minister_dissent: [{ id: 'concede', label: 'פשרה והענקת סמכויות', hint: 'מרצה את השר' }, { id: 'mediate', label: 'שיחה אישית', hint: 'מוריד מתח במעט' }, { id: 'confront', label: 'איום בפיטורים', hint: 'מסלים, אולי עד התפטרות' }],
   custom: [{ id: 'concede', label: 'הרגעה', hint: 'מקטין לחץ משמעותית' }, { id: 'mediate', label: 'ניהול', hint: 'מקטין לחץ במעט' }, { id: 'confront', label: 'החרפה', hint: 'מגביר לחץ' }],
 }
-const nm = (s: GameState, id: string) => s.politicians.find(p => p.id === id)?.name ?? '—'
+const nm = (s: GameState, id: string) => s.politicians.find(p => p.id === id)?.name ?? '-'
 const log = (st: Storyline, s: GameState, text: string) => { st.log.push({ date: s.currentDate, text }); if (st.log.length > 30) st.log.shift() }
 const active = (s: GameState, kind?: StorylineKind) => s.storylines.filter(x => x.status === 'active' && (!kind || x.kind === kind))
 const busy = (s: GameState, kind: StorylineKind, key: string) => s.storylines.some(x => x.status === 'active' && x.kind === kind && (x.partyIds.includes(key) || x.involved.includes(key)))

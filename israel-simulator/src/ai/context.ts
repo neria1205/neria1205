@@ -29,7 +29,7 @@ export function buildChatContext(s: GameState, charId: string, line: string, mee
   }
 }
 
-/** C7: characters remember promises — a broken one first, then one still waiting (deterministic). */
+/** C7: characters remember promises - a broken one first, then one still waiting (deterministic). */
 export function reminderFor(s: GameState, charId: string): string {
   const pl = (s.career61?.pledges ?? []).filter(p => p.memberId === charId && p.dir === 'mine')
   const broken = pl.find(p => p.status === 'broken'); if (broken) return `הבטחת לי ולא עמדת בה: ${broken.text}.`

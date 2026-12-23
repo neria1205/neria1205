@@ -71,7 +71,7 @@ export function Bureau() {
 
     {tab === 'over' && <div className="card p-3 grid gap-1" data-testid="governance"><h2 className="font-extrabold text-sm">מבנה המפלגה</h2><GovBadge party={p} withHint /></div>}
     {(tab === 'over' || tab === 'lead') && <div className="card p-3 grid gap-1" data-testid="leadership"><h2 className="flex items-center gap-1.5 font-extrabold text-sm"><Users size={16} strokeWidth={1.75} className="text-accent" aria-hidden />הנהגת המפלגה</h2>
-      <div className="flex items-center gap-2 min-h-[44px] text-sm"><Award size={17} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /><span className="flex-1 min-w-0">יו"ר המפלגה: <b>{nameOf(p.leaderId) ?? '—'}</b></span><Badge tone="info">{p.leaderId === g.career?.personId ? 'אתם' : 'מכהן/ת'}</Badge></div>
+      <div className="flex items-center gap-2 min-h-[44px] text-sm"><Award size={17} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /><span className="flex-1 min-w-0">יו"ר המפלגה: <b>{nameOf(p.leaderId) ?? '-'}</b></span><Badge tone="info">{p.leaderId === g.career?.personId ? 'אתם' : 'מכהן/ת'}</Badge></div>
       {!acc.can.roles && lock(acc.need.roles, 'מינוי תפקידים')}{role('סגן/ית יו"ר', 'deputy', p.deputyId, UserCheck)}{role('מזכ"ל', 'secretaryGeneral', p.secretaryGeneralId, BookOpen)}</div>}
     {tab === 'over' && <>
       <div className="grid grid-cols-2 gap-2"><div className="card p-3 grid gap-1.5"><span className="text-xs text-tx2">אחדות פנימית</span><b className="num text-lg" dir="ltr">{Math.round(p.unity)}</b><Bar v={p.unity} color="#22c55e" /></div><div className="card p-3 grid gap-1.5"><span className="text-xs text-tx2">נאמנות</span><b className="num text-lg" dir="ltr">{Math.round(p.loyalty)}</b><Bar v={p.loyalty} /></div></div>

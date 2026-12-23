@@ -21,7 +21,7 @@ export const specialCommittees = (s: GameState) => s.committees.filter(c => c.sp
 export const mySpecial = (s: GameState) => specialCommittees(s).filter(c => c.chairId === s.career?.personId)
 const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0) / 4294967296 }
 
-/** "chance the Knesset House Committee approves" — shown live in the UI; the roll itself uses the seeded Rng */
+/** "chance the Knesset House Committee approves" - shown live in the UI; the roll itself uses the seeded Rng */
 export function approvalOdds(s: GameState, focus: 'fast' | 'oversight'): { odds: number; parts: { label: string; value: number }[] } {
   const c = s.career; const O = C.odds; const inCo = !!c?.partyId && s.government.coalitionPartyIds.includes(c.partyId)
   const parts = [{ label: 'בסיס', value: O.base }, { label: 'המפלגה בקואליציה', value: inCo ? O.coalition : 0 }, { label: 'ח"כים איתך', value: round1(withYou(s).count * O.perMkWith) },

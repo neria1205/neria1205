@@ -49,12 +49,12 @@ describe('phase 1: results, missions, recommendations', () => {
     w.career61!.month = 2; expect(starterMissions(w).find(m => m.id === 'month')!.done).toBe(true)
     w.career61!.month = P1.missions.showMonths + 1; expect(missionsVisible(w)).toBe(false)
   })
-  it('recommends from the live state: a pending message first, then a minority government', () => {
+  it('recommends from the live state: a pending message first, then no PM-only coalition advice for an MK', () => {
     const w = start(); const co = w.government.coalitionPartyIds
     w.government.coalitionPartyIds = co.slice(0, 1)
     w.career61!.decision = { id: 'd1', triggerType: 'mk_vote_trade', senderName: 'בדיקה', title: 'פנייה' } as never
     const r = recommendations(w); expect(r.length).toBeGreaterThan(0); expect(r.length).toBeLessThanOrEqual(P1.recs.max)
-    expect(r[0].id).toBe('decision'); expect(r.some(x => x.id === 'coalition')).toBe(true)
+    expect(r[0].id).toBe('decision'); expect(r.some(x => x.id === 'coalition')).toBe(false) /* a regular MK is not asked to fix the coalition */
     for (const x of r) expect(x.reason.length).toBeGreaterThan(5)
   })
 })

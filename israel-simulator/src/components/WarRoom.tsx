@@ -22,9 +22,9 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
   const mine = sortMksByListPosition(partyRoster(g, p.id), p.id)
   const acc = partyAccess(g, p.id)
   const lockNote = (need: number, what: string) => <p className="text-xs text-warn border border-line rounded-lg p-2" data-testid="power-lock"><Lock size={12} strokeWidth={1.75} className="inline-block align-[-2px] me-1" aria-hidden />{what} דורש כוח יו"ר {need} (כרגע {acc.power}). חזקו השפעה, אחדות מפלגתית ומוניטין.</p>
-  const name_ = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? '—'
+  const name_ = (id?: string | null) => mine.find(m => m.id === id)?.fullName ?? '-'
   const sel = (label: string, value: string | null | undefined, onChange: (v: string) => void) => (
-    <Field label={label}><select aria-label={label} className="input" value={value ?? ''} onChange={e => onChange(e.target.value)}><option value="">— ללא —</option>{mine.map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</select></Field>)
+    <Field label={label}><select aria-label={label} className="input" value={value ?? ''} onChange={e => onChange(e.target.value)}><option value="">- ללא -</option>{mine.map(m => <option key={m.id} value={m.id}>{m.fullName}</option>)}</select></Field>)
   const strat = p.strategy ?? { electoral: '', coalition: '', opposition: '', messaging: '' }
   const risks = tab === 'politics' ? defectionRisk(g, p.id) : []
   return (
@@ -42,7 +42,7 @@ export function WarRoom({ partyId, onSplit, onMerge, onDissolve }: { partyId: st
         {sel('יו"ר המפלגה', p.leaderId, v => v && mutate(s => { setPartyLeader(s, p.id, v); return 'היו"ר עודכן' }))}
         {sel('סגן/ית יו"ר', p.deputyId, v => mutate(s => { setPartyRole(s, p.id, 'deputy', v || null); return 'הסגן עודכן' }))}
         {sel('מזכ"ל', p.secretaryGeneralId, v => mutate(s => { setPartyRole(s, p.id, 'secretaryGeneral', v || null); return 'המזכ"ל עודכן' }))}
-        <Btn variant="primary" disabled={mine.length < 2} onClick={() => mutate(s => { const r = holdInternalElection(s, p.id); setElect(`${r.winner.fullName} ${r.changed ? 'נבחר/ה ליו"ר' : 'נשאר/ה יו"ר'} — ` + r.tally.map(t => `${t.member.fullName}: ${t.votes}`).join(' · ')); return 'התקיימו בחירות פנימיות' })}>קיום בחירות פנימיות</Btn>
+        <Btn variant="primary" disabled={mine.length < 2} onClick={() => mutate(s => { const r = holdInternalElection(s, p.id); setElect(`${r.winner.fullName} ${r.changed ? 'נבחר/ה ליו"ר' : 'נשאר/ה יו"ר'} - ` + r.tally.map(t => `${t.member.fullName}: ${t.votes}`).join(' · ')); return 'התקיימו בחירות פנימיות' })}>קיום בחירות פנימיות</Btn>
         {elect && <p role="status" className="text-sm border border-line rounded-lg p-2">{elect}</p>}</fieldset></div>}
       {tab === 'members' && (mine.length ? <MemberList g={g} members={mine} onSelect={setMem} /> : <Empty>אין חברי כנסת במפלגה.</Empty>)}
       {tab === 'factions' && <div className="space-y-3">{!acc.can.roles && lockNote(acc.need.roles, 'ניהול אגפים')}<fieldset disabled={!acc.can.roles} className="contents">

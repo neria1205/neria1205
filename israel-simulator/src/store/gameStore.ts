@@ -35,7 +35,7 @@ interface Store {
   saves: SaveMeta[]
   toasts: Toast[]
   report: ConsequenceReport | null
-  /** Phase 1: "תוצאות ההחלטה" — the deltas of the last major decision, shown as a non-blocking sheet */
+  /** Phase 1: "תוצאות ההחלטה" - the deltas of the last major decision, shown as a non-blocking sheet */
   lastResult: ResultSheet | null
   dismissResult(): void
   init(): Promise<void>

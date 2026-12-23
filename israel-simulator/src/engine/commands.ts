@@ -31,7 +31,7 @@ export function replacePrimeMinister(input: GameState, politicianId: string) {
   stripPosts(s, p.id)
   let report = null
   if (s.phase === 'simulation' && sim(s)) {
-    report = runAction(s, { label: `החלפת ראש הממשלה: ${old?.name ?? '—'} → ${p.name}`, kind: 'command', stance: { ...p.positions }, strength: 0.9, effects: [{ key: 'publicTrust', delta: -1, reason: 'החלפת ראש ממשלה יוצרת אי-ודאות' }], overridden: true, actors: p.partyId ? [p.partyId] : [] })
+    report = runAction(s, { label: `החלפת ראש הממשלה: ${old?.name ?? '-'} → ${p.name}`, kind: 'command', stance: { ...p.positions }, strength: 0.9, effects: [{ key: 'publicTrust', delta: -1, reason: 'החלפת ראש ממשלה יוצרת אי-ודאות' }], overridden: true, actors: p.partyId ? [p.partyId] : [] })
     for (const q of s.parties) if (s.government.coalitionPartyIds.includes(q.id) && old?.partyId === q.id && q.id !== p.partyId) { q.loyalty = clamp(q.loyalty - 12); q.satisfaction = clamp(q.satisfaction - 10); q.reasonLog.unshift({ date: s.currentDate, text: 'ראש הממשלה מהמפלגה הוחלף' }) }
   } else s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'command', text: `מונה ראש ממשלה: ${p.name}` })
   s.lastReport = report ?? s.lastReport

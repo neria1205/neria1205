@@ -31,7 +31,7 @@ export function partyChairName(s: Pick<GameState, 'politicians' | 'members'>, p:
   const rec = s.politicians.find(x => x.id === p.leaderId)?.name ?? s.members.find(x => x.id === p.leaderId)?.fullName
   if (rec) return rec
   const own = s.members.filter(m => m.originalElectoralList === p.id); const pool = own.length ? own : s.members.filter(m => m.currentPartyId === p.id)
-  return pool.slice().sort((a, b) => listSlot(a) - listSlot(b) || a.id.localeCompare(b.id))[0]?.fullName ?? '—'
+  return pool.slice().sort((a, b) => listSlot(a) - listSlot(b) || a.id.localeCompare(b.id))[0]?.fullName ?? '-'
 }
 /** Phase 98: seated members + list candidates (recruits) – the roster views use this; seat arithmetic keeps using partyMembers */
 export const partyRoster = (s: GameState, partyId: string) => s.members.filter(m => (m.status === 'active' || m.status === 'candidate') && m.currentPartyId === partyId)

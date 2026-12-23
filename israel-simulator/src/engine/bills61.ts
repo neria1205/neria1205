@@ -63,7 +63,7 @@ export function stepBill(s: GameState, billId: string) {
   logEvent(s, 'player', 'bill', `${b.title}: ${before === b.stage && b.stage === 'committee' ? 'עברה לקריאה שנייה' : b.stage === 'passed' ? 'התקבלה!' : b.stage === 'failed' ? 'נדחתה' : 'התקדמה'}`)
 }
 
-/** Phase 66 — 1 action: filibuster someone else's bill; it will not move for the rest of this month. */
+/** Phase 66 - 1 action: filibuster someone else's bill; it will not move for the rest of this month. */
 export function filibusterBill(s: GameState, billId: string) {
   const k = s.career61; if (!k) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   const b = s.bills.find(x => x.id === billId); if (!b || ['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('אין הצעה פעילה.', 'NO_BILL')
@@ -83,7 +83,7 @@ export function releaseStalled(s: GameState) {
   delete k.stalled
 }
 
-/** Phase 66 — free: rewrite your own bill until it passes (title, text, stance, cost). Recomputes effects and the court-risk preview. */
+/** Phase 66 - free: rewrite your own bill until it passes (title, text, stance, cost). Recomputes effects and the court-risk preview. */
 export function editBill(s: GameState, billId: string, d: BillDraft) {
   const k = s.career61; if (!k) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   const b = s.bills.find(x => x.id === billId && x.author === 'player'); if (!b) throw new GameError('זו לא הצעה שלכם.', 'NOT_YOURS')

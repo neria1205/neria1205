@@ -96,7 +96,7 @@ export function FieldPage({ g, acts, canAct, onPickParty, onTour }: { g: GameSta
         {DEFS.filter(d => d.tab === 'money').map(card)}</>}
       {tab === 'out' && <>
         {isMk && <div className="grid gap-2.5" data-testid="mk-out">
-          <div><b className="text-base">קשרים חוץ-פרלמנטריים</b><p className="text-xs text-tx2">את/ה ח"כ מכהן/ת — ניתן לרתום גופים אזרחיים מחוץ לכנסת</p></div>
+          <div><b className="text-base">קשרים חוץ-פרלמנטריים</b><p className="text-xs text-tx2">את/ה ח"כ מכהן/ת - ניתן לרתום גופים אזרחיים מחוץ לכנסת</p></div>
           {DEFS.filter(d => d.tab === 'out' && d.mk).map(card)}</div>}
         {!outside && !isMk && <div className="rounded-2xl border border-line bg-white/[0.03] p-3 text-sm text-tx2" data-testid="out-note">{isMk ? 'המסלול החוץ-פרלמנטרי זמין רק למי שאינו חבר/ת כנסת מכהן/ת.' : party ? `אתם כבר משויכים ל${party.hebrewName}.` : 'המסלול זמין רק מחוץ לכנסת.'}</div>}
         {outside && <>

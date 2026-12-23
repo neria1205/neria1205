@@ -53,7 +53,7 @@ export function buildFormationReport(s: GameState): FormationReport {
   const h = coalitionHealth(s)
   const ministerial = s.government.ministries.filter(x => x.active).map(x => {
     const pol = s.politicians.find(p => p.id === x.ministerId)
-    return { ministry: x.name, holder: pol?.name ?? 'לא מאויש', party: s.parties.find(p => p.id === pol?.partyId)?.shortName ?? '—' }
+    return { ministry: x.name, holder: pol?.name ?? 'לא מאויש', party: s.parties.find(p => p.id === pol?.partyId)?.shortName ?? '-' }
   })
   const disagreements: string[] = []
   for (const axis of ['security', 'economy', 'religion', 'judiciary'] as const) {
@@ -93,5 +93,5 @@ export function confirmGovernment(s: GameState) {
   const ev = generateEvent(s, rng)
   s.events.push(ev); s.currentEventId = ev.id
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'coalition', text: `הממשלה הוקמה: ${s.formationReport.coalitionSeats} מנדטים בקואליציה` })
-  logEvent(s, 'system', 'government', `הממשלה הוקמה בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '—'}: ${s.formationReport.coalitionSeats} מנדטים`)
+  logEvent(s, 'system', 'government', `הממשלה הוקמה בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '-'}: ${s.formationReport.coalitionSeats} מנדטים`)
 }

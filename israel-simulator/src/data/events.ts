@@ -215,7 +215,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   // ───────── SOCIETY ─────────
   { id: 'health-crisis', category: 'society', title: 'משבר במערכת הבריאות', severity: 'high', persistent: true,
     background: 'עומס במחלקות, מחסור ברופאים ובאחיות ופיצוץ בתורים לרופאים.', development: 'ארגוני רופאים מאיימים בפעולות שיבוש.',
-    actors: ['democrats', 'shas', 'yashar'], interests: 'כולם מסכימים על הבעיה — לא על מקור המימון.', publicImplications: 'פגיעה ישירה באיכות החיים.',
+    actors: ['democrats', 'shas', 'yashar'], interests: 'כולם מסכימים על הבעיה - לא על מקור המימון.', publicImplications: 'פגיעה ישירה באיכות החיים.',
     outcomes: ['הסכם', 'שיבוש מתמשך'], weight: s => 1 + low(s, 'healthcare'),
     options: [
       opt('firm', 'תוכנית חירום ממשלתית', 'הקצאה מיידית לגיוס כוח אדם ותוספת מיטות.', { economy: -40 },

@@ -17,18 +17,18 @@ for(const [w,h] of [[360,800],[412,915]]){
  // missions + what-now
  await p.evaluate(()=>{location.hash='#/month'});await p.waitForTimeout(600)
  ok(await p.getByTestId('starter-missions').count()===1,`${w} starter missions tracker shows`)
- await p.getByTestId('missions-toggle').click();ok(await p.getByTestId('mission-talk').count()===0,`${w} tracker collapses`);await p.getByTestId('missions-toggle').click()
+ ok(await p.getByTestId('mission-talk').count()===0,`${w} tracker collapsed by default`);await p.getByTestId('missions-toggle').click();ok(await p.getByTestId('mission-talk').count()===1,`${w} tracker expands`);await p.getByTestId('missions-toggle').click()
+ await p.evaluate(()=>{const s=window.__game;const g=structuredClone(s.getState().game);g.career61.funds=3;s.setState({game:g})});await p.waitForTimeout(400)
  ok(await p.getByTestId('what-now').count()===1,`${w} "מה עכשיו" card shows`)
- const recs=await p.locator('[data-testid^=rec-]').count();ok(recs>=1&&recs<=3,`${w} ${recs} recommendations`)
+ const recs=await p.locator('[data-testid^=rec-]').count();ok(recs>=1&&recs<=2,`${w} ${recs} recommendations`)
  const rb=await p.locator('[data-testid^=rec-]').first().boundingBox();ok(rb.height>=44,`${w} recommendation is a >=44px target`)
  await noOv('month')
- // minority banner
+ // a regular MK never sees PM-only minority controls
  await p.evaluate(()=>{const s=window.__game;const g=structuredClone(s.getState().game);g.government.coalitionPartyIds=g.government.coalitionPartyIds.slice(0,1);s.setState({game:g})});await p.waitForTimeout(400)
- ok(await p.getByTestId('minority-banner').count()===1,`${w} minority banner shows under 61`)
- const bb=await p.getByTestId('minority-banner').locator('button').evaluateAll(a=>a.map(e=>e.getBoundingClientRect().height));ok(bb.length===3&&bb.every(x=>x>=44),`${w} banner has 3 recovery buttons >=44px`)
+ ok(await p.getByTestId('minority-banner').count()===0&&await p.getByTestId('rec-coalition').count()===0,`${w} MK sees no minority banner or coalition rec`)
  await p.screenshot({path:`test-results/p43-month-${w}.png`})
  await p.evaluate(()=>{const s=window.__game;const g=structuredClone(s.getState().game);g.career61.funds=3;s.setState({game:g})});await p.waitForTimeout(300)
- await p.getByTestId('rec-coalition').click();await p.waitForTimeout(500);ok((await p.evaluate(()=>location.hash)).includes('coalition'),`${w} tapping a recommendation navigates`)
+ await p.getByTestId('rec-funds').click();await p.waitForTimeout(500);ok((await p.evaluate(()=>location.hash)).includes('public'),`${w} tapping a recommendation navigates`)
  await p.evaluate(()=>{location.hash='#/month'});await p.waitForTimeout(400)
  // results sheet after a major decision
  await p.evaluate(()=>{const s=window.__game;const g=structuredClone(s.getState().game);const k=g.career61;const c=g.career;k.decision={id:'t1',triggerType:'journalist_pre_2000',senderType:'contact',senderId:'x',senderName:'בדיקה',senderRole:'עיתונאי',isRealPerson:false,contextReason:'בדיקה',title:'תגובה לפני 20:00',body:'x',payload:{contactId:'j-01'},choices:[{id:'comment',label:'תן תגובה',hint:'x',tone:'primary'},{id:'skip',label:'דלג',hint:'x'}]};s.setState({game:g})});await p.waitForTimeout(300)
