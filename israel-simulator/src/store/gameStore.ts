@@ -56,6 +56,8 @@ interface Store {
   refreshSaves(): Promise<void>
   loadSave(id: string): Promise<boolean>
   removeSave(id: string): Promise<void>
+  /** delete the open game's save and start over from a fresh default world */
+  deleteCurrent(): Promise<void>
   renameSave(id: string, name: string): Promise<void>
   startNew(name?: string, kind?: 'gov38' | 'blank'): Promise<void>
   startScenario(o: NewGameOptions): Promise<void>
@@ -169,6 +171,7 @@ export const useGame = create<Store>((set, get) => {
       try { const g = await loadGame(id); set({ game: g, saveStatus: 'saved', report: g.lastReport }); rememberLast(id); get().toast('success', `נטען: ${g.name}`); return true }
       catch (e) { fail(e); return false }
     },
+    async deleteCurrent() { const id = get().game.id; try { await deleteGame(id) } catch (e) { fail(e); return } set({ game: newDefaultGame('משחק חדש – הממשלה ה-38', randomSeed()), report: null, saveStatus: 'unsaved' }); await get().refreshSaves(); get().toast('success', 'הקריירה נמחקה') },
     async removeSave(id) { try { await deleteGame(id); await get().refreshSaves() } catch (e) { fail(e) } },
     async renameSave(id, name) {
       try { await renameGame(id, name); if (get().game.id === id) set({ game: { ...get().game, name } }); await get().refreshSaves() } catch (e) { fail(e) }

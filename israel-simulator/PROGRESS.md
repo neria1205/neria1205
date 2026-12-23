@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Home: delete the career
+A trash button (`delete-career`) on the continue card, with a confirmation naming the career. It deletes the open game's save (`deleteCurrent` in the store) and starts a fresh default world; cancel keeps everything. Playwright `scripts/phase40ui.cjs` ALL PASS at 360/412.
+
 ## Character inbox: state-driven decisions (replaces the anonymous "החלטה ממתינה")
 - **Retired:** every context-free scenario in `config/decisions.json` (now `scenarios: []`), the generic fallback and the no-win dilemma generation. Nothing in the decision flow says `מועמד/ת` or `דמות בדיונית`.
 - **New:** `src/engine/inbox.ts` evaluates 15 triggers against the live state (MK defect offer, vote reaction, vote trade, pairing, faction ultimatum; contact slot request, mayor request, journalist before 20:00, donor, union/influencer; advisor crisis, pledge warning, opportunity; party merger offer, party-leader merger offer). A message only exists if its precondition holds, the sender is a real entity in the game (member, contact, hired advisor, party leader), and the `(trigger, sender)` cooldown has passed (6 months, 12 for mergers). At most 2 per month, the second waits in `career61.inboxQueue`; no match = no message (only a log line from a hired advisor).

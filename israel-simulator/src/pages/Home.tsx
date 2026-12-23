@@ -42,8 +42,9 @@ const SCENARIOS: { id: NewGameOptions['scenario']; title: string; desc: string }
 const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' })
 
 export default function Home({ onEnter }: { onEnter: () => void }) {
+  const deleteCareer = useGame(s => s.deleteCurrent)
   const { game: g, saves, loadSave, removeSave, renameSave, duplicate, exportById, importJson, startScenario, saveNow } = useGame()
-  const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
+  const [delCareer, setDelCareer] = useState(false); const [newOpen, setNewOpen] = useState(false); const [info, setInfo] = useState(false); const [del, setDel] = useState<string | null>(null)
   const [ren, setRen] = useState<{ id: string; name: string } | null>(null); const [showBackups, setShowBackups] = useState(false)
   const [nf, setNf] = useState<NewGameOptions & { name: string }>({ name: '', scenario: 'gov38', startDate: '', difficulty: 'normal', turnLength: 'month', autonomy: 'auto', rosterMode: 'real', mode: 'free', characterName: '', consequential: true, llm: false })
   const [cOpen, setCOpen] = useState(false); const [loadOpen, setLoadOpen] = useState(false)
@@ -72,6 +73,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
         {g.career61 && g.career && <section className="card p-3 flex items-center gap-3 border-accent/50" aria-label="המשך" data-testid="continue-card">
           <span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0"><Play size={18} strokeWidth={1.75} /></span>
           <div className="min-w-0 flex-1 leading-tight"><div className="text-[11px] text-tx2">הקריירה שלך</div><div className="font-bold truncate">{g.career.name}</div></div>
+          <button type="button" className="shrink-0 w-11 h-11 rounded-xl border border-line grid place-items-center text-rose-300 hover:bg-rose-500/10" aria-label="מחיקת הקריירה" data-testid="delete-career" onClick={() => setDelCareer(true)}><Trash2 size={18} strokeWidth={1.75} aria-hidden /></button>
           <Btn variant="primary" className="min-h-[44px]" onClick={onEnter} data-testid="continue-career">המשך</Btn>
         </section>}
 
@@ -176,6 +178,7 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
       <Modal open={info} onClose={() => setInfo(false)} title="מידע על המשחק">
         <div className="text-sm space-y-2 text-tx2"><p>סימולטור פוליטי ישראלי מבוסס עברית (RTL) עם מנוע דטרמיניסטי מקומי: כנסת של 120 חברים, מפלגות, קואליציה, חקיקה ועדות, עלילות ועולם חי.</p><p>נתוני הפתיחה הם הנחות משחק והאירועים בדיוניים; אין להתייחס אליהם כעובדות.</p><p>השמירה נעשית במכשיר שלכם (IndexedDB) ללא שרת. אפשר לייצא ולייבא קבצי JSON.</p></div>
       </Modal>
+      <Confirm open={delCareer} danger yes="מחיקה" text={<>למחוק את הקריירה של <b>{g.career?.name}</b> לצמיתות? השמירה תימחק ולא ניתן יהיה לשחזר אותה.</>} onNo={() => setDelCareer(false)} onYes={() => { setDelCareer(false); void deleteCareer() }} />
       <Confirm open={!!del} danger yes="מחיקה" text="למחוק את העולם השמור לצמיתות? לא ניתן לשחזר." onNo={() => setDel(null)} onYes={() => { void removeSave(del!); setDel(null) }} />
     </div>
   )
