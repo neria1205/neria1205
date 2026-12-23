@@ -434,3 +434,11 @@ Cooldown 6 months per (trigger, sender), 12 for party-leader merger offers; max 
 | `nation.organization.fundsPerPoint` | 8 | Career mode: monthly party-funds income (K) per weighted institution level (hq 1, region 0.5, volunteers 0.6, policy 0.8). |
 | `progression.actions.meetLeader.ap / ally.ap` | 2 -> 1 | A party-leader meeting and alliance building cost one action, like the PR actions. |
 Institutions can be built only by the party chair (`partyAccess.open`). Game assumptions, not real-world data.
+
+
+## Phase 1 — `config/phase1.json` (game assumptions, not real-world facts)
+- `results`: minDelta 0.1 (smaller changes hidden), maxRows 6, autoHideMs 9000, list of major action types.
+- `missions.showMonths` 4: the starter tracker stays visible through month 4 unless all done/dismissed.
+- `recs`: max 3; lowUnity 40; lowFunds 10 (K); electionMonths 6; manyActions 2.
+- `coalitionRepair`: maxDistance 42 (spectrum points a recruited party may be from the PM), departureDamp 0.25 (departure probability multiplier when it would topple a 61+ majority), minSeats 61.
+- `consequences`: 10 entries `{on, delay[min,max] months (2-6), effects, career}`; delay picked deterministically by hash of (id, month, seed).

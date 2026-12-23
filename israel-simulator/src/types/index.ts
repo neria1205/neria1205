@@ -396,7 +396,10 @@ export interface Committee { id: string; name: string; topic: BillTopic | null; 
   /** player-created special committee (additive, optional) */
   special?: { focus: 'fast' | 'oversight'; month: number; via: 'initiative' | 'coalition'; lastEmergency?: number } }
 
+/** a follow-up that a past decision schedules: it fires on `triggerMonth` and explicitly references the decision */
+export interface PendingConsequence { id: string; triggerMonth: number; sourceEventId: string; choiceId: string; title: string; summary: string; effects: { key: string; delta: number }[]; career?: Record<string, number> }
 export interface GameState {
+  /** Phase 1: delayed consequences of earlier decisions */ pendingConsequences?: PendingConsequence[]
   /** Phase 75: the law book (laws enacted in this game) and PM tenure counters */
   enactedLaws?: EnactedLaw[]
   /** Inbox: technical blocs agreed with another party leader, registered when the campaign opens */ plannedBlocs?: [string, string][]

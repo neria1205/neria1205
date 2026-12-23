@@ -154,3 +154,7 @@ Top of "צוות וסקרים" > "צוות": card per domain (שטח / ועדו�
 
 ## Party area (polish)
 `party-links` (quick bar), `org-locked`, `camp-list-locked`, `merge-live` / `merge-locked`, `question-card` in the plenum.
+
+
+## Phase 1 additions (month screen)
+Top to bottom: minority banner (amber, only <61 seats) -> "מה עכשיו?" (or the old focus card when nothing to recommend) -> "משימות התחלה" (months 1-4) -> existing cards. Global: "תוצאות ההחלטה" sheet above the nav after major decisions; 3-card intro overlay after the opening ceremony.

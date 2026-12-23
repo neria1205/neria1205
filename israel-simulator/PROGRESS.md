@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Phase 1 of 4 — Core gameplay loop & system cohesion
+**Built:** (1) first-play 3-card intro (skippable, `localStorage israel-intro-seen`, shown after the opening ceremony; reset in Settings -> "הדרכת פתיחה") + collapsible "משימות התחלה" tracker (4 goals auto-ticked from state, first 4 months). (2) "מה עכשיו?" card: up to 3 state-driven recommendations (pending message, minority, overdue pledge, election near, low unity/funds, free actions), each with a reason and tap-to-navigate; replaces the focus card only while recommendations exist. (3) Minority coalition: AI repair (`repairCoalition`) recruits nearest parties (members, then external support) right after a departure; a departure that would drop a 61+ majority is damped; amber `MinorityBanner` (month screen + coalition screen) with 3 actions. (4) "תוצאות ההחלטה" non-blocking sheet after major actions (store `apply` wrapper; metric diff, `dir="ltr"` badges, one-line why from the log, auto-hide 9s). (5) `GameState.pendingConsequences` (additive, no schema bump): 10 decisions (7 NATION_ACT, budget submit, party merger, MK defection) schedule a follow-up 2-6 months later that applies real effects, logs and posts news, referencing the earlier decision.
+**Files:** `config/phase1.json`, `src/engine/phase1.ts`, `src/components/Phase1.tsx`, edits in actions/career61/director/politics/gameStore/App/Career61/KnessetArea/SettingsPage, `tests/phase1.test.ts`, `scripts/phase43ui.cjs`.
+**Tests:** typecheck clean; vitest all pass; phase43ui ALL PASS at 360x800 and 412x915.
+**Not done / notes:** "dissolve Knesset" button routes to the opposition screen where the existing dissolve flow lives; `npm run check` does not exist. **Next:** Phase 2 (awaiting approval).
+
 ## iPhone: no more blank screen
 A boot splash inside `#root` (replaced by React on mount), a `<noscript>` explanation (previews that block JS, e.g. WhatsApp/Quick Look), a classic-script error catcher that after 6 s shows the failure and the first error, dark `html/body` background and `color-scheme: dark`. Playwright `scripts/phase42ui.cjs` (local file, no-JS, failed start). Not verified on real WebKit/iOS (no WebKit in the sandbox).
 

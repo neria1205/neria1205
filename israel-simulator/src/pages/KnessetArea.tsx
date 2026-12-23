@@ -1,3 +1,4 @@
+import { MinorityBanner } from '../components/Phase1'
 import { GovBadge } from '../components/Realism2'
 import { GovChangeCard } from '../components/RebelsCard'
 import { useMemo, useState } from 'react'
@@ -96,6 +97,7 @@ function CoalitionBody({ arch }: { arch?: boolean }) {
   const rows = g.parties.filter(p => p.seats > 0).slice().sort((a, b) => Number(inCoalition(g, b.id)) - Number(inCoalition(g, a.id)) || Number(isExternal(g, b.id)) - Number(isExternal(g, a.id)) || b.seats - a.seats)
   const missing = Math.max(0, 61 - m.paper)
   return (<>
+    {!arch && <MinorityBanner />}
     <section className="card p-3 grid gap-3" data-testid="pm-card"><div className="flex items-center justify-between gap-2"><b className="text-sm">ראש הממשלה: {pm?.name ?? 'טרם נבחר'}{pmParty ? ` (${pmParty.shortName})` : ''}</b>{m.minority ? <Pill tone="bad">מיעוט (חסרים {missing})</Pill> : <Pill tone="ok">רוב (+{m.margin})</Pill>}</div>
       <MajBar seats={m.paper} label={`קואליציה ${m.paper} מתוך 120`} />
       <div className="grid grid-cols-3 gap-1.5 text-center" data-testid="maj-metrics">{([['על הנייר', m.paper], ['אמינה', m.reliable], ['מורדים', m.rebels]] as const).map(([l, v]) => <div key={l} className="rounded-lg border border-line bg-black/20 py-1.5"><span className="block text-[11px] text-tx2">{l}</span><b className="num text-lg">{v}</b></div>)}</div>

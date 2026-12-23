@@ -1,3 +1,4 @@
+import { ResultsSheet } from './components/Phase1'
 import { MeetingRoomHost } from './components/MeetingRoom'
 import { ArchitectTopBar, ArchitectModuleTabs, ArchitectPendingBar } from './components/ArchitectShell'
 import KnessetArea, { ArchitectKnesset } from './pages/KnessetArea'
@@ -152,6 +153,7 @@ export default function App() {
         <div className="grid grid-cols-2 gap-2">{NAVV.map(n => <button key={n.id} onClick={() => { nav(n.id); setMore(false) }} className={`flex items-center gap-2 p-3 rounded-lg border text-sm font-semibold ${cur === n.id ? 'border-accent text-accent' : 'border-line'}`}><n.icon size={18} />{n.label}</button>)}</div>
       </Modal>
       {game.architect?.active && <ArchitectPendingBar />}
+      <ResultsSheet />
       <div style={{ bottom: 'calc(8.2rem + env(safe-area-inset-bottom))' }} className="fixed inset-x-3 z-[60] flex flex-col-reverse items-center gap-2 pointer-events-none" aria-live="assertive" data-testid="toasts">
         {toasts.map(t => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`pointer-events-auto fade-in card px-4 py-2.5 text-sm max-w-lg flex items-start gap-2 ${t.kind === 'error' ? 'border-red-500/60' : t.kind === 'success' ? 'border-emerald-500/50' : ''}`}>

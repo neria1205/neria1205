@@ -4,6 +4,7 @@ import { holdHearing, persuadeMember } from './committee61'
 import { chargeDirectorAction, directorAct, endDirectorMonth, startDirector } from './director'
 import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, formationAct, formationEnd, getEl, syncElection } from './dirElection'
 import { nationAct, NATION_ACTIONS } from './nation'
+import { scheduleConsequence } from './phase1'
 import { socialAction, visitAction } from './social'
 import { listAction } from './partylist'
 import { decideDilemma } from './clocks'
@@ -151,6 +152,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
   if (!parsed.success) throw new GameError('פעולה לא תקינה: ' + parsed.error.issues[0]?.message, 'BAD_ACTION')
   const a = parsed.data
   let w = clone(world)
+  const prevDecision = world.career61?.decision
   const from = (w.log?.length ?? 0) ? w.log[w.log.length - 1].seq : 0
   switch (a.type) {
     case 'ADVANCE_WEEK': {
@@ -293,6 +295,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   if (w.director || w.career61) syncElection(w)
+  if (a.type === 'NATION_ACT') scheduleConsequence(w, `NATION_ACT:${a.act}`)
+  else if (a.type === 'BUDGET_SUBMIT') scheduleConsequence(w, 'BUDGET_SUBMIT')
+  else if (a.type === 'CAREER61_INBOX' && prevDecision?.triggerType && a.choiceId) scheduleConsequence(w, `CAREER61_INBOX:${prevDecision.triggerType}:${a.choiceId}`)
   return { world: w, events: (w.log ?? []).filter(e => e.seq > from) }
 }
 

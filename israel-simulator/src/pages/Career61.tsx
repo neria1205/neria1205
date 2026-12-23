@@ -28,6 +28,8 @@ import { ivPick } from '../store/ivPick'
 import { LBar } from '../components/NationActions'
 import Advisors from '../components/Advisors'
 import { FocusCard, Inbox, PulseChips } from '../components/MonthFocus'
+import { MinorityBanner, OnboardingIntro, StarterMissions, WhatNowCard } from '../components/Phase1'
+import { recommendations } from '../engine/phase1'
 import { RivalsCard } from '../components/Rivals'
 import { ClocksStrip } from '../components/Clocks'
 import { ElectionMilestone, LastElectionCard } from './DirElection'
@@ -204,7 +206,10 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       <ClocksStrip />
-      {!k.ending && <FocusCard onDecision={() => setDecOpen(true)} />}
+      {!k.ending && <MinorityBanner />}
+      {!k.ending && (recommendations(g).length ? <WhatNowCard onDecision={() => setDecOpen(true)} /> : <FocusCard onDecision={() => setDecOpen(true)} />)}
+      {!k.ending && <StarterMissions />}
+      <OnboardingIntro />
       <PulseChips />
       <RivalsCard />
       <Inbox />

@@ -1,3 +1,4 @@
+import { pendingTick } from './phase1'
 import { recordNewsSnap } from './newsHist'
 import { fieldMonth, movementJoinBonus, statesmanBonus } from './field61'
 import { committeeMonth } from './committee61'
@@ -278,7 +279,7 @@ export function endMonth(input: GameState): GameState {
   const landed = [...delayedMonth(s), ...fieldMonth(s), ...clocksMonth(s)]
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   recordNewsSnap(s)
-  decisionMonth(s, new Rng(s))
+  decisionMonth(s, new Rng(s)); pendingTick(s)
   for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   refresh(s); trackTick(s); const unlocked = progressMonth(s); weeklyCheck(s)
   const after = snapshot(s)

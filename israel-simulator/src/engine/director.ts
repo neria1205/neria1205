@@ -1,3 +1,4 @@
+import { pendingTick } from './phase1'
 import type { DirCat, DirDone, DirSnap, DirectorReport, DirectorState, GameEvent, GameState, Party, Severity } from '../types'
 import { GameError } from '../types'
 import cfgRaw from '../../config/director.json'
@@ -252,7 +253,7 @@ export function endDirectorMonth(input: GameState): GameState {
     if (s.phase !== 'simulation') { stopped = 'נפתחו בחירות או שהמערכת עברה שלב – החודש נקטע'; break }
   }
   const d = s.director!
-  if (s.phase === 'simulation') { cabinetMonth(s); mdeskMonth(s); agreementsMonth(s) }
+  if (s.phase === 'simulation') { cabinetMonth(s); mdeskMonth(s); agreementsMonth(s); pendingTick(s) }
   const moves = s.phase === 'simulation' ? actorTick(s) : []
   const raised = s.phase === 'simulation' ? raiseMonthlyEvent(s, lines) : null
   const objectives = s.phase === 'simulation' ? objectivesTick(s) : undefined

@@ -1,3 +1,4 @@
+import { resetOnboarding } from '../components/Phase1'
 import { useRef, useState } from 'react'
 import { Download, Trash2, Upload } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -71,6 +72,10 @@ export default function SettingsPage() {
       <Card title="משוב רטט (אופציונלי)">
         <label className="flex items-center gap-3 min-h-[44px] text-sm"><input type="checkbox" className="w-5 h-5" data-testid="haptics-toggle" checked={hap} disabled={!hapticsSupported()} onChange={e => { setHaptics(e.target.checked); setHap(e.target.checked); if (e.target.checked) buzz('good') }} />רטט קל בעת שינוי מדדים, פתיחת מהדורת סיכום והקשות על מוקד החודש</label>
         <p className="text-xs text-tx2 mt-1">{hapticsSupported() ? 'כבוי כברירת מחדל. ההעדפה נשמרת במכשיר בלבד, לא בקובץ השמירה.' : 'המכשיר או הדפדפן הזה לא תומכים ברטט.'}</p>
+      </Card>
+      <Card title="הדרכת פתיחה">
+        <p className="text-xs text-tx2 mb-2">הכרות קצרה עם המשחק ומשימות ההתחלה. אפשר להציג אותן שוב.</p>
+        <Btn onClick={() => { resetOnboarding(); toast('success', 'ההדרכה תוצג שוב בקריירה הבאה או בחודש הראשון') }} data-testid="reset-onboarding">הצג שוב את ההדרכה</Btn>
       </Card>
       <Card title="המשחק הנוכחי">
         <div className="flex gap-2 items-end"><Field label="שם השמירה"><input className="input" value={name} onChange={e => setName(e.target.value)} /></Field><Btn variant="primary" onClick={() => void saveNow(name.trim() || g.name)}>שמירה ידנית</Btn></div>

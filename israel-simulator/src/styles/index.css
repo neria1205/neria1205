@@ -162,3 +162,4 @@ body:has([data-overlay="onboarding"]) [data-testid="toasts"] { display: none !im
 .alert-in { animation: alert-in .4s ease-out; }
 @keyframes alert-in { 0% { transform: translateY(-6px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .seat-flip, .alert-in { animation: none !important; } }
+body:has([data-overlay="onboarding"]) [data-testid="results-wrap"] { display: none !important; }

@@ -1,3 +1,4 @@
+import { P1, diffMetrics, metricsOf, type ResultRow } from '../engine/phase1'
 import { sfx, sfxCue } from '../utils/sfx'
 import type { Start61 } from '../engine/career61'
 import { loadNarrativeSettings, saveNarrativeSettings } from '../narrative/store'
@@ -19,6 +20,7 @@ import { formGovernmentDirect } from '../engine/omni'
 import { applyPreset } from '../engine/cabinet'
 import type { TurnLength } from '../types'
 
+export interface ResultSheet { id: number; rows: ResultRow[]; why: string }
 export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player'; rosterMode?: RosterMode; mode?: 'free' | 'career' | 'architect'; characterName?: string; consequential?: boolean; llm?: boolean }
 
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error'
@@ -33,6 +35,9 @@ interface Store {
   saves: SaveMeta[]
   toasts: Toast[]
   report: ConsequenceReport | null
+  /** Phase 1: "תוצאות ההחלטה" — the deltas of the last major decision, shown as a non-blocking sheet */
+  lastResult: ResultSheet | null
+  dismissResult(): void
   init(): Promise<void>
   /** Commit a pure state→state function. On error the previous valid state is preserved. */
   act(fn: (s: GameState) => ActResult, opts?: { silent?: boolean }): boolean
@@ -97,7 +102,7 @@ export const useGame = create<Store>((set, get) => {
     get().toast('error', msg)
   }
   return {
-    game: newGame('משחק חדש', randomSeed()), ready: false, saveStatus: 'unsaved', lastSavedAt: null, saves: [], toasts: [], report: null,
+    game: newGame('משחק חדש', randomSeed()), ready: false, lastResult: null, saveStatus: 'unsaved', lastSavedAt: null, saves: [], toasts: [], report: null,
     async init() {
       try {
         const id = lastId()
@@ -145,8 +150,17 @@ export const useGame = create<Store>((set, get) => {
       } catch (e) { fail(e) }
     },
     apply(action, message) {
-      return get().act(s => ({ state: applyAction(s, action).world, message }), { silent: !message })
+      const before = get().game
+      const ok = get().act(s => ({ state: applyAction(s, action).world, message }), { silent: !message })
+      if (ok && P1.results.majorActions.includes(action.type)) {
+        const after = get().game; const rows = diffMetrics(metricsOf(before), metricsOf(after), after)
+        const lastSeq = before.log?.length ? before.log[before.log.length - 1].seq : 0
+        const why = after.log.filter(e => e.seq > lastSeq && (e.source === 'player' || e.source === 'system')).map(e => e.text).slice(-1)[0] ?? ''
+        if (rows.length) set({ lastResult: { id: (get().lastResult?.id ?? 0) + 1, rows, why } })
+      }
+      return ok
     },
+    dismissResult() { set({ lastResult: null }) },
     mutate(fn, opts) {
       return get().act(s => { const msg = fn(s); return { state: s, message: typeof msg === 'string' ? msg : undefined } }, opts)
     },
