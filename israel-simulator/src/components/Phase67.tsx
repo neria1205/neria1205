@@ -50,11 +50,11 @@ export function CampCard() {
       <div className="grid gap-2.5" data-testid="camp-card">
         <div className="flex items-center justify-between gap-2 text-sm"><Badge tone={al.length >= P67.camp.ultimatumAligned ? 'ok' : 'mute'}>{al.length} ח"כים במחנה</Badge><b dir="ltr" data-testid="camp-power" className="text-lg">{Math.round(camp.power)} / 100</b></div>
         <div className="relative pt-4">
-          <span className="absolute top-0 text-[11px] font-bold text-amber-300 whitespace-nowrap" style={{ insetInlineStart: `${P67.camp.ministerPower}%`, transform: 'translateX(50%)' }}>{camp.power >= P67.camp.ministerPower ? 'תיק שר מובטח' : `תיק שר מובטח (${P67.camp.ministerPower})`}</span>
+          <span className="absolute top-0 text-[11px] font-bold text-amber-300 whitespace-nowrap" style={{ insetInlineStart: `${P67.camp.ministerPower}%`, transform: 'translateX(50%)' }}>{camp.power >= P67.camp.ministerPower ? 'תיק שר מובטח' : `תיק שר מובטח \u2066(${P67.camp.ministerPower})\u2069`}</span>
           <Bar value={camp.power} label="כוח מיקוח פנימי" showNum={false} />
           <i className="absolute bottom-0 w-0.5 h-3 bg-amber-300" style={{ insetInlineStart: `${P67.camp.ministerPower}%` }} aria-hidden />
         </div>
-        {al.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="camp-mks">{al.slice(0, 3).map(id => <span key={id} className="stat-chip border border-line bg-white/5 text-xs">{name(id)} <b className="tabular-nums">{trustOf(g, id)}</b></span>)}{al.length > 3 && <button type="button" className="stat-chip border border-accent/50 text-accent text-xs min-h-[32px]" onClick={() => setMore(true)} data-testid="camp-more">+{al.length - 3} נוספים</button>}</div>}
+        {al.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="camp-mks">{al.slice(0, 3).map(id => <span key={id} className="stat-chip border border-line bg-white/5 text-xs">{name(id)} <span className="text-tx2">אמון</span> <b className="tabular-nums">{trustOf(g, id)}</b></span>)}{al.length > 3 && <button type="button" className="stat-chip border border-accent/50 text-accent text-xs min-h-[32px]" onClick={() => setMore(true)} data-testid="camp-more">נוספים <span dir="ltr">+{al.length - 3}</span></button>}</div>}
         <div className="grid grid-cols-2 gap-2">
           <Btn variant="primary" className="min-h-[48px] text-sm" disabled={!canAct || !canMoney} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'rally' })} data-testid="camp-rally">כנס מחנה ({fmtMoney(P67.camp.rallyCostFunds)})</Btn>
           <Btn className="min-h-[48px] text-sm" disabled={!canAct || al.length < P67.camp.ultimatumAligned} onClick={() => apply({ type: 'CAREER61_CAMP', act: 'ultimatum' })} data-testid="camp-ultimatum">אולטימטום פנימי</Btn>
