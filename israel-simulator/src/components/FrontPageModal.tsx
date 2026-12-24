@@ -1,3 +1,4 @@
+import { SEVERITY_LABEL } from '../engine/eventgen'
 import { useEffect, useState } from 'react'
 import { Newspaper as PaperIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -11,6 +12,8 @@ const mark = (gid: string, nid: string) => { try { localStorage.setItem(key(gid)
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
 
 /** "כותרת ראשית": a newspaper front page for the big story of the moment. Opens once per story (never over another overlay) and can be reopened. */
+const CAT_LABEL: Record<string, string> = { politics: 'פוליטיקה', security: 'ביטחון', economy: 'כלכלה', society: 'חברה', foreign: 'חוץ' }
+export const ImpactPill = ({ n }: { n: { category: string; severity: string } }) => <span className="inline-block align-middle whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300 ms-2" data-testid="impact-pill">{CAT_LABEL[n.category] ?? 'כללי'} · {SEVERITY_LABEL[n.severity as keyof typeof SEVERITY_LABEL] ?? n.severity}</span>
 export function FrontPageModal() {
   const { game: g } = useGame(); const fp = frontPage(g); const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -28,12 +31,12 @@ export function FrontPageModal() {
       <article className="grid gap-3" data-testid="front-page">
         <header className="text-center border-y-2 border-double border-tx2/40 py-2">
           <div className="text-[10px] tracking-[.3em] text-tx2 font-bold">THE POLITICAL SIMULATOR</div>
-          <h2 className="font-black text-2xl font-serif leading-tight" data-testid="front-masthead">הדוחות היומי</h2>
+          <h2 className="font-black text-2xl font-serif leading-tight" data-testid="front-masthead">הדיווח היומי</h2>
           <div className="text-[11px] text-tx2">מהדורה בדיונית וסאטירית · {d.getUTCDate()} ב{MONTHS[d.getUTCMonth()]} {d.getUTCFullYear()}</div>
         </header>
         <section className="grid gap-1.5 border-b border-line pb-3">
           <span className="justify-self-start px-2 py-0.5 rounded-full text-[11px] font-bold border border-rose-500/50 bg-rose-500/10 text-rose-300">{fp.kicker}</span>
-          <h3 className="font-black font-serif text-[26px] leading-tight" data-testid="front-headline">{fp.lead.headline}</h3>
+          <h3 className="font-black font-serif text-[26px] leading-tight" data-testid="front-headline">{fp.lead.headline}<ImpactPill n={fp.lead} /></h3>
           <p className="text-sm text-tx2 leading-relaxed">{fp.lead.summary}</p>
           <span className="text-[11px] text-tx2">{outletNameFor(fp.lead)}</span>
         </section>

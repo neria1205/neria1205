@@ -38,6 +38,13 @@ export function SpeechCard({ kind, hint, compact }: { kind: Kind; hint: string; 
 }
 
 const STAT_HE: Record<string, string> = { reputation: 'מוניטין', influence: 'השפעה', recognition: 'הכרות', network: 'קשרים', integrity: 'יושרה', localStanding: 'מעמד מקומי' }
+/** editable defaults derived from the chosen background (never stated as fact about a real person) */
+export const BG_BIO: Record<string, { education: string; job: string }> = {
+  military: { education: 'תואר ראשון בלימודי ביטחון ומדינה', job: 'קצין בכיר בצה"ל' }, local: { education: 'תואר בניהול ציבורי', job: 'חבר מועצת העיר' },
+  media: { education: 'תואר בתקשורת', job: 'כתב ופרשן' }, academia: { education: 'דוקטורט במדע המדינה', job: 'מרצה וחוקר באוניברסיטה' },
+  business: { education: 'תואר במנהל עסקים', job: 'יזם ומנהל חברה' }, activism: { education: 'תואר במדעי החברה', job: 'פעיל חברתי ומנהל עמותה' },
+  law: { education: 'תואר במשפטים', job: 'עורך דין' }, economist: { education: 'תואר שני בכלכלה', job: 'כלכלן במשק הפרטי' },
+}
 const FIELDS: { id: 'age' | 'city' | 'family' | 'education' | 'job' | 'why'; label: string; ph: string; long?: boolean }[] = [
   { id: 'age', label: 'גיל', ph: 'למשל 42' }, { id: 'city', label: 'עיר מגורים', ph: 'למשל חיפה' }, { id: 'family', label: 'מצב משפחתי', ph: 'נשוי/אה + 2' },
   { id: 'education', label: 'השכלה', ph: 'תואר או מוסד' }, { id: 'job', label: 'קריירה קודמת', ph: 'במה עבדתם לפני הפוליטיקה' },
@@ -48,7 +55,7 @@ const ENTRY: Record<string, string> = { new: 'חבר/ת כנסת חדש/ה בכ�
 /** "רקע אישי": real MKs get the roster data (unverified); invented characters write their own biography, chapter by chapter. */
 export function BioCard() {
   const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!; const real = k.opening === 'realMk'
-  const [draft, setDraft] = useState(k.bio ?? {}); const [saved, setSaved] = useState(false); const [edit, setEdit] = useState(false)
+  const [draft, setDraft] = useState({ education: BG_BIO[k.background]?.education, job: BG_BIO[k.background]?.job, ...(k.bio ?? {}) }); const [saved, setSaved] = useState(false); const [edit, setEdit] = useState(false)
   const m = g.members.find(x => x.id === c.personId); const party = g.parties.find(p => p.id === c.partyId)
   const history = c.history.slice(0, 15)
   const kv = (l: string, v: string, tid?: string) => <div className="px-2.5 py-1.5"><dt className="text-[11px] text-tx2">{l}</dt><dd className="text-sm font-semibold" data-testid={tid}>{v}</dd></div>
@@ -66,7 +73,7 @@ export function BioCard() {
           </div>
         ) : (
           <dl className="grid grid-cols-2 rounded-xl border border-line bg-white/[0.03] divide-x divide-x-reverse divide-line [&>div:nth-child(n+3)]:border-t [&>div:nth-child(n+3)]:border-line">
-            {kv('גיל', k.bio?.age && Number(k.bio.age) > 0 ? String(Number(k.bio.age) + Math.floor(k.month / 12)) : 'לא צוין', 'bio-age')}{kv('עיר', k.bio?.city || 'לא צוין')}{kv('השכלה', k.bio?.education || 'לא צוין')}{kv('קריירה קודמת', k.bio?.job || 'לא צוין')}</dl>)}
+            {kv('גיל', k.bio?.age && Number(k.bio.age) > 0 ? String(Number(k.bio.age) + Math.floor(k.month / 12)) : 'לא צוין', 'bio-age')}{kv('עיר', k.bio?.city || 'לא צוין')}{kv('השכלה', k.bio?.education || BG_BIO[k.background]?.education || 'לא צוין')}{kv('קריירה קודמת', k.bio?.job || BG_BIO[k.background]?.job || 'לא צוין')}</dl>)}
         {!real && k.bio?.why && <div className="rounded-xl border border-line bg-white/[0.03] p-2.5 grid gap-2" data-testid="bio-text"><span className="text-[11px] text-tx2">ביוגרפיה אישית</span><p className="text-sm">{k.bio.why}</p>{!!k.bioTraits?.length && <TraitRows traits={k.bioTraits} />}</div>}
       </div>
       <div className="card p-3 grid gap-2" data-testid="bio-timeline"><h3 className="font-extrabold text-sm inline-flex items-center gap-1.5"><CalendarClock size={16} aria-hidden />ציר זמן בכנסת</h3>

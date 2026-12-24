@@ -1,3 +1,4 @@
+import { CoachTip } from './CoachTip'
 import { Lock, Scale } from 'lucide-react'
 import { useState } from 'react'
 import { useGame } from '../store/gameStore'
@@ -27,6 +28,7 @@ export function AideButton({ b, pill, onLocked }: { b: Bill; pill?: string; onLo
     {open && <Modal open onClose={() => setOpen(false)} title={`בדיקת לשון החוק: ${b.title}`}>
       {(() => { const cur = g.bills.find(y => y.id === b.id)?.x?.aide; return cur ? (
         <div className="grid gap-3 text-sm" data-testid="aide-brief">
+          <CoachTip id="highcourt" title="סיכון בג&quot;ץ">חוק עם סיכון בג&quot;ץ גבוה עלול להיפסל לאחר שעבר. עיבוד הנוסח עם העוזר מקטין את הסיכון.</CoachTip>
           <p className="text-xs text-tx2">{ROLE_LABEL[cur.byRole as keyof typeof ROLE_LABEL]} {a?.name ? `(${a.name})` : ''} · דמות בדיונית</p>
           <section className="card p-2.5 grid gap-1"><h4 className="font-bold">ניתוח לשון החוק</h4>
             <div>עלות נסתרת: <b dir="ltr">+{cur.fiscal}%</b> מהתוצר מעבר לנאמר</div>

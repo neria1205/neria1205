@@ -1,3 +1,5 @@
+import { CoachTip } from './CoachTip'
+import { MinReq } from './Num'
 import { useEffect, useMemo, useState } from 'react'
 import { Crown, Gavel, PlusCircle, Radio, Hourglass, Zap, ShieldCheck, Landmark } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -60,14 +62,15 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
 
   return (
     <div className="grid gap-3 pb-36" data-testid="committees-screen">
+      <CoachTip id="committee" title="הוועדות: שם נקבע גורל החוקים">חברים קבועים מצביעים בוועדה, ח"כים אחרים יכולים לדבר בלבד. יו"ר ועדה שולט בלוח הדיונים. אפשר להצטרף לוועדה או להחליף חברות.</CoachTip>
       <section className="card p-3 flex items-start gap-2.5" data-testid="my-committee-status">
         <span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-indigo-300 bg-indigo-500/10 border-indigo-500/30" aria-hidden><ShieldCheck size={18} strokeWidth={1.75} /></span>
         <div className="text-xs min-w-0"><b className="block text-sm mb-0.5">הסטטוס שלך בוועדות</b>
-          {!isMk ? (g.career61?.gender === 'f' ? 'רק ח"כית מכהנת יושבת בוועדות.' : 'רק ח"כ מכהן יושב בוועדות.') : <>{g.career61?.gender === 'f' ? 'חברה' : 'חבר'} ב-<b>{mineSeat.length}</b> ועדות{chairs.length ? <> · יו"ר <b>{chairs.map(x => x.name).join(', ')}</b></> : ''}.{!chairs.length && <span className="text-tx2"> ראשות ועדה דורשת הקמת ועדה מיוחדת (השפעה ≥ {SP.committee.influenceMin}) או הסכם קואליציוני.</span>}</>}</div>
+          {!isMk ? (g.career61?.gender === 'f' ? 'רק ח"כית מכהנת יושבת בוועדות.' : 'רק ח"כ מכהן יושב בוועדות.') : <>{g.career61?.gender === 'f' ? 'חברה' : 'חבר'} ב-<b>{mineSeat.length}</b> ועדות{chairs.length ? <> · יו"ר <b>{chairs.map(x => x.name).join(', ')}</b></> : ''}.{!chairs.length && <span className="text-tx2"> ראשות ועדה דורשת הקמת ועדה מיוחדת (השפעה <MinReq value={SP.committee.influenceMin} />) או הסכם קואליציוני.</span>}</>}</div>
       </section>
       {!isSittingMk(g) && <section className="card p-3 grid gap-2" data-testid="citizen-committee"><p className="text-xs text-tx2">מחוץ לכנסת אין מושב בוועדה ואין זכות הצבעה. אפשר להשתתף בדיון פתוח ולהביע עמדה.</p><Btn className="min-h-[44px]" onClick={() => go('m-bills')} data-testid="citizen-hearing-link">לדיונים הפתוחים לציבור</Btn></section>}
       {k.committeeNote && <p className="text-xs rounded-lg border border-line p-2 text-tx2" role="status" data-testid="committee-note">{k.committeeNote}</p>}
-      {k.committeeDemand && <div className="card p-3 text-xs grid gap-1.5 border-amber-400/40" data-testid="demand-card"><b className="flex items-center gap-1"><Landmark size={14} aria-hidden />דרישה במשא ומתן הקואליציוני הבא</b><span>{k.committeeDemand.name} · מוגשת בהקמת הממשלה (נדרש מוניטין ≥ {SP.committee.demandRep}).</span><Btn size="sm" className="min-h-[44px] self-start" onClick={() => apply({ type: 'CAREER61_SPECIAL', act: 'undemand' })}>ביטול הדרישה</Btn></div>}
+      {k.committeeDemand && <div className="card p-3 text-xs grid gap-1.5 border-amber-400/40" data-testid="demand-card"><b className="flex items-center gap-1"><Landmark size={14} aria-hidden />דרישה במשא ומתן הקואליציוני הבא</b><span>{k.committeeDemand.name} · מוגשת בהקמת הממשלה (נדרש מוניטין <MinReq value={SP.committee.demandRep} />).</span><Btn size="sm" className="min-h-[44px] self-start" onClick={() => apply({ type: 'CAREER61_SPECIAL', act: 'undemand' })}>ביטול הדרישה</Btn></div>}
 
       {specials.map(card)}
       <Btn className="min-h-[44px] border-dashed" disabled={!can || c.influence < SP.committee.influenceMin} onClick={() => setMake(true)} data-testid="special-open"><PlusCircle size={18} strokeWidth={1.75} aria-hidden />יוזמה להקמת ועדה מיוחדת</Btn>
@@ -97,8 +100,8 @@ function MakeSpecial({ onClose }: { onClose: () => void }) {
           <div className="card p-3 grid gap-1.5" data-testid="odds-meter"><div className="flex justify-between text-xs"><b>סיכוי אישור בוועדת הכנסת</b><b dir="ltr">{odds}%</b></div>
             <div className="h-3 rounded-full bg-white/10 overflow-hidden" dir="ltr" role="meter" aria-valuenow={odds} aria-valuemax={100}><div className="h-full" style={{ width: `${odds}%`, background: odds >= 60 ? '#10b981' : odds >= 35 ? '#f59e0b' : '#ef4444' }} /></div>
             <ul className="text-[11px] text-tx2 grid grid-cols-2 gap-x-3">{parts.map(p => <li key={p.label} className="flex justify-between"><span>{p.label}</span><b dir="ltr">{p.value > 0 ? '+' : ''}{p.value}</b></li>)}</ul></div>
-          <div className="flex gap-1.5 flex-wrap"><span className={chip}>עלות: פעולה אחת</span><span className={`${chip} ${infOk ? '' : 'border-red-500/60 text-red-300'}`}>השפעה ≥ {SP.committee.influenceMin} (יש {Math.round(c.influence)})</span><span className={chip}>מחיר: {SP.committee.influenceCost} השפעה</span></div>
-        </> : <p className="text-xs text-tx2">דרישה בינונית: מעל סגן שר ומתחת לתיק שר. בהקמת הממשלה הבאה, אם המפלגה בקואליציה והמוניטין שלך ≥ {SP.committee.demandRep}, הוועדה תוקם ואתם תעמדו בראשה.</p>}
+          <div className="flex gap-1.5 flex-wrap"><span className={chip}>עלות: פעולה אחת</span><span className={`${chip} ${infOk ? '' : 'border-red-500/60 text-red-300'}`}>השפעה <MinReq value={SP.committee.influenceMin} /> (יש {Math.round(c.influence)})</span><span className={chip}>מחיר: {SP.committee.influenceCost} השפעה</span></div>
+        </> : <p className="text-xs text-tx2">דרישה בינונית: מעל סגן שר ומתחת לתיק שר. בהקמת הממשלה הבאה, אם המפלגה בקואליציה והמוניטין שלך <MinReq value={SP.committee.demandRep} />, הוועדה תוקם ואתם תעמדו בראשה.</p>}
         {full && <p className="text-xs text-warn">כבר יש {SP.committee.maxSpecial} ועדות מיוחדות.</p>}
         <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={name.trim().length < 3 || (way === 'initiative' && (k.actionsLeft <= 0 || !infOk || full))} onClick={go} data-testid="special-submit">{way === 'initiative' ? 'הגשת היוזמה (פעולה)' : 'הוספת הדרישה'}</Btn>
       </div>

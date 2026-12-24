@@ -140,7 +140,18 @@ export function PageTitle({ title, sub, right }: { title: string; sub?: string; 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
   return <div role="tablist" className="seg">{tabs.map(t => <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>{t.label}</button>)}</div>
 }
-export function Scroll({ children }: { children: ReactNode }) { return <div className="overflow-x-auto -mx-1 px-1">{children}</div> }
+/** Horizontally scrollable strip: edge fades on whichever side still has content, and the selected tab glides to the centre. */
+export function TabStrip({ children, label, className = '', testId, wrapTestId, role = 'tablist' }: { children: ReactNode; label?: string; className?: string; testId?: string; wrapTestId?: string; role?: string }) {
+  const ref = useRef<HTMLDivElement>(null); const [edge, setEdge] = useState({ start: false, end: false })
+  const measure = () => { const e = ref.current; if (!e) return; const max = e.scrollWidth - e.clientWidth; const x = Math.abs(e.scrollLeft); setEdge({ start: x > 4, end: max - x > 4 }) }
+  useEffect(() => { measure(); const e = ref.current; if (!e) return; const sel = e.querySelector<HTMLElement>('[aria-selected="true"]'); if (sel && e.scrollWidth > e.clientWidth) sel.scrollIntoView({ inline: 'center', block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) })
+  useEffect(() => { addEventListener('resize', measure); return () => removeEventListener('resize', measure) }, [])
+  return (<div className="relative" data-testid={wrapTestId}>
+    <div ref={ref} role={role} aria-label={label} onScroll={measure} className={`flex overflow-x-auto [scrollbar-width:none] ${className}`} data-testid={testId}>{children}</div>
+    {edge.start && <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0b1120] to-transparent" data-testid="fade-start" aria-hidden />}
+    {edge.end && <span className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#0b1120] to-transparent" data-testid="fade-end" aria-hidden />}</div>)
+}
+export function Scroll({ children }: { children: ReactNode }) { return <TabStrip role="group" className="-mx-1 px-1">{children}</TabStrip> }
 
 /** Scrollable pill rail for 4+ tabs: snap scrolling, edge fade masks, the active tab is scrolled into view. */
 export function PillTabs<T extends string>({ tabs, value, onChange, label, testPrefix }: { tabs: readonly { id: T; label: string }[]; value: T; onChange: (t: T) => void; label?: string; testPrefix?: string }) {

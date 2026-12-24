@@ -20,7 +20,7 @@ export function Newspaper({ g }: { g: GameState }) {
     <div className="grid gap-2" data-testid="newspaper">
       <header className="card p-3 text-center border-double border-4 border-line">
         <div className="text-[11px] tracking-widest text-tx2">הדף הפוליטי · מהדורה בדיונית</div>
-        <h2 className="font-serif font-black text-2xl leading-tight" data-testid="masthead">הדוחות היומי</h2>
+        <h2 className="font-serif font-black text-2xl leading-tight" data-testid="masthead">הדיווח היומי</h2>
         <div className="text-xs text-tx2 border-t border-line mt-1.5 pt-1" data-testid="issue">גיליון {issue} · {MONTHS[d.getUTCMonth()]} {d.getUTCFullYear()}</div>
       </header>
       <section className="card p-3 grid gap-2" aria-label="מזג האוויר הפוליטי" data-testid="weather">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Building2, ChevronLeft, Pencil, Search, Trash2, Wrench } from 'lucide-react'
+import { Building2, ChevronLeft, ChevronRight, Pencil, Search, Trash2, Wrench } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useGame } from '../store/gameStore'
 import { AI_STATE_LABEL } from '../engine/ai'
@@ -11,7 +11,7 @@ import { AXIS_LABEL } from '../data/world'
 import { inCoalition, isExternal } from '../engine/coalition'
 import { removeParty } from '../engine/commands'
 import { listSlot, mkInitials, partyRoster, sortMksByListPosition } from '../engine/members'
-import { go } from '../utils/useRoute'
+import { goBack } from '../utils/useRoute'
 import type { Axis } from '../types'
 
 const AXES: Axis[] = ['security', 'economy', 'religion', 'judiciary']
@@ -41,7 +41,7 @@ export default function Parties() {
   const TABS = [['mks', seated === mks.length ? `חברי כנסת (${mks.length})` : `ח״כים ומועמדים (${mks.length})`], ['stance', 'עמדות'], ['hist', 'היסטוריה וקרבה']] as const
   return (<div className="grid gap-3 pb-32" data-testid="parties-dir">
     <div className="flex items-center justify-between gap-2 min-h-[44px]" data-testid="dir-head"><h1 className="flex items-center gap-2 text-xl font-black min-w-0"><Building2 size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><span className="truncate">מפלגות וח"כים</span></h1>
-      <button type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => go(g.career61 ? 'month' : 'overview')} data-testid="dir-back"><ChevronLeft size={15} strokeWidth={1.75} aria-hidden />חזרה</button></div>
+      <button type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => goBack(g.career61 ? 'month' : 'overview')} data-testid="dir-back"><ChevronRight size={15} strokeWidth={1.75} aria-hidden />חזרה</button></div>
     <div className="relative"><div className="chip-scroll pe-8" role="listbox" aria-label="רשימת מפלגות">{g.parties.map(x => (
       <button key={x.id} type="button" role="option" aria-selected={x.id === p.id} onClick={() => { setSel(x.id); setRoom(false); setQ('') }} className={`shrink-0 min-h-[44px] px-3 rounded-full border text-sm flex items-center gap-2 ${x.id === p.id ? 'border-accent bg-slate-800' : 'border-line bg-black/20'}`}><i className="w-2.5 h-2.5 rounded-full" style={{ background: x.color }} /><span className="whitespace-nowrap">{x.hebrewName}</span><b className="num text-xs text-tx2">{x.seats}</b></button>))}</div>
       <div className="pointer-events-none absolute inset-y-0 left-0 w-8" style={{ background: 'linear-gradient(to right, #0b1120, transparent)' }} aria-hidden /></div>

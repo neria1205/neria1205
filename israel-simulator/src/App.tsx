@@ -65,6 +65,7 @@ const ARENA: Record<string, string> = { government: '#e11d48', news: '#ef4444', 
 const KN_BY_ROUTE: Record<string, KnTab> = { knesset: 'list', coalition: 'coalition', opposition: 'opposition' }
 function KnessetAreaRoute() { const [r] = useRoute(); return <KnessetArea tab={KN_BY_ROUTE[r] ?? 'list'} /> }
 function ArchKnessetRoute() { const [r] = useRoute(); return <ArchitectKnesset tab={r === 'coalition' ? 'coalition' : r === 'opposition' ? 'opposition' : 'list'} /> }
+import { GenderFilter } from './components/GenderFilter'
 export default function App() {
   const { game, ready, init, toasts, dismissToast, saveStatus, saveNow, lastSavedAt, act, enterArchitect, exitArchitect } = useGame()
   const [route, nav] = useRoute()
@@ -99,6 +100,7 @@ export default function App() {
   if (!launched || route === 'home') return <Home onEnter={() => { setLaunched(true); if (route === 'home') nav(game.career61 && !game.architect?.active ? 'month' : game.phase === 'simulation' && !game.architect?.active ? 'director' : 'overview') }} />
   return (
     <div className={`h-full flex flex-col lg:flex-row ${game.architect?.active ? 'architect-mode' : ''}`} dir="rtl">
+      <GenderFilter />
       <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-bg2 border-l border-line overflow-y-auto" aria-label="ניווט ראשי">
         <div className="px-4 py-4 border-b border-line"><div className="text-[11px] text-accent font-bold tracking-wide">THE POLITICAL SIMULATOR</div><div className="font-extrabold text-lg leading-tight">ישראל</div></div>
         <nav className="p-2 flex flex-col gap-0.5">

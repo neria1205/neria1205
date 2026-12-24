@@ -1,3 +1,4 @@
+import { TabStrip } from './ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertCircle, ListChecks, Minus, Plus, Redo2, Undo2, Wrench, X } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -27,10 +28,9 @@ export function ArchitectModuleTabs({ route }: { route: string }) {
   const cur = useRef<HTMLButtonElement>(null)
   const active = ARCH_TABS.find(t => t.routes.includes(route))?.id
   useEffect(() => { cur.current?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [active])
-  return (<div className="relative" data-testid="arch-tabs-wrap"><div role="tablist" aria-label="מודולי ארכיטקט" className="flex gap-1 overflow-x-auto px-2 border-b border-line [scrollbar-width:none]" data-testid="arch-tabs">
+  return (<TabStrip label="מודולי ארכיטקט" className="gap-1 px-2 border-b border-line" testId="arch-tabs" wrapTestId="arch-tabs-wrap">
     {ARCH_TABS.map(t => <button key={t.id} ref={t.id === active ? cur : undefined} type="button" role="tab" aria-selected={t.id === active} data-testid={`arch-tab-${t.id}`} onClick={() => go(t.id)}
-      className={`shrink-0 min-h-[44px] px-3.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px ${t.id === active ? 'border-amber-400 text-amber-300' : 'border-transparent text-tx2'}`}>{t.label}</button>)}</div>
-    <span className="pointer-events-none absolute left-0 inset-y-0 w-8 bg-gradient-to-r from-[#0b1120] to-transparent" aria-hidden /></div>)
+      className={`shrink-0 min-h-[44px] px-3.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px ${t.id === active ? 'border-amber-400 text-amber-300' : 'border-transparent text-tx2'}`}>{t.label}</button>)}</TabStrip>)
 }
 
 export function ArchitectPendingBar() {

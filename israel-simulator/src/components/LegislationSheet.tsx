@@ -1,3 +1,4 @@
+import { CoachTip } from './CoachTip'
 import { AgBadge } from './Realism4'
 import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
@@ -93,6 +94,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
   const toolbar = (b: Bill) => (
     <div className="grid gap-1.5" data-testid="bill-tools">
       <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1.5">
+        <CoachTip id="filibuster" title="דיון ממושך (פיליבסטר)">האופוזיציה יכולה לעכב הצבעה בהשהיה, והקואליציה צריכה קולות להפסקת הדיון. קיזוז והצבעה שמית עוזרים לשמור על הרוב.</CoachTip>
         <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.pairs?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'pair', billId: b.id })} data-testid="pair"><Handshake size={14} aria-hidden />{k.pairs?.[b.id] ? 'קיזוז ✓' : 'בקשת קיזוז'}</button>
         <button type="button" className={`${pillCls} border-line text-tx`} disabled={!canAct || !!k.roll?.[b.id]} onClick={() => apply({ type: 'LAW61', act: 'roll', billId: b.id })} data-testid="rollcall"><Mic2 size={14} aria-hidden />{k.roll?.[b.id] ? 'שמית ✓' : 'הצבעה שמית'}</button>
         <button type="button" className={`${pillCls} border-rose-500/70 text-rose-300`} disabled={!canAct || !!b.filibuster} onClick={() => apply({ type: 'CAREER61_FILIBUSTER', billId: b.id })} data-testid="filibuster"><Hourglass size={14} aria-hidden />פיליבסטר</button>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useRoom } from './MeetingRoom'
+import { Delta } from './Num'
 import { AL, allyBenefits, allySummaryItems, allyTier, bigLeft, introLeft, trustMult } from '../engine/allies'
 import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, Megaphone, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -41,7 +42,9 @@ function Trust({ rel, big, label }: { rel: number; big?: boolean; label?: boolea
 }
 function gains(g: GameState, ct: Contact) {
   const c = g.career!; const p = g.parties.find(x => x.id === c.partyId); const f = p ? Math.max(0, 1 - Math.abs(p.spectrum - ct.lean) / 100) : 0.5
-  return { call: Math.round(P67.crm.callGain * (0.6 + 0.8 * f) * trustMult(ct.cat)), meet: Math.round(P67.crm.meetGain * (0.6 + 0.8 * f) * trustMult(ct.cat)) }
+  const cb = P67.crm.callGain * (0.6 + 0.8 * f) * trustMult(ct.cat); const mb = P67.crm.meetGain * (0.6 + 0.8 * f) * trustMult(ct.cat)
+  // the engine rolls x0.85..x1.15 and rounds, so the honest figure is a range
+  return { call: Math.round(cb), meet: Math.round(mb), callR: [Math.round(cb * 0.85), Math.round(cb * 1.15)] as [number, number], meetR: [Math.round(mb * 0.85), Math.round(mb * 1.15)] as [number, number] }
 }
 const PRIORITY = { ready: 45, attention: 30 }
 
@@ -62,7 +65,8 @@ function ContactCard({ ct, open, onToggle, onDossier }: { ct: Contact; open: boo
         <div className="flex items-center gap-2.5">
           <span className="w-8 h-8 rounded-lg grid place-items-center border shrink-0" style={tint(cat.color)} aria-hidden><I size={17} strokeWidth={1.75} /></span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5"><b className="text-[15px] truncate">{ct.name}</b><span className="text-[10px] px-1.5 rounded-full border border-line text-tx2 whitespace-nowrap shrink-0" data-testid="crm-tag">{ct.real ? TAG_REAL : 'בדיוני'}</span></span>
+            <b className="block text-[15px] leading-snug">{ct.name}</b>
+            <span className="block"><span className="inline-block text-[10px] px-1.5 rounded-full border border-line text-tx2 whitespace-nowrap" data-testid="crm-tag">{ct.real ? TAG_REAL : 'בדיוני'}</span></span>
             <span className="block text-[12px] text-tx2 truncate">{ct.cat === 'journalist' ? ct.role : `${ct.role} · ${ct.sector}`}</span>
           </span>
           {status}<ChevronDown size={18} strokeWidth={1.75} className={`text-tx2 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden />
@@ -133,7 +137,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
   const met = k.crm?.lastMeet[ct.id] === k.month; const rs = recruitState(g, ct.id)
   const hist = k.crm?.hist?.[ct.id] ?? []
   const cap = nationOf(g).capital; const next = [[R.trust, 'גיוס לרשימה'], [R.support, 'תמיכה פעילה'], [R.ally, 'בעל ברית אסטרטגי']].find(([v]) => rel < (v as number)) as [number, string] | undefined
-  const gn = gains(g, ct); const callD = gn.call; const meetD = gn.meet
+  const gn = gains(g, ct); const callD = gn.callR; const meetD = gn.meetR
   const fxLabel = { reputation: 'מוניטין', network: 'קשרים', localStanding: 'מעמד מקומי' } as Record<string, string>
   return (
     <Modal open onClose={onClose} title={<span className="flex items-center gap-2"><cat.icon size={18} strokeWidth={1.75} style={{ color: cat.color }} aria-hidden />{ct.name}</span>}>
@@ -147,7 +151,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
         {next && <p className="text-xs text-tx2" data-testid="remaining">היעד הבא: {next[1]} (עוד {Math.ceil(next[0] - rel)} נק׳)</p>}
         <div className="grid gap-1 text-sm"><div><span className="text-tx2">רוצה: </span>{ct.want}</div><div><span className="text-tx2">מה ישכנע: </span>{ct.persuade}</div></div>
         <AllyCard ct={ct} />
-        <div className="grid grid-cols-2 gap-2 text-xs" data-testid="preview"><div className="rounded-lg border border-line p-2">שיחה: <b className="num" dir="ltr">+{callD}</b> אמון<br /><span className="text-tx2">חינם, {left} נותרו</span></div><div className="rounded-lg border border-line p-2">פגישה: <b className="num" dir="ltr">+{meetD}</b> אמון<br /><span className="text-tx2">פעולה אחת, +{P67.crm.meetNetwork} קשרים</span></div></div>
+        <div className="grid grid-cols-2 gap-2 text-xs" data-testid="preview"><div className="rounded-lg border border-line p-2">שיחה: <b><Delta value={callD} /></b> אמון<br /><span className="text-tx2">חינם, {left} נותרו</span></div><div className="rounded-lg border border-line p-2">פגישה: <b><Delta value={meetD} /></b> אמון<br /><span className="text-tx2">פעולה אחת, +{P67.crm.meetNetwork} קשרים</span></div></div>
         <div><h4 className="text-xs font-bold text-tx2 mb-1">היסטוריית קשר</h4>
           {hist.length === 0 ? <p className="text-xs text-tx2" data-testid="hist-empty">עוד לא היה קשר.</p> :
             <ul className="grid gap-1 text-xs" data-testid="hist">{hist.map((h, i) => <li key={i} className="flex justify-between border-b border-line/50 pb-1"><span>{h.t === 'call' ? 'שיחת טלפון' : h.t === 'meet' ? 'פגישה' : 'שוריין ברשימה'}</span><span className="text-tx2">חודש {h.m}{h.d ? ` · +${h.d} אמון` : ''}</span></li>)}</ul>}</div>

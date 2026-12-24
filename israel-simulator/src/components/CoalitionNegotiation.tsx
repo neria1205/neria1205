@@ -1,3 +1,4 @@
+import { CoachTip } from './CoachTip'
 import { useMemo, useState } from 'react'
 import { Award, Briefcase, Building2, Check, ChevronLeft, Gavel, Handshake, Hourglass, Lock, Plus, ScrollText, ShieldCheck, UserCog, X, XCircle } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -105,6 +106,7 @@ export function CoalitionNegotiationScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className={`grid gap-3 ${mode === 'formation' || base === 'recs' ? 'pb-44' : 'pb-28'}`} data-testid="neg-screen" data-mode={mode}>
       <Header onBack={onBack} days={daysLeft} label={base === 'recs' && rs?.stage === 'recommend' ? 'ימים להחלטה' : 'ימים למנדט'} />
+      <CoachTip id="coalition" title="משא ומתן קואליציוני">כל מפלגה דורשת תיקים ותנאים. הסכם נסגר כשהסכום מגיע ל-61 מנדטים. הסתכלו על מדד הכוח של כל שותפה לפני שאתם מוותרים.</CoachTip>
       {base === 'recs' && rs?.stage === 'holder' && <div className="grid grid-cols-2 gap-2" role="tablist" data-testid="neg-tabs">{([['holder', 'מגעים עם בעל המנדט'], ['alt', 'יוזמה לקואליציה חלופית']] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`neg-tab-${id}`} onClick={() => { setTab(id); setRes(null); setPid(''); setDraft(emptyDraft()) }} className={`min-h-[48px] rounded-xl border text-sm font-extrabold px-2 ${tab === id ? 'bg-sky-400 text-slate-950 border-sky-300' : 'border-line text-tx2 bg-[#131c31]'}`}>{l}</button>)}</div>}
       {base === 'recs' && rs?.stage === 'recommend' && <p className="text-xs rounded-xl border border-sky-400/40 bg-sky-500/10 p-2.5 text-sky-100" data-testid="neg-recs-note">הבחירות הסתיימו ולפני שהנשיא מטיל את המנדט אפשר להשיג המלצות. מי שיאסוף יותר המלצות מ{rc?.rivalParty?.hebrewName ?? 'המתחרה'} (או 61) יקבל את המנדט, גם אם איננו המפלגה הגדולה.</p>}
       {mandate && mode === 'partner' && <p className="text-xs rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-amber-200" data-testid="neg-mandate">הנשיא הטיל את המנדט על {g.parties.find(p => p.id === mandate.partyId)?.hebrewName}. אפשר לפתוח משא ומתן ולבקש תיק, או להישאר באופוזיציה.</p>}

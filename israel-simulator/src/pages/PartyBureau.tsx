@@ -10,9 +10,9 @@ import { inCoalition } from '../engine/coalition'
 import { leaderParty, mergeCandidates, mergeChance, unionReason } from '../engine/partylist'
 import { LS, splitState } from '../engine/legalSplit'
 import { partyPick } from '../store/partyPick'
-import { go } from '../utils/useRoute'
+import { go, goBack } from '../utils/useRoute'
 
-const Back = ({ label, to }: { label: string; to: string }) => <button type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => go(to)} data-testid="bureau-back"><ChevronRight size={15} strokeWidth={1.75} aria-hidden />{label}</button>
+const Back = ({ label, to }: { label: string; to: string }) => <button type="button" className="shrink-0 min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => goBack(to)} data-testid="bureau-back"><ChevronRight size={15} strokeWidth={1.75} aria-hidden />{label}</button>
 const Head = ({ icon: I, title, back }: { icon: LucideIcon; title: ReactNode; back: [string, string] }) => (
   <div className="flex items-center justify-between gap-2 min-h-[44px]" data-testid="bureau-head"><h1 className="flex items-center gap-2 text-xl font-black min-w-0"><I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><span className="truncate">{title}</span></h1><Back label={back[0]} to={back[1]} /></div>)
 const Bar = ({ v, color = '#38bdf8' }: { v: number; color?: string }) => <span className="h-2 rounded-full bg-white/10 overflow-hidden block" dir="ltr" role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100}><span className="block h-full" style={{ width: `${Math.max(0, Math.min(100, v))}%`, background: color }} /></span>

@@ -1,3 +1,4 @@
+import { TabStrip } from './ui'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronRight, Landmark } from 'lucide-react'
 import { go } from '../utils/useRoute'
@@ -26,11 +27,9 @@ export function KnessetShell({ tab, children, pill }: { tab: KnTab; children: Re
       <h1 className="flex items-center gap-2 text-xl font-black min-w-0"><Landmark size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /><span className="truncate">בכנסת</span></h1>
       <div className="flex items-center gap-1.5 shrink-0">{pill}
         <button type="button" className="min-h-[44px] px-3 rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center gap-1" onClick={() => go('month')} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />החודש שלי</button></div></div>
-    <div className="relative" data-testid="kn-tabs-wrap">
-      <div role="tablist" aria-label="תחומי הכנסת" className="flex gap-1 overflow-x-auto border-b border-line pb-0 [scrollbar-width:none]" data-testid="kn-tabs">
+    <TabStrip label="תחומי הכנסת" className="gap-1 border-b border-line pb-0" testId="kn-tabs" wrapTestId="kn-tabs-wrap">
         {visibleTabs(sitting).map(([id, label]) => <button key={id} ref={id === active ? cur : undefined} type="button" role="tab" aria-selected={id === active} data-testid={`kn-tab-${id}`} onClick={() => go(KN_TABS.find(x => x.id === id)!.route)}
-          className={`flex-1 min-h-[44px] px-2 text-[13px] font-bold whitespace-nowrap border-b-2 -mb-px ${id === active ? 'border-accent text-accent' : 'border-transparent text-tx2'}`}>{label}</button>)}</div>
-      <span className="pointer-events-none absolute left-0 inset-y-0 w-8 bg-gradient-to-r from-[#0b1120] to-transparent" aria-hidden /></div>
+          className={`flex-1 min-h-[44px] px-2 text-[13px] font-bold whitespace-nowrap border-b-2 -mb-px ${id === active ? 'border-accent text-accent' : 'border-transparent text-tx2'}`}>{label}</button>)}</TabStrip>
     {children}
   </div>)
 }

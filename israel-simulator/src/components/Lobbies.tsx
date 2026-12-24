@@ -1,3 +1,4 @@
+import { MinReq } from './Num'
 import { useState } from 'react'
 import { Flame, HeartHandshake, Home, MapPin, PlusCircle, Scale, Shield, Tag, Users, Crown, Megaphone, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -86,7 +87,7 @@ function FoundLobby({ onClose }: { onClose: () => void }) {
           <button type="button" aria-pressed={!co} onClick={() => setCo('')} className={`min-h-[44px] rounded-xl border text-xs font-bold ${!co ? 'border-accent bg-accent/20' : 'border-line text-tx2'}`}>ללא שותף/ה</button>
           {cands.map(({ m, t }) => <button key={m.id} type="button" aria-pressed={co === m.id} onClick={() => setCo(m.id)} className={`min-h-[44px] rounded-xl border text-xs px-2 flex items-center justify-between gap-2 ${co === m.id ? 'border-accent bg-accent/20' : 'border-line text-tx2'}`}><span className="truncate font-bold">{m.fullName}</span><span className="shrink-0">{g.parties.find(p => p.id === m.currentPartyId)?.hebrewName} · אמון {Math.round(t)}</span></button>)}</div>
         <div className="flex gap-1.5 flex-wrap" data-testid="found-chips">
-          <span className={chip}>עלות: פעולה אחת</span><span className={`${chip} ${infOk ? '' : 'border-red-500/60 text-red-300'}`}>השפעה ≥ {SP.lobby.influenceMin} (יש {Math.round(c.influence)})</span>
+          <span className={chip}>עלות: פעולה אחת</span><span className={`${chip} ${infOk ? '' : 'border-red-500/60 text-red-300'}`}>השפעה <MinReq value={SP.lobby.influenceMin} /> (יש {Math.round(c.influence)})</span>
           <span className={chip}>תופסת 1 מ-{LOB.maxJoined} מקומות</span><span className={chip}>חוקי {T.label} +{bonus}%</span><span className={chip}>+{SP.lobby.monthlyInfluence} השפעה בחודש</span>
         </div>
         <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={k.actionsLeft <= 0 || !infOk || name.trim().length < 3} onClick={submit} data-testid="found-lobby-submit">הקמת השדולה (פעולה)</Btn>
