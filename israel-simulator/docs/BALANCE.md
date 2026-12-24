@@ -465,3 +465,12 @@ Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reac
 - `join`: 1 action; passage boost +0.05 (same bloc) / +0.09 (cross-bloc); +6 trust with the author; cross-bloc +1.2 reputation; -2 faction satisfaction if the faction mostly opposes the bill.
 - `citizen`: 1 action per channel; adopting needs trust 40+ and a fit with the MK's faction line.
 - `committee`: base size 11 (faction quota = max(1, round(11 x seats / 120))); swap needs influence 25 and costs 2 actions; powers cost 1 action each.
+
+## Party area pass (`config/party61.json`, `config/partylist.json`, all `verified:false`)
+- `slot`: estimated list slot = 40 - min(18, power x 0.3 + recognition x 0.1) - accumulated act gains; realistic if slot <= 0.8 x projected seats, borderline up to 1.25x. Projected seats for seats === 0 = poll % x 1.2.
+- `rank`: mid acts need internal power 35 or top half of the list; senior acts need 55 or a top-5 slot.
+- `acts`: entry acts give +0.6..1.2 recognition and 1-2 slots (cost 1-3K); vote deal: 3 slots, integrity -2, 30% bad headline (-2 reputation); demand reserved slot: 5 slots, unity -2.
+- `challenge`: chance = 12 + power x 0.7 + camp power x 0.25 (5..75%). Win: unity -8, influence +6. Fail: unity -4, influence -4, reputation -1.
+- `discipline`: sanction pushes list position +10, loyalty -10, unity -1; reconcile costs 1.5 influence, loyalty +8.
+- `primaries` list method: unity +2, influence -4, polls +0.6, reputation +0.8. Star reservation unity hit -1 -> -6.
+- `merge`: alignment <= 22 or (leader trust >= 65 and distance <= 35); trust adds (trust-50) x 0.25 to the acceptance chance; technical bloc adds +20 points and +0.3 poll.

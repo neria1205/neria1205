@@ -1,3 +1,4 @@
+import { partyAct } from './party61'
 import { joinBill, citizenChannel, committeeAct as knCommitteeAct } from './knesset61'
 import { recordPromiseAct } from './phase2'
 import { parseBiographyTraits } from './biographyTraits'
@@ -127,6 +128,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('CAREER61_PARTY'), act: z.string().min(2).max(24), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LEGAL_SPLIT'), name: z.string().min(2).max(40) }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
   z.object({ type: z.literal('CAREER61_LOBBY_FOUND'), topicId: z.string().min(1).max(20), name: z.string().min(3).max(60), coChairId: z.string().max(60).optional() }),
@@ -140,7 +142,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('REALISM1'), act: z.enum(['govStance', 'compromise', 'freeVote', 'norwegian']), billId: z.string().max(80).optional(), stance: z.enum(['support', 'oppose', 'delay', 'free_vote']).optional(), personId: z.string().max(80).optional() }),
   z.object({ type: z.literal('GOV_CHANGE'), act: z.enum(['constructive', 'dissolve']), votingFor: z.array(z.string().max(60)).max(40), altPartyId: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge']), method: z.enum(['leader', 'committee']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge', 'bloc']), method: z.enum(['leader', 'committee', 'primaries']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_SOCIAL'), net: z.string().max(20), format: z.string().max(20), topic: z.string().max(20) }),
   z.object({ type: z.literal('CAREER61_VISIT'), kind: z.enum(['region', 'site']), id: z.string().max(40), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_FEED_REPLY') }),
@@ -262,6 +264,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_INBOX': decideInbox(w, a); break
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
+    case 'CAREER61_PARTY': partyAct(w, a); break
     case 'GOV_CHANGE': if (a.act === 'constructive') constructiveNoConfidence(w, a.votingFor, a.altPartyId ?? ''); else dissolveKnesset(w, a.votingFor); break
     case 'REALISM1': { if (a.act === 'govStance') setGovStance(w, a.billId ?? '', a.stance ?? 'support'); else if (a.act === 'compromise') compromiseBill(w, a.billId ?? '', new Rng(w)); else if (a.act === 'freeVote') declareFreeVote(w, a.billId ?? ''); else norwegianResign(w, a.personId ?? w.career?.personId ?? ''); break }
     case 'CAREER61_SOCIAL': socialAction(w, a); break

@@ -3,14 +3,15 @@ import { KnessetShell, type KnTab } from '../components/KnessetShell'
 import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
-import { PL, listState, leaderParty, mergeCandidates, mergeChance } from '../engine/partylist'
+import { partyStatus } from '../engine/party61'
+import { PartyGate, SlotCard, RankActions, LeaderTools } from '../components/PartyArea'
 import { DecisionModal, InboxCard } from '../components/DecisionModal'
 import { LOB } from '../engine/lobby'
 import { useEffect, useMemo, useState } from 'react'
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
-import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Flag, Handshake, Landmark, Lock, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, GitBranch, Library, type LucideIcon } from 'lucide-react'
+import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Flag, Handshake, Landmark, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, GitBranch, Library, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
-import { Badge, Btn, Card, Empty, Modal, PageTitle } from '../components/ui'
+import { Badge, Btn, Card, Modal, PageTitle } from '../components/ui'
 import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
 import { stageGoal, stageLabel } from '../engine/career'
 import { momentum } from '../engine/focus61'
@@ -123,36 +124,26 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
     </div>
   )
   const PLEDGES = <PledgesTwoSided />
-  const leadP = leaderParty(g)
-  const PARTY = (
-    <div className="grid gap-3 pb-32" data-testid="party-hub">
-      <PartyHeader collapsed={partyTab !== 'org'} />
-      <div className="grid grid-cols-3 gap-2" data-testid="party-links">{([[Landmark, 'לשכה', 'm-bureau', 'to-bureau'], [GitBranch, 'פיצול ומיזוג', 'm-split', 'to-split-merge'], [Library, 'ספרייה', 'parties', 'to-directory']] as const).map(([I, l, to, id]) => <button key={id} type="button" className="min-h-[44px] rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center justify-center gap-1.5 px-1 whitespace-nowrap" onClick={() => go(to)} data-testid={id}><I size={15} strokeWidth={1.75} aria-hidden />{l}</button>)}</div>
-      <div role="tablist" aria-label="אזור מפלגה" className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="ptab-rail">{([['org', 'ארגון ומטה'], ['camp', 'מחנה ופריימריז'], ['voice', 'הסברה'], ['moves', 'מהלכים']] as const).map(([id, l]) => <button key={id} role="tab" aria-selected={partyTab === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-0 whitespace-nowrap tracking-tight ${partyTab === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
-      {partyTab === 'org' && <OrgTab onCamp={() => setPartyTab('camp')} />}
-      {partyTab === 'camp' && <>
-      <CampCard />
+  const pst = partyStatus(g)
+  const visTabs = (pst === 'leader' ? ['org', 'camp', 'voice', 'moves'] : ['camp', 'voice', 'moves']) as ('org' | 'camp' | 'voice' | 'moves')[]
+  const TAB_LABEL = { org: 'ארגון ומטה', camp: pst === 'leader' ? 'מחנה ופריימריז' : pst === 'member' ? 'פריימריז ורשימה' : 'מחנה ופריימריז', voice: 'הסברה', moves: 'מהלכים' }
+  const pt = visTabs.includes(partyTab) ? partyTab : visTabs[0]
+  const PARTY = pst === 'none' ? <PartyGate /> : (
+    <div className="grid gap-3 pb-36" data-testid="party-hub" data-status={pst}>
+      <PartyHeader collapsed={pt !== 'org'} />
+      <div className={`grid gap-2 ${pst === 'leader' ? 'grid-cols-3' : 'grid-cols-1'}`} data-testid="party-links">{(([pst === 'leader' ? [Landmark, 'לשכה', 'm-bureau', 'to-bureau'] : null, pst === 'leader' || pst === 'mk' ? [GitBranch, pst === 'leader' ? 'פיצול ומיזוג' : 'התפלגות', 'm-split', 'to-split-merge'] : null, [Library, 'ספרייה', 'parties', 'to-directory']]) as ([LucideIcon, string, string, string] | null)[]).filter((x): x is [LucideIcon, string, string, string] => !!x).map(([I, l, to, id]) => <button key={id} type="button" className="min-h-[44px] rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center justify-center gap-1.5 px-1 whitespace-nowrap" onClick={() => go(to)} data-testid={id}><I size={15} strokeWidth={1.75} aria-hidden />{l}</button>)}</div>
+      <div role="tablist" aria-label="אזור מפלגה" className={`grid gap-1 rounded-xl border border-line bg-black/20 p-1 ${visTabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`} data-testid="ptab-rail">{visTabs.map(id => <button key={id} role="tab" aria-selected={pt === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-0 whitespace-nowrap tracking-tight ${pt === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{TAB_LABEL[id]}</button>)}</div>
+      {pt === 'org' && <OrgTab onCamp={() => setPartyTab('camp')} />}
+      {pt === 'camp' && <>
+      {pst === 'member' && <SlotCard />}
+      {pst !== 'member' && <CampCard />}
+      {pst !== 'leader' && <RankActions />}
       <button type="button" className="card p-3 flex items-center gap-3 min-h-[56px] text-start" data-testid="meet-activists" onClick={() => setPickTalk(true)}><span className="w-10 h-10 rounded-xl grid place-items-center border text-sky-300 bg-sky-500/10 border-sky-500/30 shrink-0" aria-hidden><Users size={20} strokeWidth={1.75} /></span><span className="min-w-0 flex-1" data-testid="primaries-info"><b className="block text-sm">פריימריז ופעילים</b><span className="block text-[11px] text-tx2 leading-snug">פגישה עם פעילי המפלגה · פעולה 1</span></span><ChevronLeft size={18} aria-hidden /></button>
       <FactionChat />
-      {!leadP && <Card title="הרשימה"><p className="text-sm" data-testid="list-locked"><Lock size={14} className="inline me-1" strokeWidth={1.75} aria-hidden />בניית הרשימה, גיוס כוכבים ואיחוד מפלגות פתוחים ליו"ר מפלגה בלבד. בינתיים אפשר להיאבק על המקום שלך ברשימה בעונת הבחירות.</p></Card>}
-      {leadP && (() => { const st = listState(g); const since = st.changedMonth !== undefined ? k.month - st.changedMonth : 99; return (<>
-        <Card title="איך נבחרת הרשימה" id="list-method">
-          <div className="grid gap-2">
-            <p className="text-xs text-tx2">היום: <b>{PL.method.label[st.method]}</b>. {PL.method.blurb[st.method]}</p>
-            {(['leader', 'committee'] as const).map(m => <Btn key={m} variant={st.method === m ? 'primary' : 'default'} className="min-h-[48px] text-start" disabled={st.method === m || since < PL.method.cooldownMonths} data-testid={`method-${m}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'method', method: m })}>{PL.method.label[m]}{st.method === m ? ' (נוכחי)' : ''}</Btn>)}
-            {since < PL.method.cooldownMonths && <p className="text-[11px] text-tx2">אפשר לשנות שוב בעוד {PL.method.cooldownMonths - since} חודשים.</p>}
-          </div>
-        </Card>
-        <Card title="איחוד מפלגות" id="list-merge">
-          <div className="grid gap-2"><p className="text-xs text-tx2">הצעה לרשימה משותפת. מפלגות קטנות (עד {PL.merge.smallSeats} מנדטים) נוטות להסכים. האיחוד סופי ומשנה את המפה.</p>
-            {mergeCandidates(g).length === 0 && <Empty>אין כרגע מפלגות קטנות להצעה.</Empty>}
-            {mergeCandidates(g).map(o => <Btn key={o.id} className="min-h-[56px] text-start" disabled={!canAct} data-testid={`merge-${o.id}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'merge', partyId: o.id })}><span className="grid"><b>{o.hebrewName}</b><span className="text-xs text-tx2">{o.seats} מנדטים · סיכוי {Math.round(mergeChance(g, o.id).p)}%</span></span></Btn>)}
-            {st.merged.length > 0 && <p className="text-[11px] text-tx2">אוחדו: {st.merged.join(', ')}</p>}
-          </div>
-        </Card></>) })()}
+      {pst === 'leader' && <LeaderTools />}
       </>}
-      {partyTab === 'voice' && <PartyVoice />}
-      {partyTab === 'moves' && ACTIONS}
+      {pt === 'voice' && <PartyVoice />}
+      {pt === 'moves' && ACTIONS}
     </div>
   )
   if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
@@ -222,7 +213,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       <OnboardingIntro />
       {exec && <button className="w-full p-3 rounded-2xl text-start min-h-[64px] border border-sky-400/40 bg-sky-400/5 flex items-center gap-3" data-testid="gov-feature" onClick={() => go('government')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><Briefcase size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><span className="flex items-center gap-1.5 font-extrabold text-[15px]">הממשלה{deskPend > 0 && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-xs text-tx2">{deskPend ? `${deskPend} החלטות ממתינות בשולחן שלך` : 'השולחן נקי. פעולות המשרד והקבינט'}</span></span><span className="text-tx2" aria-hidden>‹</span></button>}
       <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
-        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, רשתות ותקשורת', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).map(([I, t, d, to, id, tone, badge]) => (
+        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, רשתות ותקשורת', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).filter(r => r[3] !== 'm-party' || !!g.career?.partyId).map(([I, t, d, to, id, tone, badge]) => (
           <button key={id} className="min-h-[86px] p-3 rounded-2xl border border-[#1e293b] bg-[#131c31] active:scale-[0.98] transition-transform text-start flex flex-col justify-between gap-2" data-testid={id} data-tour-id={({ "grp-knesset": "knesset", "grp-public": "people-media" } as Record<string, string>)[id]} onClick={() => go(to)}>
             <span className="flex items-center justify-between gap-2"><span className={`w-8 h-8 rounded-lg grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={17} strokeWidth={1.75} /></span>{badge && <span className="stat-chip bg-sky-400 text-slate-950 font-extrabold whitespace-nowrap" data-testid={`${id}-badge`}>{badge}</span>}</span>
             <span className="min-w-0"><b className="block text-sm leading-tight">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}

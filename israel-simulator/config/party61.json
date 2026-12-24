@@ -1,0 +1,25 @@
+{
+  "_doc": "Party area status model (member / MK / leader), list-slot estimate, rank tiers and internal-party actions. Game-balance assumptions (verified:false), documented in docs/BALANCE.md.",
+  "verified": false,
+  "slot": { "base": 40, "perPower": 0.3, "perRecognition": 0.1, "maxBonus": 18, "realistic": 0.8, "borderline": 1.25, "top": 5 },
+  "rank": { "midPower": 35, "seniorPower": 55, "midHalfList": true },
+  "lineBreak": { "unity": -1.5, "influence": -0.5 },
+  "challenge": { "base": 12, "powerWeight": 0.7, "campWeight": 0.25, "min": 5, "max": 75, "winUnity": -8, "winInfluence": 6, "failUnity": -4, "failInfluence": -4, "failReputation": -1 },
+  "voteDeal": { "headlineChance": 0.3, "headlineReputation": -2 },
+  "discipline": { "pushDown": 10, "sanctionLoyalty": -10, "sanctionUnity": -1, "sanctionInfluence": 0.5, "reconcileInfluence": -1.5, "reconcileLoyalty": 8 },
+  "acts": {
+    "census":     { "tier": "entry",  "method": "primaries", "slot": 2, "recognition": 0.6, "funds": 3 },
+    "branch":     { "tier": "entry",  "slot": 1, "recognition": 0.8, "funds": 1 },
+    "activists":  { "tier": "entry",  "slot": 1, "influence": 0.6, "camp": 2 },
+    "video":      { "tier": "entry",  "slot": 1, "recognition": 1.2, "funds": 2 },
+    "meet_chair": { "tier": "entry",  "method": "chair", "slot": 2, "influence": 0.5 },
+    "vote_deal":  { "tier": "mid",    "slot": 3, "integrity": -2, "reputation": -0.8, "funds": 2 },
+    "forum":      { "tier": "mid",    "influence": 1.5, "camp": 3, "unity": 1, "slot": 1 },
+    "messaging":  { "tier": "mid",    "influence": 0.8, "reputation": 0.5 },
+    "free_vote":  { "tier": "mid",    "mk": true, "influence": -0.5 },
+    "promo":      { "tier": "mid",    "mk": true, "influence": 1, "camp": 2, "unity": -1 },
+    "demand_slot": { "tier": "senior", "slot": 5, "unity": -2, "influence": -0.5 },
+    "bloc_lobby": { "tier": "senior", "influence": -1 },
+    "challenge":  { "tier": "senior" }
+  }
+}

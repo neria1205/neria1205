@@ -600,7 +600,8 @@ export interface Career61State {
   /** Phase 63-D: a decision event waiting for an answer, and the log of past answers */
   decision?: DecisionState; /** further messages of the same month, shown one after another */ inboxQueue?: DecisionState[]; /** cooldowns: `trigger|sender` → month */ inboxCd?: Record<string, number>; decisionLog?: { id: string; month: number; style: string; text: string; lines: string[] }[]
   /** Phase 63-E: how the player's list is chosen, bought stars and merged parties */
-  list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
+  list?: { method: 'leader' | 'committee' | 'primaries'; changedMonth?: number; stars: string[]; merged: string[] }
+  /** party-area pass: accumulated list-slot gain (lower slot = better), acts done this month, ex: `act` → month */ partyRank?: { slotGain: number; done: Record<string, number> }
   lobby?: import('../engine/lobby').LobbyState
   /** a special-committee demand to raise in the next coalition talks */
   /** Knesset rules pass: private bills submitted this month, one-vote committee substitutes, citizen-channel log (all additive) */

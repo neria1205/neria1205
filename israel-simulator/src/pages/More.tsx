@@ -21,7 +21,7 @@ export default function More() {
       <div className="grid grid-cols-2 gap-2">
         <Tile icon={Landmark} title="הממשלה" sub="קבינט, שותפות וחוץ" to="government" id="more-government" />
         <Tile icon={Scale} title="הכנסת" sub="חקיקה, הצבעות וועדות" to="knesset" id="more-knesset" />
-        <Tile icon={Flag} title="המפלגה" sub="לשכה, התפלגות ומיזוג" to="m-party" id="more-party" />
+        {(!g.career61 || !!g.career?.partyId || arch) && <Tile icon={Flag} title="המפלגה" sub="לשכה, התפלגות ומיזוג" to="m-party" id="more-party" />}
         <Tile icon={Users} title={'מפלגות וח"כים'} sub={<span>{seats} ח"כים · <span className="num">{blocs}</span> סיעות</span>} to="parties" id="more-parties" />
         <Tile icon={BarChart3} title="מצב המדינה" sub="דוח עיון מאוחד: כלכלה, ביטחון, חברה וחוץ" to="state" id="more-state" wide />
       </div></section>
