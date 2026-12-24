@@ -312,19 +312,35 @@ export function mergeFactions(s: GameState, fromId: string, intoId: string) {
   s.factions = s.factions.filter(f => f.id !== fromId)
 }
 
+/** A party that splits off an origin party takes a seat-proportional share of the origin's polling support (the caller normalizes afterwards). */
+export function splitPopularity(s: GameState, originId: string, np: Party, originSeatsBefore: number) {
+  const o = s.parties.find(p => p.id === originId); if (!o || originSeatsBefore <= 0 || np.seats <= 0) return
+  const share = Math.round(o.popularity * Math.min(1, np.seats / originSeatsBefore) * 10) / 10
+  np.popularity = share; o.popularity = Math.max(0.1, Math.round((o.popularity - share) * 10) / 10)
+}
+
 /** Apply the faction arrangement recorded by the sources at retrieval (six members elected on the Beyachad
  *  list sit in Yashar!, five in a separate Yesh Atid faction, one remains in Beyachad). */
 export function applyRecordedFactions(s: GameState) {
-  const wanted = new Map<string, string>()
+  const wanted = new Map<string, string>(); let yaSplit: { seatsBefore: number } | undefined
   for (const r of ROSTER_26) if (r.status === 'active') wanted.set(r.id, r.obs)
   if (!s.parties.some(p => p.id === 'yeshatid') && [...wanted.values()].includes('yeshatid')) {
-    createParty(s, { id: 'yeshatid', name: 'יש עתיד', color: '#3FA9F5', ideology: 'מרכז-ליברלי (סיעה שנרשמה בכנסת)', kind: 'faction', originId: 'beyachad' })
+    createParty(s, { id: 'yeshatid', name: 'יש עתיד', color: '#3FA9F5', ideology: 'מרכז-ליברלי (מפלגה עצמאית שהתפצלה מרשימת ביחד)', kind: 'list', originId: 'beyachad' })
+    yaSplit = { seatsBefore: s.parties.find(p => p.id === 'beyachad')?.seats ?? 0 }
   }
   let moved = 0
   for (const m of s.members) {
     const target = wanted.get(m.id); if (!target || m.status !== 'active' || m.currentPartyId === target) continue
     if (!s.parties.some(p => p.id === target)) continue
     moveMember(s, m.id, target, false); moved++
+  }
+  const ya = s.parties.find(p => p.id === 'yeshatid')
+  if (ya && yaSplit) {
+    const lapid = s.members.find(m => m.id === 'mk-23594' && m.status === 'active' && m.currentPartyId === 'yeshatid')
+    if (lapid && s.politicians.some(p => p.id === lapid.id)) ya.leaderId = lapid.id
+    if (!ya.leaderId) ya.leaderId = pickLeader(s, 'yeshatid')
+    ya.spectrum = 48
+    splitPopularity(s, 'beyachad', ya, yaSplit.seatsBefore)
   }
   log(s, 'system', `הוחל הרכב הסיעות כפי שנרשם במקורות (${moved} מעברים)`)
   return moved

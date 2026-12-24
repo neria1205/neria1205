@@ -19,6 +19,7 @@ const rig = (w: GameState) => {
   const me = w.parties.find(x => x.id === w.career!.partyId)!; const k = w.career61!
   const other = w.parties.filter(x => x.id !== me.id && x.kind !== 'faction' && x.seats >= 3 && x.leaderId).sort((a, b) => Math.abs(a.spectrum - me.spectrum) - Math.abs(b.spectrum - me.spectrum))[0]
   other.spectrum = me.spectrum + 5; other.popularity = 4; me.popularity = 7
+  for (const x of w.parties) if (x.id !== me.id && x.id !== other.id) x.spectrum = me.spectrum + 60 /* keep `other` the only merger candidate */
   const mk = w.members.find(m => m.status === 'active' && m.currentPartyId === other.id && m.id !== other.leaderId)!; mk.loyaltyToLeader = 10; k.trust[mk.id] = 70
   const own = w.members.find(m => m.status === 'active' && m.currentPartyId === me.id && m.id !== w.career!.personId)!; own.loyaltyToLeader = 10; own.isMinister = false; w.government.ministries.forEach(x => { if (x.ministerId === own.id) x.ministerId = null as never }); w.committees.forEach(c => { if (c.chairId === own.id) c.chairId = null }); if (w.government.primeMinisterId === own.id) w.government.primeMinisterId = null as never
   const ct = contactsOf(w).find(c => ['mayor', 'union_civic', 'orgLeader', 'influencer'].includes(c.cat) && !c.real && !c.isRealPerson && !c.declineKnessetRecruitment)!

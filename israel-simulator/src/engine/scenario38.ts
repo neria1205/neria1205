@@ -1,8 +1,8 @@
 import type { GameState, Ministry, Politician } from '../types'
 import { GameError } from '../types'
 import { domainOfMinistry } from './cabinet24'
-import { confirmElection } from './campaign'
-import { applyListPositions, applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, setRebel, syncSeats } from './members'
+import { confirmElection, normalizePopularity } from './campaign'
+import { applyListPositions, applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, splitPopularity, setRebel, syncSeats } from './members'
 import { createPolitician, setPrimeMinister } from './government'
 import { uid } from '../utils/misc'
 import { ensureIntl, refreshProfile } from './context'
@@ -66,8 +66,12 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
   // Zehut split from the Religious Zionist faction (2 Dec 2026)
   const feig = s.members.find(m => m.fullName.includes('פייגלין') && m.status === 'active')
   if (feig && feig.currentPartyId === 'rzp') {
-    if (!s.parties.some(p => p.id === 'zehut')) createParty(s, { id: 'zehut', name: 'זהות', color: '#F2C200', ideology: 'ליברטריאני-לאומי (סיעה שהתפלגה מהציונות הדתית)', kind: 'faction', originId: 'rzp' })
-    moveMember(s, feig.id, 'zehut', false); notes.push('סיעת זהות (פייגלין) התפלגה מהציונות הדתית.')
+    const rzpBefore = s.parties.find(p => p.id === 'rzp')?.seats ?? 0
+    if (!s.parties.some(p => p.id === 'zehut')) createParty(s, { id: 'zehut', name: 'זהות', color: '#F2C200', ideology: 'ליברטריאני-לאומי (מפלגה עצמאית שרצה בבלוק טכני עם הציונות הדתית)', kind: 'list', originId: 'rzp', leaderId: feig.id })
+    moveMember(s, feig.id, 'zehut', false); notes.push('זהות (פייגלין) התפצלה מהציונות הדתית ופועלת כמפלגה עצמאית.')
+    const ze = s.parties.find(p => p.id === 'zehut')!; ze.leaderId = feig.id; ze.spectrum = 75
+    if (s.politicians.some(p => p.id === feig.id)) { const pol = s.politicians.find(p => p.id === feig.id)!; pol.position = 'יו"ר המפלגה' }
+    splitPopularity(s, 'rzp', ze, rzpBefore)
   }
   applyListPositions(s)
   // internal factions named by the source
@@ -127,6 +131,7 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
   notes.push('הרכב הקואליציה לפי ההסכמים: ישר!, ביחד, יש עתיד, הדמוקרטים, ישראל ביתנו, יהדות התורה (55 חברי כנסת). רע"מ תמכה מבחוץ.')
   notes.push('אמון הכנסת: 58 בעד, 50 נגד, 11 נמנעו, 1 נעדר. משרדי הפנים, ירושלים ומסורת והנגב והגליל מוחזקים כרגע בידי ראש הממשלה.')
   notes.push('שינויי שמות/איחודי משרדים שנקבעו בנספח "צפויים" ולא הוחלו; 10 ההתפטרויות מהכנסת לפי החוק הנורווגי לא הוחלו במלואן (המאגר כולל רק את ההתפטרויות שהמקור פירט).')
+  normalizePopularity(s)
   return { notes, unresolved }
 }
 
