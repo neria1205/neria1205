@@ -1,22 +1,22 @@
 import { KnessetMap } from '../components/KnessetMap'
 import { MinorityBanner } from '../components/Phase1'
+import { minorityCrisis } from '../engine/phase1'
+import { isSittingMk } from '../engine/knesset61'
 import { GovBadge } from '../components/Realism2'
 import { GovChangeCard } from '../components/RebelsCard'
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronUp, FileText, Folder, Handshake, Landmark, Lock, Pencil, ShieldCheck, Map as MapIcon, Scale, Search, TriangleAlert, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, BarChart3, Handshake, Landmark, Lock, Pencil, ShieldCheck, Search, TriangleAlert } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { ArchitectBottomSheet, ArchitectEditCard } from '../components/ArchitectShell'
 import { setCoalition, replacePrimeMinister } from '../engine/commands'
 import { setPrimeMinister } from '../engine/government'
 import { validateMembers } from '../engine/members'
 import { KnessetShell, type KnTab } from '../components/KnessetShell'
-import { MemberSeatMap, MemberSheet, orderedMembers } from '../components/MemberViews'
+import { MemberSheet } from '../components/MemberViews'
 import { SpeechCard } from '../components/Phase73'
 import { InstitutionsCard } from '../components/Phase71'
 import { inCoalition, isExternal, majorityInfo, oppositionParties } from '../engine/coalition'
 import { listSlot, partyChairName, partyRoster, sortMksByListPosition, mkInitials } from '../engine/members'
-import { openBills } from '../engine/parliament'
-import { LOB } from '../engine/lobby'
 import { getPlayerCabinetRole } from '../engine/cabinet24'
 import { partyAccess } from '../engine/access'
 import { availableActions61 } from '../engine/career61'
@@ -38,16 +38,11 @@ function MajBar({ seats, label }: { seats: number; label: string }) {
 }
 
 export function PlenumBody() {
-  const { game: g, apply } = useGame(); const m = majorityInfo(g); const me = g.career?.personId
-  const bills = openBills(g).length; const cms = g.committees.filter(x => me && x.memberIds.includes(me)).length; const joined = g.career61?.lobby?.joined.length ?? 0
-  const tile = (I: typeof Scale, t: string, badge: string, to: string, id: string) => <button type="button" onClick={() => go(to)} data-testid={id} className="card min-h-[76px] p-3 flex items-center justify-between gap-2 text-start active:scale-[.98] transition"><span className="grid gap-1.5 min-w-0"><b className="text-[15px] leading-tight">{t}</b><span className="self-start px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-400/20 text-sky-200 num whitespace-nowrap">{badge}</span></span><I size={26} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /></button>
+  const { game: g, apply } = useGame(); const m = majorityInfo(g)
   return (<>
     <KnessetMap compact />
-    <div className="card p-3 flex items-center justify-between gap-2 flex-wrap" data-testid="plenum-strip"><span className="flex items-center gap-2 font-extrabold"><Landmark size={20} strokeWidth={1.75} className="text-accent" aria-hidden />קואליציה <span className="num" dir="ltr">{m.paper} / 61</span></span>
+    <div className="card p-3 flex items-center justify-between gap-2 flex-wrap" data-testid="plenum-strip"><span className="flex items-center gap-2 font-extrabold"><Landmark size={20} strokeWidth={1.75} className="text-accent" aria-hidden />קואליציה <bdi dir="ltr" className="num inline-block">{m.paper}/61</bdi></span>
       <span className="flex items-center gap-1.5">{!m.hasMajority && <Pill tone="warn">ממשלת מיעוט</Pill>}<Pill tone="bad">מורדים: <span className="num">{m.rebels}</span></Pill></span></div>
-    <div className="grid grid-cols-2 gap-2" data-testid="plenum-tiles">
-      {tile(Scale, 'חוקים והצבעות', `${bills} פתוחות`, 'm-bills', 'task-bills')}{tile(Users, 'ועדות הכנסת', `${cms} חברות`, 'm-committees', 'grp-committees')}
-      {tile(Handshake, 'שדולות', `${joined}/${LOB.maxJoined}`, 'm-lobby', 'grp-lobby')}{tile(Landmark, 'קואליציה ואופוזיציה', `${m.paper} מול ${m.opposition}`, 'coalition', 'knesset-coalition')}</div>
     <SpeechCard kind="plenum" compact hint="נאום קצר במליאה בנושא שתבחרו: מעלה הכרות והשפעה. פעם בחודש." />
     {g.career61 && (() => { const q = availableActions61(g).find(x => x.id === 'question'); if (!q) return null; const k = g.career61!; const off = !!q.blocked || k.actionsLeft < 1 || !!g.career?.legacy
       return <section className="card p-3 grid gap-2" data-testid="question-card"><div className="flex items-center gap-3"><span className="w-11 h-11 rounded-xl grid place-items-center border text-amber-300 bg-amber-500/10 border-amber-500/30 shrink-0" aria-hidden><Search size={22} strokeWidth={1.75} /></span><div className="min-w-0 flex-1"><b className="text-base leading-tight block">שאילתה לשר</b><p className="text-xs text-tx2 leading-snug">פעילות פרלמנטרית מול הממשלה.</p></div>
@@ -58,20 +53,19 @@ export function PlenumBody() {
 }
 
 function ListBody({ arch }: { arch?: boolean }) {
-  const { game: g } = useGame(); const [vrep, setVrep] = useState(false); const [q, setQ] = useState(''); const [party, setParty] = useState(''); const [view, setView] = useState<'list' | 'map'>('list')
+  const { game: g } = useGame(); const [vrep, setVrep] = useState(false); const [q, setQ] = useState(''); const [party, setParty] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({}); const [more, setMore] = useState<Record<string, boolean>>({}); const [sel, setSel] = useState<string | null>(null)
   const m = majorityInfo(g); const live = useMemo(() => g.parties.filter(p => p.seats > 0).slice().sort((a, b) => b.seats - a.seats), [g.parties])
   const needle = q.trim(); const match = (x: { fullName: string }) => !needle || x.fullName.includes(needle)
   const groups = live.filter(p => !party || p.id === party).map(p => ({ p, all: sortMksByListPosition(partyRoster(g, p.id), p.id) })).map(x => ({ ...x, shown: x.all.filter(match) })).filter(x => !needle || x.shown.length > 0)
-  const mapMembers = orderedMembers(g, x => match(x) && (!party || x.currentPartyId === party), 'spectrum')
   const LIMIT = 5
   return (<>
     <div className="card p-3 grid gap-2" data-testid="list-bar"><div className="flex items-center justify-between gap-2 text-sm font-extrabold flex-wrap"><span className="text-sky-300">קואליציה: <span className="num">{m.paper}</span></span>{!m.hasMajority && <Pill tone="warn">ממשלת מיעוט</Pill>}<span className="text-red-300">אופוזיציה: <span className="num">{m.opposition}</span></span></div><MajBar seats={m.paper} label={`קואליציה ${m.paper} מתוך 120`} /></div>
     <div className="sticky top-[var(--chrome-h,3.5rem)] z-10 -mx-1 px-1 py-1.5 bg-[#0b1120]/95 backdrop-blur grid gap-2" data-testid="list-filters">
       <label className="relative block"><span className="sr-only">חיפוש ח"כ</span><Search size={16} strokeWidth={1.75} className="absolute top-1/2 -translate-y-1/2 start-3 text-tx2 pointer-events-none" aria-hidden /><input className="input w-full min-h-[44px]" style={{ paddingInlineStart: '2.25rem' }} type="search" placeholder={'חיפוש ח"כ...'} value={q} onChange={e => setQ(e.target.value)} data-testid="mk-search" /></label>
-      <div className="grid grid-cols-[1fr_auto] gap-2"><select aria-label="סינון לפי סיעה" className="input min-h-[44px]" value={party} onChange={e => setParty(e.target.value)} data-testid="party-filter"><option value="">כל הסיעות</option>{live.map(p => <option key={p.id} value={p.id}>{p.hebrewName}</option>)}</select>
-        <div role="tablist" aria-label="תצוגה" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1">{([['list', 'רשימה'], ['map', 'מפה']] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={view === id} data-testid={`view-${id}`} onClick={() => setView(id)} className={`min-h-[36px] px-3 rounded-lg text-xs font-bold flex items-center gap-1 ${view === id ? 'bg-accent text-slate-950' : 'text-tx2'}`}>{id === 'map' && <MapIcon size={13} strokeWidth={1.75} aria-hidden />}{l}</button>)}</div></div></div>
-    {view === 'map' ? <div className="card p-2" data-testid="seat-map"><MemberSeatMap g={g} members={mapMembers} selectedId={sel} onSelect={setSel} /></div> : <ul className="grid gap-2" data-testid="party-groups">
+      <div className="grid gap-2"><select aria-label="סינון לפי סיעה" className="input min-h-[44px]" value={party} onChange={e => setParty(e.target.value)} data-testid="party-filter"><option value="">כל הסיעות</option>{live.map(p => <option key={p.id} value={p.id}>{p.hebrewName}</option>)}</select>
+      </div></div>
+    <ul className="grid gap-2" data-testid="party-groups">
       {groups.length === 0 && <li className="card p-4 text-sm text-tx2 text-center">לא נמצאו ח"כים.</li>}
       {groups.map(({ p, all, shown }) => { const isOpen = needle ? true : !!open[p.id]; const rows = isOpen ? (needle || more[p.id] ? shown : shown.slice(0, LIMIT)) : []; return (
         <li key={p.id} className="card overflow-hidden" data-testid="party-group" style={{ borderInlineStartWidth: 4, borderInlineStartColor: p.color }}>
@@ -81,10 +75,11 @@ function ListBody({ arch }: { arch?: boolean }) {
           {isOpen && <><ul className="divide-y divide-line/60 border-t border-line/60">{rows.map(x => <li key={x.id}><button type="button" className="w-full min-h-[48px] px-3 py-1.5 flex items-center gap-2.5 text-start" onClick={() => setSel(x.id)} data-testid="mk-row">
             <span className="num shrink-0 min-w-[30px] text-center text-[11px] px-1.5 py-0.5 rounded-md bg-white/5 text-tx2" dir="ltr" title="מקום ברשימה" data-testid="slot">#{listSlot(x)}</span>
             <span className="w-8 h-8 rounded-lg grid place-items-center text-[11px] font-black text-white shrink-0" style={{ background: p.color }} aria-hidden>{mkInitials(x.fullName)}</span>
-            <span className="min-w-0 flex-1 text-sm truncate">{x.fullName}{x.id === p.leaderId && <span className="text-tx2"> · יו"ר</span>}{x.isMinister && <span className="text-tx2"> · {x.governmentRole ?? 'שר/ה'}</span>}</span></button></li>)}</ul>
+            <span className="min-w-0 flex-1 text-sm truncate">{x.fullName}{x.id === p.leaderId && <span className="text-tx2"> · יו"ר</span>}{x.isMinister && <span className="text-tx2"> · {x.governmentRole ?? (x.gender === 'female' ? 'שרה' : 'שר')}</span>}</span></button></li>)}</ul>
             {!needle && shown.length > LIMIT && <button type="button" className="w-full min-h-[44px] border-t border-line/60 text-xs font-bold text-tx2 flex items-center justify-center gap-1" onClick={() => setMore({ ...more, [p.id]: !more[p.id] })} data-testid="group-more">{more[p.id] ? 'הצג פחות' : `הצג עוד (${shown.length - LIMIT} ח"כים)`}<ChevronDown size={14} strokeWidth={1.75} aria-hidden className={more[p.id] ? 'rotate-180' : ''} /></button>}</>}
           <span className="sr-only">{all.length}</span></li>) })}
-    </ul>}
+    </ul>
+    {!arch && <button type="button" className="min-h-[44px] rounded-xl border border-line text-sm font-bold flex items-center justify-center gap-2" onClick={() => go('m-lobby')} data-testid="to-lobbies"><Handshake size={16} strokeWidth={1.75} aria-hidden />שדולות</button>}
     {arch ? <button type="button" className="min-h-[44px] rounded-xl border border-amber-500/50 text-amber-300 text-sm font-bold flex items-center justify-center gap-2" onClick={() => setVrep(true)} data-testid="verify-db"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden />אימות מאגר</button> : <p className="text-[11px] text-tx2">הרשימה לקריאה בלבד. עריכת סגלים וסיעות זמינה במצב ארכיטקט.</p>}
     {arch && <ArchitectBottomSheet open={vrep} onClose={() => setVrep(false)} title="אימות מאגר ח&quot;כים" icon={ShieldCheck}>{(() => { const v = validateMembers(g); return <div className="grid gap-2 text-xs" data-testid="verify-report"><b className={v.ok ? 'text-emerald-300' : 'text-red-300'}>{v.ok ? 'המאגר תקין' : `${v.errors.length} שגיאות`}</b>{[...v.errors, ...v.warnings, ...v.info].slice(0, 30).map((t, i) => <p key={i} className="text-tx2">{t}</p>)}</div> })()}</ArchitectBottomSheet>}
     <MemberSheet id={sel} onClose={() => setSel(null)} />
@@ -97,11 +92,11 @@ function CoalitionBody({ arch }: { arch?: boolean }) {
   const chair = !!mine && partyAccess(g, mine.id).leader && inCoalition(g, mine.id)
   const eligible = canNegotiate(g).ok; void chair
   const rows = g.parties.filter(p => p.seats > 0).slice().sort((a, b) => Number(inCoalition(g, b.id)) - Number(inCoalition(g, a.id)) || Number(isExternal(g, b.id)) - Number(isExternal(g, a.id)) || b.seats - a.seats)
-  const missing = Math.max(0, 61 - m.paper)
+  const missing = Math.max(0, 61 - m.paper); const crisis = !!minorityCrisis(g)
   return (<>
-    {!arch && <MinorityBanner />}
+    {!arch && crisis && <MinorityBanner />}
     {!arch && <KnessetMap compact />}
-    <section className="card p-3 grid gap-3" data-testid="pm-card"><div className="flex items-center justify-between gap-2"><b className="text-sm">ראש הממשלה: {pm?.name ?? 'טרם נבחר'}{pmParty ? ` (${pmParty.shortName})` : ''}</b>{m.minority ? <Pill tone="bad">מיעוט (חסרים {missing})</Pill> : <Pill tone="ok">רוב (+{m.margin})</Pill>}</div>
+    <section className="card p-3 grid gap-3" data-testid="pm-card"><div className="flex items-center justify-between gap-2"><b className="text-sm">ראש הממשלה: {pm?.name ?? 'טרם נבחר'}{pmParty ? ` (${pmParty.shortName})` : ''}</b>{crisis ? null : m.minority ? <Pill tone="bad">מיעוט (חסרים {missing})</Pill> : <Pill tone="ok">רוב (+{m.margin})</Pill>}</div>
       <MajBar seats={m.paper} label={`קואליציה ${m.paper} מתוך 120`} />
       <div className="grid grid-cols-3 gap-1.5 text-center" data-testid="maj-metrics">{([['על הנייר', m.paper], ['אמינה', m.reliable], ['מורדים', m.rebels]] as const).map(([l, v]) => <div key={l} className="rounded-lg border border-line bg-black/20 py-1.5"><span className="block text-[11px] text-tx2">{l}</span><b className="num text-lg">{v}</b></div>)}</div>
       {m.externalSeats > 0 && <p className="text-xs text-tx2">תמיכה חיצונית מותנית: <b className="num">{m.externalConditional}</b> מתוך <b className="num">{m.externalSeats}</b></p>}</section>
@@ -132,25 +127,32 @@ function PartyEditSheet({ id, onClose, act, architectOp }: { id: string | null; 
 }
 
 function OppositionBody() {
-  const { game: g } = useGame(); const opp = oppositionParties(g).slice().sort((a, b) => b.seats - a.seats); const tot = opp.reduce((a, p) => a + p.seats, 0)
+  const { game: g } = useGame(); const opp = oppositionParties(g).slice().sort((a, b) => b.seats - a.seats); const tot = opp.reduce((a, p) => a + p.seats, 0); const mj = majorityInfo(g)
   return (<>
-    <section className="card p-3 grid gap-2" data-testid="opp-bar"><h2 className="font-extrabold text-sm">כוחות האופוזיציה ({tot} מנדטים)</h2>
+    <section className="card p-3 grid gap-2" data-testid="opp-bar"><h2 className="font-extrabold text-sm">{mj.externalSeats > 0 ? `מחוץ לקואליציה (${tot} מנדטים · מתוכם ${mj.externalSeats} תמיכה מבחוץ)` : `כוחות האופוזיציה (${tot} מנדטים)`}</h2>
       <div className="relative h-7 rounded-lg bg-black/30 overflow-hidden flex" dir="ltr" role="img" aria-label={`אופוזיציה ${tot} מנדטים`}>{opp.map(p => <span key={p.id} className="h-full grid place-items-center text-[10px] font-black text-white num" style={{ width: `${p.seats / 120 * 100}%`, background: p.color }}>{p.seats >= 4 ? p.seats : ''}</span>)}<span className="absolute inset-y-0 border-l-2 border-dashed border-white" style={{ left: `${61 / 120 * 100}%` }} /></div>
       <div className="flex justify-between text-[11px] text-tx2 num" dir="ltr"><span>0</span><span>61 (רוב)</span><span>120</span></div></section>
     <section className="card p-3" data-testid="gov-change-section"><h2 className="font-extrabold text-sm">הפלת הממשלה</h2><GovChangeCard /></section>
-    <ul className="grid gap-2" data-testid="opp-cards">{opp.map(p => <li key={p.id} className="card p-3 grid gap-1.5" data-testid="opp-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b></span><span className="shrink-0 num text-xs font-bold px-2.5 py-1 rounded-full border border-line bg-white/5">{p.seats} מנדטים</span></div>
+    <ul className="grid gap-2" data-testid="opp-cards">{opp.map(p => <li key={p.id} className="card p-3 grid gap-1.5" data-testid="opp-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b></span><span className="shrink-0 flex items-center gap-1.5">{isExternal(g, p.id) && <Pill tone="info">תמיכה מבחוץ</Pill>}<span className="num text-xs font-bold px-2.5 py-1 rounded-full border border-line bg-white/5">{p.seats} מנדטים</span></span></div>
       <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-tx2 min-w-0">יו"ר: {leaderName(g, p)}</span><span className="flex items-center gap-2 shrink-0"><span className="h-1.5 w-16 rounded-full bg-white/10 overflow-hidden block" dir="ltr"><span className="block h-full" style={{ width: `${Math.min(100, p.popularity / 40 * 100)}%`, background: p.color }} /></span><b className="num" dir="ltr">{p.popularity.toFixed(1)}%</b></span></div><GovBadge party={p} /></li>)}</ul>
-    <p className="text-[11px] text-tx2 flex items-center gap-1.5"><FileText size={12} strokeWidth={1.75} aria-hidden /><Folder size={12} strokeWidth={1.75} aria-hidden />פופולריות לפי הסקרים הנוכחיים.</p>
+    <p className="text-[11px] text-tx2 flex items-center gap-1.5"><BarChart3 size={12} strokeWidth={1.75} aria-hidden />פופולריות לפי הסקרים הנוכחיים.</p>
   </>)
 }
 
 /** Architect-mode Knesset: same bodies as the career shell, plus the world-editing controls. */
 export function ArchitectKnesset({ tab }: { tab: 'list' | 'coalition' | 'opposition' }) {
   const t: [typeof tab, string, string][] = [['list', 'רשימה', 'knesset'], ['coalition', 'קואליציה', 'coalition'], ['opposition', 'אופוזיציה', 'opposition']]
-  return (<div className="grid gap-3 pb-24 pt-2" data-testid="arch-knesset"><div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/20 p-1">{t.map(([id, l, r]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`ak-${id}`} onClick={() => go(r)} className={`min-h-[44px] rounded-lg text-sm font-bold ${tab === id ? 'bg-amber-500 text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>
+  return (<div className="grid gap-3 pb-36 pt-2" data-testid="arch-knesset"><div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/20 p-1">{t.map(([id, l, r]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`ak-${id}`} onClick={() => go(r)} className={`min-h-[44px] rounded-lg text-sm font-bold ${tab === id ? 'bg-amber-500 text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>
     {tab === 'list' ? <ListBody arch /> : tab === 'coalition' ? <CoalitionBody arch /> : <OppositionBody />}</div>)
 }
 
+/** coalition / opposition share one "מאזן כוחות" tab: a two-way segmented toggle */
+function BalanceToggle({ cur }: { cur: 'coalition' | 'opposition' }) {
+  return (<div role="tablist" aria-label="מאזן כוחות" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid="balance-toggle">{([['coalition', 'קואליציה'], ['opposition', 'אופוזיציה']] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={cur === id} data-testid={`balance-${id}`} onClick={() => go(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${cur === id ? 'bg-accent text-slate-950' : 'text-tx2'}`}>{l}</button>)}</div>)
+}
+
 export default function KnessetArea({ tab }: { tab: KnTab }) {
-  return <KnessetShell tab={tab}>{tab === 'plenum' ? <PlenumBody /> : tab === 'list' ? <ListBody /> : tab === 'coalition' ? <CoalitionBody /> : <OppositionBody />}</KnessetShell>
+  const { game: g } = useGame(); const sitting = isSittingMk(g)
+  const balance = (tab === 'coalition' || tab === 'opposition') && sitting
+  return <KnessetShell tab={tab}>{balance && <BalanceToggle cur={tab as 'coalition' | 'opposition'} />}{tab === 'plenum' ? <PlenumBody /> : tab === 'list' ? <ListBody /> : (tab === 'coalition' && sitting) ? <CoalitionBody /> : (tab === 'opposition' && sitting) ? <OppositionBody /> : <PlenumBody />}</KnessetShell>
 }

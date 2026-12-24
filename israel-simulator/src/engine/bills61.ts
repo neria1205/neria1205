@@ -9,11 +9,12 @@ import { conflictOf } from './judicial'
 import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
+import { KN, assertQuota, assertSittingMk, canGovernmentBill } from './knesset61'
 
 /** Phase 61-C: the bill wizard, the free plenum vote and moving a player's bill forward. */
 export const BILL = (cfgRaw as unknown as { bill: { topicAxis: Record<BillTopic, 'security' | 'economy' | 'religion' | 'judiciary'>; topicEffect: Record<BillTopic, string>; effectPerPosition: number; costMax: number; withdrawAfterMonths: number; titleMaxLen: number } }).bill
 
-export interface BillDraft { topic: BillTopic; title: string; content?: string; position: number; cost: number }
+export interface BillDraft { topic: BillTopic; title: string; content?: string; position: number; cost: number; /** government bill (minister / PM only) */ government?: boolean; /** repeal / amend an enacted law */ ref?: { id: string; mode: 'repeal' | 'amend' } }
 
 /** Shown live in the wizard: what the bill will look like to the engine. */
 export function previewBill(s: GameState, d: BillDraft) {
@@ -22,16 +23,21 @@ export function previewBill(s: GameState, d: BillDraft) {
 }
 
 export function writeBill(s: GameState, d: BillDraft): Bill {
-  const k = s.career61; const c = s.career; if (!k || !c?.personId) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
+  const k = s.career61; const c = s.career; if (k && c) assertSittingMk(s)
+  if (!k || !c?.personId) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (!s.members.some(m => m.id === c.personId && m.status === 'active')) throw new GameError('רק חבר/ת כנסת מכהן/ת יכול/ה להגיש הצעת חוק.', 'NOT_MK')
+  const gov = !!d.government; if (gov && !canGovernmentBill(s)) throw new GameError('הצעת חוק ממשלתית מוגשת רק על ידי שר או ראש הממשלה.', 'NOT_EXEC')
   const title = d.title.trim(); if (title.length < 6 || title.length > BILL.titleMaxLen) throw new GameError(`כותרת ההצעה: 6–${BILL.titleMaxLen} תווים.`, 'BAD_TITLE')
   if (s.bills.some(b => b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && b.title === title)) throw new GameError('כבר הגשתם הצעה בשם הזה.', 'DUP_BILL')
+  if (!gov) assertQuota(s)
   const cost = round1(clamp(d.cost, 0, BILL.costMax)); const { stance, conflict } = previewBill(s, d)
-  const b = proposeBill(s, { topic: d.topic, title, sponsorId: c.personId, kind: 'private' }); markTask(s, 'law'); bioNote(s, `הגשת הצעת חוק: ${title}.`)
+  const b = proposeBill(s, { topic: d.topic, title, sponsorId: c.personId, kind: gov ? 'government' : 'private' }); if (!gov) k.billsSubmittedThisMonth = (k.billsSubmittedThisMonth ?? 0) + 1; markTask(s, 'law'); bioNote(s, `הגשת הצעת חוק: ${title}.`)
   const mag = Math.min(3, Math.abs(d.position) * BILL.effectPerPosition)
   const effects: Effect[] = [{ key: BILL.topicEffect[d.topic] as EffectKey, delta: round1(mag), reason: 'מטרת ההצעה' }]
   if (cost > 0) effects.push({ key: 'deficit', delta: cost, reason: 'עלות ההצעה' })
   Object.assign(b, { stance, effects, cost, author: 'player' as const, content: d.content?.trim().slice(0, 400) || undefined, conflict: conflict.score, mode: 'player' as const })
+  if (gov) b.fieldBoost = KN.government.boost
+  if (d.ref) { const ref = s.bills.find(x => x.id === d.ref!.id && x.stage === 'passed'); if (!ref) throw new GameError('אפשר לבטל או לתקן רק חוק שהתקבל.', 'NOT_LAW'); (b.x ??= {}).amends = { id: ref.id, title: ref.title, mode: d.ref.mode } }
   const fb = billBoost(s, d.topic); if (fb) { b.fieldBoost = fb; b.history.push({ date: s.currentDate, text: 'עצומה ציבורית בנושא מחזקת את התמיכה בהצעה' }) }
   b.history.push({ date: s.currentDate, text: `נוסחה על ידי ${c.name}. הצבעה רק כשתחליטו להעלות אותה.` })
   c.activity = round1(Math.min(100, c.activity + 6)); c.recognition = round1(Math.min(100, c.recognition + 0.8)) // drafting is free; bringing the bill to a vote costs the action

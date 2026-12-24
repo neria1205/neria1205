@@ -3,7 +3,8 @@ import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card, Field, Modal } from './ui'
 import { inCoalition, majorityInfo } from '../engine/coalition'
 import { partyRoster, sortMksByListPosition, setRebel, submitNoConfidence, tallyNoConfidence } from '../engine/members'
-import { constructiveNoConfidence, dissolutionTally, dissolveKnesset, willingCoalition } from '../engine/govchange'
+import { constructiveNoConfidence, constructiveStatus, dissolutionTally, dissolveKnesset, willingCoalition } from '../engine/govchange'
+import { isSittingMk } from '../engine/knesset61'
 import { leaderOf } from '../engine/dirElection'
 import { Gavel, Landmark } from 'lucide-react'
 import { go } from '../utils/useRoute'
@@ -42,23 +43,26 @@ export function GovChangeCard() {
   const tally = tallyNoConfidence(g, vf.filter(id => !g.government.coalitionPartyIds.includes(id))); const dis = dissolutionTally(g, vf); const willing = willingCoalition(g)
   const [alt, setAlt] = useState(''); const altId = vf.includes(alt) && !g.government.coalitionPartyIds.includes(alt) ? alt : (others.find(p => vf.includes(p.id))?.id ?? '')
   if (g.phase !== 'simulation') return null
+  const cs = constructiveStatus(g, vf, altId); const mineP = g.career?.partyId
+  const allowed = !!g.architect?.active || !g.career || (isSittingMk(g) && !!mineP && !inCoalition(g, mineP))
+  if (!allowed) return <p className="mt-4 pt-3 border-t border-line text-xs text-tx2" data-testid="gov-change-locked">הפלת הממשלה פתוחה רק לחברי כנסת באופוזיציה.</p>
   return (
       <div className="mt-4 pt-3 border-t border-line grid gap-3" data-testid="gov-change">
         <p className="text-xs text-tx2">שתי דרכים שונות לסיים ממשלה. בחרו אילו מפלגות מחוץ לקואליציה מצטרפות (המורדים המסומנים מצביעים בעד).</p>
         <div className="flex flex-wrap gap-1.5">{others.map(p => <label key={p.id} className={`flex items-center gap-1.5 text-xs px-2.5 min-h-[44px] rounded-lg border tap ${vf.includes(p.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
           <input type="checkbox" checked={vf.includes(p.id)} onChange={e => setVotingFor(e.target.checked ? [...vf, p.id] : vf.filter(x => x !== p.id))} />{p.shortName} <span className="num text-tx2">{p.seats}</span></label>)}</div>
         <section className="rounded-xl border border-line p-3 grid gap-2" data-testid="constructive-card">
-          <h4 className="font-bold text-sm flex items-center gap-2"><Landmark size={16} strokeWidth={1.75} aria-hidden />אי-אמון קונסטרוקטיבי</h4>
-          <p className="text-xs text-tx2">מציעים ראש ממשלה חלופי וקואליציה מוכנה של 61. אם ההצעה עוברת, הממשלה החלופית מושבעת ישר, בלי בחירות.</p>
+          <h4 className="font-bold text-sm flex items-center gap-2"><Landmark size={16} strokeWidth={1.75} aria-hidden />הצבעת אי-אמון קונסטרוקטיבית</h4>
+          <p className="text-xs text-tx2">נדרש מועמד חלופי לראשות הממשלה ותמיכה של 61 ח"כים לפחות. מציעים ראש ממשלה חלופי וקואליציה מוכנה של 61. אם ההצעה עוברת, הממשלה החלופית מושבעת ישר, בלי בחירות.</p>
           <label className="grid gap-1 text-xs text-tx2">ראש הממשלה החלופי (ראש מפלגה)<select className="input" value={altId} onChange={e => setAlt(e.target.value)} data-testid="alt-pm">{others.filter(p => vf.includes(p.id)).map(p => <option key={p.id} value={p.id}>{p.hebrewName} · {leaderOf(g, p).name}</option>)}</select></label>
-          <div className="flex items-center gap-2 flex-wrap"><span className="num font-extrabold text-lg" dir="ltr" data-testid="nc-for">{tally.for} / 61</span><Badge tone={tally.passes ? 'ok' : 'warn'}>{tally.passes ? 'הקואליציה החלופית מוכנה' : `חסרים ${61 - tally.for} קולות`}</Badge>
-            <Btn variant="danger" className="min-h-[44px]" disabled={!tally.passes || !altId} data-testid="constructive-go" onClick={() => { if (mutate(s => { constructiveNoConfidence(s, vf, altId); return 'ממשלה חלופית הושבעה בלי בחירות' })) go('coalition') }}>הצבעת אי-אמון קונסטרוקטיבית</Btn></div>
-          {!tally.passes && <Btn size="sm" className="min-h-[44px]" onClick={() => setAsk(true)}>הגשה בכל זאת (תיכשל)</Btn>}</section>
+          <div className="flex items-center gap-2 flex-wrap"><bdi dir="ltr" className="num font-extrabold text-lg inline-block" data-testid="nc-for">{cs.for}/61</bdi><Badge tone={cs.ok ? 'ok' : 'warn'}>{cs.ok ? 'הקואליציה החלופית מוכנה' : cs.reason}</Badge>
+            <Btn variant="danger" className="min-h-[44px]" disabled={!cs.ok} data-testid="constructive-go" onClick={() => { if (mutate(s => { constructiveNoConfidence(s, vf, altId); return 'ממשלה חלופית הושבעה בלי בחירות' })) go('coalition') }}>הצבעת אי-אמון קונסטרוקטיבית</Btn></div>
+          {!cs.ok && cs.hasAlt && <Btn size="sm" className="min-h-[44px]" onClick={() => setAsk(true)}>הגשה בכל זאת (תיכשל)</Btn>}</section>
         <section className="rounded-xl border border-line p-3 grid gap-2" data-testid="dissolve-card">
-          <h4 className="font-bold text-sm flex items-center gap-2"><Gavel size={16} strokeWidth={1.75} aria-hidden />חוק פיזור הכנסת</h4>
-          <p className="text-xs text-tx2">הצעת חוק שעוברת ברוב של 61 ומפזרת את הכנסת: נפתח קמפיין בחירות, בלי ממשלה חלופית. מפלגות קואליציה מסויגות או מאיימות עשויות להצטרף.</p>
+          <h4 className="font-bold text-sm flex items-center gap-2"><Gavel size={16} strokeWidth={1.75} aria-hidden />חוק לפיזור הכנסת והקדמת בחירות</h4>
+          <p className="text-xs text-tx2">דורש רוב מוחלט של 61 ח"כים בקריאה האחרונה. הצעת חוק שעוברת ברוב של 61 ומפזרת את הכנסת: נפתח קמפיין בחירות, בלי ממשלה חלופית. מפלגות קואליציה מסויגות או מאיימות עשויות להצטרף.</p>
           {willing.length > 0 && <div className="flex flex-wrap gap-1.5">{willing.map(id => { const p = g.parties.find(x => x.id === id)!; const on = vf.includes(id); return <button key={id} type="button" className={`min-h-[44px] px-3 rounded-lg border text-xs ${on ? 'border-amber-400 bg-amber-400/10 text-amber-200' : 'border-line text-tx2'}`} aria-pressed={on} onClick={() => setVotingFor(on ? vf.filter(x => x !== id) : [...vf, id])}>{p.shortName} (קואליציה) <span className="num">{p.seats}</span></button> })}</div>}
-          <div className="flex items-center gap-2 flex-wrap"><span className="num font-extrabold text-lg" dir="ltr" data-testid="dis-for">{dis.for} / 61</span><Badge tone={dis.passes ? 'ok' : 'warn'}>{dis.passes ? 'יש רוב לפיזור' : `חסרים ${61 - dis.for} קולות`}</Badge>
+          <div className="flex items-center gap-2 flex-wrap"><bdi dir="ltr" className="num font-extrabold text-lg inline-block" data-testid="dis-for">{dis.for}/61</bdi><Badge tone={dis.passes ? 'ok' : 'warn'}>{dis.passes ? 'יש רוב לפיזור' : `חסרים ${61 - dis.for} קולות`}</Badge>
             <Btn variant="danger" className="min-h-[44px]" disabled={!dis.passes} data-testid="dissolve-go" onClick={() => { if (mutate(s => { dissolveKnesset(s, vf); return 'הכנסת פוזרה – נפתח קמפיין בחירות' })) go('elections') }}>הצעת חוק פיזור הכנסת</Btn></div></section>
         <Modal open={ask} onClose={() => setAsk(false)} title="הגשת הצעת אי-אמון">
           <p className="text-sm mb-3">ההצעה צפויה להיכשל ({tally.for} מתוך 61). המורדים ישלמו מחיר באחדות הסיעה.</p>

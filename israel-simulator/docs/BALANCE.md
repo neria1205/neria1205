@@ -458,3 +458,10 @@ Institutions can be built only by the party chair (`partyAccess.open`). Game ass
 
 ## Phase 4 — `config/balanceTargets.json`
 Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reachedMkPct 40-95, endedEarlyPct 0-35, pmPct 0-25, fundsBrokePct 0-25, violations 0, trustMedian 25-75. Latest run and analysis: `docs/BALANCE_REPORT.md`. Bundle budget (`npm run size`): entry chunk <= 320 KB raw, initial payload <= 620 KB gzip, lazy chunks <= 900 KB raw.
+
+
+## Knesset rules pass (`config/knesset61.json`, all `verified:false` game numbers)
+- `quota`: private bills per month: stages 2.1-2.2 = 1; 2.3-3.1 = 2 (3 when chairing a committee or holding Defense/Finance/Foreign/Justice/Interior); 3.2-3.4 or a coalition party leader with 10+ seats = unlimited. Government bills are outside the quota.
+- `join`: 1 action; passage boost +0.05 (same bloc) / +0.09 (cross-bloc); +6 trust with the author; cross-bloc +1.2 reputation; -2 faction satisfaction if the faction mostly opposes the bill.
+- `citizen`: 1 action per channel; adopting needs trust 40+ and a fit with the MK's faction line.
+- `committee`: base size 11 (faction quota = max(1, round(11 x seats / 120))); swap needs influence 25 and costs 2 actions; powers cost 1 action each.

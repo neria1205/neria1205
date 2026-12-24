@@ -15,6 +15,9 @@ import { CM } from '../engine/committee61'
 import { openBills, projectVote, TOPIC_LABEL } from '../engine/parliament'
 import { evalDraftText, projectDraft, DRAFT } from '../engine/draftbill'
 import type { Bill, BillStage, KnessetMember } from '../types'
+import { QuotaBadge, CitizenChannels, BillLibrarySheet } from './Legislation2'
+import { gnd } from '../utils/gender'
+import { billQuota, isSittingMk, joinTag, joinable } from '../engine/knesset61'
 
 /** Phase 66: the legislation sheet. Two tabs, 4-step pipeline, forecast bars, deterministic drafter, monthly plenum votes panel. */
 const STEPS = ["קריאה א'", 'ועדה', "קריאה ב'/ג'", 'חוק']
@@ -45,7 +48,7 @@ function SplitBar({ f, a }: { f: number; a: number }) {
 export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => void }) {
   const { game: g, apply } = useGame()
   const k = g.career61!; const c = g.career!
-  const isMk = g.members.some(m => m.id === c.personId && m.status === 'active')
+  const isMk = g.members.some(m => m.id === c.personId && m.status === 'active'); const sitting = isSittingMk(g); const quota = billQuota(g); const blocked = quota.left === 0; const [lib, setLib] = useState(false)
   const canAct = k.actionsLeft > 0 && !c.legacy
   const [cm, setCm] = useState<string | null>(null)
   const [tab, setTab] = useState<'table' | 'mine' | 'laws'>('table')
@@ -127,6 +130,8 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
         {t && plen && isMk && (k.playerVotes?.[b.id]?.[b.stage]
           ? voteButtons(b, decl)
           : <div className="grid grid-cols-3 gap-1.5" data-testid="vote-row">{VOTE_BTNS.map(([v, l, cls]) => <button key={v} type="button" aria-pressed={decl === v} className={`min-h-[44px] rounded-xl border font-extrabold text-sm ${cls} ${decl === v ? 'ring-2 ring-white/60' : ''}`} onClick={() => castVote(b, v)}>{l}</button>)}</div>)}
+        {t && !own && isMk && joinable(g, b) && <button type="button" className="min-h-[44px] rounded-xl border border-sky-500/50 text-sky-300 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40" disabled={!canAct} onClick={() => apply({ type: 'CAREER61_JOIN_BILL', billId: b.id })} data-testid="join-bill">{gnd(joinTag(g, b) === 'cross' ? 'להצטרף כיוזם/ת שותף/ה (חוצה מחנות)' : 'להצטרף כיוזם/ת שותף/ה (במחנה שלך)', k.gender)}</button>}
+        {t && !own && (b.x?.joined?.length ?? 0) > 0 && <div className="flex gap-1.5 flex-wrap" data-testid="joined-tags">{b.x!.joined!.map(j => <Badge key={j.id} tone={j.cross ? 'warn' : 'ok'}>{j.name}: {j.cross ? 'חוצה מחנות' : 'במחנה שלך'}</Badge>)}</div>}
         {t && plen && isMk && toolbar(b)}
         {t && isMk && <MinisterialPanel b={b} />}
         {b.x?.ag && <AgBadge b={b} />}
@@ -134,14 +139,18 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
       </li>)
   }
 
+  if (!sitting) return (<div className="grid gap-3 pb-36" data-testid="legislation-sheet" data-citizen="true"><CitizenChannels /><LawBook /></div>)
   return (
-    <div className="grid gap-3 pb-24" data-testid="legislation-sheet">
+    <div className="grid gap-3 pb-36" data-testid="legislation-sheet">
+      <QuotaBadge />
       <div className="flex gap-1.5" role="tablist" aria-label="הצעות חוק">{([['table', `על השולחן (${table.length})`], ['mine', 'החוקים שלי'], ['laws', 'ספר החוקים']] as const).map(([id, l]) => <Btn key={id} role="tab" aria-selected={tab === id} data-testid={`leg-tab-${id}`} variant={tab === id ? 'primary' : 'default'} className="min-h-[40px] flex-1 whitespace-nowrap px-1 text-[13px]" onClick={() => setTab(id)}>{l}</Btn>)}</div>
       {!isMk && <p className="text-xs text-tx2">רק חבר/ת כנסת מכהן/ת יכול/ה להגיש חוקים ולהצביע.</p>}
       {tab === 'table' && (table.length === 0 ? <Empty>אין כרגע הצעות של אחרים על השולחן.</Empty> : <ul className="grid gap-2">{table.slice(0, 8).map(b => card(b, false))}</ul>)}
       {tab === 'laws' && <LawBook />}
       {tab === 'mine' && <>
-        <Btn variant="primary" className="min-h-[48px]" disabled={!isMk} onClick={() => setDr({ open: true, name: '', text: '' })} data-testid="draft-open">ניסוח הצעת חוק חדשה (חינם)</Btn>
+        <div className="grid grid-cols-1 gap-2"><Btn variant="primary" className="min-h-[48px]" disabled={!isMk || blocked} onClick={() => setDr({ open: true, name: '', text: '' })} data-testid="draft-open">ניסוח הצעת חוק חדשה (חינם)</Btn>
+          <Btn className="min-h-[48px]" disabled={!isMk} onClick={() => setLib(true)} data-testid="library-open">ספריית הצעות חוק מוכנות</Btn>
+          {blocked && <p className="text-xs text-amber-300" data-testid="quota-block">מכסת החקיקה החודשית נוצלה: אי אפשר להגיש הצעה פרטית נוספת החודש. הצעות ממשלתיות אינן מוגבלות במכסה.</p>}</div>
         {mine.length === 0 ? <Empty>עוד לא הגשתם הצעות.</Empty> : <ul className="grid gap-2">{mine.slice(0, 6).map(b => card(b, true))}</ul>}</>}
 
       <Modal open={dr.open} onClose={() => setDr({ ...dr, open: false })} title={dr.id ? 'עריכת הצעת חוק' : 'ניסוח הצעת חוק'} full>
@@ -160,6 +169,7 @@ export function LegislationSheet({ onMeet }: { onMeet?: (m: KnessetMember) => vo
           <Btn variant="primary" className="min-h-[48px] font-extrabold" disabled={dr.name.trim().length < 6} onClick={submit} data-testid="draft-submit">{dr.id ? 'שמירת הנוסח' : 'לנסח את החוק (חינם)'}</Btn>
         </div>
       </Modal>
+      <BillLibrarySheet open={lib} onClose={() => setLib(false)} blocked={blocked} />
       {cm && <CommitteeSheet billId={cm} onClose={() => setCm(null)} onMeet={m => { setCm(null); onMeet?.(m) }} />}
       {vote && <VoteOverlay title={vote.title} tally={vote} passed={vote.passed} mine={vote.mine} declared forecast={vote.forecast} breaks={vote.breaks} paired={vote.paired} roll={vote.roll} breakdown={vote.breakdown} onDone={() => setVote(null)} />}
     </div>)

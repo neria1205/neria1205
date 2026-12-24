@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Lock } from 'lucide-react'
 import { Crown, Gavel, PlusCircle, Radio, Hourglass, Zap, ShieldCheck, Landmark } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { CommitteeSheet } from './CommitteeSheet'
+import { CommitteeRules } from './CommitteeRules'
+import { isSittingMk } from '../engine/knesset61'
+import { go } from '../utils/useRoute'
 import { CM, ensureCommitteeState } from '../engine/committee61'
 import { SP } from '../engine/lobby'
 import { approvalOdds, specialCommittees } from '../engine/special61'
@@ -41,7 +43,7 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
           <div className="h-2 rounded-full bg-white/10 overflow-hidden" dir="ltr"><div className="h-full bg-accent" style={{ width: `${ripe / CM.needed * 100}%` }} /></div></div>}
         {own && <div className="grid grid-cols-2 gap-2"><Btn variant="primary" className="min-h-[44px]" onClick={() => setCm(own.id)}>דיון בוועדה</Btn><Btn className="min-h-[44px]" onClick={() => setCm(own.id)}>שכנוע חברי ועדה</Btn></div>}
         {npcSeat && <Btn className="min-h-[44px]" onClick={() => setCm(npcSeat.id)}>הגשת הסתייגות</Btn>}
-        {!x.special && isMk && !(me && x.memberIds.includes(me)) && <button type="button" disabled className="min-h-[44px] rounded-xl border border-line text-xs font-bold text-tx2 opacity-60 flex items-center justify-center gap-1.5" data-testid="cm-join" title="הצטרפות לוועדה נקבעת בהקמת הוועדות"><Lock size={13} strokeWidth={1.75} aria-hidden />בקש להצטרף</button>}
+        {!x.special && <CommitteeRules c={x} billId={(own ?? npcSeat ?? bills[0])?.id} />}
         {!own && !npcSeat && bills.length === 0 && <p className="text-[11px] text-tx2">אין כרגע הצעות בוועדה.</p>}
         {x.special && isChair && <div className="grid gap-1.5 border-t border-line pt-2" data-testid="chair-perks">
           <b className="text-xs flex items-center gap-1"><Crown size={14} className="text-amber-300" aria-hidden />סמכויות יו"ר</b>
@@ -55,12 +57,13 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
   }
 
   return (
-    <div className="grid gap-3 pb-24" data-testid="committees-screen">
+    <div className="grid gap-3 pb-36" data-testid="committees-screen">
       <section className="card p-3 flex items-start gap-2.5" data-testid="my-committee-status">
         <span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-indigo-300 bg-indigo-500/10 border-indigo-500/30" aria-hidden><ShieldCheck size={18} strokeWidth={1.75} /></span>
         <div className="text-xs min-w-0"><b className="block text-sm mb-0.5">הסטטוס שלך בוועדות</b>
           {!isMk ? 'רק ח"כ מכהן/ת יושב/ת בוועדות.' : <>חבר/ה ב-<b>{mineSeat.length}</b> ועדות{chairs.length ? <> · יו"ר <b>{chairs.map(x => x.name).join(', ')}</b></> : ''}.{!chairs.length && <span className="text-tx2"> ראשות ועדה דורשת הקמת ועדה מיוחדת (השפעה ≥ {SP.committee.influenceMin}) או הסכם קואליציוני.</span>}</>}</div>
       </section>
+      {!isSittingMk(g) && <section className="card p-3 grid gap-2" data-testid="citizen-committee"><p className="text-xs text-tx2">מחוץ לכנסת אין מושב בוועדה ואין זכות הצבעה. אפשר להשתתף בדיון פתוח ולהביע עמדה.</p><Btn className="min-h-[44px]" onClick={() => go('m-bills')} data-testid="citizen-hearing-link">לדיונים הפתוחים לציבור</Btn></section>}
       {k.committeeNote && <p className="text-xs rounded-lg border border-line p-2 text-tx2" role="status" data-testid="committee-note">{k.committeeNote}</p>}
       {k.committeeDemand && <div className="card p-3 text-xs grid gap-1.5 border-amber-400/40" data-testid="demand-card"><b className="flex items-center gap-1"><Landmark size={14} aria-hidden />דרישה במשא ומתן הקואליציוני הבא</b><span>{k.committeeDemand.name} · מוגשת בהקמת הממשלה (נדרש מוניטין ≥ {SP.committee.demandRep}).</span><Btn size="sm" className="min-h-[44px] self-start" onClick={() => apply({ type: 'CAREER61_SPECIAL', act: 'undemand' })}>ביטול הדרישה</Btn></div>}
 

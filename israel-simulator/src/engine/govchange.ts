@@ -30,7 +30,16 @@ export function dissolveKnesset(s: GameState, votingFor: string[]): DissolutionT
   startCampaign(s, 'חוק פיזור הכנסת'); return t
 }
 /** the alternative PM must head one of the parties of the new coalition; the government is sworn in directly */
+/** The constructive vote needs BOTH an alternative PM (the leader of a party that backs the alternative government) and at least 61 MKs behind it. */
+export function constructiveStatus(s: GameState, votingFor: string[], altPartyId: string | null | undefined) {
+  const t = tallyNoConfidence(s, votingFor.filter(id => !s.government.coalitionPartyIds.includes(id)))
+  const hasAlt = !!altPartyId && votingFor.includes(altPartyId) && s.parties.some(p => p.id === altPartyId && p.seats > 0 && !s.government.coalitionPartyIds.includes(p.id))
+  const shortfall = Math.max(0, t.needed - t.for)
+  const reason = !hasAlt ? 'נדרש מועמד חלופי לראשות הממשלה ותמיכה של 61 ח"כים לפחות' : shortfall > 0 ? `חסרים ${shortfall} ח"כים לתמיכה בממשלה החלופית` : ''
+  return { ...t, hasAlt, shortfall, ok: hasAlt && shortfall === 0, reason }
+}
 export function constructiveNoConfidence(s: GameState, votingFor: string[], altPartyId: string): ConfidenceTally {
+  if (!constructiveStatus(s, votingFor, altPartyId).hasAlt) throw new GameError('נדרש מועמד חלופי לראשות הממשלה ותמיכה של 61 ח"כים לפחות.', 'NO_ALT_PM')
   const t = tallyNoConfidence(s, votingFor)
   if (!t.passes) throw new GameError(`לאי-אמון קונסטרוקטיבי נדרשים ${t.needed} קולות לממשלה חלופית מוכנה (יש ${t.for}).`, 'NO_MAJORITY')
   if (!votingFor.includes(altPartyId) && !s.parties.some(p => p.id === altPartyId && p.seats > 0)) throw new GameError('בחרו מפלגה שראשה יהיה ראש הממשלה החלופי.', 'NO_ALT_PM')

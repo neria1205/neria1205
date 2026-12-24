@@ -1,0 +1,223 @@
+{
+ "_doc": "Illustrative ready-made private bills (game proposals, not real legislation or positions). verified:false",
+ "verified": false,
+ "categories": [
+  {
+   "id": "economy",
+   "label": "כלכלה ויוקר מחיה",
+   "topic": "economy",
+   "bills": [
+    {
+     "id": "eco1",
+     "title": "חוק הפחתת המע\"מ על מוצרי יסוד",
+     "content": "הפחתת מס ערך מוסף על מוצרי מזון בסיסיים להורדת יוקר המחיה",
+     "topic": "economy",
+     "position": -40,
+     "cost": 1.5
+    },
+    {
+     "id": "eco2",
+     "title": "חוק פיקוח על מחירי מוצרי יסוד",
+     "content": "פיקוח ממשלתי על מחירי מוצרי מזון בסיסיים ואכיפה נגד העלאות מחירים",
+     "topic": "economy",
+     "position": -30,
+     "cost": 0.4
+    },
+    {
+     "id": "eco3",
+     "title": "חוק העלאת שכר המינימום",
+     "content": "העלאה הדרגתית של שכר המינימום וקצבה לעובדים בשכר נמוך",
+     "topic": "economy",
+     "position": 35,
+     "cost": 1.0
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "label": "ביטחון",
+   "topic": "security",
+   "bills": [
+    {
+     "id": "sec1",
+     "title": "חוק תקציב ההגנה המוגדל",
+     "content": "הגדלת תקציב הביטחון והצטיידות בצבא",
+     "topic": "security",
+     "position": 45,
+     "cost": 2.0
+    },
+    {
+     "id": "sec2",
+     "title": "חוק שירות לאומי אזרחי מורחב",
+     "content": "הרחבת השירות הלאומי והאזרחי לצד שירות צבאי",
+     "topic": "security",
+     "position": -20,
+     "cost": 0.6
+    },
+    {
+     "id": "sec3",
+     "title": "חוק ההגנה על העורף",
+     "content": "חיזוק המרחבים המוגנים והחוסן המקומי ביישובי עימות",
+     "topic": "security",
+     "position": 30,
+     "cost": 1.2
+    }
+   ]
+  },
+  {
+   "id": "judiciary",
+   "label": "משפט וממשל",
+   "topic": "judiciary",
+   "bills": [
+    {
+     "id": "jud1",
+     "title": "חוק שקיפות ממשלתית",
+     "content": "חובת פרסום החלטות ממשלה ופרוטוקולים לציבור",
+     "topic": "judiciary",
+     "position": -25,
+     "cost": 0.1
+    },
+    {
+     "id": "jud2",
+     "title": "חוק הגבלת כהונה של ראש ממשלה",
+     "content": "הגבלת מספר הכהונות של ראש הממשלה בחוק יסוד",
+     "topic": "judiciary",
+     "position": -30,
+     "cost": 0.0
+    },
+    {
+     "id": "jud3",
+     "title": "חוק רפורמה בדיון בבג\"ץ",
+     "content": "שינוי הרכב ועדת המינויים והגבלת ביקורת שיפוטית",
+     "topic": "judiciary",
+     "position": 50,
+     "cost": 0.1
+    }
+   ]
+  },
+  {
+   "id": "education",
+   "label": "חינוך",
+   "topic": "society",
+   "bills": [
+    {
+     "id": "edu1",
+     "title": "חוק חינוך חינם מגיל שלוש",
+     "content": "הרחבת חינוך חינם לגיל הרך וגני ילדים",
+     "topic": "society",
+     "position": -35,
+     "cost": 1.4
+    },
+    {
+     "id": "edu2",
+     "title": "חוק צמצום מספר התלמידים בכיתה",
+     "content": "קביעת תקרה למספר התלמידים בכיתה ותוספת מורים",
+     "topic": "society",
+     "position": -30,
+     "cost": 1.1
+    },
+    {
+     "id": "edu3",
+     "title": "חוק ליבה לימודית אחידה",
+     "content": "חובת לימודי ליבה בכל מוסדות החינוך הממומנים",
+     "topic": "society",
+     "position": 25,
+     "cost": 0.5
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "label": "בריאות",
+   "topic": "society",
+   "bills": [
+    {
+     "id": "hea1",
+     "title": "חוק קיצור תורים בבתי חולים",
+     "content": "תקרת זמן המתנה לניתוחים ולבדיקות אבחון",
+     "topic": "society",
+     "position": -25,
+     "cost": 1.3
+    },
+    {
+     "id": "hea2",
+     "title": "חוק הרחבת סל הבריאות",
+     "content": "הכללת תרופות וטיפולים חדשים בסל הבריאות הציבורי",
+     "topic": "society",
+     "position": -30,
+     "cost": 1.6
+    },
+    {
+     "id": "hea3",
+     "title": "חוק בריאות הנפש לילדים",
+     "content": "הקמת מרכזי בריאות הנפש לילדים ולנוער בפריפריה",
+     "topic": "society",
+     "position": -20,
+     "cost": 0.7
+    }
+   ]
+  },
+  {
+   "id": "housing",
+   "label": "דיור ותחבורה",
+   "topic": "economy",
+   "bills": [
+    {
+     "id": "hou1",
+     "title": "חוק דיור בר השגה",
+     "content": "תמריצים לבנייה להשכרה ולמחיר מופחת לזוגות צעירים",
+     "topic": "economy",
+     "position": -35,
+     "cost": 1.2
+    },
+    {
+     "id": "hou2",
+     "title": "חוק תחבורה ציבורית בשבת",
+     "content": "הפעלת תחבורה ציבורית מצומצמת בשבת",
+     "topic": "economy",
+     "position": -45,
+     "cost": 0.4
+    },
+    {
+     "id": "hou3",
+     "title": "חוק הרכבת הקלה לפריפריה",
+     "content": "השקעה בתשתיות רכבת וקווי תחבורה ציבורית בפריפריה",
+     "topic": "economy",
+     "position": -20,
+     "cost": 1.8
+    }
+   ]
+  },
+  {
+   "id": "religion",
+   "label": "דת ומדינה",
+   "topic": "religion",
+   "bills": [
+    {
+     "id": "rel1",
+     "title": "חוק נישואין אזרחיים",
+     "content": "הכרה בנישואין אזרחיים לצד הנישואין הדתיים",
+     "topic": "religion",
+     "position": -50,
+     "cost": 0.1
+    },
+    {
+     "id": "rel2",
+     "title": "חוק שמירת השבת במרחב הציבורי",
+     "content": "הגבלות מסחר ובילוי בשבת במרחב הציבורי",
+     "topic": "religion",
+     "position": 50,
+     "cost": 0.1
+    },
+    {
+     "id": "rel3",
+     "title": "חוק שוויון בנטל השירות",
+     "content": "חובת שירות צבאי או אזרחי לכלל האוכלוסייה",
+     "topic": "religion",
+     "position": -40,
+     "cost": 0.5
+    }
+   ]
+  }
+ ]
+}

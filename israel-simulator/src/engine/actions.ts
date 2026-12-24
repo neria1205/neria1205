@@ -1,3 +1,4 @@
+import { joinBill, citizenChannel, committeeAct as knCommitteeAct } from './knesset61'
 import { recordPromiseAct } from './phase2'
 import { parseBiographyTraits } from './biographyTraits'
 import { fieldAct } from './field61'
@@ -77,7 +78,10 @@ export const ActionSchema = z.discriminatedUnion('type', [
     memories: z.array(z.object({ kind: z.enum(['personal', 'political', 'relationship', 'strategic']), text: z.string().max(300), importance: z.number().min(1).max(5), confidence: z.number().min(0).max(1).optional() })).max(6).optional(), promise: z.string().max(160).optional(), memId: z.string().optional(), suggest: z.enum(['alliance', 'support', 'none']).optional() }),
   z.object({ type: z.literal('AI_PROPOSAL'), id: z.string().min(1), op: z.enum(['accept', 'reject', 'negotiate']) }),
   z.object({ type: z.literal('CAREER61_MEET'), targetId: z.string().min(1), intent: z.enum(['support', 'alliance', 'commitment', 'pressure']), billId: z.string().optional() }),
-  z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
+  z.object({ type: z.literal('CAREER61_BILL'), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(600).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5), government: z.boolean().optional(), ref: z.object({ id: z.string().max(60), mode: z.enum(['repeal', 'amend']) }).optional() }),
+  z.object({ type: z.literal('CAREER61_JOIN_BILL'), billId: z.string().min(1).max(60) }),
+  z.object({ type: z.literal('CAREER61_CITIZEN'), act: z.enum(['adopt', 'comment', 'hearing']), mkId: z.string().max(60).optional(), libId: z.string().max(20).optional(), billId: z.string().max(60).optional(), committeeId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_CMT'), act: z.enum(['join', 'swap', 'substitute', 'prepare', 'oversight', 'regulation']), committeeId: z.string().min(1).max(60), billId: z.string().max(60).optional(), ministryId: z.string().max(60).optional(), choice: z.enum(['approve', 'block']).optional() }),
   z.object({ type: z.literal('CAREER61_BILL_STEP'), billId: z.string().min(1) }),
   z.object({ type: z.literal('CAREER61_COMMITTEE'), billId: z.string().min(1), act: z.enum(['hearing', 'persuade']), invitees: z.array(z.string().max(20)).max(2).optional(), mkId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_BILL_EDIT'), billId: z.string().min(1), topic: z.enum(['economy', 'security', 'religion', 'judiciary', 'society']), title: z.string().max(120), content: z.string().max(400).optional(), position: z.number().min(-100).max(100), cost: z.number().min(0).max(5) }),
@@ -191,6 +195,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     }
     case 'CAREER61_MEET': meet(w, a); break
     case 'CAREER61_BILL': writeBill(w, a); break
+    case 'CAREER61_JOIN_BILL': joinBill(w, a.billId); break
+    case 'CAREER61_CITIZEN': citizenChannel(w, a); break
+    case 'CAREER61_CMT': knCommitteeAct(w, a); break
     case 'CAREER61_BILL_STEP': stepBill(w, a.billId); break
     case 'CAREER61_COMMITTEE': if (a.act === 'hearing') holdHearing(w, a.billId, a.invitees ?? []); else persuadeMember(w, a.billId, a.mkId ?? ''); break
     case 'CAREER61_BILL_EDIT': editBill(w, a.billId, a); break

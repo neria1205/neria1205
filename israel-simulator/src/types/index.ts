@@ -387,6 +387,8 @@ export interface BillX {
   bias?: number; reserved?: number; flooded?: boolean; petition?: 'filed' | 'joined'; acted?: string[]
   /** Realism phase 1: the Ministerial Committee for Legislation's position on a private bill, a declared free vote, delay rounds spent */
   govStance?: GovStance; govBy?: 'ai' | 'player'; govDelay?: number; compromised?: boolean; freeVote?: boolean
+  /** Knesset rules pass: MKs who joined as co-sponsors (cross = across the bloc line), a repeal/amend reference, a citizen's public comment */
+  joined?: { id: string; name: string; cross: boolean }[]; amends?: { id: string; title: string; mode: 'repeal' | 'amend' }; commented?: boolean
 }
 export type GovStance = 'support' | 'oppose' | 'delay' | 'free_vote'
 export interface EnactedLaw { billId: string; title: string; date: string; topic: BillTopic; ruleKey?: string; ruleText?: string; prev?: number | boolean | string[]; effects: { label: string; delta: number }[]; struck?: boolean; /** Realism phase 4: rules snapshot while an interim order is in force */ frozen?: { threshold: number; rules: unknown } }
@@ -601,6 +603,8 @@ export interface Career61State {
   list?: { method: 'leader' | 'committee'; changedMonth?: number; stars: string[]; merged: string[] }
   lobby?: import('../engine/lobby').LobbyState
   /** a special-committee demand to raise in the next coalition talks */
+  /** Knesset rules pass: private bills submitted this month, one-vote committee substitutes, citizen-channel log (all additive) */
+  billsSubmittedThisMonth?: number; substitutes?: { committeeId: string; month: number }[]; citizen?: { month: number; hearings: string[] }
   committeeDemand?: { topicId: string; name: string }; committeeNote?: string; /** month of the last feed reply */ feedReply?: number
   /** Phase C2: effects that land in a later month (additive; absent in older saves) */
   delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
