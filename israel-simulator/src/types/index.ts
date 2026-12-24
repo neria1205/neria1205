@@ -602,6 +602,7 @@ export interface Career61State {
   /** Phase 63-E: how the player's list is chosen, bought stars and merged parties */
   list?: { method: 'leader' | 'committee' | 'primaries'; changedMonth?: number; stars: string[]; merged: string[] }
   /** party-area pass: accumulated list-slot gain (lower slot = better), acts done this month, ex: `act` → month */ partyRank?: { slotGain: number; done: Record<string, number> }
+  /** parties recruited for a motion: `constructive:<altPartyId>` or `dissolve` */ govCommit?: Record<string, string[]>
   lobby?: import('../engine/lobby').LobbyState
   /** a special-committee demand to raise in the next coalition talks */
   /** Knesset rules pass: private bills submitted this month, one-vote committee substitutes, citizen-channel log (all additive) */

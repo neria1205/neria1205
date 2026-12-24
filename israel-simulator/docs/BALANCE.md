@@ -474,3 +474,9 @@ Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reac
 - `discipline`: sanction pushes list position +10, loyalty -10, unity -1; reconcile costs 1.5 influence, loyalty +8.
 - `primaries` list method: unity +2, influence -4, polls +0.6, reputation +0.8. Star reservation unity hit -1 -> -6.
 - `merge`: alignment <= 22 or (leader trust >= 65 and distance <= 35); trust adds (trust-50) x 0.25 to the acceptance chance; technical bloc adds +20 points and +0.3 poll.
+
+## Government-change consent (`config/govchange61.json`, `verified:false`)
+- constructive: ally distance 18, persuadable 32, refuse 38, mutual veto 45, ally trust 50, extraordinary trust 85, low coalition satisfaction 40.
+- dissolve: refuse if projected seats (poll x 1.2) < 65% of current, persuadable < 80%; satisfied external support (>= 50) refuses; coalition partner persuadable below satisfaction 55.
+- recruit chance = 20 + influence x 0.3 + leader trust x 0.25 - distance x 0.6 + (50 - satisfaction) x 0.15, clamped 5..85; failure costs 0.5 influence.
+- committee seeding: permanent seats per MK capped 3 (leaders 1, cabinet 0).

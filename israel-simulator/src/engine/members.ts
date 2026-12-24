@@ -448,12 +448,13 @@ export interface ConfidenceTally { for: number; against: number; abstain: number
 /** Tally a no-confidence motion. `votingFor` = non-coalition party ids that vote for the motion (opposition
  *  and/or external supporters withdrawing support); marked rebel MKs of coalition parties vote for it too.
  *  Remaining non-coalition parties that are external supporters vote against; other opposition parties abstain. */
-export function tallyNoConfidence(s: GameState, votingFor: string[]): ConfidenceTally {
+export function tallyNoConfidence(s: GameState, votingFor: string[], defectors: string[] = []): ConfidenceTally {
   const co = new Set(s.government.coalitionPartyIds); const ext = new Set(s.government.externalSupportPartyIds)
   let f = 0, a = 0, ab = 0; let rebels = 0
   for (const p of s.parties) {
     if (p.seats <= 0) continue
-    if (co.has(p.id)) { const r = s.members.filter(m => m.rebel && m.status === 'active' && m.currentPartyId === p.id).length; rebels += r; f += r; a += p.seats - r }
+    if (co.has(p.id) && defectors.includes(p.id)) f += p.seats
+    else if (co.has(p.id)) { const r = s.members.filter(m => m.rebel && m.status === 'active' && m.currentPartyId === p.id).length; rebels += r; f += r; a += p.seats - r }
     else if (votingFor.includes(p.id)) f += p.seats
     else if (ext.has(p.id)) a += p.seats
     else ab += p.seats
@@ -486,12 +487,12 @@ function resetPosts(s: GameState, keepMinistries = true) {
  *  The marked rebels leave their factions and form one parliamentary bloc ("מורדי הקואליציה") that joins the
  *  alternative coalition together with the parties that voted for the motion. All appointments are cleared and the
  *  game returns to the formation phase; the player picks the PM, assigns portfolios and confirms. */
-export function formAlternativeGovernment(s: GameState, votingFor: string[]) {
+export function formAlternativeGovernment(s: GameState, votingFor: string[], defectors: string[] = []) {
   if (s.phase !== 'simulation') throw new GameError('אפשר להרכיב ממשלה חלופית רק כשיש ממשלה מכהנת.', 'BAD_PHASE')
-  const t = tallyNoConfidence(s, votingFor)
+  const t = tallyNoConfidence(s, votingFor, defectors)
   if (!t.passes) throw new GameError(`להצעה ${t.for} קולות בלבד – נדרשים 61 להרכבת ממשלה חלופית.`, 'NO_MAJORITY')
   const co = new Set(s.government.coalitionPartyIds)
-  const rebels = s.members.filter(m => m.rebel && m.status === 'active' && co.has(m.currentPartyId))
+  const rebels = s.members.filter(m => m.rebel && m.status === 'active' && co.has(m.currentPartyId) && !defectors.includes(m.currentPartyId))
   const alt = [...votingFor]
   if (rebels.length) {
     let bloc = s.parties.find(p => p.id === 'rebels')

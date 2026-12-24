@@ -68,16 +68,25 @@ export function ensureCommittees(s: GameState) {
   if (s.committees.length) return
   const co = s.parties.filter(p => inCo(s, p.id) && p.seats > 0); const opp = s.parties.filter(p => !inCo(s, p.id) && p.seats > 0).sort((a, b) => b.seats - a.seats)
   const held = new Map<string, number>(); const taken = new Set<string>()
-  const posts = new Set([s.government.primeMinisterId, ...s.government.ministries.map(m => m.ministerId)])
-  const pick = (partyId: string) => partyMembers(s, partyId).filter(m => !posts.has(m.id) && !taken.has(m.id)).sort((a, b) => b.politicalInfluence - a.politicalInfluence)[0]
+  const posts = new Set<string>([s.government.primeMinisterId, ...s.government.ministries.flatMap(m => [m.ministerId, ...(m.deputyIds ?? [])])].filter(Boolean) as string[])
+  const leaders = new Set(s.parties.map(p => p.leaderId).filter(Boolean) as string[])
+  /** permanent seats per MK: ministers/deputies 0, party and opposition leaders at most 1, everyone else at most 3 */
+  const cap = (id: string) => posts.has(id) ? 0 : leaders.has(id) ? 1 : 3
+  const used = new Map<string, number>(); const room = (id: string) => (used.get(id) ?? 0) < cap(id)
+  const pick = (partyId: string) => partyMembers(s, partyId).filter(m => room(m.id) && !taken.has(m.id)).sort((a, b) => (used.get(a.id) ?? 0) - (used.get(b.id) ?? 0) || b.politicalInfluence - a.politicalInfluence)[0]
+  const total = s.parties.reduce((t, p) => t + p.seats, 0) || 1
   for (const c of COMMITTEES) {
     const pool = c.topic === null ? opp.slice(0, 1) : co
     const party = [...pool].sort((a, b) => (held.get(a.id) ?? 0) / a.seats - (held.get(b.id) ?? 0) / b.seats)[0]
     const chair = party ? pick(party.id) : undefined
-    if (chair) { taken.add(chair.id); held.set(party!.id, (held.get(party!.id) ?? 0) + 1) }
     const memberIds: string[] = []
-    const total = s.parties.reduce((t, p) => t + p.seats, 0) || 1
-    for (const p of s.parties.filter(x => x.seats > 0)) memberIds.push(...partyMembers(s, p.id).slice(0, Math.max(0, Math.round((p.seats / total) * 11))).map(m => m.id))
+    if (chair) { taken.add(chair.id); held.set(party!.id, (held.get(party!.id) ?? 0) + 1); used.set(chair.id, (used.get(chair.id) ?? 0) + 1); memberIds.push(chair.id) }
+    for (const p of s.parties.filter(x => x.seats > 0)) {
+      const want = Math.max(0, Math.round((p.seats / total) * 11)); const here = new Set(memberIds)
+      const cands = partyMembers(s, p.id).filter(m => room(m.id) && !here.has(m.id)).sort((x, y) => (used.get(x.id) ?? 0) - (used.get(y.id) ?? 0) || y.politicalInfluence - x.politicalInfluence)
+      let have = memberIds.filter(id => s.members.find(m => m.id === id)?.currentPartyId === p.id).length
+      for (const m of cands) { if (have >= want) break; memberIds.push(m.id); used.set(m.id, (used.get(m.id) ?? 0) + 1); have++ }
+    }
     s.committees.push({ id: uid('cm'), name: c.name, topic: c.topic, chairId: chair?.id ?? null, memberIds })
   }
 }

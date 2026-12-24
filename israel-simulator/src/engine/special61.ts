@@ -1,3 +1,4 @@
+import { ensureCommittees } from './parliament'
 import type { Bill, Committee, GameState } from '../types'
 import { GameError } from '../types'
 import { logEvent } from './log'
@@ -30,8 +31,9 @@ export function approvalOdds(s: GameState, focus: 'fast' | 'oversight'): { odds:
 }
 export function makeSpecial(s: GameState, name: string, topicId: string, focus: 'fast' | 'oversight', via: 'initiative' | 'coalition'): Committee {
   const T = SP.topics.find(x => x.id === topicId); if (!T) throw new GameError('נושא לא מוכר.', 'BAD_TOPIC')
-  const me = s.career!.personId!
-  const members = s.members.filter(m => m.status === 'active' && m.id !== me).map(m => ({ id: m.id, h: hash(m.id + name) })).sort((a, b) => a.h - b.h || a.id.localeCompare(b.id)).slice(0, C.size).map(x => x.id)
+  ensureCommittees(s); const me = s.career!.personId!
+  const barred = new Set<string>([s.government.primeMinisterId, ...s.government.ministries.flatMap(x => [x.ministerId, ...(x.deputyIds ?? [])])].filter(Boolean) as string[])
+  const members = s.members.filter(m => m.status === 'active' && m.id !== me && !barred.has(m.id)).map(m => ({ id: m.id, h: hash(m.id + name) })).sort((a, b) => a.h - b.h || a.id.localeCompare(b.id)).slice(0, C.size).map(x => x.id)
   const cm: Committee = { id: uid('cm'), name, topic: T.topic, chairId: me, memberIds: [me, ...members], special: { focus, month: s.career61?.month ?? 0, via } }
   s.committees.push(cm); return cm
 }
@@ -67,7 +69,7 @@ export function grantDemand(s: GameState): string | null {
 }
 
 const mine = (s: GameState, id: string) => {
-  const { k, c } = need(s); const cm = s.committees.find(x => x.id === id && x.special); if (!cm || cm.chairId !== c.personId) throw new GameError('רק יו"ר הוועדה המיוחדת יכול/ה לעשות זאת.', 'NOT_CHAIR')
+  const { k, c } = need(s); ensureCommittees(s); const cm = s.committees.find(x => x.id === id && x.special); if (!cm) throw new GameError('הוועדה לא נמצאה.', 'NO_COMMITTEE'); if (cm.chairId !== c.personId) throw new GameError('רק יו"ר הוועדה המיוחדת יכול/ה לעשות זאת.', 'NOT_CHAIR')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   return { k, c, cm }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Crown, Gavel, PlusCircle, Radio, Hourglass, Zap, ShieldCheck, Landmark } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
@@ -16,11 +16,13 @@ const chip = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bor
 
 /** Phase 5: the Knesset committees screen - member/chair status, committee cards with live bills, special committees with chair perks. */
 export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => void }) {
-  const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!
+  const { game: g, apply, mutate } = useGame(); const k = g.career61!; const c = g.career!
   const me = c.personId; const isMk = g.members.some(m => m.id === me && m.status === 'active'); const can = k.actionsLeft > 0 && !c.legacy && isMk
   const [cm, setCm] = useState<string | null>(null); const [make, setMake] = useState(false); const [more, setMore] = useState(false)
   // committees are created lazily by the engine; until then show the standing list as a read-only preview (never written to state)
   const preview = g.committees.length === 0
+  // materialize the standing committees in state so every id shown here exists for the actions (a preview id caused "הוועדה לא נמצאה")
+  useEffect(() => { if (g.committees.length === 0) mutate(s => { ensureCommittees(s) }, { silent: true }) }, [g.committees.length, mutate])
   const cms = useMemo(() => { if (!preview) return g.committees; const t = { ...g, committees: [] as Committee[] }; ensureCommittees(t); return t.committees }, [preview, g.committees, g.parties, g.members, g.government]) // eslint-disable-line react-hooks/exhaustive-deps
   const partyOfChair = (x: Committee) => { const m = g.members.find(y => y.id === x.chairId); return g.parties.find(p => p.id === m?.currentPartyId) }
   const name = (id: string | null) => g.members.find(m => m.id === id)?.fullName ?? 'ללא יו"ר'
@@ -36,7 +38,7 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
       <section key={x.id} className={`card p-3 grid gap-2 ${x.special ? 'border-amber-400/60' : ''}`} data-testid={`cm-${x.special ? 'special' : 'reg'}`}>
         <div className="flex items-center gap-2 flex-wrap"><b className="text-[15px] leading-tight">{x.name}</b>
           {x.special && <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950" data-testid="special-badge">ועדה מיוחדת{isChair ? ' · בראשותך' : ''}</span>}
-          {!x.special && me && x.memberIds.includes(me) && <span className={`${chip} text-emerald-300 border-emerald-500/40`}>חבר/ה</span>}</div>
+          {!x.special && me && x.memberIds.includes(me) && <span className={`${chip} text-emerald-300 border-emerald-500/40`}>{g.career61?.gender === 'f' ? 'חברה' : 'חבר'}</span>}</div>
         <div className="text-xs text-tx2 flex items-center gap-1.5 flex-wrap">{partyOfChair(x) && <span className={chip} data-testid="chair-party"><i className="w-2 h-2 rounded-full" style={{ background: partyOfChair(x)!.color }} aria-hidden />{partyOfChair(x)!.shortName}</span>}יו"ר: <b className="text-tx">{name(x.chairId)}</b>{x.topic ? ` · ${TOPIC_LABEL[x.topic]}` : ''} · {x.memberIds.length} חברים</div>
         {bills.length > 0 && <div className="flex gap-1.5 flex-wrap"><span className={`${chip} text-sky-300 border-sky-500/40`}>{bills.length} {bills.length === 1 ? 'הצעה בדיון' : 'הצעות בדיון'}</span></div>}
         {own && <div className="grid gap-1" data-testid="cm-ripe"><div className="flex justify-between text-[11px] text-tx2"><span>בשלות בוועדה: {own.title}</span><b dir="ltr">{Math.round(ripe)} / {CM.needed}</b></div>
@@ -61,7 +63,7 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
       <section className="card p-3 flex items-start gap-2.5" data-testid="my-committee-status">
         <span className="w-9 h-9 rounded-xl grid place-items-center border shrink-0 text-indigo-300 bg-indigo-500/10 border-indigo-500/30" aria-hidden><ShieldCheck size={18} strokeWidth={1.75} /></span>
         <div className="text-xs min-w-0"><b className="block text-sm mb-0.5">הסטטוס שלך בוועדות</b>
-          {!isMk ? 'רק ח"כ מכהן/ת יושב/ת בוועדות.' : <>חבר/ה ב-<b>{mineSeat.length}</b> ועדות{chairs.length ? <> · יו"ר <b>{chairs.map(x => x.name).join(', ')}</b></> : ''}.{!chairs.length && <span className="text-tx2"> ראשות ועדה דורשת הקמת ועדה מיוחדת (השפעה ≥ {SP.committee.influenceMin}) או הסכם קואליציוני.</span>}</>}</div>
+          {!isMk ? (g.career61?.gender === 'f' ? 'רק ח"כית מכהנת יושבת בוועדות.' : 'רק ח"כ מכהן יושב בוועדות.') : <>{g.career61?.gender === 'f' ? 'חברה' : 'חבר'} ב-<b>{mineSeat.length}</b> ועדות{chairs.length ? <> · יו"ר <b>{chairs.map(x => x.name).join(', ')}</b></> : ''}.{!chairs.length && <span className="text-tx2"> ראשות ועדה דורשת הקמת ועדה מיוחדת (השפעה ≥ {SP.committee.influenceMin}) או הסכם קואליציוני.</span>}</>}</div>
       </section>
       {!isSittingMk(g) && <section className="card p-3 grid gap-2" data-testid="citizen-committee"><p className="text-xs text-tx2">מחוץ לכנסת אין מושב בוועדה ואין זכות הצבעה. אפשר להשתתף בדיון פתוח ולהביע עמדה.</p><Btn className="min-h-[44px]" onClick={() => go('m-bills')} data-testid="citizen-hearing-link">לדיונים הפתוחים לציבור</Btn></section>}
       {k.committeeNote && <p className="text-xs rounded-lg border border-line p-2 text-tx2" role="status" data-testid="committee-note">{k.committeeNote}</p>}

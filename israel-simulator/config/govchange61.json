@@ -1,0 +1,7 @@
+{
+  "_doc": "Strategic consent for constructive no-confidence and dissolution. Game-balance assumptions (verified:false), documented in docs/BALANCE.md.",
+  "verified": false,
+  "constructive": { "ally": 18, "persuade": 32, "refuse": 38, "veto": 45, "allyTrust": 50, "extraTrust": 85, "lowSatisfaction": 40 },
+  "dissolve": { "fearMild": 0.8, "fearSevere": 0.65, "seatsPerPoll": 1.2, "externalSatisfied": 50, "coalitionPersuadable": 55 },
+  "recruit": { "base": 20, "influence": 0.3, "trust": 0.25, "distance": 0.6, "satisfaction": 0.15, "min": 5, "max": 85 }
+}

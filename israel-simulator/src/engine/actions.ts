@@ -1,3 +1,4 @@
+import { recruitSupport } from './govstance'
 import { partyAct } from './party61'
 import { joinBill, citizenChannel, committeeAct as knCommitteeAct } from './knesset61'
 import { recordPromiseAct } from './phase2'
@@ -128,6 +129,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('CAREER61_GOVRECRUIT'), motion: z.enum(['constructive', 'dissolve']), altId: z.string().max(60).optional(), partyId: z.string().min(1).max(60) }),
   z.object({ type: z.literal('CAREER61_PARTY'), act: z.string().min(2).max(24), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LEGAL_SPLIT'), name: z.string().min(2).max(40) }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
@@ -265,6 +267,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_PARTY': partyAct(w, a); break
+    case 'CAREER61_GOVRECRUIT': recruitSupport(w, a); break
     case 'GOV_CHANGE': if (a.act === 'constructive') constructiveNoConfidence(w, a.votingFor, a.altPartyId ?? ''); else dissolveKnesset(w, a.votingFor); break
     case 'REALISM1': { if (a.act === 'govStance') setGovStance(w, a.billId ?? '', a.stance ?? 'support'); else if (a.act === 'compromise') compromiseBill(w, a.billId ?? '', new Rng(w)); else if (a.act === 'freeVote') declareFreeVote(w, a.billId ?? ''); else norwegianResign(w, a.personId ?? w.career?.personId ?? ''); break }
     case 'CAREER61_SOCIAL': socialAction(w, a); break
