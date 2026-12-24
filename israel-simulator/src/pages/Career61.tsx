@@ -212,13 +212,13 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       <StatusStrip />
-      {!k.ending && <FrontPageModal />}
       {!k.ending && (k.decision
         ? <section className="grid gap-1.5" data-testid="spotlight" data-kind="decision"><InboxCard d={k.decision} onOpen={() => setDecOpen(true)} /><Btn variant="primary" className="min-h-[48px] w-full" data-testid="decision-cta" onClick={() => setDecOpen(true)}>טפל בפנייה</Btn></section>
         : (minorityCrisis(g) || minorityCovered(g)) ? <div data-testid="spotlight" data-kind="minority"><MinorityBanner /></div>
         : recommendations(g).length ? <div data-testid="spotlight" data-kind="recs"><WhatNowCard onDecision={() => setDecOpen(true)} /></div>
         : <div data-testid="spotlight" data-kind="focus"><FocusCard onDecision={() => setDecOpen(true)} /></div>)}
       {!k.ending && <StarterMissions />}
+      {!k.ending && <FrontPageModal />}
       <OnboardingIntro />
       {exec && <button className="w-full p-3 rounded-2xl text-start min-h-[64px] border border-sky-400/40 bg-sky-400/5 flex items-center gap-3" data-testid="gov-feature" onClick={() => go('government')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><Briefcase size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><span className="flex items-center gap-1.5 font-extrabold text-[15px]">הממשלה{deskPend > 0 && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-xs text-tx2">{deskPend ? `${deskPend} החלטות ממתינות בשולחן שלך` : 'השולחן נקי. פעולות המשרד והקבינט'}</span></span><span className="text-tx2" aria-hidden>‹</span></button>}
       <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
