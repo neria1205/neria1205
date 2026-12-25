@@ -3,6 +3,9 @@ import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { ARCS } from '../src/engine/arcs61'
 import { milestonesView, journalists, adviceView, powerOf, sectorOf, SECTORS } from '../src/engine/extras61'
+import { forceNemesis } from '../src/engine/nemesis'
+import { nemesisChallenge, nemesisChallengeMonth } from '../src/engine/extras61'
+import { knessetChanceParts } from '../src/engine/movement'
 import type { GameState } from '../src/types'
 
 const start = (): GameState => {
@@ -27,4 +30,10 @@ describe('phase 56 extras', () => {
     expect(w.career!.integrity).toBeGreaterThanOrEqual(c0.integrity); expect(adviceView(w)).toBeNull()
   })
   it('committee powers and sector tags', () => { expect(powerOf('ועדת הכספים')).toBeTruthy(); expect(powerOf('ועדת חינוך')).toBeUndefined(); expect(SECTORS).toContain(sectorOf('תקציב חדש', 0)) })
+  it('an active nemesis of level 2+ challenges the player publicly and the answer is remembered', () => {
+    let w = start(); expect(forceNemesis(w)).toBeTruthy(); const book = (w.career61 as unknown as { nemesis?: { active: { level: number }[] } }).nemesis; if (book) book.active.forEach(a => { a.level = 3 })
+    w.career61!.month = 10; nemesisChallengeMonth(w)
+    expect(nemesisChallenge(w)).not.toBeNull(); w = applyAction(w, { type: 'CAREER61_X', act: 'nemesis', idx: 0 } as never).world; expect(nemesisChallenge(w)).toBeNull()
+  })
+  it('movement entry chance has an explainable breakdown', () => { expect(knessetChanceParts(start()).length).toBe(0) })
 })

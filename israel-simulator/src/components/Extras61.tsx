@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BookOpen, Flag, Handshake, Newspaper, Scale, ListChecks, Target, CalendarOff, Tv, Send, ShieldAlert } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Card } from './ui'
-import { X, TONE_LABEL, milestonesView, counterOffer, journalists, adviceView, aspirationOf, aspirationHint, debateOpen, debateQuestions, redLinesOf, sessionOf, SESSION_LABEL, specialSessionOpen, yearOf, type Tone } from '../engine/extras61'
+import { NEMESIS_ANSWERS, nemesisChallenge, X, TONE_LABEL, milestonesView, counterOffer, journalists, adviceView, aspirationOf, aspirationHint, debateOpen, debateQuestions, redLinesOf, sessionOf, SESSION_LABEL, specialSessionOpen, yearOf, type Tone } from '../engine/extras61'
 import { arcView, CHALLENGES } from '../engine/arcs61'
 import { inCoalition } from '../engine/coalition'
 
@@ -76,4 +76,10 @@ export function AdviceCard() {
   const { game: g, apply } = useGame(); const v = adviceView(g); if (!v) return null
   return (<Card title="שני יועצים, שתי עצות"><div className="grid gap-2" data-testid="advice-card">{(['media', 'legal'] as const).map(side => <div key={side} className="rounded-xl border border-line p-2.5 grid gap-1.5"><div className="flex items-start gap-1.5 text-xs"><Scale size={14} strokeWidth={1.75} className="text-accent shrink-0 mt-0.5" aria-hidden /><span><b>{v[side].who}:</b> {v[side].text}</span></div><Btn size="sm" className="min-h-[44px]" data-testid={`advice-${side}`} onClick={() => apply({ type: 'CAREER61_X', act: 'advice', id: side })}>מקשיבים ל{side === 'media' ? 'יועצת התקשורת' : 'יועץ המשפטי'}</Btn></div>)}
     <p className="text-[11px] text-tx2">אפשר להקשיב לאחד בחודש. עצת התקשורת מעלה מוניטין אך שוחקת יושרה, והעצה המשפטית הפוכה.</p></div></Card>)
+}
+
+export function NemesisChallengeCard() {
+  const { game: g, apply } = useGame(); const ch = nemesisChallenge(g); if (!ch) return null
+  return (<Card title="אתגר מיריב"><div className="grid gap-2" data-testid="nemesis-challenge"><p className="text-sm">{ch.name} מאתגר/ת אתכם בפומבי. התשובה שתבחרו תיזכר.</p>
+    {NEMESIS_ANSWERS.map((l, i) => <Btn key={l} className="min-h-[48px] text-start" data-testid={`nem-answer-${i}`} onClick={() => apply({ type: 'CAREER61_X', act: 'nemesis', idx: i })}>{l}</Btn>)}</div></Card>)
 }

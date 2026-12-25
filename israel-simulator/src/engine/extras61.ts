@@ -7,6 +7,7 @@ import { clamp, round1, uid, addMonths } from '../utils/misc'
 import { publicTrust } from './progress61'
 import { getPlayerCabinetRole } from './cabinet24'
 import { inCoalition } from './coalition'
+import { nemesisView } from './nemesis'
 import { addPledge } from './pledges'
 import { arcsMonth, challengeMonth } from './arcs61'
 
@@ -126,7 +127,7 @@ export function answerDebate(s: GameState, picks: ('honest' | 'deflect')[]) {
 
 /* ── monthly: attendance penalties, aspiration check, nemesis counter-play ── */
 export function extrasMonth(s: GameState) {
-  arcsMonth(s); challengeMonth(s); followUpMonth(s); milestonesMonth(s); committeePowersMonth(s)
+  arcsMonth(s); challengeMonth(s); followUpMonth(s); milestonesMonth(s); committeePowersMonth(s); nemesisChallengeMonth(s)
   const k = s.career61; const c = s.career; if (!k || !c) return
   const x = (k.x ??= {}); const A = X.attendance; const al = x.alloc ?? {}; const mk = s.members.some(m => m.id === c.personId && m.status === 'active')
   if (mk && k.month > 1) {
@@ -252,4 +253,23 @@ export function committeePowersMonth(s: GameState) {
     const p = powerOf(cm.name); if (!p) continue; const chair = cm.chairId === c.personId; if (!chair && !cm.memberIds.includes(c.personId)) continue
     const f = chair ? 1 : 0.4; k.funds += Math.round(p.fx.funds * f); c.influence = round1(clamp(c.influence + p.fx.influence * f)); c.reputation = round1(clamp(c.reputation + p.fx.reputation * f))
   }
+}
+
+/* ── #23 proactive nemesis: the rival challenges the player publicly and waits for an answer ── */
+export const NEMESIS_ANSWERS = ['להשיב בגלוי בשידור', 'להתעלם', 'לפנות אליו בשיחה פרטית'] as const
+export const nemesisChallenge = (s: GameState) => s.career61?.x?.nemChal ?? null
+export function nemesisChallengeMonth(s: GameState) {
+  const k = s.career61; if (!k || !s.career) return; const x = (k.x ??= {})
+  if (x.nemChal) { if (k.month - x.nemChal.month >= 2) { s.career!.reputation = round1(clamp(s.career!.reputation - 1)); logEvent(s, 'ai', 'nemesis', `${x.nemChal.name} נשאר ללא תשובה והאתגר התגלגל בתקשורת`); x.nemChal = undefined; x.nemLast = k.month } return }
+  if (k.month - (x.nemLast ?? -99) < 4) return
+  const n = nemesisView(s).find(v => v.level >= 2); if (!n) return
+  x.nemChal = { id: n.id, name: n.name, month: k.month }
+  s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${n.name} מאתגר/ת אתכם בפומבי ומזמין/ה לעימות`, summary: 'יריבות פוליטית בדיונית', category: 'politics', severity: 'low', partyIds: [], outlet: 'הדיווח היומי' } as never)
+}
+export function nemesisAnswer(s: GameState, idx: number) {
+  const { c } = need(s); const x = xs(s); const ch = x.nemChal; if (!ch) throw new GameError('אין אתגר פתוח.', 'NO_CHALLENGE')
+  if (idx === 0) { c.reputation = round1(clamp(c.reputation + 1)); c.influence = round1(clamp(c.influence - 0.5)) }
+  else if (idx === 1) c.reputation = round1(clamp(c.reputation - 1))
+  else { c.influence = round1(clamp(c.influence + 0.5)) }
+  logEvent(s, 'player', 'nemesis', `מענה לאתגר של ${ch.name}: ${NEMESIS_ANSWERS[idx] ?? NEMESIS_ANSWERS[1]}`); x.nemChal = undefined; x.nemLast = s.career61!.month
 }

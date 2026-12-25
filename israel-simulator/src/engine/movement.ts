@@ -71,6 +71,11 @@ export function knessetChance(s: GameState, m: MovementState | undefined = movem
   const q = MV.chance; if (!m) return 0
   return Math.round(clamp(q.base + m.members * q.perMember + m.branches.length * q.perBranch + (s.career?.recognition ?? 0) * q.perRecognition + m.leaders.length * q.perLeader + m.momentum * q.perMomentum, q.min, q.max))
 }
+/** explainable factors of the Knesset-entry chance (points added before the min/max clamp) */
+export function knessetChanceParts(s: GameState, m: MovementState | undefined = movementOf(s)): { label: string; value: number }[] {
+  const q = MV.chance; if (!m) return []; const r = (x: number) => Math.round(x * 10) / 10
+  return [{ label: 'בסיס', value: q.base }, { label: 'חברי תנועה', value: r(m.members * q.perMember) }, { label: 'סניפים', value: r(m.branches.length * q.perBranch) }, { label: 'הכרות הציבור', value: r((s.career?.recognition ?? 0) * q.perRecognition) }, { label: 'מנהיגים בתנועה', value: r(m.leaders.length * q.perLeader) }, { label: 'מומנטום', value: r(m.momentum * q.perMomentum) }]
+}
 export const chanceTone = (p: number): 'up' | 'warn' | 'down' => (p >= MV.chance.good ? 'up' : p >= MV.chance.mid ? 'warn' : 'down')
 /** the poll support a party born from this movement starts with (%) */
 export const partyStartPop = (s: GameState, m: MovementState | undefined = movementOf(s)): number => round1(clamp(MV.party.popBase + sizeOf(s, m) * MV.party.popPerSize, MV.party.popBase, MV.party.popMax))

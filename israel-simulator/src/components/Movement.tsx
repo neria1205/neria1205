@@ -3,7 +3,7 @@ import { Building2, Check, ChevronLeft, Coins, Dices, Eye, FileSignature, Gradua
 import { Btn, Modal } from './ui'
 import { useGame } from '../store/gameStore'
 import { contactById } from '../engine/contactsRoster'
-import { MV, REGIONS, actBlocked, chanceTone, defaultName, foundBlocked, foundReq, goalOf, ideologyOf, knessetChance, leaderBlurb, leaderCandidates, movementOf, offers, partyReq, partyStartPop, sizeOf, usedThisMonth, type MoveAct } from '../engine/movement'
+import { MV, REGIONS, actBlocked, chanceTone, defaultName, foundBlocked, foundReq, goalOf, ideologyOf, knessetChance, knessetChanceParts, leaderBlurb, leaderCandidates, movementOf, offers, partyReq, partyStartPop, sizeOf, usedThisMonth, type MoveAct } from '../engine/movement'
 import { go } from '../utils/useRoute'
 import type { GameState } from '../types'
 
@@ -133,6 +133,7 @@ export function MyMovementPage() {
         <Kpi id="mv-kpi-branches" label="סניפים אזוריים" icon={MapPin} sub={<span className="flex gap-1" aria-hidden>{Array.from({ length: MV.maxBranches }, (_, i) => <span key={i} className={`w-2 h-2 rounded-full ${i < m.branches.length ? 'bg-sky-400' : 'bg-slate-700'}`} />)}</span>}>{m.branches.length} / {MV.maxBranches}</Kpi>
         <Kpi id="mv-kpi-chance" label="סיכוי כניסה לכנסת" icon={TrendingUp} sub={<div className="h-2 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="סיכוי כניסה לכנסת"><div className="h-full rounded-full" style={{ width: `${p}%`, background: BAR[tone] }} /></div>}><span style={{ color: BAR[tone] }}>{p}%</span></Kpi>
       </section>
+      <details className="text-xs card p-2.5" data-testid="mv-chance-why"><summary className="cursor-pointer text-accent font-bold min-h-[36px] flex items-center">למה זה הסיכוי?</summary><ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-tx2">{knessetChanceParts(g, m).map(x => <li key={x.label} className="flex justify-between"><span>{x.label}</span><b className="num" dir="ltr">{x.value > 0 ? '+' : ''}{x.value}</b></li>)}</ul></details>
       <section className="grid gap-2" aria-label="מובילי התנועה" data-testid="mv-leaders">
         <h2 className="text-sm font-extrabold flex items-center gap-1.5"><Users size={16} className="text-sky-300" aria-hidden />מובילי התנועה (<span className="num" dir="ltr">{m.leaders.length}</span>)</h2>
         <div className="relative"><div className="chip-scroll gap-3 pe-8 items-start">{m.leaders.map(id => { const ct = contactById(g, id); if (!ct) return null; return (
