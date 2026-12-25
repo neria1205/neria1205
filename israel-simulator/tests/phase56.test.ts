@@ -54,4 +54,12 @@ describe('phase 56 extras', () => {
     for (let st = 1; st <= 3; st++) { expect(arcView(w)?.step).toBe(st); w = applyAction(w, { type: 'CAREER61_X', act: 'arc', idx: 0 } as never).world; for (let i = 0; i < 3 && st < 3; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world }
     expect(arcView(w)).toBeNull(); expect(w.career61!.x!.arcsDone!.some(a => a.id === 'emergency')).toBe(true)
   })
+  it('the player\'s own bill cannot be read in the plenum during recess, until a special session opens', () => {
+    let w = start(); w.career61!.actionsLeft = 6; w.career61!.funds = 50
+    w = applyAction(w, { type: 'CAREER61_BILL', topic: 'society', title: 'הצעת חוק לבדיקת פגרה', position: 20, cost: 0.2 } as never).world
+    const b = w.bills.find(x => x.title === 'הצעת חוק לבדיקת פגרה')!; w.currentDate = '2026-08-03'
+    expect(() => applyAction(w, { type: 'CAREER61_BILL_STEP', billId: b.id } as never)).toThrow(/בפגרה/)
+    w.career!.influence = 60; w = applyAction(w, { type: 'CAREER61_X', act: 'recess' } as never).world
+    expect(() => applyAction(w, { type: 'CAREER61_BILL_STEP', billId: b.id } as never)).not.toThrow()
+  })
 })

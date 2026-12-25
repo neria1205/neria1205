@@ -1,3 +1,4 @@
+import { plenumClosed } from './calendar61'
 import { billBoost } from './field61'
 import { markTask, bioNote } from './tasks61'
 import type { Bill, BillTopic, Effect, EffectKey, GameState } from '../types'
@@ -62,6 +63,7 @@ export function stepBill(s: GameState, billId: string) {
   if (['passed', 'failed', 'withdrawn'].includes(b.stage)) throw new GameError('ההצעה כבר הסתיימה.', 'DONE')
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
   if (b.stage === 'committee') assertRipe(s, b)
+  if ((b.stage === 'proposed' || b.stage === 'final') && plenumClosed(s, b)) throw new GameError('הכנסת בפגרה: קריאה במליאה אפשרית רק אחרי חזרת המליאה או במושב מיוחד. ועדות ממשיכות לעבוד.', 'RECESS')
   k.actionsLeft -= 1; markTask(s, 'law')
   const before = b.stage; advanceBillNow(s, billId, new Rng(s))
   if (b.stage === 'committee' && before === 'proposed') seatPlayer(s, b)

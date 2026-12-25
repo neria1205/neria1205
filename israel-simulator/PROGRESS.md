@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Round: recess for the player's own bills
+During recess (months 4, 8, 9) the player cannot take a bill to a plenum reading (first/final) unless a special session is open; committees keep working. Freezing AI bills too was tried twice and changes cabinet-drift outcomes of `phase68` in a way I could not trace to a single cause (state is identical in rng and bills, the first divergence is a ministry proposal vote), so AI legislation is NOT paused: that remains the one open Phase 4 item (#31 partial).
+
 ## Round: three-stage emergency crisis
 The emergency cabinet crisis (#33) is now a linear 3-stage chain (identify, decide, report) with a "שלב n מתוך 3" header (`linear` arcs in `config/arcs61.json`). Decision autonomy confirmed by the user: remaining items continue at my discretion.
 
