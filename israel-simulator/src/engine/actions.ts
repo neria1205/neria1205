@@ -1,7 +1,7 @@
 import { chargePools, scaleDifficulty } from './pools61'
 import { recruitSupport } from './govstance'
 import { arcChoose, startChallenge } from './arcs61'
-import { factionPost, chooseAspiration, answerDebate, conveneSpecialSession, recordAlloc, assertPlenumOpen, redLineCheck } from './extras61'
+import { counterRespond, leakToJournalist, takeAdvice, factionPost, chooseAspiration, answerDebate, conveneSpecialSession, recordAlloc, assertPlenumOpen, redLineCheck } from './extras61'
 import { partyAct } from './party61'
 import { joinBill, citizenChannel, committeeAct as knCommitteeAct } from './knesset61'
 import { recordPromiseAct } from './phase2'
@@ -133,7 +133,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
   z.object({ type: z.literal('CAREER61_GOVRECRUIT'), motion: z.enum(['constructive', 'dissolve']), altId: z.string().max(60).optional(), partyId: z.string().min(1).max(60) }),
-  z.object({ type: z.literal('CAREER61_X'), act: z.enum(['fpost', 'aspire', 'debate', 'recess', 'arc', 'challenge']), tone: z.enum(['unify', 'firm', 'state']).optional(), id: z.string().max(30).optional(), picks: z.array(z.enum(['honest', 'deflect'])).max(3).optional(), idx: z.number().int().min(0).max(3).optional() }),
+  z.object({ type: z.literal('CAREER61_X'), act: z.enum(['fpost', 'aspire', 'debate', 'recess', 'arc', 'challenge', 'counter', 'leak', 'advice']), tone: z.enum(['unify', 'firm', 'state']).optional(), id: z.string().max(30).optional(), picks: z.array(z.enum(['honest', 'deflect'])).max(3).optional(), idx: z.number().int().min(0).max(3).optional(), yes: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_PARTY'), act: z.string().min(2).max(24), memberId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_LEGAL_SPLIT'), name: z.string().min(2).max(40) }),
   z.object({ type: z.literal('CAREER61_OUTSIDE'), entityId: z.string().min(1).max(40), act: z.enum(['meet', 'ask']) }),
@@ -272,7 +272,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_PARTY': partyAct(w, a); break
-    case 'CAREER61_X': if (a.act === 'fpost') factionPost(w, a.tone ?? 'unify'); else if (a.act === 'aspire') chooseAspiration(w, a.id ?? ''); else if (a.act === 'debate') answerDebate(w, a.picks ?? []); else if (a.act === 'arc') arcChoose(w, a.idx ?? 0); else if (a.act === 'challenge') startChallenge(w, a.id ?? ''); else conveneSpecialSession(w); break
+    case 'CAREER61_X': if (a.act === 'fpost') factionPost(w, a.tone ?? 'unify'); else if (a.act === 'aspire') chooseAspiration(w, a.id ?? ''); else if (a.act === 'debate') answerDebate(w, a.picks ?? []); else if (a.act === 'arc') arcChoose(w, a.idx ?? 0); else if (a.act === 'challenge') startChallenge(w, a.id ?? ''); else if (a.act === 'counter') counterRespond(w, a.id ?? '', !!a.yes); else if (a.act === 'leak') leakToJournalist(w, a.id ?? ''); else if (a.act === 'advice') takeAdvice(w, a.id === 'legal' ? 'legal' : 'media'); else conveneSpecialSession(w); break
     case 'CAREER61_GOVRECRUIT': recruitSupport(w, a); break
     case 'GOV_CHANGE': if (a.act === 'constructive') constructiveNoConfidence(w, a.votingFor, a.altPartyId ?? ''); else dissolveKnesset(w, a.votingFor); break
     case 'REALISM1': { if (a.act === 'govStance') setGovStance(w, a.billId ?? '', a.stance ?? 'support'); else if (a.act === 'compromise') compromiseBill(w, a.billId ?? '', new Rng(w)); else if (a.act === 'freeVote') declareFreeVote(w, a.billId ?? ''); else norwegianResign(w, a.personId ?? w.career?.personId ?? ''); break }

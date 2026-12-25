@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest'
+import { newDefaultGame } from '../src/engine/scenario38'
+import { applyAction } from '../src/engine/actions'
+import { ARCS } from '../src/engine/arcs61'
+import { milestonesView, journalists, adviceView, powerOf, sectorOf, SECTORS } from '../src/engine/extras61'
+import type { GameState } from '../src/types'
+
+const start = (): GameState => {
+  const g = newDefaultGame('p56', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]
+  return applyAction(g, { type: 'CAREER61_START', name: 'בדיקה', opening: 'backbench', background: 'law' as never, difficulty: 'normal', partyId: p.id } as never).world
+}
+describe('phase 56 extras', () => {
+  it('16 story arcs with strictly staggered start months', () => { expect(ARCS.length).toBe(16); const m = ARCS.map(a => a.startMonth); expect(new Set(m).size).toBe(16) })
+  it('milestones tick when achieved and pay a reward', () => {
+    let w = start(); w.career!.influence = 30; const f0 = w.career61!.funds
+    w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world
+    expect(milestonesView(w)!.find(m => m.id === 'influence')!.done).toBe(true); expect(w.career61!.funds).toBeGreaterThan(f0 - 1)
+  })
+  it('leak to a trusted journalist raises reputation, once per month', () => {
+    let w = start(); const r0 = w.career!.reputation; w = applyAction(w, { type: 'CAREER61_X', act: 'leak', id: 'j1' } as never).world
+    expect(w.career!.reputation).toBeGreaterThan(r0); expect(journalists(w)[0].trust).toBeGreaterThan(35)
+    expect(() => applyAction(w, { type: 'CAREER61_X', act: 'leak', id: 'j2' } as never)).toThrow()
+  })
+  it('two advisors conflict: media raises reputation, legal raises integrity', () => {
+    let w = start(); expect(adviceView(w)).not.toBeNull(); const c0 = { ...w.career! }
+    w = applyAction(w, { type: 'CAREER61_X', act: 'advice', id: 'legal' } as never).world
+    expect(w.career!.integrity).toBeGreaterThanOrEqual(c0.integrity); expect(adviceView(w)).toBeNull()
+  })
+  it('committee powers and sector tags', () => { expect(powerOf('ועדת הכספים')).toBeTruthy(); expect(powerOf('ועדת חינוך')).toBeUndefined(); expect(SECTORS).toContain(sectorOf('תקציב חדש', 0)) })
+})

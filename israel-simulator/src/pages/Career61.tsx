@@ -3,7 +3,7 @@ import { KnessetShell, type KnTab } from '../components/KnessetShell'
 import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
-import { RecessBanner, DebateCard, AspirationCard, ArcCard, ChallengeCard } from '../components/Extras61'
+import { RecessBanner, DebateCard, AspirationCard, ArcCard, ChallengeCard, MilestonesCard, PressCard, AdviceCard } from '../components/Extras61'
 import { partyStatus } from '../engine/party61'
 import { PartyGate, SlotCard, RankActions, LeaderTools } from '../components/PartyArea'
 import { DecisionModal, InboxCard } from '../components/DecisionModal'
@@ -121,6 +121,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
         <PubTile icon={MessageSquareQuote} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="תדרוך / הדלפה לעיתונאי" sub={'שיחה "שלא לייחוס" לקידום סדר יום או לחץ על יריב'} tid="pub-brief" onClick={() => setBriefOpen(true)} pill={<span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה</span>} />
       </div>
       <NetFeed />
+      <PressCard /><AdviceCard />
       <BriefSheet open={briefOpen} onClose={() => setBriefOpen(false)} />
     </div>
   )
@@ -190,7 +191,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {GOAL}</>}
   </>, BarChart3)
   return (
-    <div className="grid gap-3 pb-32">
+    <div className="grid gap-3 pb-32 lg:grid-cols-2 lg:items-start" data-testid="career-main">
       <header className="flex items-center justify-between gap-2" data-testid="month-header">
         <div className="min-w-0"><h1 className="font-black text-base leading-tight truncate" data-testid="month-name">{c.name}</h1><p className="text-[12px] text-tx2 truncate" data-testid="month-role">{exec ? role.roleTitle : stageLabel(c.subStage, k.gender)}</p></div>
         <div className="flex items-center gap-1.5 shrink-0">
@@ -204,7 +205,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       <StatusStrip />
-      <RecessBanner /><DebateCard /><ArcCard /><AspirationCard /><ChallengeCard />
+      <RecessBanner /><DebateCard /><ArcCard /><AspirationCard /><ChallengeCard /><MilestonesCard />
       {!k.ending && (k.decision
         ? <section className="grid gap-1.5" data-testid="spotlight" data-kind="decision"><InboxCard d={k.decision} onOpen={() => setDecOpen(true)} /><Btn variant="primary" className="min-h-[48px] w-full" data-testid="decision-cta" onClick={() => setDecOpen(true)}>טפל בפנייה</Btn></section>
         : (minorityCrisis(g) || minorityCovered(g)) ? <div data-testid="spotlight" data-kind="minority"><MinorityBanner /></div>

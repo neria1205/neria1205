@@ -1,3 +1,4 @@
+import { powerOf } from '../engine/extras61'
 import { CoachTip } from './CoachTip'
 import { MinReq } from './Num'
 import { useEffect, useMemo, useState } from 'react'
@@ -38,6 +39,7 @@ export function CommitteesScreen({ onMeet }: { onMeet?: (m: KnessetMember) => vo
     const ripe = own ? ensureCommitteeState(g, own).ripe : 0; const isChair = x.chairId === me
     return (
       <section key={x.id} className={`card p-3 grid gap-2 ${x.special ? 'border-amber-400/60' : ''}`} data-testid={`cm-${x.special ? 'special' : 'reg'}`}>
+        {powerOf(x.name) && <span className="text-[11px] text-amber-300 whitespace-nowrap" data-testid="cm-power">סמכות מיוחדת: {powerOf(x.name)!.label}</span>}
         <div className="flex items-center gap-2 flex-wrap"><b className="text-[15px] leading-tight">{x.name}</b>
           {x.special && <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950" data-testid="special-badge">ועדה מיוחדת{isChair ? ' · בראשותך' : ''}</span>}
           {!x.special && me && x.memberIds.includes(me) && <span className={`${chip} text-emerald-300 border-emerald-500/40`}>{g.career61?.gender === 'f' ? 'חברה' : 'חבר'}</span>}</div>

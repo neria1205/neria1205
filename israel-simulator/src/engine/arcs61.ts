@@ -3,6 +3,7 @@ import { GameError } from '../types'
 import cfgRaw from '../../config/arcs61.json'
 import { logEvent } from './log'
 import { clamp, round1, uid } from '../utils/misc'
+import { pushMark } from './extras61'
 
 interface Choice { l: string; e: number[]; r: string }
 interface Step { t: string; c: Choice[] }
@@ -27,7 +28,7 @@ export function arcChoose(s: GameState, idx: number) {
   c.reputation = round1(clamp(c.reputation + rep)); c.influence = round1(clamp(c.influence + inf)); c.localStanding = round1(clamp(c.localStanding + loc)); k.funds = Math.max(0, k.funds + funds); if (p) p.unity = clamp(p.unity + unity)
   a.log.push(`${st.t.slice(0, 40)}... ${ch.l}: ${ch.r}`); logEvent(s, 'player', 'arc', `${v.def.title}: ${ch.l}. ${ch.r}`)
   if (a.step === 1) { a.branch = idx; a.step = 2; a.due = k.month + CFG.gapMonths }
-  else { (x.arcsDone ??= []).push({ id: v.def.id, title: v.def.title, outcome: ch.r }); x.arc = undefined; s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${v.def.title}: ${ch.r}`, summary: 'פרשה בדיונית שהסתיימה', category: 'politics', severity: 'low', partyIds: [], outlet: 'הדיווח היומי' } as never) }
+  else { (x.arcsDone ??= []).push({ id: v.def.id, title: v.def.title, outcome: ch.r }); x.arc = undefined; pushMark(s, v.def.title); s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${v.def.title}: ${ch.r}`, summary: 'פרשה בדיונית שהסתיימה', category: 'politics', severity: 'low', partyIds: [], outlet: 'הדיווח היומי' } as never) }
 }
 /** monthly: start the next arc by calendar when none is running (only for sitting MKs) */
 export function arcsMonth(s: GameState) {

@@ -93,7 +93,13 @@ export function localMeetingReply(s: GameState, targetId: string, text: string, 
   const want = t.wants.replace(/^שאיפה:\s*/, '').replace(/[.]+$/, '')
   const bio = first && s.career61?.bioTraits?.[0] ? ` הרקע שלך כ${s.career61.bioTraits[0].label} לא עובר לידי.` : ''
   const body = mood === 'offended' ? '' : pick(BODY[t.cat], h >>> 3).replace('{want}', want)
-  const reply = `${pick(OPEN[mood], h)} ${body}${bio} ${pick(CLOSE[mood], h >>> 6)}`.replace(/\s+/g, ' ').trim()
+  const ctxs: string[] = []; const k0 = s.career61; const me = s.career?.personId
+  const lastPassed = s.bills.filter(b => b.stage === 'passed' && b.sponsorId === me).slice(-1)[0]; const lastFailed = s.bills.filter(b => b.stage === 'failed' && b.sponsorId === me).slice(-1)[0]
+  if (lastPassed) ctxs.push(`ראיתי שהעברתם את "${lastPassed.title}".`); if (lastFailed) ctxs.push(`שמעתי ש"${lastFailed.title}" נפלה, וזה משפיע על איך אני רואה את הכוח שלכם.`)
+  if (k0?.scars?.length) ctxs.push('הציבור זוכר את מה שקרה לאחרונה, ואני לא יכול להתעלם מזה.'); if (k0?.x?.arcsDone?.length) ctxs.push(`הסיפור סביב ${k0.x.arcsDone[k0.x.arcsDone.length - 1].title} עוד מדובר.`)
+  if (s.news[0]) ctxs.push(`בכותרות היום: "${s.news[0].headline}".`)
+  const ctx = mood !== 'offended' && ctxs.length ? ` ${pick(ctxs, h >>> 9)}` : ''
+  const reply = `${pick(OPEN[mood], h)} ${body}${bio}${ctx} ${pick(CLOSE[mood], h >>> 6)}`.replace(/\s+/g, ' ').trim()
   const tags: string[] = []; let outcome: LiveReply['outcome']
   const type = CAT_OUTCOME[t.cat]; const hasTopic = on.length > 0 || (t.cat === 'mk' && hit('ally'))
   if (room && hasTopic && room.used >= 1 && outcomeAllowed(t, room, t.cat === 'mk' && hit('ally') ? 'alliance' : type, clamp(trust + delta), delta, !!(commitment || room.commitment))) { const ty = t.cat === 'mk' && hit('ally') ? 'alliance' : type; outcome = { type: ty, label: MR.outcomes[ty].label }; tags.push(OUTCOME_TAG[ty]) }

@@ -3,10 +3,11 @@ import { GameError } from '../types'
 import cfgRaw from '../../config/extras61.json'
 import { logEvent } from './log'
 import { Rng } from './rng'
-import { clamp, round1, uid } from '../utils/misc'
+import { clamp, round1, uid, addMonths } from '../utils/misc'
 import { publicTrust } from './progress61'
 import { getPlayerCabinetRole } from './cabinet24'
 import { inCoalition } from './coalition'
+import { addPledge } from './pledges'
 import { arcsMonth, challengeMonth } from './arcs61'
 
 export const X = cfgRaw as unknown as {
@@ -119,13 +120,13 @@ export function answerDebate(s: GameState, picks: ('honest' | 'deflect')[]) {
   const p = s.parties.find(y => y.id === c.partyId); const D = X.debate; let pop = 0; let rep = 0
   picks.forEach((pk, i) => { if (pk === 'honest') { rep += D.honestRep; pop += D.honestPop } else { pop += D.deflectPop - (qs[i].real ? D.deflectPenaltyPerScar * 2 : 0) } })
   c.reputation = round1(clamp(c.reputation + rep)); if (p) p.popularity = round1(Math.max(0.2, p.popularity + pop))
-  xs(s).debateDone = s.currentKnesset ?? 0; logEvent(s, 'player', 'debate', `עימות טלוויזיוני לפני הבחירות: ${picks.filter(x => x === 'honest').length} תשובות כנות מתוך 3`); void k
+  xs(s).debateDone = s.currentKnesset ?? 0; pushMark(s, 'עימות'); logEvent(s, 'player', 'debate', `עימות טלוויזיוני לפני הבחירות: ${picks.filter(x => x === 'honest').length} תשובות כנות מתוך 3`); void k
   return { pop: round1(pop), rep: round1(rep) }
 }
 
 /* ── monthly: attendance penalties, aspiration check, nemesis counter-play ── */
 export function extrasMonth(s: GameState) {
-  arcsMonth(s); challengeMonth(s); followUpMonth(s)
+  arcsMonth(s); challengeMonth(s); followUpMonth(s); milestonesMonth(s); committeePowersMonth(s)
   const k = s.career61; const c = s.career; if (!k || !c) return
   const x = (k.x ??= {}); const A = X.attendance; const al = x.alloc ?? {}; const mk = s.members.some(m => m.id === c.personId && m.status === 'active')
   if (mk && k.month > 1) {
@@ -136,7 +137,7 @@ export function extrasMonth(s: GameState) {
   }
   x.alloc = {}
   const a = x.aspire
-  if (a && !a.done && aspirationMet(s, a.id)) { a.done = true; c.influence = round1(clamp(c.influence + X.aspire.bonusInfluence)); c.reputation = round1(clamp(c.reputation + X.aspire.bonusReputation)); logEvent(s, 'player', 'goal', `יעד שנתי הושג: ${X.aspire.list.find(l => l.id === a.id)?.label}`) }
+  if (a && !a.done && aspirationMet(s, a.id)) { a.done = true; pushMark(s, 'יעד שנתי'); c.influence = round1(clamp(c.influence + X.aspire.bonusInfluence)); c.reputation = round1(clamp(c.reputation + X.aspire.bonusReputation)); logEvent(s, 'player', 'goal', `יעד שנתי הושג: ${X.aspire.list.find(l => l.id === a.id)?.label}`) }
 }
 /** the player's active nemesis counter-legislates and blocks (hooked to nemesis actions through nemesisMonth) */
 export function nemesisCounterPlay(s: GameState, nemesisName: string, rng: Rng) {
@@ -168,5 +169,87 @@ export function followUpMonth(s: GameState) {
       const headline = good ? `דוח מעקב: חוק "${b.title}" פועל כמתוכנן אחרי שלושה חודשים` : `דוח מעקב: חוק "${b.title}" עלה יותר מהצפוי ונתקל בביקורת`
       s.news.unshift({ id: uid('news'), date: s.currentDate, headline, summary: 'מעקב אחרי חקיקה שהעברתם', category: 'politics', severity: 'low', partyIds: [], outlet: 'הדיווח היומי' } as never); logEvent(s, 'system', 'followup', headline)
     }
+  }
+}
+
+/* ── #4-5 first-year milestones ── */
+const M = X as unknown as { milestones: { months: number; reward: { funds: number; influence: number }; list: { id: string; label: string }[] }; counter: { acceptTrust: number; declineTrust: number; minTrustToAsk: number }; press: { journalists: { id: string; name: string; outlet: string }[]; leakRep: number; leakTrust: number; coldRep: number; coldTrust: number; minTrustGood: number; start: number }; advice: { media: { rep: number; integrity: number }; legal: { rep: number; integrity: number } } }
+const milestoneMet = (s: GameState, id: string): boolean => {
+  const k = s.career61!; const c = s.career!
+  switch (id) {
+    case 'bill': return s.bills.some(b => b.sponsorId === c.personId)
+    case 'pledge': return k.pledges.length > 0
+    case 'committee': return s.committees.some(cm => cm.memberIds.includes(c.personId ?? '') || cm.chairId === c.personId)
+    case 'contacts': return Object.keys(k.crm?.met ?? {}).length >= 3
+    case 'influence': return c.influence >= 25
+    case 'trust': return publicTrust(s) >= 45
+    default: return false
+  }
+}
+export const milestonesView = (s: GameState) => { const k = s.career61; if (!k || !s.career || k.month > M.milestones.months + 1) return null; const done = k.x?.ms ?? []; return M.milestones.list.map(m => ({ ...m, done: done.includes(m.id) })) }
+export function milestonesMonth(s: GameState) {
+  const k = s.career61; const c = s.career; if (!k || !c || k.month > M.milestones.months + 1) return
+  const x = (k.x ??= {}); const done = (x.ms ??= [])
+  for (const m of M.milestones.list) if (!done.includes(m.id) && milestoneMet(s, m.id)) { done.push(m.id); k.funds += M.milestones.reward.funds; c.influence = round1(clamp(c.influence + M.milestones.reward.influence)); logEvent(s, 'player', 'milestone', `אבן דרך בשנה הראשונה: ${m.label}`) }
+}
+
+/* ── #3 counter-offer in a meeting ── */
+const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+export function counterOffer(s: GameState, targetId: string): { text: string; ask: string } | null {
+  const k = s.career61; if (!k || k.x?.counter?.[targetId] === k.month) return null
+  const m = s.members.find(y => y.id === targetId && y.status === 'active'); if (!m) return null
+  const trust = k.crm?.rel[targetId] ?? 40; if (trust < M.counter.minTrustToAsk && hash(targetId + k.month) % 2) return null
+  const asks = ['לתמוך בהצעה שלי בוועדה בחודש הקרוב', 'לגייס שני ח"כים נוספים להצעה שלי', 'להצטרף לפעילות שלי באזור'] as string[]
+  const ask = asks[hash(targetId + String(k.month)) % asks.length]
+  return { text: `הצעה נגדית מ${m.fullName}: תמיכה בכם בתנאי שתתחייבו ${ask}.`, ask }
+}
+export function counterRespond(s: GameState, targetId: string, accept: boolean) {
+  const { k } = need(s); const o = counterOffer(s, targetId); if (!o) throw new GameError('אין הצעה נגדית פתוחה.', 'NO_COUNTER')
+  const x = xs(s); (x.counter ??= {})[targetId] = k.month; const crm = (k.crm ??= { rel: {}, callsMonth: k.month, callsUsed: 0, lastMeet: {} })
+  if (accept) { addPledge(s, { memberId: targetId, dir: 'mine', kind: 'favor', text: o.ask, dueDate: addMonths(s.currentDate, 2), reliable: true }); crm.rel[targetId] = clamp((crm.rel[targetId] ?? 40) + M.counter.acceptTrust); logEvent(s, 'player', 'counter', `קיבלתם הצעה נגדית: ${o.ask}`) }
+  else { crm.rel[targetId] = clamp((crm.rel[targetId] ?? 40) + M.counter.declineTrust); logEvent(s, 'player', 'counter', 'דחיתם הצעה נגדית') }
+}
+
+/* ── #22 journalist contacts and the 20:00 leak ── */
+export const journalists = (s: GameState) => M.press.journalists.map(j => ({ ...j, trust: s.career61?.x?.press?.[j.id] ?? M.press.start }))
+export function leakToJournalist(s: GameState, id: string) {
+  const { k, c } = need(s); const j = M.press.journalists.find(y => y.id === id); if (!j) throw new GameError('כתב לא מוכר.', 'BAD_JOURNALIST')
+  const x = xs(s); if (x.leakMonth === k.month) throw new GameError('כבר הדלפתם החודש.', 'ALREADY'); if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
+  k.actionsLeft -= 1; x.leakMonth = k.month; const p = (x.press ??= {}); const t = p[id] ?? M.press.start
+  if (t >= M.press.minTrustGood) { p[id] = clamp(t + M.press.leakTrust); c.reputation = round1(clamp(c.reputation + M.press.leakRep)); s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${j.outlet}: בכיר בסיעה מוסר סיפור חיובי על פעילותכם`, summary: 'פרסום ב-20:00 בעקבות שיחה עם כתב', category: 'politics', severity: 'low', partyIds: [], outlet: j.outlet } as never); logEvent(s, 'player', 'leak', `הדלפה ל${j.name} פורסמה בחדשות 20:00`) }
+  else { p[id] = clamp(t + M.press.coldTrust); c.reputation = round1(clamp(c.reputation + M.press.coldRep)); logEvent(s, 'player', 'leak', `${j.name} לא סומך/ת עליכם מספיק והסיפור פורסם בעיוות`) }
+}
+
+/* ── #29 two advisors with conflicting advice ── */
+export function adviceView(s: GameState) {
+  const k = s.career61; const c = s.career; if (!k || !c || k.x?.adviceMonth === k.month) return null
+  const lowTrust = publicTrust(s) < 50
+  return { media: { who: 'יועצת התקשורת', text: lowTrust ? 'אמון הציבור נמוך. פרסמו הודעה אישית ואל תשאירו שיח לאחרים.' : 'יש גל חיובי. נצלו אותו להופעה במדיה וציטוט חד.' },
+    legal: { who: 'היועץ המשפטי', text: c.integrity < 60 ? 'היושרה נפגעת. הימנעו מהודעות מסתוריות ושמרו על נהלים.' : 'אל תמהרו להודעה. כל משפט ייבדק בידי יריבים ובתי משפט.' } }
+}
+export function takeAdvice(s: GameState, side: 'media' | 'legal') {
+  const { k, c } = need(s); const x = xs(s); if (x.adviceMonth === k.month) throw new GameError('כבר הקשבתם ליועץ החודש.', 'ALREADY')
+  x.adviceMonth = k.month; const F = M.advice[side]; c.reputation = round1(clamp(c.reputation + F.rep)); c.integrity = round1(clamp(c.integrity + F.integrity)); logEvent(s, 'player', 'advice', `הקשבתם ל${side === 'media' ? 'יועצת התקשורת' : 'יועץ המשפטי'}`)
+}
+
+/* ── #24 sector tags for the net feed and #18 poll-trend markers ── */
+export const SECTORS = ['כלכלה', 'ביטחון', 'חברה', 'דת ומדינה'] as const
+export const sectorOf = (text: string, i: number): (typeof SECTORS)[number] => /תקציב|מס|יוקר|כלכל|אינפלציה/.test(text) ? 'כלכלה' : /ביטחון|צבא|גבול|מלחמה/.test(text) ? 'ביטחון' : /דת|שבת|גיוס|הלכה/.test(text) ? 'דת ומדינה' : /חברה|חינוך|בריאות|דיור/.test(text) ? 'חברה' : SECTORS[i % 4]
+export function pushMark(s: GameState, label: string) { const k = s.career61; if (!k) return; const x = (k.x ??= {}); (x.marks ??= []).push({ month: k.month, label }); if (x.marks.length > 20) x.marks.shift() }
+
+/* ── #38 distinct specialized committee powers ── */
+export const COMMITTEE_POWERS = [
+  { re: /כספים/, label: 'סמכות העברות תקציביות', fx: { funds: 2, influence: 0.4, reputation: 0 } },
+  { re: /חוץ|ביטחון/, label: 'תדריכים חסויים', fx: { funds: 0, influence: 0.8, reputation: 0 } },
+  { re: /חוקה|חוק ומשפט/, label: 'שליטה בניסוח חקיקה', fx: { funds: 0, influence: 0.5, reputation: 0.3 } },
+  { re: /ביקורת/, label: 'דוחות מבקר המדינה', fx: { funds: 0, influence: 0.3, reputation: 0.6 } },
+  { re: /פנים|סביבה/, label: 'קשר לרשויות מקומיות', fx: { funds: 0, influence: 0.3, reputation: 0.2 } },
+] as const
+export const powerOf = (name: string) => COMMITTEE_POWERS.find(p => p.re.test(name))
+export function committeePowersMonth(s: GameState) {
+  const c = s.career; const k = s.career61; if (!c || !k || !c.personId) return
+  for (const cm of s.committees) {
+    const p = powerOf(cm.name); if (!p) continue; const chair = cm.chairId === c.personId; if (!chair && !cm.memberIds.includes(c.personId)) continue
+    const f = chair ? 1 : 0.4; k.funds += Math.round(p.fx.funds * f); c.influence = round1(clamp(c.influence + p.fx.influence * f)); c.reputation = round1(clamp(c.reputation + p.fx.reputation * f))
   }
 }

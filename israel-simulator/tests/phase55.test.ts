@@ -10,8 +10,8 @@ const start = (): GameState => {
   return applyAction(g, { type: 'CAREER61_START', name: 'בדיקה', opening: 'backbench', background: 'law' as never, difficulty: 'normal', partyId: p.id } as never).world
 }
 describe('story arcs, challenges, legacy, what-if', () => {
-  it('there are six arcs; an arc opens by month, branches on the first choice and finishes after three steps', () => {
-    expect(ARCS.length).toBe(6); let w = start(); w.career61!.month = 7
+  it('there are sixteen arcs; an arc opens by month, branches on the first choice and finishes after three steps', () => {
+    expect(ARCS.length).toBe(16); let w = start(); w.career61!.month = 7
     w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world; const v = arcView(w); expect(v?.def.id).toBe('whistle'); expect(v!.choices.length).toBe(2)
     w = applyAction(w, { type: 'CAREER61_X', act: 'arc', idx: 1 } as never).world; expect(arcView(w)).toBeNull()
     for (let i = 0; i < 3; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world

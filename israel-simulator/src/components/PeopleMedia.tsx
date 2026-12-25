@@ -1,3 +1,4 @@
+import { SECTORS, sectorOf } from '../engine/extras61'
 import { useState } from 'react'
 import { Gavel, Activity, Anchor, Briefcase, Cpu, Factory, GraduationCap, Handshake, Heart, Lock, MapPin, MessageCircle, MessageSquare, Mic, Music2, Camera, PlayCircle, Flame, Shield, Sprout, Store, TrainFront, Users, AlertTriangle, Landmark, Tv, Globe, Newspaper, Check, Rss, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
@@ -28,11 +29,14 @@ const FXL: Record<string, string> = { recognition: 'הכרות', reputation: 'מ
 /** "ברשת · פיד פוליטי": deduplicated satirical posts with party-colored avatars and a monthly quick reply. */
 export function NetFeed() {
   const { game: g, apply } = useGame(); const k = g.career61!
-  const done = k.feedReply === k.month
+  const done = k.feedReply === k.month; const [sec, setSec] = useState<string>('הכול')
+  const posts = netFeed(g, 8).map((p, i) => ({ ...p, sec: sectorOf(p.text, i) })).filter(p => sec === 'הכול' || p.sec === sec).slice(0, 5)
   return (
     <section aria-label="ברשת" data-testid="net-feed" className="grid gap-2 mt-1">
       <div className="flex items-center justify-between gap-2"><h3 className="font-extrabold text-sm flex items-center gap-1.5"><Rss size={16} strokeWidth={1.75} className="text-accent" aria-hidden />ברשת · פיד פוליטי</h3><span className={`${chip} border-line text-tx2 bg-white/5`}>סאטירי ובדיוני</span></div>
-      {netFeed(g, 5).map((p, i) => (
+      <div className="flex gap-1.5 overflow-x-auto" role="tablist" aria-label="מגזרי הפיד" data-testid="feed-sectors">{['הכול', ...SECTORS].map(x => <button key={x} type="button" role="tab" aria-selected={sec === x} onClick={() => setSec(x)} className={`min-h-[44px] px-3 rounded-xl border text-xs whitespace-nowrap ${sec === x ? 'border-accent bg-accent/15 font-bold' : 'border-line text-tx2'}`}>{x}</button>)}</div>
+      {posts.length === 0 && <p className="text-xs text-tx2">אין פוסטים במגזר הזה החודש.</p>}
+      {posts.map((p, i) => (
         <article key={p.id} className="card p-3 grid gap-1.5 stagger" style={{ animationDelay: `${i * 80}ms` }} data-testid="net-post">
           <div className="flex items-center gap-2 min-w-0"><span className="w-9 h-9 rounded-full grid place-items-center font-extrabold text-sm shrink-0 border" style={{ background: `${p.color}26`, borderColor: `${p.color}88`, color: p.color }} aria-hidden>{p.who.trim()[0]}</span>
             <div className="min-w-0 flex-1"><b className="block text-sm truncate">{p.who}</b><span className="block text-[11px] text-tx2 truncate" dir="auto">{p.handle} · {p.party}</span></div><span className="text-tx2 font-black text-sm" aria-hidden>X</span></div>

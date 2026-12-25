@@ -167,3 +167,9 @@ body:has([data-overlay="onboarding"]) [data-testid="results-wrap"] { display: no
 body:has([role="dialog"]) [data-testid="toasts"] { display: none !important; }
 
 .no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+
+/* desktop dashboard: 2 columns for the monthly view; headings, banners and spotlight stay full width */
+@media (min-width: 1024px) {
+  [data-testid=career-main] > header, [data-testid=career-main] > [data-testid=spotlight], [data-testid=career-main] > [data-testid=ending-card],
+  [data-testid=career-main] > [data-testid=session-banner], [data-testid=career-main] > [data-testid=net-feed] { grid-column: 1 / -1; }
+}

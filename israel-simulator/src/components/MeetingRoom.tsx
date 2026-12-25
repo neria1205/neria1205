@@ -1,3 +1,4 @@
+import { CounterOfferCard } from './Extras61'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { create } from 'zustand'
@@ -78,6 +79,7 @@ export function MeetingRoomModal({ targetId, onClose }: { targetId: string; onCl
       </div>
       <footer className="shrink-0 bg-[#131c31] border-t border-[#1e293b] px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] grid gap-2">
         {err && <p className="text-[11px] text-amber-300" role="alert" data-testid="room-err">{err}</p>}
+        {t.kind === 'member' && (room?.used ?? 0) > 0 && <CounterOfferCard targetId={t.id} />}
         {com ? <div className="min-h-[44px] rounded-xl border border-[#38bdf8]/50 bg-[#38bdf8]/10 px-3 flex items-center gap-2 text-sm font-bold" data-testid="room-commit-chip"><Handshake size={17} className="text-[#38bdf8] shrink-0" aria-hidden /><span className="flex-1 truncate">התחייבות: {com.kind}</span><button type="button" aria-label="הסר התחייבות" className="min-h-[44px] min-w-[44px] grid place-items-center" onClick={() => setCom(null)}><X size={16} aria-hidden /></button></div>
           : room?.commitment ? <div className="min-h-[44px] rounded-xl border border-[#1e293b] px-3 flex items-center gap-2 text-xs text-tx2"><Handshake size={16} aria-hidden />התחייבת: {room.commitment.kind}</div>
           : <button type="button" data-testid="room-commit" onClick={() => setPick(v => !v)} aria-expanded={pick} className="min-h-[44px] rounded-xl border border-[#38bdf8]/50 bg-[#38bdf8]/10 px-3 flex items-center gap-2 text-sm font-bold text-start"><Handshake size={17} className="text-[#38bdf8] shrink-0" aria-hidden />להתחייב בתמורה (אופציונלי)</button>}
