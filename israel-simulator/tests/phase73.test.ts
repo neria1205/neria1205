@@ -1,3 +1,4 @@
+import { richBudget } from './helpers/actions'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -6,10 +7,11 @@ import { taskDone } from '../src/engine/tasks61'
 import { SOC } from '../src/engine/social'
 import type { GameState } from '../src/types'
 
-const begin = (bio?: { age?: string; city?: string; why?: string }): GameState => {
+const begin0 = (bio?: { age?: string; city?: string; why?: string }): GameState => {
   const g = newDefaultGame('t', 41); const party = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)[2]
   return applyAction(g, { type: 'CAREER61_START', name: 'דנה כהן', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: party.id, ...(bio ? { bio } : {}) }).world
 }
+const begin = (...a: Parameters<typeof begin0>) => richBudget(begin0(...a))
 describe('phase 73: personal MK month', () => {
   it('checklist: post, bill draft and activist meeting tick the three tasks', () => {
     let w = begin(); const done = () => (['meet', 'law', 'post'] as const).filter(t => taskDone(w, t)).length

@@ -1,3 +1,5 @@
+import { recordPublicMoment, removePublicMoment } from './publicRecord'
+import type { PublicRecordCategory } from '../types'
 import { z } from 'zod'
 import type { Effect, GameState } from '../types'
 import { GameError } from '../types'
@@ -225,4 +227,14 @@ export function architectOp(s: GameState, input: unknown) {
   if (!injected) s.architect!.overrides++
   logEvent(s, 'architect', injected ? 'inject' : 'override', `${label(o)}${note ? ' · ' + note : ''}${injected ? ' (הזרקה – התוצאה נקבעת על ידי העולם)' : ' (עקיפה ישירה)'}`)
   if (!injected && s.settings.simulateOverrides && DIRECT_WITH_REACTION.has(o.op) && s.phase === 'simulation') omni.react(s, label(o), [fx('publicTrust', -1.5, 'שינוי בלתי מוסבר במציאות פוגע באמון')], { strength: 0.4 })
+}
+
+/** Phase 3A: Architect Mode edits of the player's public record (scars and achievements) */
+export function architectRecordAdd(s: GameState, a: { kind: 'scar' | 'achievement'; category: PublicRecordCategory; title: string; quote?: string; weight?: 1 | 2 | 3 }) {
+  ensureActive(s); const e = recordPublicMoment(s, { kind: a.kind, category: a.category, title: a.title, quote: a.quote ?? a.title, weight: a.weight ?? 2 })
+  if (!e) throw new GameError('רשומה דומה כבר קיימת ב-60 הימים האחרונים.', 'DUPLICATE_RECORD')
+  logEvent(s, 'architect', 'record', `ארכיטקט: נוספה רשומה ציבורית (${a.kind === 'scar' ? 'צלקת' : 'הישג'}): ${a.title}`); return e
+}
+export function architectRecordRemove(s: GameState, id: string) {
+  ensureActive(s); if (!removePublicMoment(s, id)) throw new GameError('הרשומה לא נמצאה.', 'NO_RECORD'); logEvent(s, 'architect', 'record', 'ארכיטקט: הוסרה רשומה ציבורית')
 }

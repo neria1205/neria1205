@@ -1,3 +1,4 @@
+import { recordPublicMoment } from './publicRecord'
 import type { GameState, InternalFaction, KnessetMember, Party, Politician, Positions, Stance } from '../types'
 import { generateUniqueIsraeliName } from '../utils/israeliNames'
 import contactsCfg from '../../config/contactsRoster.json'
@@ -176,6 +177,7 @@ export function moveMember(s: GameState, memberId: string, toPartyId: string, no
   if (m.status !== 'active') throw new GameError('אפשר להעביר רק חבר/ת כנסת מכהן/ת.', 'MEMBER_INACTIVE')
   if (from.id === to.id) throw new GameError('חבר הכנסת כבר בסיעה זו.', 'SAME_PARTY')
   const wasLeader = from.leaderId === m.id
+  if (s.career && m.id === s.career.personId) recordPublicMoment(s, { kind: 'scar', category: 'party_defection', title: `עזב/ה את ${from.shortName || from.hebrewName}`, quote: `${m.fullName} עבר/ה מ${from.shortName || from.hebrewName} ל${to.shortName || to.hebrewName}`, weight: 2 })
   m.currentPartyId = to.id; m.currentFactionId = to.id; m.internalFactionId = undefined; m.rebel = false
   if (wasLeader) from.leaderId = pickLeader(s, from.id)
   const pol = s.politicians.find(p => p.id === m.id); if (pol) pol.partyId = to.id
@@ -220,6 +222,7 @@ export interface SplitSpec extends Omit<NewPartySpec, 'memberIds' | 'originId'> 
  *  separately at the next election); 'list' = the electoral party itself divides and may run independently. */
 export function splitParty(s: GameState, spec: SplitSpec): Party {
   const origin = party(s, spec.partyId)
+  if (s.career && spec.memberIds.includes(s.career.personId ?? '')) recordPublicMoment(s, { kind: 'scar', category: 'party_defection', title: `פיצול מ${origin.shortName || origin.hebrewName}`, quote: `${s.career.name} הוביל/ה פיצול מ${origin.hebrewName}`, weight: 2 })
   const mine = partyMembers(s, origin.id); const ids = [...new Set(spec.memberIds)]
   if (!ids.length) throw new GameError('יש לבחור לפחות חבר כנסת אחד.', 'EMPTY_SPLIT')
   if (ids.some(id => !mine.some(m => m.id === id))) throw new GameError('חברי הכנסת שנבחרו אינם כולם בסיעה המפוצלת.', 'BAD_SPLIT')

@@ -1,3 +1,4 @@
+import { getActionBudget } from '../src/engine/pools61'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -34,8 +35,10 @@ describe('phase 61-A: monthly career loop', () => {
   it('action budget: spending, refusing at 0, refilling after end of month', () => {
     let w = begin(); const max = w.career61!.actionsMax
     const ally = w.members.find(m => m.status === 'active' && m.id !== w.career!.personId && m.currentPartyId !== w.career!.partyId)!
-    for (let i = 0; i < max; i++) w = applyAction(w, { type: 'CAREER61_ACT', act: 'talk', targetId: ally.id }).world
-    expect(w.career61!.actionsLeft).toBe(0)
+    const b = getActionBudget(w); expect(b.totalLeft).toBe(max)
+    for (let i = 0; i < b.routineLeft; i++) w = applyAction(w, { type: 'CAREER61_ACT', act: 'talk', targetId: ally.id }).world
+    expect(() => applyAction(w, { type: 'CAREER61_ACT', act: 'talk', targetId: ally.id })).toThrow(/השוטפות/) // the routine pool is empty, strategic moves remain
+    expect(w.career61!.actionsLeft).toBe(b.strategicLeft); w.career61!.actionsLeft = 0; w.career61!.strategicActionsLeft = 0; w.career61!.routineActionsLeft = 0
     expect(() => applyAction(w, { type: 'CAREER61_ACT', act: 'talk', targetId: ally.id })).toThrow()
     w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world
     expect(w.career61!.actionsLeft).toBe(max); expect(w.career61!.month).toBe(1)

@@ -1,11 +1,13 @@
+import { richBudget } from './helpers/actions'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { SP, lobbyMembers, isJoined, customLobbies, lobbyFlip, LOB } from '../src/engine/lobby'
 import { approvalOdds, specialCommittees } from '../src/engine/special61'
 
-const career = () => { const g = newDefaultGame('שדולה', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; let w = applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world; return w }
+const career0 = () => { const g = newDefaultGame('שדולה', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; let w = applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world; return w }
 
+const career = (...a: Parameters<typeof career0>) => richBudget(career0(...a))
 describe('parliament upgrade: founded lobbies and special committees', () => {
   it('founds a lobby: costs an action + a slot, needs influence, co-chair from another party', () => {
     let w = career(); w.career!.influence = 20; const left = w.career61!.actionsLeft

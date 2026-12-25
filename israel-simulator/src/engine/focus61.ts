@@ -54,3 +54,9 @@ export function inboxMessages(g: GameState): Msg[] {
   for (const p of k.pledges.filter(x => x.status === 'open').slice(0, 4)) out.push({ id: `pl-${p.id}`, from: nm(p.memberId), text: p.dir === 'theirs' ? `מזכיר/ה: ${p.text}` : `מחכה ממך: ${p.text}`, tone: p.dir === 'mine' && p.dueDate < g.currentDate ? 'bad' : 'warn', to: 'm-ach' })
   return out.slice(0, cfg.messages.max)
 }
+
+/** Phase 3B read-only: direction, the trailing delta, the stored streak and the active effect, with a Hebrew label for the HUD */
+export function getMomentumState(g: GameState): { dir: 'up' | 'flat' | 'down'; delta: number; streak: number; effect: 'surge' | 'slump' | null; label: string } {
+  const m = momentum(g); const k = g.career61; const effect = k?.activeMomentumEffect ?? null
+  return { dir: m.dir, delta: m.delta, streak: k?.momentumStreak ?? 0, effect, label: effect === 'surge' ? 'גל חיובי' : effect === 'slump' ? 'משבר מומנטום' : m.dir === 'up' ? 'מגמת עלייה' : m.dir === 'down' ? 'מגמת ירידה' : 'יציב' }
+}

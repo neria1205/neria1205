@@ -1,10 +1,11 @@
+import { richBudget } from './helpers/actions'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { CM, committeeMembers, inviteesFor, missingRipe } from '../src/engine/committee61'
 import type { GameState } from '../src/types'
 
-const begin = (): GameState => {
+const begin0 = (): GameState => {
   const g = newDefaultGame('t', 31); const party = g.parties.filter(p => p.seats > 4 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)[0]
   return applyAction(g, { type: 'CAREER61_START', name: 'דנה כהן', opening: 'backbench', background: 'law', difficulty: 'normal', partyId: party.id }).world
 }
@@ -21,6 +22,7 @@ const inCommittee = (): GameState => {
   throw new Error('no seed passed the first reading')
 }
 
+const begin = (...a: Parameters<typeof begin0>) => richBudget(begin0(...a))
 describe('phase 69: committee stage', () => {
   it('player is seated on the committee; the bill must ripen before the second reading', () => {
     let w = inCommittee(); const b = mine(w)

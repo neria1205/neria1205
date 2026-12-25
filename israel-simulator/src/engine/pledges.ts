@@ -1,3 +1,4 @@
+import { recordPublicMoment } from './publicRecord'
 import { addScar } from './scars61'
 import type { GameState, Pledge } from '../types'
 import { remember } from './memory'
@@ -28,6 +29,7 @@ export function settleMine(s: GameState, pl: Pledge, kept: boolean) {
     trustTo(s, pl.memberId, pl.delegated ? Math.round(-22 * P67.pledge.delegatePenaltyFactor) : -22); c.integrity = Math.max(0, c.integrity - 3); c.reputation = Math.max(0, c.reputation - 2)
     remember(s, pl.memberId, { kind: 'broken_promise', otherId: c.personId, text: `${c.name} הפר/ה הבטחה: ${pl.text}`, weight: 0.9 })
     addScar(s, 'broken_major_pledge', pl.text)
+    recordPublicMoment(s, { kind: 'scar', category: 'pledge_broken', title: `הפרת הבטחה: ${pl.text}`, quote: `${c.name} הבטיח/ה: "${pl.text}" ולא עמד/ה בכך`, weight: 2 })
     logEvent(s, 'player', 'promise', `הפרת הבטחה ל${nameOf(s, pl.memberId)}: ${pl.text}`)
     if (s.news.length < 1000 && (pl.memberId.length + s.currentTurn) % 3 === 0) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${c.name} הפר/ה הבטחה ל${nameOf(s, pl.memberId)}`, summary: 'פרשנות פוליטית (בדיונית).', category: 'politics', severity: 'low', partyIds: [], outlet: 'חדשות הכנסת' })
   }

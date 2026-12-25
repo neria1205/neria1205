@@ -10,6 +10,10 @@ import { recruitContactToParty } from './recruit'
 import { pairingPartner } from './realism1'
 import { governanceOf } from './realism2'
 import { recruitContactState } from './partylist'
+import { getMkAxes } from './mkProfiles'
+import { traitsOf } from './memory'
+import p3 from '../../config/publicrecord3.json'
+import type { CounterOfferKind } from '../types'
 import { inCoalition } from './coalition'
 import { openBills } from './parliament'
 import { applyFx } from './delayed'
@@ -297,4 +301,58 @@ export function decideInbox(s: GameState, a: { choiceId?: string; text?: string 
   logEvent(s, 'player', 'inbox', `${d.senderName} (${d.title}): ${said}${lines.length ? ` (${lines.join(', ')})` : ''}`)
   const next = (k.inboxQueue ?? []).shift(); k.decision = next; if (!k.inboxQueue?.length) k.inboxQueue = undefined
   return res
+}
+
+/* ───────── Phase 3C: counter-offers ───────── */
+const CO = p3.counter as { triggers: string[]; base: number; perRel: number; perNegotiation: number; perDistance: number; min: number; max: number; walkAwayBelow: number; kinds: Record<CounterOfferKind, { label: string; mod: number; refundShare?: number; flatFunds?: number; influence?: number; network?: number; reputation?: number; recognition?: number }>; frictionMin: number; frictionMax: number }
+export const COUNTER_KINDS = Object.keys(CO.kinds) as CounterOfferKind[]
+export const COUNTER_LABEL = Object.fromEntries(COUNTER_KINDS.map(k => [k, CO.kinds[k].label])) as Record<CounterOfferKind, string>
+function findMsg(s: GameState, msgId: string): { d: DecisionState; inQueue: boolean } | undefined {
+  const k = s.career61; if (!k) return undefined
+  if (k.decision?.id === msgId) return { d: k.decision, inQueue: false }
+  const q = (k.inboxQueue ?? []).find(x => x.id === msgId); return q ? { d: q, inQueue: true } : undefined
+}
+/** ideological distance 0..100 between the sender and the player's party: MK profile axes (1-10) vs the party's positions, otherwise contact lean vs party spectrum */
+function counterDistance(s: GameState, d: DecisionState): number {
+  const p = party(s, myPartyId(s)); if (!p) return 25
+  const m = d.senderType === 'mk' ? s.members.find(x => x.id === d.senderId) : undefined
+  const ax = m ? getMkAxes(m.fullName) : undefined
+  if (ax) { const f = (v: number) => v * 4.5 / 100 + 5.5; const q = p.positions; const diff = (Math.abs(ax.security - f(q.security)) + Math.abs(ax.economy - f(q.economy)) + Math.abs(ax.religion - f(q.religion)) + Math.abs(ax.judiciary - f(q.judiciary))) / 4; return Math.round(diff / 9 * 100) }
+  const ct = d.senderType === 'contact' && d.senderId ? contactById(s, d.senderId) : undefined
+  if (ct) return Math.abs(p.spectrum - ct.lean)
+  const o = d.senderType === 'mk' && m ? party(s, m.currentPartyId) : undefined; return o ? Math.abs(o.spectrum - p.spectrum) : 25
+}
+/** Pure, deterministic acceptance chance of a counter-offer on an open inbox message */
+export function counterOfferChance(s: GameState, msgId: string, kind: CounterOfferKind): { pct: number; summary: string } {
+  const f = findMsg(s, msgId); const K = CO.kinds[kind]
+  if (!f || !K || !CO.triggers.includes(String(f.d.triggerType))) return { pct: 0, summary: 'אי אפשר להגיש הצעת נגד להודעה הזו' }
+  const rel = f.d.senderType === 'mk' && f.d.senderId ? trustOf(s, f.d.senderId) : f.d.senderId ? crmRel(s, f.d.senderId) : 40
+  const pol = polOf(s, s.career?.personId ?? ''); const neg = pol ? traitsOf(pol).negotiation : 50; const dist = counterDistance(s, f.d)
+  const pct = Math.round(clamp(CO.base + rel * CO.perRel + (neg - 50) * CO.perNegotiation - dist * CO.perDistance + K.mod, CO.min, CO.max))
+  return { pct, summary: `${K.label}: אמון ${Math.round(rel)}, כושר מו"מ ${Math.round(neg)}, מרחק אידיאולוגי ${Math.round(dist)} → ${pct}%` }
+}
+/** CAREER61_INBOX_COUNTER: one counter-offer per message. Success resolves the deal on better terms; failure costs 3-5 trust and the other side may walk away. */
+export function counterInbox(s: GameState, a: { msgId: string; kind: CounterOfferKind }) {
+  const { k } = need(s); const f = findMsg(s, a.msgId); if (!f) throw new GameError('ההודעה לא נמצאה.', 'NO_MSG')
+  const d = f.d; if (!CO.triggers.includes(String(d.triggerType))) throw new GameError('אי אפשר להגיש הצעת נגד להודעה הזו.', 'NO_COUNTER')
+  if (d.countered) throw new GameError('כבר הגשתם הצעת נגד להודעה הזו.', 'ALREADY_COUNTERED')
+  const K = CO.kinds[a.kind]; if (!K) throw new GameError('סוג הצעת נגד לא מוכר.', 'BAD_COUNTER')
+  const { pct } = counterOfferChance(s, d.id, a.kind); const rng = new Rng(s); d.countered = true
+  if (f.inQueue) { k.inboxQueue = (k.inboxQueue ?? []).filter(x => x.id !== d.id); if (k.decision) (k.inboxQueue ??= []).unshift(k.decision); k.decision = d }
+  const primary = d.choices?.find(c => c.tone === 'primary') ?? d.choices?.[0]
+  if (rng.chance(pct / 100) && primary) {
+    const cost = primary.costFunds ?? 0; const lines: string[] = []
+    if (a.kind === 'soften_cost') { if (cost) { const cut = Math.round(cost * (K.refundShare ?? 0.5)); primary.costFunds = Math.max(0, cost - cut); lines.push(`העלות ירדה ב-${cut}`) } else { k.funds += K.flatFunds ?? 0; lines.push(`תנאים טובים יותר: +${K.flatFunds ?? 0} לקופה`) } }
+    else if (a.kind === 'ask_committee_backing') { fx(s, { influence: K.influence ?? 0, network: K.network ?? 0 }, lines); lines.push('הצד השני מתחייב לגיבוי בוועדה') }
+    else { fx(s, { reputation: K.reputation ?? 0, recognition: K.recognition ?? 0 }, lines); lines.push('הצד השני מצהיר בפומבי על תמיכתכם') }
+    d.counterResult = `הצעת הנגד התקבלה (${pct}%): ${lines.join(', ')}`
+    const res = decideInbox(s, { choiceId: primary.id }); res.lines.unshift(...lines); logEvent(s, 'player', 'inbox', `הצעת נגד מצליחה מול ${d.senderName}: ${lines.join(', ')}`); return { accepted: true, pct, result: d.counterResult }
+  }
+  const fr = CO.frictionMin + Math.floor(rng.next() * (CO.frictionMax - CO.frictionMin + 1)); const lines: string[] = []
+  if (d.senderType === 'mk' && d.senderId) trustLine(s, d.senderId, -fr, lines); else if (d.senderId) crmAdd(s, d.senderId, -fr, lines)
+  const walk = pct < CO.walkAwayBelow && rng.chance(0.5)
+  d.counterResult = walk ? `הצעת הנגד נדחתה (${pct}%): ${d.senderName} פורש/ת מהעסקה. ${lines.join(', ')}` : `הצעת הנגד נדחתה (${pct}%): ${d.senderName} מחזיק/ה בעמדה. ${lines.join(', ')}`
+  logEvent(s, 'player', 'inbox', d.counterResult)
+  if (walk) { const nx = (k.inboxQueue ?? []).shift(); k.decision = nx; if (!k.inboxQueue?.length) k.inboxQueue = undefined }
+  return { accepted: false, pct, result: d.counterResult }
 }

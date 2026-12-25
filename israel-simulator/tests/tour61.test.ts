@@ -1,3 +1,4 @@
+import { richBudget } from './helpers/actions'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -6,8 +7,9 @@ import { regionSupport } from '../src/engine/social'
 import { netFeed } from '../src/engine/netfeed'
 import { TOUR } from '../src/engine/missions61'
 
-const career = () => { const g = newDefaultGame('סיור', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; return applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world }
+const career0 = () => { const g = newDefaultGame('סיור', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; return applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world }
 
+const career = (...a: Parameters<typeof career0>) => richBudget(career0(...a))
 describe('people & media upgrade', () => {
   it('regional support is non-zero for the player party even outside the regional top five', () => {
     const w = career(); const pid = w.career!.partyId

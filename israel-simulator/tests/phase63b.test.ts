@@ -1,11 +1,13 @@
+import { richBudget } from './helpers/actions'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { LOB, lobbyMembers, isJoined } from '../src/engine/lobby'
 
-const career = () => { const g = newDefaultGame('שדולה', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; let w = applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world; return w }
+const career0 = () => { const g = newDefaultGame('שדולה', 5); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]; let w = applyAction(g, { type: 'CAREER61_START', name: 'מתמודד', opening: 'backbench', background: 'local', difficulty: 'normal', partyId: p.id }).world; return w }
 const L = LOB.lobbies[0].id
 
+const career = (...a: Parameters<typeof career0>) => richBudget(career0(...a))
 describe('phase 63-B: lobbies', () => {
   it('membership is deterministic, cross-party and of the configured size', () => {
     const a = lobbyMembers(career(), L); const b = lobbyMembers(career(), L)

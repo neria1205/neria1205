@@ -1,5 +1,13 @@
 # PROGRESS
 
+## שלב 3 (3A + 3B + 3C) - רשומה ציבורית, עימות בחירות, פיצול פעולות, מומנטום והצעות נגד (25.12.2026)
+- **3A**: `src/engine/publicRecord.ts` (`recordPublicMoment` עם ניפוי כפילויות ל-60 יום ותקרה 20, `getPublicRecord/getTopScars/getTopAchievements`), מחווט להפרת הבטחה, חוק שהמחוקק-שחקן העביר, עריקה/פיצול של השחקן, קריסת קואליציה בראשות השחקן. `src/engine/debate.ts`: `canStartDebate`, `startElectionDebate`, `answerDebateRound` (3 סבבים דטרמיניסטיים, גבולות -5..+6 אמון ו-1.2-..+1.5 סקרים לסבב, `normalizePopularity`). פעולות: `CAREER61_DEBATE_START/ANSWER`, `ARCHITECT_RECORD_ADD/REMOVE`.
+- **3B**: תקציב חודשי מפוצל (אסטרטגי 2 + שוטף 2 כברירת מחדל; 3 פעולות = 2 שוטפות + 1 אסטרטגית): `getActionBudget`, `consumeAction`, `resetBudget`, `grantRoutine` ב-`pools61.ts`; `k.actionsLeft` תמיד הסכום. מומנטום פעיל: `momentumStreak`, `activeMomentumEffect` (surge ב-+3: פעולה שוטפת נוספת + רוח גבית; slump ב-3-: לחץ בסיעה וידיעה), `getMomentumState`.
+- **3C**: `counterOfferChance` ו-`CAREER61_INBOX_COUNTER` (פעם אחת להודעה; הצלחה = תנאים טובים יותר, דחייה = -3..-5 אמון והצד השני עלול לפרוש).
+- כל המספרים ב-`config/publicrecord3.json` (verified:false).
+- שינוי התנהגות מכוון: פעולות שוטפות כבר לא יכולות לנצל את המכסה האסטרטגית (ולהפך). 7 בדיקות ישנות שצרכו הרבה פעולות מאותו סוג הותאמו (`tests/helpers/actions.ts`), ובדיקת הפעיל הוארכה ל-30 חודשים.
+- בדיקות חדשות ב-`tests/phase3Engine.test.ts` (המסלול המבוקש `src/engine/__tests__` לא נכלל בהגדרת vitest של הפרויקט). 815 עברו, סימולציה 30 שנה: 0 הפרות.
+
 ## שלב 1 (1A + 1B) - נתוני 120 חברי כנסת ו-149 דמויות ציבוריות (25.12.2026)
 - **1A**: `src/data/knesset26.ts` סונכרן ל-25.12.2026: בדיוק 120 חכ"ים פעילים ב-12 סיעות (ליכוד 27, ישר! 21, ביחד 12, הרשימה המשותפת 11, הדמוקרטים 8, רע"מ 8, ישראל ביתנו 7, עוצמה 7, יהדות התורה 7, ש"ס 6, הציונות הדתית 5, זהות 1). משה פייגלין ב"זהות" (מוצג ברשימה המקורית rzp, `obs:'zehut'`). 10 שרי החוק הנורבגי מסומנים `resigned` ב-ROSTER_26 אך נשארים שרים ב-cabinet24 וב-`s.politicians`; נוספו מחליפים (רון ברקאי, אמיר סטרוגו, נאור שירי, ניסן זאבי, ולדימיר בליאק; הסיעה נגזרת מהחכ"ם שהוחלף - הנחת מודל).
 - `src/engine/mkProfiles.ts` + `config/mk26_profiles_120.json`: ציר ביטחון/דת/כלכלה/משפט 1-10, סגנון, שאיפות, בעלי ברית ויריבים. מחווט להצבעות (`PERSONAL_WEIGHT`), לגרף היחסים ההתחלתי (`seedMkRelations`) ול-AI של הפגישות.

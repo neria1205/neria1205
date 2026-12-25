@@ -496,3 +496,6 @@ Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reac
 
 ## שלב 1: גיוס אישי (25.12.2026, verified:false)
 `config/partylist.json > recruit`: בסיס 10%, 0.45 לנקודת אמון, קרבה אידיאולוגית עד +20, בונוס מדרגה (צמרת +22, ריאלי +10, רשימה 0), בונוס/קנס סקרים (-10/+3/+8), תקרה 3-95. `PERSONAL_WEIGHT=40` בהצבעות; `PRIMARY_ALLY_POWER=4` בברית פריימריז.
+
+## שלב 3 (verified:false)
+`config/publicrecord3.json`: תקרת רשומה 20, כפילות 60 יום; עימות: אמון -5..+6, סקרים -1.2..+1.5 לסבב; מומנטום surge/slump ב-+3/-3; הצעת נגד: בסיס 25 + 0.35*אמון + 0.25*(מו"מ-50) - 0.3*מרחק.

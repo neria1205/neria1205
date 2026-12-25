@@ -37,7 +37,8 @@ import { pullLever } from './ministryDesk'
 import { allyAction, ALLY_ACTS } from './allies'
 import { pressConference } from './pressconf'
 import { playerRunsBudget, submitBudget } from './budget'
-import { decideInbox } from './inbox'
+import { decideInbox, counterInbox } from './inbox'
+import { startElectionDebate, answerDebateRound } from './debate'
 import { respondLeak } from './realism4'
 import { setDemand as setBudgetDemand, setCycle, toggleReform } from './realism3'
 import { recsAuto, recsEnd, recsOffer, recsRefuse } from './recs'
@@ -55,7 +56,7 @@ import { giveSpeech } from './speech61'
 import { meetActivist } from './activists61'
 import { settleMine } from './pledges'
 import { career61Act, endMonth, startCareer61 } from './career61'
-import { architectOp, enterArchitect, exitArchitect } from './architect'
+import { architectRecordAdd, architectRecordRemove, architectOp, enterArchitect, exitArchitect } from './architect'
 import { logEvent } from './log'
 import { strengthenCoalition } from './strengthen'
 import { proposalAct, proposeFromTurn } from './aiproposal'
@@ -148,6 +149,11 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_DELEGATE'), domain: z.enum(['field', 'committee', 'desk']), stance: z.enum(['off', 'conservative', 'balanced', 'aggressive']) }),
   z.object({ type: z.literal('CAREER61_DILEMMA'), optionId: z.string().max(20) }),
   z.object({ type: z.literal('CAREER61_INBOX'), choiceId: z.string().max(30).optional(), text: z.string().max(200).optional() }),
+  z.object({ type: z.literal('CAREER61_INBOX_COUNTER'), msgId: z.string().max(40), kind: z.enum(['soften_cost', 'ask_committee_backing', 'demand_endorsement']) }),
+  z.object({ type: z.literal('CAREER61_DEBATE_START') }),
+  z.object({ type: z.literal('CAREER61_DEBATE_ANSWER'), tactic: z.enum(['own_it', 'counter_attack', 'pivot_achievement']) }),
+  z.object({ type: z.literal('ARCHITECT_RECORD_ADD'), kind: z.enum(['scar', 'achievement']), category: z.enum(['pledge_broken', 'flagship_bill', 'party_defection', 'coalition_collapse', 'scandal_survived', 'crisis_leadership', 'architect_custom']), title: z.string().min(2).max(100), quote: z.string().max(200).optional(), weight: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }),
+  z.object({ type: z.literal('ARCHITECT_RECORD_REMOVE'), id: z.string().max(40) }),
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('REALISM1'), act: z.enum(['govStance', 'compromise', 'freeVote', 'norwegian']), billId: z.string().max(80).optional(), stance: z.enum(['support', 'oppose', 'delay', 'free_vote']).optional(), personId: z.string().max(80).optional() }),
   z.object({ type: z.literal('GOV_CHANGE'), act: z.enum(['constructive', 'dissolve']), votingFor: z.array(z.string().max(60)).max(40), altPartyId: z.string().max(60).optional() }),
@@ -274,6 +280,11 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_DELEGATE': setDelegation(w, a.domain, a.stance); break
     case 'CAREER61_DILEMMA': decideDilemma(w, a.optionId); break
     case 'CAREER61_INBOX': decideInbox(w, a); break
+    case 'CAREER61_INBOX_COUNTER': counterInbox(w, a); break
+    case 'CAREER61_DEBATE_START': startElectionDebate(w); break
+    case 'CAREER61_DEBATE_ANSWER': answerDebateRound(w, a.tactic); break
+    case 'ARCHITECT_RECORD_ADD': architectRecordAdd(w, a); break
+    case 'ARCHITECT_RECORD_REMOVE': architectRecordRemove(w, a.id); break
     case 'CAREER61_DECIDE': decide(w, a); break
     case 'CAREER61_LIST': listAction(w, a); break
     case 'CAREER61_PARTY': partyAct(w, a); break

@@ -1,3 +1,4 @@
+import { recordPublicMoment } from './publicRecord'
 import { pairingPartner, R1 } from './realism1'
 import type { Bill, BillTopic, Committee, EnactedLaw, GameState, KnessetMember } from '../types'
 import { GameError } from '../types'
@@ -70,6 +71,7 @@ function numIn(t: string, re: RegExp): number | null { const m = t.match(re); re
 /** Called when a bill passes its 2nd & 3rd reading: records it in the law book and genuinely changes world rules. */
 export function enactLaw(s: GameState, b: Bill) {
   const book = (s.enactedLaws ??= []); if (book.some(x => x.billId === b.id)) return
+  if (s.career && b.sponsorId === s.career.personId) recordPublicMoment(s, { kind: 'achievement', category: 'flagship_bill', title: `חוקק: ${b.title}`, quote: `הצעת החוק של ${s.career.name} עברה בקריאה שלישית`, weight: 2 })
   const key = ruleOf(b); const t = textOf(b); const r = (s.settings.rules ??= {})
   const law: EnactedLaw = { billId: b.id, title: b.title.replace('הצעת חוק', 'חוק'), date: s.currentDate, topic: b.topic, effects: b.effects.map(e => ({ label: e.reason, delta: e.delta })) }
   if (b.cost > 0) law.effects.push({ label: 'עלות תקציבית (% תוצר)', delta: b.cost })

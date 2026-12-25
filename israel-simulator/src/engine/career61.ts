@@ -1,3 +1,4 @@
+import { resetBudget } from './pools61'
 import { legacyReport, legacyTimeline } from './arcs61'
 import { extrasMonth } from './extras61'
 import { scarsMonth } from './scars61'
@@ -281,7 +282,7 @@ export function endMonth(input: GameState): GameState {
   releaseStalled(s); committeeMonth(s); phase67Month(s); cabinetMonth(s); mdeskMonth(s); nemesisMonth(s)
   promisesTick(s); expirePledges(s); agreementsMonth(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); socialMonth(s)
   for (const b of s.bills) if (b.author === 'player' && !['passed', 'failed', 'withdrawn'].includes(b.stage) && Date.parse(s.currentDate) - Date.parse(b.createdDate) > 6 * 30.4 * 864e5) { b.stage = 'withdrawn'; b.history.push({ date: s.currentDate, text: 'ההצעה נגנזה אחרי חצי שנה בלי הכרעה' }) }
-  monthlyReset(s); k.month += 1; k.actionsLeft = k.actionsMax; k.pools = undefined; streakMonth(s); scarsMonth(s); extrasMonth(s); k.funds = Math.max(0, k.funds + df.monthlyIncome)
+  monthlyReset(s); k.month += 1; resetBudget(s); streakMonth(s); scarsMonth(s); extrasMonth(s); k.funds = Math.max(0, k.funds + df.monthlyIncome)
   const landed = [...delayedMonth(s), ...fieldMonth(s), ...clocksMonth(s)]
   ;(k.popHistory ??= []).push({ month: k.month, recognition: Math.round(s.career!.recognition), trust: publicTrust(s) }); if (k.popHistory.length > 24) k.popHistory.shift()
   recordNewsSnap(s)
@@ -375,7 +376,7 @@ export function passCareerMonth(s: GameState, weeks: number) {
   const k = s.career61; if (!k || !s.career) return
   careerTick(s, weeks)
   if (weeks >= C61.ticksPerMonth) {
-    promisesTick(s); expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); monthlyReset(s); k.month += 1; delayedMonth(s); k.actionsLeft = k.actionsMax; k.pools = undefined; streakMonth(s); scarsMonth(s); extrasMonth(s); k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
+    promisesTick(s); expirePledges(s); k.meets = {}; outsideMonth(s); lobbyMonth(s); bonusMonth(s); monthlyReset(s); k.month += 1; delayedMonth(s); resetBudget(s); streakMonth(s); scarsMonth(s); extrasMonth(s); k.funds = Math.max(0, k.funds + C61.difficulty[k.difficulty].monthlyIncome)
     for (const id of Object.keys(k.trust)) k.trust[id] = clamp(k.trust[id] - C61.trustDecayPerMonth)
   }
   refresh(s); trackTick(s); weeklyCheck(s)

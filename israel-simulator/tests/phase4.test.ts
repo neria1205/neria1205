@@ -37,11 +37,11 @@ describe('phase 4: save export / import', () => {
 })
 
 describe('phase 4: balance guard', () => {
-  it('an activist who does public actions (not the test bot) reaches party life within 18 months', () => {
+  it('an activist who does public actions (not the test bot) reaches party life within 30 months (routine-only play now has fewer actions: Phase 3B split)', () => {
     let s = newDefaultGame('act', 3); const p = s.parties.filter(x => x.seats > 4 && x.kind !== 'faction')[0]
     s = applyAction(s, { type: 'CAREER61_START', name: 'פעיל', opening: 'activist', background: 'activism', difficulty: 'normal', partyId: p.id }).world
     const order = ['oped', 'demo', 'ngo', 'post', 'joinMovement', 'talk']; let month = 0
-    for (; month < 18 && s.career!.subStage === '1.1'; month++) {
+    for (; month < 30 && s.career!.subStage === '1.1'; month++) {
       for (let i = 0; i < s.career61!.actionsMax; i++) { const open = availableActions61(s).filter(a => !a.blocked).map(a => a.id as string); const pick = order.find(o => open.includes(o)); if (!pick) break; try { s = applyAction(s, { type: 'CAREER61_ACT', act: pick }).world } catch { break } }
       s = applyAction(s, { type: 'CAREER61_END_MONTH' }).world
     }

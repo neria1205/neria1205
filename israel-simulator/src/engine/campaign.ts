@@ -1,4 +1,5 @@
 import { worldRules } from './rules'
+import { recordPublicMoment } from './publicRecord'
 import { capShares, collapsePenalty } from './pollguard'
 import { careerOnElection } from './career'
 import { logEvent } from './log'
@@ -24,6 +25,8 @@ export function normalizePopularity(s: GameState) {
 }
 /** Phase 98: an EARLY collapse (failed budget, no-confidence) – the PM's party and its partners are punished in the polls before the campaign opens */
 export function startCollapseCampaign(s: GameState, reason: string) {
+  const me = s.career; const pm = s.government.primeMinisterId ? s.politicians.find(p => p.id === s.government.primeMinisterId) : undefined
+  if (me && s.career61 && pm && (pm.id === me.personId || (pm.partyId === me.partyId && s.parties.find(x => x.id === me.partyId)?.leaderId === me.personId))) recordPublicMoment(s, { kind: 'scar', category: 'coalition_collapse', title: `קריסת הממשלה: ${reason}`, quote: `${me.name} עמד/ה בראש הקואליציה כשהממשלה נפלה (${reason})`, weight: 3 })
   if (!s.architect?.active) { normalizePopularity(s); const note = collapsePenalty(s); if (note) logEvent(s, 'system', 'campaign', note) }
   startCampaign(s, reason)
 }
@@ -35,7 +38,7 @@ export function pollPoint(s: GameState, rng?: Rng): PollPoint {
 
 export function startCampaign(s: GameState, reason: string) {
   logEvent(s, 'system', 'campaign', `נפתח קמפיין בחירות: ${reason}`)
-  s.phase = 'campaign'; s.currentEventId = null
+  s.phase = 'campaign'; s.currentEventId = null; s.activeDebate = null
   // parliamentary factions do not run separately: their support folds back into the list they came from
   for (const f of s.parties.filter(x => x.kind === 'faction' && x.originId)) {
     const o = s.parties.find(x => x.id === f.originId); if (o && o.id !== f.id) { o.popularity = round1(o.popularity + f.popularity); f.popularity = 0 }
