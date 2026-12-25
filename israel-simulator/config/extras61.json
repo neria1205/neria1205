@@ -159,5 +159,17 @@
   "popSwing": 0.5,
   "localBonus": 2,
   "localMalus": -1.5
+ },
+ "live": {
+  "rounds": 3,
+  "dealFunds": 3,
+  "persuadeBase": 0.35,
+  "persuadeInfluence": 0.004,
+  "persuadeAgainstPenalty": 0.2,
+  "pressureSat": -3,
+  "pressureStability": -1,
+  "dealSat": 2,
+  "lobbyChance": 0.35,
+  "closeSat": 1
  }
 }

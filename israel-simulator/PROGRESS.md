@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Round: live cabinet meeting
+`live61.ts` + `LiveCabinet.tsx` (+ `leanOf` extracted from `whipOf` in `cabinet24.ts`, same numbers): the PM opens a live meeting on a ready agenda item (1 action), sees every minister's stance at the table, moves one minister per round (persuade by influence odds, deal for 3K, or pressure that angers the party), opponents can recruit abstainers between rounds (35%), then decides by the table count (3 rounds). Action `CAB_LIVE`. Tests `phase57` (2); UI check (`scripts/phase57ui.cjs`): 28 seats render at 412px, no horizontal overflow. Not done: seat sorting/grouping for the 28-seat table on mobile (long list), per-minister speech lines.
+
 ## Round: recess for the player's own bills
 During recess (months 4, 8, 9) the player cannot take a bill to a plenum reading (first/final) unless a special session is open; committees keep working. Freezing AI bills too was tried twice and changes cabinet-drift outcomes of `phase68` in a way I could not trace to a single cause (state is identical in rng and bills, the first divergence is a ministry proposal vote), so AI legislation is NOT paused: that remains the one open Phase 4 item (#31 partial).
 

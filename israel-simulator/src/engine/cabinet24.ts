@@ -149,15 +149,21 @@ export function cabinetVote(s: GameState, id: string, approve: boolean) {
 const hash32 = (str: string) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) } return x >>> 0 }
 export interface Whip { for: number; against: number; abstain: number; parties: { id: string; name: string; color: string; for: number; against: number; abstain: number }[] }
 /** Every minister's lean on a proposal (deterministic): the proposer's own party votes for; others by party satisfaction, coalition stability and a stable hash. */
+/** one minister's default lean on a proposal (deterministic) */
+export function leanOf(s: GameState, p: CabProposal, ministerId: string): 'for' | 'against' | 'abstain' {
+  const M = T24.meeting; const prop = domainById(p.domain); const proposer = prop ? ministerOf(s, prop) : null; const mp = pol(s, ministerId); if (!mp) return 'abstain'
+  const party = s.parties.find(x => x.id === mp.partyId)
+  if (ministerId === p.by || mp.id === proposer?.id || (proposer?.partyId && mp.partyId === proposer.partyId)) return 'for'
+  const v = ((party?.satisfaction ?? 50) - 50) / 100 + (s.indicators.coalitionStability - 50) / 200 + (hash32(`${p.id}|${ministerId}`) % 100) / 250 - 0.2
+  return v > M.forAbove ? 'for' : v < M.againstBelow ? 'against' : 'abstain'
+}
 export function whipOf(s: GameState, p: CabProposal): Whip {
-  const M = T24.meeting; const prop = domainById(p.domain); const proposer = prop ? ministerOf(s, prop) : null; const byParty = new Map<string, Whip['parties'][number]>()
+  const byParty = new Map<string, Whip['parties'][number]>()
   const w: Whip = { for: 0, against: 0, abstain: 0, parties: [] }
   for (const m of s.government.ministries) {
     if (!m.active || !m.ministerId) continue; const mp = pol(s, m.ministerId); if (!mp) continue
     const party = s.parties.find(x => x.id === mp.partyId)
-    let vote: 'for' | 'against' | 'abstain'
-    if (m.ministerId === p.by || mp.id === proposer?.id || (proposer?.partyId && mp.partyId === proposer.partyId)) vote = 'for'
-    else { const v = ((party?.satisfaction ?? 50) - 50) / 100 + (s.indicators.coalitionStability - 50) / 200 + (hash32(`${p.id}|${m.ministerId}`) % 100) / 250 - 0.2; vote = v > M.forAbove ? 'for' : v < M.againstBelow ? 'against' : 'abstain' }
+    const vote = leanOf(s, p, m.ministerId)
     w[vote]++
     const key = party?.id ?? 'none'; let row = byParty.get(key); if (!row) { row = { id: key, name: party?.shortName ?? 'ללא סיעה', color: party?.color ?? '#64748b', for: 0, against: 0, abstain: 0 }; byParty.set(key, row) }
     row[vote]++

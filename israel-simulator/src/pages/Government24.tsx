@@ -1,3 +1,4 @@
+import { LiveCabinetCard } from '../components/LiveCabinet'
 import { FatigueCard, LeaksCard } from '../components/Realism4'
 import { lazy, Suspense, useState } from 'react'
 import { BudgetCard } from '../components/BudgetCard'
@@ -105,6 +106,7 @@ export default function Government24() {
               <Btn size="sm" className="min-h-[44px]" disabled={!canAct || cab.takeUsed === cab.month || mine.includes(d.id)} onClick={() => apply({ type: 'CAB_TAKEOVER', domain: d.id })} data-testid="take-over">לקחת את התיק לחודש</Btn></div>))}</div>
           <p className="text-[11px] text-tx2 mt-1.5">פעם בחודש, בפעולה אחת. הכעס של השר/ה ושל מפלגתם/ן נרשם.</p>
         </Card>
+        <LiveCabinetCard />
         <Card title="ישיבת הממשלה">
           {pending.length === 0 ? <Empty>אין הצעות על סדר היום.</Empty> : <ul className="grid gap-1.5">{pending.map(p => { const d = domainById(p.domain)!; const ready = p.ai || p.month < cab.month; const w = whipOf(g, p); const lead = w.for > w.against; return (
             <li key={p.id} className="border border-line rounded-lg p-2.5 grid gap-1.5" data-testid="agenda-item"><b className="text-sm">{p.title}</b><span className="text-[11px] text-tx2">{d.name} · {g.politicians.find(x => x.id === p.by)?.name}{p.ai ? ' · הצעת השר/ה' : ''}</span>

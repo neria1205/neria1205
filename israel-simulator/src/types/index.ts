@@ -157,6 +157,8 @@ export interface Cabinet24 {
   funds: Record<string, number>; fundsMonth: number; visits: Record<string, number>
   /** Phase 84: ministerial desk (budget points, local KPIs, delayed projects) - additive, optional */
   mdesk?: MDesk
+  /** live cabinet meeting (additive): a multi-round deliberation on one pending proposal */
+  live?: { propId: string; round: number; moved: boolean; stances: Record<string, 'for' | 'against' | 'abstain'>; notes: string[] }
 }
 export interface MDeskProject { id: string; unit: string; lever: number; label: string; left: number; total: number; fx: Record<string, number> }
 export interface MDesk { budget: Record<string, number>; local: Record<string, number>; used: Record<string, number>; pipe: MDeskProject[]; inhDone: Record<string, boolean>; month: number

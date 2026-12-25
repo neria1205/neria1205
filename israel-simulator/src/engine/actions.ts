@@ -1,5 +1,6 @@
 import { chargePools, scaleDifficulty } from './pools61'
 import { recruitSupport } from './govstance'
+import { liveOpen, liveMove, liveNext, liveClose } from './live61'
 import { arcChoose, startChallenge } from './arcs61'
 import { nemesisAnswer, counterRespond, leakToJournalist, takeAdvice, factionPost, chooseAspiration, answerDebate, conveneSpecialSession, recordAlloc, assertPlenumOpen, redLineCheck } from './extras61'
 import { partyAct } from './party61'
@@ -122,6 +123,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAB_REPLACE'), ministryId: z.string().min(1), politicianId: z.string().min(1) }),
   z.object({ type: z.literal('CAB_SIZE'), mode: z.enum(['full', 'merged']) }),
   z.object({ type: z.literal('CAB_RECONCILE') }),
+  z.object({ type: z.literal('CAB_LIVE'), act: z.enum(['open', 'move', 'next', 'close']), propId: z.string().max(60).optional(), ministryId: z.string().max(60).optional(), how: z.enum(['persuade', 'deal', 'pressure']).optional() }),
   z.object({ type: z.literal('CAB_FUNDS'), partyId: z.string().min(1) }),
   z.object({ type: z.literal('CAB_RESIGN') }),
   z.object({ type: z.literal('CAB_LEVER'), idx: z.number().int().min(0).max(20) }),
@@ -244,6 +246,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAB_REPLACE': replaceMinister(w, a.ministryId, a.politicianId); break
     case 'CAB_SIZE': setSize(w, a.mode); break
     case 'CAB_RECONCILE': reconcile(w); break
+    case 'CAB_LIVE': if (a.act === 'open') liveOpen(w, a.propId ?? ''); else if (a.act === 'move') liveMove(w, a.ministryId ?? '', a.how ?? 'persuade'); else if (a.act === 'next') liveNext(w); else liveClose(w); break
     case 'CAB_FUNDS': coalitionFunds(w, a.partyId); break
     case 'CAB_RESIGN': resignPM(w); break
     case 'CAB_LEVER': financeLever(w, a.idx); break
