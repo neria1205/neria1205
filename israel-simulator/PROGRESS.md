@@ -1,5 +1,8 @@
 # PROGRESS
 
+## Round: three-stage emergency crisis
+The emergency cabinet crisis (#33) is now a linear 3-stage chain (identify, decide, report) with a "שלב n מתוך 3" header (`linear` arcs in `config/arcs61.json`). Decision autonomy confirmed by the user: remaining items continue at my discretion.
+
 ## Round: municipal elections, base red-line scar
 Municipal elections (#43): every 5 years from October 2028 (`municipal61.ts`) reshuffle party standing and the player's local standing, with a news item. The `crossed_base_red_line` scar now fires when the player's own bill crosses a red line of their own party (unity hit + 24-month voter memory). `calendar61.ts` holds the session calendar helpers.
 **Tried and reverted:** freezing AI first readings during recess made `phase68` (cabinet drift determinism) fail only when run after other tests in the same process; I could not isolate the cause in the time spent, so the recess still gates only the player's plenum actions (speech, filibuster) and special sessions. This needs a dedicated look before it can ship.

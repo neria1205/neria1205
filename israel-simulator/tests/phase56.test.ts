@@ -9,6 +9,7 @@ import { knessetChanceParts } from '../src/engine/movement'
 import { municipalMonth } from '../src/engine/municipal61'
 import { plenumClosed } from '../src/engine/calendar61'
 import { Rng } from '../src/engine/rng'
+import { arcView } from '../src/engine/arcs61'
 import type { GameState } from '../src/types'
 
 const start = (): GameState => {
@@ -46,5 +47,11 @@ describe('phase 56 extras', () => {
   it('the plenum is closed for ordinary bills in recess but not for the budget bill or after a special session', () => {
     const w = start(); w.currentDate = '2026-08-10'; const b = w.bills[0] ?? ({ x: undefined } as never); expect(plenumClosed(w, b)).toBe(true)
     expect(plenumClosed(w, { ...b, x: { budget: 2026 } } as never)).toBe(false); w.career61!.x = { ...(w.career61!.x ?? {}), specialMonth: w.career61!.month }; expect(plenumClosed(w, b)).toBe(false)
+  })
+  it('the emergency cabinet crisis has three linear stages', () => {
+    let w = start(); w.career61!.month = 24; w.career61!.x = { arcsDone: ARCS.filter(a => a.id !== 'emergency' && a.startMonth < 24).map(a => ({ id: a.id, title: a.title, outcome: '' })) }
+    w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world; expect(arcView(w)?.def.id).toBe('emergency'); expect(arcView(w)?.of).toBe(3)
+    for (let st = 1; st <= 3; st++) { expect(arcView(w)?.step).toBe(st); w = applyAction(w, { type: 'CAREER61_X', act: 'arc', idx: 0 } as never).world; for (let i = 0; i < 3 && st < 3; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' } as never).world }
+    expect(arcView(w)).toBeNull(); expect(w.career61!.x!.arcsDone!.some(a => a.id === 'emergency')).toBe(true)
   })
 })

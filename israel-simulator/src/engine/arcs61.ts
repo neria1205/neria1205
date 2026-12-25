@@ -7,27 +7,29 @@ import { pushMark } from './extras61'
 
 interface Choice { l: string; e: number[]; r: string }
 interface Step { t: string; c: Choice[] }
-export interface ArcDef { id: string; title: string; startMonth: number; steps: Step[] }
+export interface ArcDef { id: string; title: string; startMonth: number; steps: Step[]; /** true: stages run in order, no branching (3-stage crises) */ linear?: boolean }
+const stepOf = (def: ArcDef, step: number, branch: number): Step | undefined => (def.linear ? def.steps[step - 1] : step === 1 ? def.steps[0] : def.steps[1 + branch])
 const CFG = cfgRaw as unknown as { gapMonths: number; arcs: ArcDef[] }
 export const ARCS = CFG.arcs
 const xs = (s: GameState) => { const k = s.career61; if (!k) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); return (k.x ??= {}) }
 
-export interface ArcView { def: ArcDef; step: number; text: string; choices: string[] }
+export interface ArcView { def: ArcDef; step: number; of: number; text: string; choices: string[] }
 /** current open story step (null when none is due) */
 export function arcView(s: GameState): ArcView | null {
   const k = s.career61; const a = k?.x?.arc; if (!k || !a || a.due > k.month) return null
   const def = ARCS.find(x => x.id === a.id); if (!def) return null
-  const st = a.step === 1 ? def.steps[0] : def.steps[1 + a.branch]; if (!st) return null
-  return { def, step: a.step, text: st.t, choices: st.c.map(c => c.l) }
+  const st = stepOf(def, a.step, a.branch); if (!st) return null
+  return { def, step: a.step, of: def.linear ? def.steps.length : 2, text: st.t, choices: st.c.map(c => c.l) }
 }
 export function arcChoose(s: GameState, idx: number) {
   const v = arcView(s); const k = s.career61; const c = s.career; if (!v || !k || !c) throw new GameError('אין סיפור פתוח.', 'NO_ARC')
-  const x = xs(s); const a = x.arc!; const st = a.step === 1 ? v.def.steps[0] : v.def.steps[1 + a.branch]; const ch = st.c[idx]; if (!ch) throw new GameError('בחירה לא תקינה.', 'BAD_CHOICE')
+  const x = xs(s); const a = x.arc!; const st = stepOf(v.def, a.step, a.branch)!; const ch = st.c[idx]; if (!ch) throw new GameError('בחירה לא תקינה.', 'BAD_CHOICE')
   const p = s.parties.find(y => y.id === c.partyId)
   const [rep, inf, unity, funds, loc] = ch.e
   c.reputation = round1(clamp(c.reputation + rep)); c.influence = round1(clamp(c.influence + inf)); c.localStanding = round1(clamp(c.localStanding + loc)); k.funds = Math.max(0, k.funds + funds); if (p) p.unity = clamp(p.unity + unity)
   a.log.push(`${st.t.slice(0, 40)}... ${ch.l}: ${ch.r}`); logEvent(s, 'player', 'arc', `${v.def.title}: ${ch.l}. ${ch.r}`)
-  if (a.step === 1) { a.branch = idx; a.step = 2; a.due = k.month + CFG.gapMonths }
+  const last = v.def.linear ? a.step >= v.def.steps.length : a.step >= 2
+  if (!last) { if (a.step === 1) a.branch = idx; a.step += 1; a.due = k.month + CFG.gapMonths }
   else { (x.arcsDone ??= []).push({ id: v.def.id, title: v.def.title, outcome: ch.r }); x.arc = undefined; pushMark(s, v.def.title); s.news.unshift({ id: uid('news'), date: s.currentDate, headline: `${v.def.title}: ${ch.r}`, summary: 'פרשה בדיונית שהסתיימה', category: 'politics', severity: 'low', partyIds: [], outlet: 'הדיווח היומי' } as never) }
 }
 /** monthly: start the next arc by calendar when none is running (only for sitting MKs) */

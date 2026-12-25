@@ -46,7 +46,7 @@ export function RedLinesCard() {
 
 export function ArcCard() {
   const { game: g, apply } = useGame(); const v = arcView(g); if (!v) return null
-  return (<Card title={`פרשה: ${v.def.title}`}><div className="grid gap-2" data-testid="arc-card"><p className="text-sm flex items-start gap-2"><BookOpen size={16} strokeWidth={1.75} className="text-accent shrink-0 mt-0.5" aria-hidden />{v.text}</p>
+  return (<Card title={`${v.def.linear ? "משבר" : "פרשה"}: ${v.def.title} (שלב ${v.step} מתוך ${v.of})`}><div className="grid gap-2" data-testid="arc-card"><p className="text-sm flex items-start gap-2"><BookOpen size={16} strokeWidth={1.75} className="text-accent shrink-0 mt-0.5" aria-hidden />{v.text}</p>
     {v.choices.map((c, i) => <Btn key={c} className="min-h-[48px] text-start" data-testid={`arc-choice-${i}`} onClick={() => apply({ type: 'CAREER61_X', act: 'arc', idx: i })}>{c}</Btn>)}<p className="text-[11px] text-tx2">סיפור בדיוני בכמה שלבים. הבחירה הראשונה קובעת לאן הוא ממשיך.</p></div></Card>)
 }
 export function ChallengeCard() {
