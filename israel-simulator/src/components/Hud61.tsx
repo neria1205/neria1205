@@ -1,3 +1,4 @@
+import { STRATEGIC_MOVES } from '../engine/pools61'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { fmtMoney } from '../utils/money'
@@ -169,6 +170,7 @@ export function ActionDots() {
     <div className="flex items-center gap-1.5 shrink-0 rounded-full bg-white/5 border border-line px-2 py-1" aria-label="פעולות החודש">
       <span className="flex gap-1" aria-hidden>{Array.from({ length: k.actionsMax }, (_, i) => <i key={i} className={`act-dot block w-2.5 h-2.5 rounded-full ${i < k.actionsLeft ? 'bg-white' : 'bg-white/15 used'}`} />)}</span>
       <Zap size={12} strokeWidth={1.75} className="text-tx2" aria-hidden /><b className="text-[12px]" data-testid="actions-left"><bdi dir="ltr">{k.actionsLeft}/{k.actionsMax}</bdi></b>
+      <span className="text-[10px] text-amber-300 whitespace-nowrap border-s border-line ps-1.5" data-testid="strategic-left" title="מהלכים אסטרטגיים: חקיקה, פיצול, כינוס מחנה, קמפיין גדול"><bdi dir="ltr" className="num">{Math.min(k.pools?.strategic ?? STRATEGIC_MOVES, k.actionsLeft)}</bdi> אסטרטגיים</span>
     </div>)
 }
 

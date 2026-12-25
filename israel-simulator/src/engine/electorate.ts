@@ -1,3 +1,4 @@
+import { fatigueFactor, compressShare } from './antimonopoly'
 import cfgAll from '../../config/nation.json'
 import segData from '../../data/voter_segments.json'
 import type { Axis, GameState, Party, VoteModel } from '../types'
@@ -71,10 +72,12 @@ export function voteModel(s: GameState): VoteModel {
   const cond = shares(s, false), base = shares(s, true)
   const parties = runningParties(s)
   const raw: Record<string, number> = {}
-  for (const p of parties) raw[p.id] = anchorOf(p) * ((cond.shares[p.id] || 0.01) / (base.shares[p.id] || 0.01))
+  for (const p of parties) raw[p.id] = anchorOf(p) * ((cond.shares[p.id] || 0.01) / (base.shares[p.id] || 0.01)) * fatigueFactor(s, p.id)
   const z = sum(Object.values(raw)) || 1
   const out: Record<string, number> = {}
-  for (const p of parties) out[p.id] = round1((raw[p.id] / z) * 100)
+  for (const p of parties) out[p.id] = (raw[p.id] / z) * 100
+  if (!s.architect?.active) { for (const p of parties) out[p.id] = compressShare(out[p.id]); const z2 = sum(Object.values(out)) || 1; for (const p of parties) out[p.id] = (out[p.id] / z2) * 100 }
+  for (const p of parties) out[p.id] = round1(out[p.id])
   return { date: s.currentDate, shares: out, turnout: cond.turnout, bySegment: cond.bySeg }
 }
 

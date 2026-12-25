@@ -1,0 +1,6 @@
+{ "_doc": "Anti-monopoly mechanics for long runs (verified:false, game-balance assumptions).", "verified": false,
+  "fatigue": { "perYear": 0.025, "max": 0.2 },
+  "softShare": 27, "softFactor": 0.45,
+  "megaSplit": { "seats": 40, "perMonth": 0.12, "share": 0.35 },
+  "found": { "minParties": 9, "perMonth": 0.10, "minDonorMembers": 12, "size": [3, 5] },
+  "names": ["הצעד הבא", "מחנה הגשר", "נאמני הדרך", "התנועה הירוקה-חברתית", "ברית הפריפריה", "אופק חדש", "קול הצעירים", "הדור הבא"] }

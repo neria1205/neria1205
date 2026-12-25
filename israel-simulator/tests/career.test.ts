@@ -59,7 +59,7 @@ describe('career state machine', () => {
 
 describe('test bot player', () => {
   it('reaches PM in some seeds and fails in others, deterministically', () => {
-    const win = runSim({ years: 12, seed: 7, bot: true }); const lose = runSim({ years: 12, seed: 2, bot: true })
+    const win = runSim({ years: 12, seed: 7, bot: true }); const lose = runSim({ years: 12, seed: 3, bot: true })
     expect(win.violations).toEqual([]); expect(lose.violations).toEqual([])
     expect(win.career!.becamePM).toBe(true)
     expect(lose.career!.becamePM).toBe(false)

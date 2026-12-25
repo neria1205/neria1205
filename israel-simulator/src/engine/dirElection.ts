@@ -266,7 +266,7 @@ export function confirmNight(s: GameState, interactive = true) {
   if (largest.id === e.partyId) bumpStat(s, 'electionsWon')
   e.round = 1; e.actionsMax = e.actionsLeft = EC.formation.actionsPerRound; e.done = []; e.refused = []; e.demands = []
   const mandate = !isCareer(s) || (e.role === 'leader' && mine > 0 && mine >= largest.seats * CE.mandateRatio)
-  setLead(s, e, mandate ? e.partyId : largest.id); e.mandate = mandate
+  setLead(s, e, mandate && mine > 0 ? e.partyId : largest.id); e.mandate = mandate
   if (!mandate && interactive && isCareer(s) && e.role === 'leader' && mine > 0 && recsHooks.start) { recsHooks.start(s, e); logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים. נפתח סבב המלצות לנשיא`); return }
   if (!mandate) { if (isCareer(s)) noteAiMandate(s, largest.id, 'לפי המלצות המפלגות בכנסת'); const minority = autoComplete(s, e); finalize(s, minority, e.role === 'leader' ? CE.texts.mandateNo : undefined); return }
   logEvent(s, 'system', 'election', `תוצאות הבחירות אושרו: ${short(playerParty(s, e))} ${mine} מנדטים`)

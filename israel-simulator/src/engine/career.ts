@@ -1,3 +1,4 @@
+import { addScar } from './scars61'
 import { gnd, type Gender } from '../utils/gender'
 import type { CareerState, GameState, KnessetMember, Party, SubStage } from '../types'
 import { reservedSlot, MV as MVC } from './movement'
@@ -225,7 +226,7 @@ export function careerTick(s: GameState, weeks: number) {
   const sc = cfg.scandal
   if (rng.chance((sc.weeklyChanceBase + (c.integrity < sc.lowIntegrityBelow ? sc.weeklyChanceBase * 4 : 0)) * weeks) && c.recognition > 10) {
     c.integrity = round1(clamp(c.integrity - sc.integrityHit)); c.recognition = round1(Math.max(0, c.recognition - sc.recognitionHit))
-    note(s, 'פרשה פוליטית (בדיונית וכללית) פגעה במוניטין שלך.')
+    note(s, 'פרשה פוליטית (בדיונית וכללית) פגעה במוניטין שלך.'); addScar(s, 'major_scandal', 'פרשה פוליטית בדיונית')
   } else if (c.integrity < 85) c.integrity = round1(Math.min(85, c.integrity + 0.05 * weeks))
   if (c.integrity < sc.dropBelowIntegrity) {
     c.integrity = 45

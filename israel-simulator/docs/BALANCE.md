@@ -480,3 +480,10 @@ Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reac
 - dissolve: refuse if projected seats (poll x 1.2) < 65% of current, persuadable < 80%; satisfied external support (>= 50) refuses; coalition partner persuadable below satisfaction 55.
 - recruit chance = 20 + influence x 0.3 + leader trust x 0.25 - distance x 0.6 + (50 - satisfaction) x 0.15, clamped 5..85; failure costs 0.5 influence.
 - committee seeding: permanent seats per MK capped 3 (leaders 1, cabinet 0).
+
+## Action pools, streaks, scars, anti-monopoly (`config/momentum61.json`, `config/antimonopoly.json`, `verified:false`)
+- strategic moves per month: 2 (constant `STRATEGIC_MOVES`); routine actions use the remaining budget.
+- streak: every 3rd consecutive positive month +10K funds and +1.5 influence; every 3rd negative month -2 reputation, -3 faction unity. Hard difficulty: from a 2-month streak, rivals cost (aiAggression-1) x 3 reputation.
+- scars: reputation drag 0.15/month fading over 24 months; resurfacing at 12 and 18 months (-0.8 reputation and a headline).
+- difficulty: losses in reputation/influence/integrity/recognition/network/localStanding x harshness, gains x forgiveness (0.7/1.0/1.4 and 1.3/1.0/0.7).
+- anti-monopoly: PM party loses 2.5% of raw support per year in office (max 20%); shares above 27% are compressed x0.45; a party with 40+ seats splits off 35% of its MKs with 12% monthly chance; below 9 parties a 3-5 MK list is founded with 10% monthly chance.

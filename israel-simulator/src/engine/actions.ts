@@ -1,3 +1,4 @@
+import { chargePools, scaleDifficulty } from './pools61'
 import { recruitSupport } from './govstance'
 import { partyAct } from './party61'
 import { joinBill, citizenChannel, committeeAct as knCommitteeAct } from './knesset61'
@@ -309,6 +310,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER_ACT': careerAct(w, a.act as CareerActionId, { partyId: a.partyId }); break
   }
   if (w.director || w.career61) syncElection(w)
+  if (a.type.startsWith('CAREER61') || a.type === 'LAW61') { chargePools(world, w, a as { type: string; act?: string }); scaleDifficulty(world, w, a) }
   if (a.type === 'NATION_ACT') { scheduleConsequence(w, `NATION_ACT:${a.act}`); recordPromiseAct(w, a.act) }
   else if (a.type === 'BUDGET_SUBMIT') scheduleConsequence(w, 'BUDGET_SUBMIT')
   else if (a.type === 'CAREER61_INBOX' && prevDecision?.triggerType && a.choiceId) scheduleConsequence(w, `CAREER61_INBOX:${prevDecision.triggerType}:${a.choiceId}`)
