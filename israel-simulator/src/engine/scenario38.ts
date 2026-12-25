@@ -112,10 +112,10 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
     unresolved.push(`לא נמצא במאגר: ${token}`); return undefined
   }
 
-  // coalition per the signed agreements: Yashar!, Beyachad, Yesh Atid, Democrats, Yisrael Beytenu, UTJ (55); Ra'am outside
+  // coalition per the signed agreements: Yashar!, Yesh Atid, Democrats, Yisrael Beytenu, UTJ (54); Ra'am outside. Beyachad (Bennett alone) is NOT in the starting coalition: he pledged no government with the Haredim or on Arab-party support
   const live = new Set(s.parties.filter(p => p.seats > 0).map(p => p.id))
   const g = s.government
-  g.coalitionPartyIds = ['yashar', 'beyachad', 'yeshatid', 'democrats', 'beiteinu', 'utj'].filter(x => live.has(x))
+  g.coalitionPartyIds = ['yashar', 'yeshatid', 'democrats', 'beiteinu', 'utj'].filter(x => live.has(x))
   g.externalSupportPartyIds = ['raam'].filter(x => live.has(x))
   for (const p of s.parties) if (g.coalitionPartyIds.includes(p.id) || g.externalSupportPartyIds.includes(p.id)) p.status = 'supportive'
   setPrimeMinister(s, 'p-eisenkot')
@@ -139,12 +139,13 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
   syncSeats(s)
   for (const name of REBELS) {
     const m = s.members.find(x => x.fullName.includes(name) && x.status === 'active')
+    if (m && !g.coalitionPartyIds.includes(m.currentPartyId)) continue // Bennett (Beyachad) is outside the coalition: no longer a coalition rebel
     if (!m) { unresolved.push(`לא נמצא למרידה: ${name}`); continue }
     try { setRebel(s, m.id, true) } catch (e) { unresolved.push(`${name}: ${(e as Error).message}`) }
   }
   ensureIntl(s); refreshProfile(s)
   seedMkRelations(s)
-  notes.push('הרכב הקואליציה לפי ההסכמים: ישר!, ביחד, יש עתיד, הדמוקרטים, ישראל ביתנו, יהדות התורה (55 חברי כנסת). רע"מ תמכה מבחוץ.')
+  notes.push('הרכב הקואליציה לפי ההסכמים: ישר!, יש עתיד, הדמוקרטים, ישראל ביתנו, יהדות התורה (54 חברי כנסת). רע"מ תמכה מבחוץ. ביחד (בנט לבדו) באופוזיציה: בנט התחייב לא לשבת עם החרדים ולא להישען על מפלגות ערביות.')
   notes.push('אמון הכנסת: 58 בעד, 50 נגד, 11 נמנעו, 1 נעדר. משרדי הפנים, ירושלים ומסורת והנגב והגליל מוחזקים כרגע בידי ראש הממשלה.')
   notes.push('שינויי שמות/איחודי משרדים שנקבעו בנספח "צפויים" ולא הוחלו; 10 ההתפטרויות מהכנסת לפי החוק הנורווגי לא הוחלו במלואן (המאגר כולל רק את ההתפטרויות שהמקור פירט).')
   normalizePopularity(s)

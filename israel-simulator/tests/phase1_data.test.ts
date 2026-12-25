@@ -108,6 +108,7 @@ describe('Beyachad is Bennett alone; the six go to Yashar; Yesh Atid is back und
     expect(w.parties.find(p => p.id === 'beyachad')!.seats).toBe(1)
     const ya = w.parties.find(p => p.id === 'yeshatid')!; expect(ya.seats).toBe(5); expect(w.politicians.find(p => p.id === ya.leaderId)!.name).toBe('יאיר לפיד')
     expect(mk('יאיר לפיד').currentPartyId).toBe('yeshatid'); expect(mk('נעם תיבון').currentPartyId).toBe('yeshatid')
+    expect(w.government.coalitionPartyIds).not.toContain('beyachad'); expect(w.government.externalSupportPartyIds).not.toContain('beyachad')
     expect(w.parties.reduce((n, p) => n + p.seats, 0)).toBe(120)
     const held = new Set(w.government.ministries.filter(m => m.active && m.ministerId).map(m => m.ministerId)); expect(held.has(mk('קרן טרנר').id)).toBe(true)
   })
