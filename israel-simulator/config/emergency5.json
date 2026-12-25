@@ -1,0 +1,67 @@
+{
+  "_doc": "Phase 5A: Emergency Cabinet, annual aspirations and hard-mode rival pushback. Design numbers (verified:false).",
+  "crisis": {
+    "cooldownMonths": 8, "baseChance": 0.04, "perLowPoint": 0.004, "lowBelow": 50, "maxChance": 0.35,
+    "startConfidence": 50, "startStrain": 20, "severityBase": 55, "severityPerPoint": 0.3,
+    "triumphAt": 65, "fallbackAt": 45, "weights": { "calm": 0.5, "confidence": 0.35, "strain": 0.15 },
+    "outcomeFx": {
+      "triumph": { "reputation": 4, "publicTrust": 4, "coalitionStability": 2 },
+      "contained": { "publicTrust": 1, "coalitionStability": 1, "funds": -3 },
+      "fallout": { "reputation": -4, "publicTrust": -5, "coalitionStability": -4 }
+    },
+    "worldShare": 0.25,
+    "kinds": {
+      "security_escalation": { "title": "הסלמה ביטחונית: ישיבת קבינט דחופה", "stages": [
+        "אירוע חריג בגבול הצפון. הצבא מבקש אישור לפעולה והציבור מתוח.",
+        "המצב מחריף: אזרחים מפונים והשותפים בקואליציה חלוקים בנוגע להמשך.",
+        "שלב ההכרעה: הסכם הפסקת אש אפשרי, אבל המחיר הפוליטי גבוה." ] },
+      "national_strike": { "title": "שביתה כללית: המשק עומד", "stages": [
+        "ההסתדרות מכריזה על שביתה כללית. נמלים ושדות תעופה נסגרים.",
+        "השביתה נכנסת ליומה השלישי ושרי הקואליציה מאשימים זה את זה.",
+        "שלב ההכרעה: הצעת פשרה על השולחן, ויש מי שדורש קו קשוח." ] },
+      "coalition_scandal": { "title": "פרשה בקואליציה: דרישות להתפטרות", "stages": [
+        "פרסום חמור נוגע לשר בכיר מהקואליציה. האופוזיציה דורשת הדחה.",
+        "שותפים בקואליציה מאיימים להצביע נגד הממשלה אם לא תהיה תגובה.",
+        "שלב ההכרעה: ועדת בדיקה או הדחה מיידית. כל בחירה שוברת משהו." ] }
+    },
+    "options": [
+      { "id": "decisive", "label": "מהלך תקיף וגלוי", "riskHint": "מפחית חומרה מהר, אבל מותח את הקואליציה", "severityDelta": -13, "coalitionDelta": 13, "trustDelta": -1, "fundsDelta": -4 },
+      { "id": "balanced", "label": "מהלך מאוזן עם השותפים", "riskHint": "יציב ובטוח יחסית, בלי הישג גדול", "severityDelta": -10, "coalitionDelta": 2, "trustDelta": 4, "fundsDelta": -2 },
+      { "id": "evasive", "label": "דחייה והמתנה", "riskHint": "חוסך עלות היום, אבל המשבר מחמיר", "severityDelta": 12, "coalitionDelta": 5, "trustDelta": -7 }
+    ]
+  },
+  "aspiration": {
+    "months": 12, "influence": 6, "reputation": 5, "missedReputation": -1,
+    "templates": {
+      "citizen": [
+        { "id": "cit-trust", "title": "לבנות שם בציבור", "description": "להעלות את אמון הציבור ב-4 נקודות", "targetType": "grow_trust", "targetValue": 4 },
+        { "id": "cit-contacts", "title": "רשת קשרים", "description": "לגייס 2 אנשי קשר לרשימה", "targetType": "recruit_contacts", "targetValue": 2 },
+        { "id": "cit-bill", "title": "חוק ראשון", "description": "להעביר חוק אחד שיזמתם", "targetType": "pass_bills", "targetValue": 1 }
+      ],
+      "mk": [
+        { "id": "mk-bills", "title": "חקיקה אישית", "description": "להעביר 2 הצעות חוק שיזמתם", "targetType": "pass_bills", "targetValue": 2 },
+        { "id": "mk-ministry", "title": "דרך לממשלה", "description": "להגיע לתפקיד שר", "targetType": "reach_ministry", "targetValue": 1 },
+        { "id": "mk-trust", "title": "אמון ציבורי", "description": "להעלות את אמון הציבור ב-5 נקודות", "targetType": "grow_trust", "targetValue": 5 }
+      ],
+      "opposition": [
+        { "id": "opp-break", "title": "לפרק את הקואליציה", "description": "להוציא מפלגה אחת מהקואליציה", "targetType": "break_coalition", "targetValue": 1 },
+        { "id": "opp-trust", "title": "אלטרנטיבה אמינה", "description": "להעלות את אמון הציבור ב-5 נקודות", "targetType": "grow_trust", "targetValue": 5 },
+        { "id": "opp-recruit", "title": "שיבוץ כוכבים", "description": "לגייס 3 אנשי ציבור למפלגה", "targetType": "recruit_contacts", "targetValue": 3 }
+      ],
+      "minister": [
+        { "id": "min-bills", "title": "רפורמה במשרד", "description": "להעביר חוק אחד שיזמתם", "targetType": "pass_bills", "targetValue": 1 },
+        { "id": "min-budget", "title": "תקציב עובר", "description": "להעביר את התקציב", "targetType": "pass_budget", "targetValue": 1 },
+        { "id": "min-trust", "title": "שר אהוד", "description": "להעלות את אמון הציבור ב-4 נקודות", "targetType": "grow_trust", "targetValue": 4 }
+      ],
+      "pm": [
+        { "id": "pm-budget", "title": "תקציב יציב", "description": "להעביר את התקציב", "targetType": "pass_budget", "targetValue": 1 },
+        { "id": "pm-bills", "title": "מורשת חקיקתית", "description": "להעביר 2 הצעות חוק שיזמתם", "targetType": "pass_bills", "targetValue": 2 },
+        { "id": "pm-trust", "title": "ראש ממשלה אהוד", "description": "להעלות את אמון הציבור ב-6 נקודות", "targetType": "grow_trust", "targetValue": 6 }
+      ]
+    }
+  },
+  "hard": {
+    "surgeSeats": 3, "baselineMonths": 12, "blockBase": 0.25, "blockPerSeat": 0.06, "blockMax": 0.7,
+    "delayTurns": 1, "coalitionSatisfaction": -2, "integrityBelow": 45, "unityBelow": 55, "attackBase": 0.3, "attackReputation": -1.5, "attackUnity": -1
+  }
+}

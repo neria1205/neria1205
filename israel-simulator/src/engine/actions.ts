@@ -39,6 +39,8 @@ import { pressConference } from './pressconf'
 import { playerRunsBudget, submitBudget } from './budget'
 import { decideInbox, counterInbox } from './inbox'
 import { startElectionDebate, answerDebateRound } from './debate'
+import { decideCrisis, architectCrisisTrigger } from './emergencyCabinet'
+import { pickAspiration } from './aspirations'
 import { respondLeak } from './realism4'
 import { setDemand as setBudgetDemand, setCycle, toggleReform } from './realism3'
 import { recsAuto, recsEnd, recsOffer, recsRefuse } from './recs'
@@ -151,6 +153,9 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_INBOX'), choiceId: z.string().max(30).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('CAREER61_INBOX_COUNTER'), msgId: z.string().max(40), kind: z.enum(['soften_cost', 'ask_committee_backing', 'demand_endorsement']) }),
   z.object({ type: z.literal('CAREER61_DEBATE_START') }),
+  z.object({ type: z.literal('CAREER61_CRISIS_DECIDE'), optionId: z.string().max(30) }),
+  z.object({ type: z.literal('ARCHITECT_CRISIS_TRIGGER'), kind: z.enum(['security_escalation', 'national_strike', 'coalition_scandal']) }),
+  z.object({ type: z.literal('CAREER61_ASPIRATION_PICK'), aspirationId: z.string().max(30) }),
   z.object({ type: z.literal('CAREER61_DEBATE_ANSWER'), tactic: z.enum(['own_it', 'counter_attack', 'pivot_achievement']) }),
   z.object({ type: z.literal('ARCHITECT_RECORD_ADD'), kind: z.enum(['scar', 'achievement']), category: z.enum(['pledge_broken', 'flagship_bill', 'party_defection', 'coalition_collapse', 'scandal_survived', 'crisis_leadership', 'architect_custom']), title: z.string().min(2).max(100), quote: z.string().max(200).optional(), weight: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }),
   z.object({ type: z.literal('ARCHITECT_RECORD_REMOVE'), id: z.string().max(40) }),
@@ -282,6 +287,9 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'CAREER61_INBOX': decideInbox(w, a); break
     case 'CAREER61_INBOX_COUNTER': counterInbox(w, a); break
     case 'CAREER61_DEBATE_START': startElectionDebate(w); break
+    case 'CAREER61_CRISIS_DECIDE': decideCrisis(w, a.optionId); break
+    case 'ARCHITECT_CRISIS_TRIGGER': architectCrisisTrigger(w, a.kind); break
+    case 'CAREER61_ASPIRATION_PICK': pickAspiration(w, a.aspirationId); break
     case 'CAREER61_DEBATE_ANSWER': answerDebateRound(w, a.tactic); break
     case 'ARCHITECT_RECORD_ADD': architectRecordAdd(w, a); break
     case 'ARCHITECT_RECORD_REMOVE': architectRecordRemove(w, a.id); break

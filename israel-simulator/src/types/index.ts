@@ -449,6 +449,7 @@ export interface GameState {
   campaign: Campaign | null
   /** Phase 3A: the player's scars and achievements; the debate of the running campaign */
   publicRecord?: PublicRecordEntry[]; activeDebate?: ActiveDebate | null
+  /** Phase 5A */ activeCrisis?: EmergencyCrisis | null; lastCrisisMonth?: number; annualAspiration?: AnnualAspiration | null
   formationReport: FormationReport | null
   createdAt: string
   members: KnessetMember[]
@@ -527,11 +528,16 @@ export interface InboxChoice { id: string; label: string; hint: string; tone?: '
 /** State-driven character inbox message: always from a named entity in the game state. A message of a no-win dilemma carries only id and month. */
 /** Phase 3A: the player's public record (scars and achievements) and the pre-election debate built from it */
 export type PublicRecordKind = 'scar' | 'achievement'
-export type PublicRecordCategory = 'pledge_broken' | 'flagship_bill' | 'party_defection' | 'coalition_collapse' | 'scandal_survived' | 'crisis_leadership' | 'architect_custom'
+export type PublicRecordCategory = 'annual_aspiration' | 'pledge_broken' | 'flagship_bill' | 'party_defection' | 'coalition_collapse' | 'scandal_survived' | 'crisis_leadership' | 'architect_custom'
 export interface PublicRecordEntry { id: string; kind: PublicRecordKind; category: PublicRecordCategory; title: string; quote: string; date: string; weight: 1 | 2 | 3; usedInDebate?: boolean }
 export type DebateTactic = 'own_it' | 'counter_attack' | 'pivot_achievement'
 export interface DebateRound { index: 0 | 1 | 2; recordId?: string; attackerName: string; attackerParty?: string; question: string; quoteRef?: string; options: { tactic: DebateTactic; label: string; hint: string }[]; chosen?: DebateTactic; outcomeText?: string; trustDelta?: number; popDelta?: number }
 export interface ActiveDebate { id: string; electionDate: string; rounds: DebateRound[]; currentRound: number; completed: boolean; totalTrustDelta: number; totalPopDelta: number }
+/** Phase 5A: Emergency Cabinet and annual aspirations */
+export type CrisisKind = 'security_escalation' | 'national_strike' | 'coalition_scandal'
+export interface CrisisDecisionOption { id: string; label: string; riskHint: string; severityDelta: number; coalitionDelta: number; trustDelta: number; fundsDelta?: number }
+export interface EmergencyCrisis { id: string; kind: CrisisKind; title: string; stage: 0 | 1 | 2; severity: number; coalitionStrain: number; publicConfidence: number; briefing: string; options: CrisisDecisionOption[]; history: { stage: number; choiceLabel: string; resultText: string }[]; resolved: boolean; outcome?: 'triumph' | 'contained' | 'fallout' }
+export interface AnnualAspiration { id: string; title: string; description: string; targetType: 'pass_bills' | 'reach_ministry' | 'recruit_contacts' | 'break_coalition' | 'grow_trust' | 'pass_budget'; targetValue: number; baselineValue: number; progress: number; startMonth: number; dueMonth: number; status: 'active' | 'completed' | 'missed' }
 /** Phase 3C: counter-offers on inbox messages */
 export type CounterOfferKind = 'soften_cost' | 'ask_committee_backing' | 'demand_endorsement'
 export interface DecisionState {
@@ -625,6 +631,7 @@ export interface Career61State {
   strategicActionsLeft?: number; strategicActionsMax?: number; routineActionsLeft?: number; routineActionsMax?: number
   /** Phase 3B: +n consecutive 'up' months / -n consecutive 'down' months (decays toward 0 when flat) and the effect it unlocked */
   momentumStreak?: number; activeMomentumEffect?: 'surge' | 'slump' | null
+  /** Phase 5A hard mode: party seats at the last baseline, and the rival moves made against the player */ rivalBase?: { seats: number; month: number }; rivalMoves?: number
   /** monthly pools: strategic moves vs routine actions (lazy, reset each month) */ pools?: { strategic: number; routine: number }
   lobby?: import('../engine/lobby').LobbyState
   /** a special-committee demand to raise in the next coalition talks */
