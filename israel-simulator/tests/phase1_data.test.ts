@@ -99,3 +99,23 @@ describe('phase 1B: 149 real public figures', () => {
     expect(contactsOf(start()).filter(c => (c.cat as string) === 'donor')).toEqual([])
   })
 })
+
+describe('Beyachad is Bennett alone; the six go to Yashar; Yesh Atid is back under Lapid', () => {
+  it('membership by faction after the scenario loads', async () => {
+    const w = newDefaultGame('by', 2); const mk = (n: string) => w.members.find(m => m.fullName === n)!
+    for (const n of ['קרן טרנר', 'לירן אבישר בן חורין', 'איתן גינזבורג', 'מיכל נגרי', 'יונתן שלו', 'ברוריה נעים ארמן']) expect(mk(n).currentPartyId, n).toBe('yashar')
+    expect(w.members.filter(m => m.currentPartyId === 'beyachad').map(m => m.fullName)).toEqual(['נפתלי בנט'])
+    expect(w.parties.find(p => p.id === 'beyachad')!.seats).toBe(1)
+    const ya = w.parties.find(p => p.id === 'yeshatid')!; expect(ya.seats).toBe(5); expect(w.politicians.find(p => p.id === ya.leaderId)!.name).toBe('יאיר לפיד')
+    expect(mk('יאיר לפיד').currentPartyId).toBe('yeshatid'); expect(mk('נעם תיבון').currentPartyId).toBe('yeshatid')
+    expect(w.parties.reduce((n, p) => n + p.seats, 0)).toBe(120)
+    const held = new Set(w.government.ministries.filter(m => m.active && m.ministerId).map(m => m.ministerId)); expect(held.has(mk('קרן טרנר').id)).toBe(true)
+  })
+  it("Bennett's public pledge blocks a government with the Haredim or Arab-party support, in both directions", async () => {
+    const { pledgeConflict } = await import('../src/engine/dirElection'); const w = newDefaultGame('by', 2); const P = (id: string) => w.parties.find(p => p.id === id)!
+    expect(pledgeConflict(w, P('beyachad'), P('utj'), false)).toBeTruthy(); expect(pledgeConflict(w, P('beyachad'), P('raam'), true)).toBeTruthy(); expect(pledgeConflict(w, P('beyachad'), P('yashar'), false)).toBeNull()
+    w.government.coalitionPartyIds = ['yashar', 'utj']; expect(pledgeConflict(w, P('yashar'), P('beyachad'), false)).toBeTruthy()
+    w.government.coalitionPartyIds = ['yashar']; w.government.externalSupportPartyIds = ['raam']; expect(pledgeConflict(w, P('yashar'), P('beyachad'), false)).toBeTruthy()
+    w.government.externalSupportPartyIds = []; expect(pledgeConflict(w, P('yashar'), P('beyachad'), false)).toBeNull()
+  })
+})

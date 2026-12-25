@@ -351,6 +351,9 @@ export function applyRecordedFactions(s: GameState) {
     if (!s.parties.some(p => p.id === target)) continue
     moveMember(s, m.id, target, false); moved++
   }
+  // resigned (Norwegian-law) MKs keep their ministries but belong to the faction the sources record: Turner and Avishar Ben-Horin to Yashar, Lapid and Tibon back to Yesh Atid
+  for (const r of ROSTER_26) { if (r.status !== 'resigned') continue; const m = s.members.find(x => x.id === r.id); if (!m || m.status !== 'resigned' || m.currentPartyId === r.obs || !s.parties.some(p => p.id === r.obs)) continue
+    m.currentPartyId = r.obs; m.currentFactionId = r.obs; const pol = s.politicians.find(x => x.id === m.id); if (pol) pol.partyId = r.obs }
   const ya = s.parties.find(p => p.id === 'yeshatid')
   if (ya && yaSplit) {
     const lapid = s.members.find(m => m.id === 'mk-23594' && (m.status === 'resigned' || (m.status === 'active' && m.currentPartyId === 'yeshatid')))

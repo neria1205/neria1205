@@ -1,3 +1,4 @@
+import pledgesRaw from '../../config/partyPledges.json'
 import type { DirDone, DirElection, ElMonthReport, ElPoll, GameState, Party, Politician } from '../types'
 import { reservedSlot } from './movement'
 import c61Raw from '../../config/career61.json'
@@ -300,6 +301,7 @@ export function inviteChance(s: GameState, partyId: string, external: boolean, l
   if (e.vetoes.includes(partyId)) f.push({ label: 'פסלתם אותה בקמפיין', d: -EC.chance.vetoPenalty })
   const rf = e.refused.filter(x => x === partyId).length; if (rf) f.push({ label: 'התמדה אחרי סירוב', d: rf * EC.chance.refusedBonus })
   if (external) f.push({ label: 'תמיכה מבחוץ קלה יותר', d: EC.formation.externalBonus })
+  const pl = pledgeConflict(s, lead, tg, external); if (pl) f.push({ label: pl, d: -PLEDGES.penalty })
   return { p: clamp(f.reduce((a, x) => a + x.d, 0), EC.chance.min, EC.chance.max), factors: f }
 }
 export const formTargets = (s: GameState, act: string) => {
@@ -394,4 +396,13 @@ export function finalize(s: GameState, minority: boolean, note?: string) {
     refreshAgendas(s); refreshObjectives(s); d.snap = snapshotDirector(s)
   }
   logEvent(s, 'system', 'formation', lines[0])
+}
+
+const PLEDGES = pledgesRaw as unknown as { penalty: number; pledges: Record<string, { noPartners: string[]; noExternal: string[]; label: string }> }
+/** a public pledge (config/partyPledges.json) that makes this invitation nearly impossible, in either direction; returns the Hebrew reason or null */
+export function pledgeConflict(s: GameState, lead: Party, tg: Party, external: boolean): string | null {
+  const g = s.government; const L = PLEDGES.pledges[lead.id]; const T = PLEDGES.pledges[tg.id]
+  if (L && (external ? L.noExternal : L.noPartners).includes(tg.id)) return `התחייבות פומבית: ${L.label}`
+  if (T) { const inGov = [...g.coalitionPartyIds, lead.id]; if (!external && inGov.some(id => T.noPartners.includes(id))) return `התחייבות פומבית: ${T.label}`; if (g.externalSupportPartyIds.some(id => T.noExternal.includes(id))) return `התחייבות פומבית: ${T.label}` }
+  return null
 }
