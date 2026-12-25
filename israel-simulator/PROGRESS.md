@@ -1,5 +1,10 @@
 # PROGRESS
 
+## Round: municipal elections, base red-line scar
+Municipal elections (#43): every 5 years from October 2028 (`municipal61.ts`) reshuffle party standing and the player's local standing, with a news item. The `crossed_base_red_line` scar now fires when the player's own bill crosses a red line of their own party (unity hit + 24-month voter memory). `calendar61.ts` holds the session calendar helpers.
+**Tried and reverted:** freezing AI first readings during recess made `phase68` (cabinet drift determinism) fail only when run after other tests in the same process; I could not isolate the cause in the time spent, so the recess still gates only the player's plenum actions (speech, filibuster) and special sessions. This needs a dedicated look before it can ship.
+**Still not done:** live multi-turn emergency cabinet screen, real vote-broker model in primaries, recess affecting AI legislation.
+
 ## Round: nemesis initiative, odds breakdown, party count
 Proactive nemesis (#23): an active rival of level 2+ publicly challenges the player (every 4 months), three answers (reply on air / ignore / private talk), unanswered for 2 months costs reputation. Movement entry chance now has a "למה זה הסיכוי?" breakdown (`knessetChanceParts`, #44; coalition and committee odds already had one). Anti-monopoly retuned (found lists of 4-7 MKs, min 10 parties): 30-year sim seed 42 now shows 9-11 lists per Knesset, 0 violations.
 **Still not done:** deeper institutional simulation behind the Phase 4 decision chains (emergency cabinet as a live multi-turn cabinet screen, Knesset session calendar affecting AI legislation, real vote-broker model in primaries, municipal election simulation), the `crossed_base_red_line` scar trigger.

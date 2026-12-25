@@ -151,5 +151,13 @@
    "rep": -0.5,
    "integrity": 1.2
   }
+ },
+ "municipal": {
+  "firstYear": 2028,
+  "everyYears": 5,
+  "month": 10,
+  "popSwing": 0.5,
+  "localBonus": 2,
+  "localMalus": -1.5
  }
 }

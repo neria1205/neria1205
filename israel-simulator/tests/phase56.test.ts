@@ -6,6 +6,9 @@ import { milestonesView, journalists, adviceView, powerOf, sectorOf, SECTORS } f
 import { forceNemesis } from '../src/engine/nemesis'
 import { nemesisChallenge, nemesisChallengeMonth } from '../src/engine/extras61'
 import { knessetChanceParts } from '../src/engine/movement'
+import { municipalMonth } from '../src/engine/municipal61'
+import { plenumClosed } from '../src/engine/calendar61'
+import { Rng } from '../src/engine/rng'
 import type { GameState } from '../src/types'
 
 const start = (): GameState => {
@@ -36,4 +39,12 @@ describe('phase 56 extras', () => {
     expect(nemesisChallenge(w)).not.toBeNull(); w = applyAction(w, { type: 'CAREER61_X', act: 'nemesis', idx: 0 } as never).world; expect(nemesisChallenge(w)).toBeNull()
   })
   it('movement entry chance has an explainable breakdown', () => { expect(knessetChanceParts(start()).length).toBe(0) })
+  it('municipal elections run once every five years from 2028 and shift standing', () => {
+    const w = start(); w.currentDate = '2028-10-05'; const out = municipalMonth(w, new Rng(w)); expect(out.length).toBe(1); expect(w.municipalYear).toBe(2028)
+    expect(municipalMonth(w, new Rng(w)).length).toBe(0); w.currentDate = '2029-10-05'; expect(municipalMonth(w, new Rng(w)).length).toBe(0); w.currentDate = '2033-10-05'; expect(municipalMonth(w, new Rng(w)).length).toBe(1)
+  })
+  it('the plenum is closed for ordinary bills in recess but not for the budget bill or after a special session', () => {
+    const w = start(); w.currentDate = '2026-08-10'; const b = w.bills[0] ?? ({ x: undefined } as never); expect(plenumClosed(w, b)).toBe(true)
+    expect(plenumClosed(w, { ...b, x: { budget: 2026 } } as never)).toBe(false); w.career61!.x = { ...(w.career61!.x ?? {}), specialMonth: w.career61!.month }; expect(plenumClosed(w, b)).toBe(false)
+  })
 })

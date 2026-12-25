@@ -1,3 +1,4 @@
+import { municipalMonth } from './municipal61'
 import { antiMonopolyMonth } from './antimonopoly'
 import type { GameState, KnessetMember, Party, PartyAIState } from '../types'
 import { Rng } from './rng'
@@ -137,6 +138,6 @@ export function aiTick(s: GameState, rng: Rng, prevDate: string): string[] {
       logEvent(s, 'ai', 'merger', `${name} התאחדה עם ${partner.hebrewName}. סיבה: ${reason}`); out.push(`איחוד: ${name} אוחדה עם ${partner.hebrewName}`); break
     }
   }
-  out.push(...antiMonopolyMonth(s, rng))
+  out.push(...antiMonopolyMonth(s, rng)); out.push(...municipalMonth(s, rng))
   return out
 }

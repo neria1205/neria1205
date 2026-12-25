@@ -403,6 +403,7 @@ export interface PendingConsequence { id: string; triggerMonth: number; sourceEv
 /** Phase 2: a binding promise made in conversation; evaluated every month against what the player actually does */
 export interface BindingPromise { id: string; charId: string; charName: string; kind: string; domain: string; label: string; text: string; madeOn: string; madeMonth: number; dueMonth: number; status: 'pending' | 'kept' | 'broken'; pledgeId?: string; note?: string }
 export interface GameState {
+  /** year of the last municipal elections that were run (every 5 years) */ municipalYear?: number
   /** Phase 2: binding conversation promises + a short record of the player's national actions they are judged by */
   promises?: BindingPromise[]; promiseActs?: { month: number; key: string }[]
   /** Phase 1: delayed consequences of earlier decisions */ pendingConsequences?: PendingConsequence[]

@@ -7,6 +7,9 @@ import { clamp, round1, uid, addMonths } from '../utils/misc'
 import { publicTrust } from './progress61'
 import { getPlayerCabinetRole } from './cabinet24'
 import { inCoalition } from './coalition'
+import { addScar } from './scars61'
+import { sessionOf, specialSessionOpen, type Session } from './calendar61'
+export { sessionOf, specialSessionOpen, type Session }
 import { nemesisView } from './nemesis'
 import { addPledge } from './pledges'
 import { arcsMonth, challengeMonth } from './arcs61'
@@ -65,11 +68,7 @@ const CAT: Record<string, string> = { CAREER61_VOTE: 'plenum', CAREER61_SPEECH: 
 export function recordAlloc(s: GameState, type: string) { const cat = CAT[type]; if (!cat || !s.career61) return; const x = xs(s); const a = (x.alloc ??= {}); a[cat] = (a[cat] ?? 0) + 1 }
 
 /* ── #31 Knesset calendar ── */
-export const monthOfDate = (s: GameState) => new Date(s.currentDate).getUTCMonth() + 1
-export type Session = 'winter' | 'summer' | 'recess'
-export const sessionOf = (s: GameState): Session => { const m = monthOfDate(s); return X.recess.months.includes(m) ? 'recess' : m >= 5 && m <= 7 ? 'summer' : 'winter' }
 export const SESSION_LABEL: Record<Session, string> = { winter: 'מושב חורף', summer: 'מושב קיץ', recess: 'פגרה' }
-export const specialSessionOpen = (s: GameState) => s.career61?.x?.specialMonth === s.career61?.month
 export function conveneSpecialSession(s: GameState) {
   const { k, c } = need(s); const x = xs(s)
   if (sessionOf(s) !== 'recess') throw new GameError('הכנסת אינה בפגרה.', 'NOT_RECESS')
@@ -95,6 +94,8 @@ export function redLinesOf(partyId: string, spectrum: number): { line: RedLine; 
 /** after the player submits a bill: a coalition partner whose red line it crosses issues an ultimatum */
 export function redLineCheck(s: GameState, topic: string, position: number) {
   const line = TOPIC_LINE[topic]; if (!line || !s.career61) return
+  const own = s.parties.find(y => y.id === s.career?.partyId)
+  if (own) { const rl = redLinesOf(own.id, own.spectrum).find(r => r.line === line); if (rl && (rl.dir === 'for' ? position < -20 : position > 20)) { own.unity = clamp(own.unity - X.redLine.satisfactionHit / 2); addScar(s, 'crossed_base_red_line', `הצעת חוק בנושא ${line} שחצתה קו אדום של הסיעה`); logEvent(s, 'player', 'redline', `הצעתכם חצתה קו אדום של סיעתכם בנושא ${line}`) } }
   for (const p of s.parties.filter(y => y.seats > 0 && inCoalition(s, y.id) && y.id !== s.career?.partyId)) {
     const rl = redLinesOf(p.id, p.spectrum).find(r => r.line === line); if (!rl) continue
     const crosses = rl.dir === 'for' ? position < -20 : position > 20
