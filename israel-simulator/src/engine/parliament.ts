@@ -1,3 +1,4 @@
+import { plenumClosed } from './calendar61'
 import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Politician, Stance } from '../types'
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
@@ -229,6 +230,7 @@ export function parliamentTick(s: GameState, rng: Rng): string[] {
   // 1) existing bills progress
   for (const b of openBills(s)) {
     if (b.mode === 'player') continue
+    if ((b.stage === 'proposed' || b.stage === 'final') && plenumClosed(s, b)) { if (!b.history.some(h => h.text === 'הכנסת בפגרה: ההצבעה תתקיים עם חזרת המליאה')) logBill(b, s, 'הכנסת בפגרה: ההצבעה תתקיים עם חזרת המליאה'); continue }
     if (b.stage === 'proposed') { if (needsMinisterialReview(b)) ministerialReview(s, b); if (ministerialDelay(b)) { out.push(`${b.title}: ועדת השרים דוחה את הקריאה הטרומית`); continue } holdVote(s, b.id, rng); out.push(`${b.title}: ${(b.stage as BillStage) === 'committee' ? 'עברה קריאה טרומית' : 'נדחתה'}`) }
     else if (b.stage === 'committee') {
       const c = s.committees.find(x => x.id === b.committeeId); const chair = pol(s, c?.chairId ?? null)

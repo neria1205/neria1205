@@ -10,6 +10,7 @@ import { municipalMonth } from '../src/engine/municipal61'
 import { plenumClosed } from '../src/engine/calendar61'
 import { Rng } from '../src/engine/rng'
 import { arcView } from '../src/engine/arcs61'
+import { proposeBill, parliamentTick } from '../src/engine/parliament'
 import type { GameState } from '../src/types'
 
 const start = (): GameState => {
@@ -61,5 +62,10 @@ describe('phase 56 extras', () => {
     expect(() => applyAction(w, { type: 'CAREER61_BILL_STEP', billId: b.id } as never)).toThrow(/בפגרה/)
     w.career!.influence = 60; w = applyAction(w, { type: 'CAREER61_X', act: 'recess' } as never).world
     expect(() => applyAction(w, { type: 'CAREER61_BILL_STEP', billId: b.id } as never)).not.toThrow()
+  })
+  it('AI bills wait for the plenum in recess and move again when the Knesset is back', () => {
+    const w = start(); w.currentDate = '2026-08-10'; const b = proposeBill(w, { topic: 'society', title: 'הצעת AI לבדיקת פגרה', sponsorId: null, kind: 'private' } as never)
+    for (let i = 0; i < 4; i++) parliamentTick(w, new Rng(w)); expect(w.bills.find(x => x.id === b.id)!.stage).toBe('proposed')
+    w.currentDate = '2026-11-10'; for (let i = 0; i < 6; i++) parliamentTick(w, new Rng(w)); expect(w.bills.find(x => x.id === b.id)!.stage).not.toBe('proposed')
   })
 })

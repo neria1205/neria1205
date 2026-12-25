@@ -8,7 +8,9 @@ import { clamp, round1 } from '../utils/misc'
 
 const LV = (cfgRaw as unknown as { live: { rounds: number; dealFunds: number; persuadeBase: number; persuadeInfluence: number; persuadeAgainstPenalty: number; pressureSat: number; pressureStability: number; dealSat: number; lobbyChance: number; closeSat: number } }).live
 export type Stance = 'for' | 'against' | 'abstain'
-export interface LiveSeat { ministryId: string; ministryName: string; ministerId: string; name: string; partyId: string | null; party: string; color: string; stance: Stance }
+export interface LiveSeat { line: string; ministryId: string; ministryName: string; ministerId: string; name: string; partyId: string | null; party: string; color: string; stance: Stance }
+const LINES: Record<Stance, string[]> = { for: ['יש לי הסתייגויות קטנות, אבל אני בעד.', 'התוכנית הזו נכונה למשרד שלי.', 'אתמוך, ואני מצפה לתמיכה בחזרה.'], against: ['אני לא יכול לתמוך בנוסח הזה.', 'הציבור שלי לא יסלח לי על זה.', 'צריך לחזור לשולחן עם תוכנית אחרת.'], abstain: ['אני עוד שוקל את ההשלכות.', 'אשמע את שאר השרים לפני שאכריע.', 'יש לי שאלות לגבי העלות.'] }
+const lineOf = (stance: Stance, ministerId: string, round: number) => { let h = 7; for (const ch of `${ministerId}|${stance}|${round}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return LINES[stance][h % LINES[stance].length] }
 const need = (s: GameState) => { if (!s.career61 || !s.career) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (!isPM(s)) throw new GameError('ישיבת קבינט חיה מנוהלת על ידי ראש הממשלה.', 'NOT_PM'); return { k: s.career61, c: s.career } }
 const propOf = (s: GameState) => { const l = cabOf(s).live; return l ? cabOf(s).proposals.find(p => p.id === l.propId && p.status === 'pending') : undefined }
 export const liveOf = (s: GameState) => (propOf(s) ? cabOf(s).live : undefined)
@@ -19,7 +21,7 @@ export function liveSeats(s: GameState): LiveSeat[] {
   const l = liveOf(s); const p = propOf(s); if (!l || !p) return []
   return s.government.ministries.filter(m => m.active && m.ministerId).map(m => {
     const mp = s.politicians.find(x => x.id === m.ministerId)!; const party = s.parties.find(x => x.id === mp?.partyId)
-    return { ministryId: m.id, ministryName: m.name, ministerId: m.ministerId!, name: mp?.name ?? '', partyId: party?.id ?? null, party: party?.shortName ?? 'ללא סיעה', color: party?.color ?? '#64748b', stance: l.stances[m.id] ?? leanOf(s, p, m.ministerId!) }
+    return { line: lineOf(l.stances[m.id] ?? leanOf(s, p, m.ministerId!), m.ministerId!, l.round), ministryId: m.id, ministryName: m.name, ministerId: m.ministerId!, name: mp?.name ?? '', partyId: party?.id ?? null, party: party?.shortName ?? 'ללא סיעה', color: party?.color ?? '#64748b', stance: l.stances[m.id] ?? leanOf(s, p, m.ministerId!) }
   }).filter(x => x.name)
 }
 export function liveCount(s: GameState) { const seats = liveSeats(s); return { for: seats.filter(x => x.stance === 'for').length, against: seats.filter(x => x.stance === 'against').length, abstain: seats.filter(x => x.stance === 'abstain').length } }

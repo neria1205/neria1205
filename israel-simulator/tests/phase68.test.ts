@@ -1,3 +1,4 @@
+import { setIdSalt } from '../src/utils/misc'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -43,7 +44,7 @@ describe('phase 68: 24-ministry cabinet', () => {
     expect(T24.levers.length).toBe(11)
   })
   it('monthly drift is deterministic and keeps scores in 0..100', () => {
-    const run = () => { let w = asPM(begin()); for (let i = 0; i < 6; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world; return w }
+    const run = () => { setIdSalt('0'); /* ids carry a global counter and feed hash() decisions: reset it so both runs are identical */ let w = asPM(begin()); for (let i = 0; i < 6; i++) w = applyAction(w, { type: 'CAREER61_END_MONTH' }).world; return w }
     const a = run(), b = run(); expect(a.cabinet24!.scores).toEqual(b.cabinet24!.scores)
     for (const v of Object.values(a.cabinet24!.scores)) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(100) }
   })

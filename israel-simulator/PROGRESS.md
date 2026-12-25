@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Round: recess for AI bills, grouped live table
+Root cause of the earlier `phase68` failure found: ids carry a global counter (`uid`) and `leanOf`/other `hash()` decisions use proposal/game ids, so two fresh runs in one process differ whenever such a decision sits near its threshold. The test now resets the counter with `setIdSalt('0')` per run. With that fixed, the recess freeze applies to AI bills too (first reading and final vote wait; budget bill and special sessions exempt) - closes #31. Live cabinet: seats grouped by party, a short generated stance line per minister (marked fictional), 12 tests in `phase56`.
+**Open items left in the 50-item list:** none that I know of as unimplemented; the Phase 4 institutions remain decision chains plus the live cabinet rather than full simulations (see earlier notes).
+
 ## Round: live cabinet meeting
 `live61.ts` + `LiveCabinet.tsx` (+ `leanOf` extracted from `whipOf` in `cabinet24.ts`, same numbers): the PM opens a live meeting on a ready agenda item (1 action), sees every minister's stance at the table, moves one minister per round (persuade by influence odds, deal for 3K, or pressure that angers the party), opponents can recruit abstainers between rounds (35%), then decides by the table count (3 rounds). Action `CAB_LIVE`. Tests `phase57` (2); UI check (`scripts/phase57ui.cjs`): 28 seats render at 412px, no horizontal overflow. Not done: seat sorting/grouping for the 28-seat table on mobile (long list), per-minister speech lines.
 
