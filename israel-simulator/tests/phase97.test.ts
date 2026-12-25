@@ -49,7 +49,7 @@ describe('phase 97: civic movement', () => {
     expect(w.career61!.mov!.branches).toHaveLength(7); w.career61!.mov!.used = {}; expect(actBlocked(w, 'branch')).toMatch(/7/)
   })
   it('leaders: from contacts with trust ≥45 (civic/influencer first), up to 6, each gives a real monthly bonus', () => {
-    let w = found(begin(97, 100, 50)); const u = first(w, 'union_civic'); const i = first(w, 'influencer'); const d = first(w, 'donor')
+    let w = found(begin(97, 100, 50)); const u = first(w, 'union_civic'); const i = first(w, 'influencer'); const d = first(w, 'business')
     expect(() => applyAction(w, { type: 'MOVEMENT_LEADER', contactId: u.id, op: 'add' })).toThrow()
     for (const c of [u, i, d]) setRel(w, c.id, 60); expect(leaderCandidates(w)[0].cat).toBe('union_civic')
     for (const c of [u, i, d]) w = applyAction(w, { type: 'MOVEMENT_LEADER', contactId: c.id, op: 'add' }).world

@@ -109,5 +109,6 @@ export function slotGovernanceBonus(s: GameState, partyId: string): number {
   const p = par(s, partyId); if (!p || governanceOf(p) !== 'primaries') return 0
   const G = R2.governance.primaries; const rel = s.career61?.crm?.rel ?? {}
   const allies = contactsOf(s).filter(c => G.contactCats.includes(c.cat) && (rel[c.id] ?? 0) >= G.minRel).length
-  return Math.min(G.maxBonus, Math.round(allies * G.perAlly * G.boost * 10) / 10)
+  const pa = Object.keys(s.career61?.crm?.pAlliance ?? {}).length // mutual primary alliances (inbox: contact_primary_alliance)
+  return Math.min(G.maxBonus, Math.round((allies + pa) * G.perAlly * G.boost * 10) / 10)
 }

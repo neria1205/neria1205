@@ -4,8 +4,8 @@ import { newGame } from '../src/engine/init'
 import { partyMembers, sortMksByListPosition, listSlot, mkInitials } from '../src/engine/members'
 
 const SPEC: Record<string, string[]> = {
-  yashar: ['גדי איזנקוט', 'יורם כהן', 'אורית פרקש הכהן', 'עדי אלטשולר', 'מתן כהנא', 'ניר חג\'בי'],
-  yeshatid: ['יאיר לפיד', 'מירב בן ארי', 'נעם תיבון', 'מירב כהן', 'רם בן ברק'],
+  yashar: ['גדי איזנקוט', 'יורם כהן', 'אורית פרקש הכהן', 'רון ברקאי', 'מתן כהנא', 'ניר חג\'בי'],
+  yeshatid: ['אמיר סטרוגו', 'מירב בן ארי', 'נאור שירי', 'מירב כהן', 'רם בן ברק'],
   rzp: ['בצלאל סמוטריץ\'', 'אורית מלכה סטרוק', 'שמחה רוטמן', 'צבי מור', 'איתמר איתם'],
 }
 describe('list position order', () => {

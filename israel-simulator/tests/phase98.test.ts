@@ -9,6 +9,7 @@ import { collapsePenalty, guardPollDrift, snapshotPop, popCapPct, SEAT_PP } from
 import { normalizePopularity, startCollapseCampaign } from '../src/engine/campaign'
 import { canHoldPressConference, pressQuestions, LOCK_TEXT } from '../src/engine/pressconf'
 import { contactsOf } from '../src/engine/contactsRoster'
+import { addFictional } from './helpers/fictional'
 import { endMonth } from '../src/engine/career61'
 import type { GameState } from '../src/types'
 
@@ -70,7 +71,7 @@ describe('phase 98: budget law', () => {
 describe('phase 98: recruit → party roster', () => {
   it('recruiting puts the exact contact on the leader list with the next list position; no seat added', () => {
     let w = mk(21); const me = w.career!.personId; const party = w.parties.find(p => p.id === w.career!.partyId)!; party.leaderId = me ?? null
-    const ct = contactsOf(w).find(c => c.cat === 'business' && !c.real)!; const k = w.career61!; k.crm = { rel: { [ct.id]: 80 }, callsMonth: k.month, callsUsed: 0, lastMeet: { [ct.id]: k.month }, met: { [ct.id]: true } } as never; k.actionsLeft = 4
+    const k = w.career61!; const crm = { rel: {} as Record<string, number>, callsMonth: k.month, callsUsed: 0, lastMeet: {} as Record<string, number>, met: {} as Record<string, number> }; k.crm = crm; const ct = addFictional(w, 'business'); crm.rel[ct.id] = 80; crm.lastMeet[ct.id] = k.month; crm.met[ct.id] = 1; k.actionsLeft = 4
     const maxPos = Math.max(...partyRoster(w, party.id).map(m => m.listPosition ?? m.originalListPosition)); const before = seats(w)
     w.politicians.find(p => p.id === me)!.partyId = party.id; (w as GameState).career61!.camp = k.camp
     const r = applyAction(w, { type: 'CAREER61_RECRUIT', contactId: ct.id }).world

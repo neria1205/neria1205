@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useRoom } from './MeetingRoom'
 import { Delta } from './Num'
 import { AL, allyBenefits, allySummaryItems, allyTier, bigLeft, introLeft, trustMult } from '../engine/allies'
-import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, Megaphone, RotateCcw, SearchX, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { Briefcase, CalendarCheck, Check, CheckCircle2, ChevronDown, FileText, Filter, GraduationCap, Megaphone, RotateCcw, SearchX, Shield, TriangleAlert, Flag, Gavel, Handshake, HandCoins, Landmark, Lock, Mic, Phone, Radio, Search, Sparkles, Star, UserCheck, UserPlus, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Btn, Modal } from './ui'
 import { RivalsCard } from './Rivals'
@@ -11,6 +11,7 @@ import { C61 as CC, P67, callsLeft, crmRel, hasMet, recruitState, type Contact }
 import { contactsOf, MEDIA_OUTLETS, OUTLET_KIND_LABEL } from '../engine/contactsRoster'
 import { OUT, canAsk, fit, relOf } from '../engine/outside'
 import { nationOf } from '../engine/nation'
+import { RECRUIT_TIERS, PL, recruitContactChance, recruitContactState, recruitCooldownLeft } from '../engine/partylist'
 
 const SATIRE = 'דמות סאטירית לצורכי סימולציה בלבד · אינה מייצגת את האדם האמיתי'
 const TAG_REAL = 'דמות ציבורית · סאטירה'
@@ -18,10 +19,12 @@ const CATS: { id: string; label: string; icon: LucideIcon; color: string }[] = [
   { id: 'all', label: 'הכול', icon: Filter, color: '#38bdf8' },
   { id: 'mayor', label: 'ראשי עיר', icon: Landmark, color: '#f59e0b' },
   { id: 'journalist', label: 'עיתונאים', icon: Mic, color: '#38bdf8' },
-  { id: 'donor', label: 'תורמים', icon: HandCoins, color: '#10b981' },
   { id: 'union_civic', label: 'ועדים ותנועות אזרחיות', icon: Megaphone, color: '#ec4899' },
-  { id: 'business', label: 'אנשי עסקים', icon: Briefcase, color: '#6366f1' },
+  { id: 'business', label: 'אנשי עסקים ותורמים', icon: Briefcase, color: '#6366f1' },
   { id: 'influencer', label: 'משפיענים', icon: Radio, color: '#f43f5e' },
+  { id: 'former_mk', label: 'פוליטיקאים לשעבר', icon: UserCheck, color: '#a78bfa' },
+  { id: 'security', label: 'בכירי ביטחון', icon: Shield, color: '#22c55e' },
+  { id: 'academia', label: 'אקדמיה ומומחים', icon: GraduationCap, color: '#06b6d4' },
 ]
 const catOf = (id: string) => CATS.find(c => c.id === id) ?? CATS[0]
 const tint = (c: string) => ({ color: c, background: `${c}1a`, borderColor: `${c}55` })
@@ -96,7 +99,7 @@ function AllyLine({ ct }: { ct: Contact }) {
   const { game: g } = useGame(); const b = allyBenefits(g, ct); if (!b) return null
   return <p className="flex items-start gap-1.5 text-[12px] text-sky-200 leading-snug" data-testid="ally-line"><Handshake size={14} className="shrink-0 mt-0.5" aria-hidden /><span><b>תועלת בברית:</b> {b.summary}</span></p>
 }
-const TIER_ICON = { mayor: Landmark, journalist: Mic, donor: HandCoins, business: Briefcase, union_civic: Megaphone, influencer: Radio } as Record<string, LucideIcon>
+const TIER_ICON = { mayor: Landmark, journalist: Mic, business: Briefcase, union_civic: Megaphone, influencer: Radio, former_mk: UserCheck, security: Shield, academia: GraduationCap } as Record<string, LucideIcon>
 /** the sheet card: what the category pays at 50 / 75, plus the active ally actions (warm intro, business demand, big donation) */
 function AllyCard({ ct }: { ct: Contact }) {
   const { game: g, apply } = useGame(); const k = g.career61!; const b = allyBenefits(g, ct); if (!b) return null
@@ -108,12 +111,12 @@ function AllyCard({ ct }: { ct: Contact }) {
       <ul className="grid gap-1.5 text-[12px]">{([[AL.tiers.active, 'תמיכה פעילה', b.tiers[0], 1], [AL.tiers.strategic, 'בעל ברית אסטרטגי', b.tiers[1], 2]] as [number, string, string, number][]).map(([v, l, tx, n]) =>
         <li key={v} className={`flex items-start gap-2 ${tr >= n ? 'text-tx' : 'text-tx2'}`}>{tr >= n ? <Check size={14} className="text-emerald-300 shrink-0 mt-0.5" aria-hidden /> : <Lock size={14} className="shrink-0 mt-0.5" aria-hidden />}<span><b><span className="num" dir="ltr">{v}</span>+ {l}:</b> {tx}</span></li>)}</ul>
       {ct.cat === 'business' && <p className="text-[11px] text-amber-300" data-testid="biz-slow">אמון נבנה לאט יותר: ×<span className="num" dir="ltr">{AL.business.trustGainMultiplier}</span> מכל שיחה או פגישה.</p>}
-      {ct.cat === 'donor' && <div className="grid gap-1.5">
-        <button type="button" className="min-h-[44px] rounded-lg border border-sky-500/50 bg-sky-500/10 text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40" data-testid="ally-intro" disabled={rel < AL.donor.intro.minTrust || introCd > 0} onClick={() => setPick(v => !v)} aria-expanded={pick}>
-          <Handshake size={16} aria-hidden />בקש חיבור לתורם או ח"כ{introCd > 0 && <span className="text-[11px] rounded-full border border-line px-2 whitespace-nowrap" data-testid="intro-cd">עוד <span className="num" dir="ltr">{introCd}</span> חודשים</span>}{rel < AL.donor.intro.minTrust && <span className="text-[11px] whitespace-nowrap">נפתח באמון <span className="num" dir="ltr">{AL.donor.intro.minTrust}</span></span>}</button>
-        {pick && introCd === 0 && rel >= AL.donor.intro.minTrust && <div className="grid grid-cols-2 gap-1.5" data-testid="intro-pick">
-          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-donor" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'donor' }, 'החיבור נעשה: אמון עם תורם אחר'); setPick(false) }}>לתורם אחר<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.donor.intro.donorTrust}</span></Btn>
-          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-mk" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'mk' }, 'החיבור נעשה: אמון עם ח"כ'); setPick(false) }}>לח"כ שהוא תומך<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.donor.intro.mkTrust}</span></Btn></div>}</div>}
+      {ct.cat === 'business' && <div className="grid gap-1.5">
+        <button type="button" className="min-h-[44px] rounded-lg border border-sky-500/50 bg-sky-500/10 text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40" data-testid="ally-intro" disabled={rel < AL.business.intro.minTrust || introCd > 0} onClick={() => setPick(v => !v)} aria-expanded={pick}>
+          <Handshake size={16} aria-hidden />בקש חיבור לתורם או ח"כ{introCd > 0 && <span className="text-[11px] rounded-full border border-line px-2 whitespace-nowrap" data-testid="intro-cd">עוד <span className="num" dir="ltr">{introCd}</span> חודשים</span>}{rel < AL.business.intro.minTrust && <span className="text-[11px] whitespace-nowrap">נפתח באמון <span className="num" dir="ltr">{AL.business.intro.minTrust}</span></span>}</button>
+        {pick && introCd === 0 && rel >= AL.business.intro.minTrust && <div className="grid grid-cols-2 gap-1.5" data-testid="intro-pick">
+          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-donor" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'donor' }, 'החיבור נעשה: אמון עם איש עסקים אחר'); setPick(false) }}>לתורם או איש עסקים אחר<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.business.intro.donorTrust}</span></Btn>
+          <Btn className="min-h-[44px] text-[13px]" data-testid="intro-mk" onClick={() => { apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'intro', target: 'mk' }, 'החיבור נעשה: אמון עם ח"כ'); setPick(false) }}>לח"כ שהוא תומך<span className="num text-[11px] opacity-80 ms-1" dir="ltr">+{AL.business.intro.mkTrust}</span></Btn></div>}</div>}
       {ct.cat === 'business' && dm && <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 grid gap-2" data-testid="biz-demand"><p className="text-[12px] flex items-start gap-1.5"><TriangleAlert size={14} className="shrink-0 mt-0.5 text-amber-300" aria-hidden /><span><b>דרישה פתוחה:</b> {dm.text}. (תוקף: עוד <span className="num" dir="ltr">{Math.max(0, AL.business.demandExpireMonths - (k.month - dm.month))}</span> חודשים)</span></p>
         <div className="grid grid-cols-2 gap-1.5"><Btn variant="primary" className="min-h-[44px] text-[13px]" data-testid="demand-accept" onClick={() => apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'accept' }, 'נענית לדרישה')}>להיענות<span className="text-[10px] opacity-80 ms-1">סיכון קל לאמון הציבור</span></Btn>
           <Btn className="min-h-[44px] text-[13px]" data-testid="demand-refuse" onClick={() => apply({ type: 'CAREER61_ALLY', contactId: ct.id, act: 'refuse' }, 'הדרישה נדחתה')}>לדחות<span className="num text-[11px] opacity-80 ms-1" dir="ltr">{AL.business.refuseTrust}</span></Btn></div></div>}
@@ -130,6 +133,27 @@ function AllySummaryRow() {
     </div>)
 }
 
+/** direct recruitment of a public figure: open at ANY trust level, the odds are shown before the offer */
+function RecruitPanel({ ct, onClose }: { ct: Contact; onClose: () => void }) {
+  const { game: g, apply } = useGame(); const k = g.career61!; const st = recruitContactState(g, ct.id); const canAct = k.actionsLeft > 0 && !g.career!.legacy
+  const [tier, setTier] = useState<'top' | 'realistic' | 'list'>('realistic')
+  if (st === 'ineligible') return <div className="rounded-xl border border-line p-3 flex gap-2 text-xs text-tx2" data-testid="recruit-locked-real"><Lock size={14} className="shrink-0 mt-0.5" aria-hidden /><span>{ct.declineKnessetRecruitment ? 'בעולם המשחק הדמות נשארת בתפקידה ואי אפשר לגייס אותה לכנסת.' : 'אי אפשר להציע לדמות הזו מקום ברשימה.'}</span></div>
+  if (st === 'done') return <div className="rounded-xl border border-emerald-500/40 p-3 text-sm text-emerald-300 flex gap-1.5" data-testid="recruit-done"><Check size={16} aria-hidden />ברשימת המפלגה</div>
+  if (st === 'notLeader') return <div className="rounded-xl border border-line p-3 text-xs text-tx2 flex gap-1.5" data-testid="recruit-notleader"><Lock size={14} className="shrink-0 mt-0.5" aria-hidden />הצעת מקום ברשימה נפתחת כשתעמדו בראש מפלגה (גם מחוץ לכנסת).</div>
+  const cd = recruitCooldownLeft(g, ct.id); const odds = recruitContactChance(g, ct.id, tier)
+  return (
+    <div className="rounded-xl border border-amber-400/60 bg-amber-400/5 p-3 grid gap-2" data-testid="recruit-box">
+      <b className="text-sm flex items-center gap-1.5"><UserPlus size={16} aria-hidden />הצע הצטרפות למפלגה</b>
+      <p className="text-[11px] text-tx2 leading-snug">פתוח בכל רמת אמון. אמון גבוה וקרבה אידיאולוגית מעלים את הסיכוי, ומקום בכיר יותר מושך יותר. פעולה אחת בחודש.</p>
+      <div role="radiogroup" aria-label="סוג המקום" className="grid gap-1.5">{RECRUIT_TIERS.map(tr => { const pc = recruitContactChance(g, ct.id, tr).pct; return (
+        <button key={tr} type="button" role="radio" aria-checked={tier === tr} data-testid={`recruit-tier-${tr}`} onClick={() => setTier(tr)} className={`min-h-[48px] rounded-lg border px-3 text-start flex items-center justify-between gap-2 text-[13px] font-bold ${tier === tr ? 'border-amber-400 bg-amber-400/15' : 'border-line bg-black/20'}`}><span>{PL.recruit.tiers[tr].label}</span><span className="num" dir="ltr">{pc}%</span></button>) })}</div>
+      <details className="text-[11px] text-tx2" data-testid="recruit-factors"><summary className="min-h-[32px] flex items-center cursor-pointer">למה הסיכוי הזה?</summary><ul className="grid gap-0.5 mt-1">{odds.factors.map((f, i) => <li key={i}>{f}</li>)}</ul></details>
+      {cd > 0 && <p className="text-xs text-amber-300" data-testid="recruit-cd">הדמות דחתה לאחרונה. אפשר שוב בעוד <span className="num" dir="ltr">{cd}</span> חודשים.</p>}
+      <Btn variant="primary" className="min-h-[48px] !bg-amber-400 !text-slate-950 !border-amber-400" disabled={!canAct || cd > 0} data-testid="recruit-offer" onClick={() => { apply({ type: 'CAREER61_RECRUIT_CONTACT', contactId: ct.id, tier }); onClose() }}><UserPlus size={16} aria-hidden />הצע הצטרפות למפלגה ({odds.pct}%)</Btn>
+      {!canAct && <p className="text-[11px] text-amber-300">אין פעולות החודש.</p>}
+    </div>)
+}
+
 function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
   const { game: g, apply } = useGame(); const k = g.career61!; const c = g.career!
   const cat = catOf(ct.cat); const rel = crmRel(g, ct.id); const R = CC.recruit
@@ -143,6 +167,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
     <Modal open onClose={onClose} title={<span className="flex items-center gap-2"><cat.icon size={18} strokeWidth={1.75} style={{ color: cat.color }} aria-hidden />{ct.name}</span>}>
       <div className="grid gap-3" data-testid="dossier"><div className="mx-auto -mt-2 w-10 h-1 rounded-full bg-slate-600" aria-hidden />
         <p className="text-sm text-tx2">{ct.cat === 'journalist' ? ct.role : `${ct.role} · ${ct.sector}`} · {ct.real ? TAG_REAL : 'בדיוני'}</p>
+        {ct.ideology && <p className="text-[12px] text-tx2" data-testid="ideology"><b className="font-semibold">אידיאולוגיה ורקע: </b>{ct.ideology}{ct.age ? ` · גיל משוער ${ct.age}` : ''}{ct.statusChecked === false ? ' · מעמד לפי מידע עד אמצע 2026' : ''}</p>}
         {ct.politicalAffinity && <p className="text-[11px] text-tx2" data-testid="affinity">שיוך מפלגתי (לא מאומת): {ct.politicalAffinity}</p>}
         {ct.real && <p className="text-[11px] text-tx2 border border-line rounded-lg p-2" data-testid="satire-note">{SATIRE}. הפרטים הם שיוך מהמפרט ולא אומתו (verified:false).</p>}
         <Trust rel={rel} big />
@@ -155,7 +180,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
         <div><h4 className="text-xs font-bold text-tx2 mb-1">היסטוריית קשר</h4>
           {hist.length === 0 ? <p className="text-xs text-tx2" data-testid="hist-empty">עוד לא היה קשר.</p> :
             <ul className="grid gap-1 text-xs" data-testid="hist">{hist.map((h, i) => <li key={i} className="flex justify-between border-b border-line/50 pb-1"><span>{h.t === 'call' ? 'שיחת טלפון' : h.t === 'meet' ? 'פגישה' : 'שוריין ברשימה'}</span><span className="text-tx2">חודש {h.m}{h.d ? ` · +${h.d} אמון` : ''}</span></li>)}</ul>}</div>
-        {rs === 'real' && <div className="rounded-xl border border-line p-3 flex gap-2 text-xs text-tx2" data-testid="recruit-locked-real"><Lock size={14} className="shrink-0 mt-0.5" aria-hidden /><span>{ct.declineKnessetRecruitment ? 'בעולם המשחק הדמות הסאטירית נשארת בעירייה, ואי אפשר לגייס אותה לכנסת.' : 'דמויות ציבוריות אינן ניתנות לגיוס במשחק.'}</span></div>}
+        {ct.real || ct.isRealPerson ? <RecruitPanel ct={ct} onClose={onClose} /> : <>
         {rs !== 'real' && (
           <div className={`rounded-xl border p-3 grid gap-2 ${rs === 'ready' ? 'border-amber-400/70 bg-amber-400/5' : 'border-line'}`} data-testid="recruit-box">
             {rs === 'notLeader' && <p className="text-xs text-tx2 flex gap-1.5"><Lock size={14} className="shrink-0" aria-hidden />גיוס לרשימה או לארגון נפתח כשתעמוד בראש מפלגה או ארגון.</p>}
@@ -167,6 +192,7 @@ function Dossier({ ct, onClose }: { ct: Contact; onClose: () => void }) {
               <Btn variant="primary" className="min-h-[48px] !bg-amber-400 !text-slate-950 !border-amber-400" disabled={!canAct || cap < R.capital} data-testid="recruit-cta" onClick={() => { apply({ type: 'CAREER61_RECRUIT', contactId: ct.id }); onClose() }}><UserPlus size={16} aria-hidden />שריין ברשימת המפלגה</Btn>
               {cap < R.capital && <p className="text-[11px] text-amber-300">אין מספיק הון פוליטי ({Math.round(cap * 10) / 10}/{R.capital}).</p>}</>}
           </div>)}
+        </>}
         <div className="sticky bottom-0 grid grid-cols-2 gap-2 bg-[#131c31] pt-2 pb-1" data-testid="dossier-actions">
           <Btn className="min-h-[48px]" style={{ minHeight: 48 }} disabled={left <= 0} onClick={() => apply({ type: 'CAREER61_CRM', contactId: ct.id, act: 'call' })}><Phone size={14} aria-hidden />שיחה (חינם)</Btn>
           <Btn variant="primary" className="min-h-[48px]" style={{ minHeight: 48 }} disabled={met} onClick={() => useRoom.getState().open(ct.id)}><CalendarCheck size={14} aria-hidden />{met ? 'נפגשתם החודש' : 'פגישה (פעולה)'}</Btn>
@@ -184,7 +210,7 @@ function PeopleTab({ outlet, onOutlet }: { outlet: string | null; onOutlet: (o: 
   const counts = useMemo(() => { const m: Record<string, number> = { all: all.length }; for (const x of all) m[x.cat] = (m[x.cat] ?? 0) + 1; return m }, [all])
   const nq = q.trim()
   const relOfC = (id: string) => crmRel(g, id)
-  const base = all.filter(x => (cat === 'all' || x.cat === cat) && (!outlet || x.outletId === outlet) && (!nq || `${x.name} ${x.role} ${x.sector} ${x.city ?? ''} ${x.outletName ?? ''} ${x.beat ?? ''}`.includes(nq)))
+  const base = all.filter(x => (cat === 'all' || x.cat === cat) && (!outlet || x.outletId === outlet) && (!nq || `${x.name} ${x.role} ${x.sector} ${x.subGroup ?? ''} ${x.ideology ?? ''} ${x.city ?? ''} ${x.outletName ?? ''} ${x.beat ?? ''}`.includes(nq)))
   const nReady = base.filter(x => relOfC(x.id) >= PRIORITY.ready).length; const nAttn = base.filter(x => relOfC(x.id) < PRIORITY.attention).length
   const list = base.filter(x => pr === 'ready' ? relOfC(x.id) >= PRIORITY.ready : pr === 'attention' ? relOfC(x.id) < PRIORITY.attention : true)
     .map((x, i) => ({ x, i })).sort((a, b) => relOfC(b.x.id) - relOfC(a.x.id) || a.i - b.i).map(o => o.x) // ready-to-recruit / highest trust first, stable
@@ -199,7 +225,7 @@ function PeopleTab({ outlet, onOutlet }: { outlet: string | null; onOutlet: (o: 
       </div>
       <AllySummaryRow />
       <label className="relative block"><Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3 text-tx2" aria-hidden />
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, תפקיד או גוף..." aria-label="חיפוש אנשי קשר" data-testid="crm-search" className="w-full min-h-[44px] rounded-xl border border-line bg-black/20 ps-9 pe-10 text-sm" />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, תפקיד, תחום או אידיאולוגיה..." aria-label="חיפוש אנשי קשר" data-testid="crm-search" className="w-full min-h-[44px] rounded-xl border border-line bg-black/20 ps-9 pe-10 text-sm" />
         {q && <button type="button" className="absolute top-1/2 -translate-y-1/2 end-1 w-10 h-10 grid place-items-center text-tx2" aria-label="נקה חיפוש" data-testid="crm-search-clear" onClick={() => setQ('')}><X size={16} aria-hidden /></button>}</label>
       <div className="relative">
         <div className="chip-scroll pe-8" role="tablist" aria-label="סוג איש קשר" data-testid="crm-cats">{CATS.map(cc => { const I = cc.icon; const on = cat === cc.id; return (

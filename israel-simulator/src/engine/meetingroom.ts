@@ -9,6 +9,7 @@ import { trustOf } from './career61'
 import { contactById } from './contactsRoster'
 import { addPledge } from './pledges'
 import { trustMult } from './allies'
+import { getMkNarrative } from './mkProfiles'
 import { clamp, round1, addMonths } from '../utils/misc'
 
 /** PHASE 95 – the live 1-on-1 meeting room. One unified target model for MKs / ministers, mayors, journalists, donors, business leaders, union chairs and influencers.
@@ -20,22 +21,24 @@ export const MR = cfg as unknown as {
   outcomes: Record<OutcomeType, { cats: RoomCat[]; fx: Record<string, number>; fictionalOnly?: boolean; label: string }>
   local: Record<string, number>
 }
-export type RoomCat = 'mk' | 'mayor' | 'journalist' | 'donor' | 'business' | 'union' | 'influencer'
+export type RoomCat = 'mk' | 'mayor' | 'journalist' | 'donor' | 'business' | 'union' | 'influencer' | 'former_mk' | 'security' | 'academia'
 export type OutcomeType = 'bill_support' | 'alliance' | 'donation_unlocked' | 'interview_booked' | 'regional_support' | 'promise_recorded'
 export const MOODS = ['warm', 'neutral', 'skeptical', 'impressed', 'offended'] as const
 export type Mood = (typeof MOODS)[number]
 export const OUTCOME_TYPES = Object.keys(MR.outcomes) as OutcomeType[]
-export const CAT_LABEL: Record<RoomCat, string> = { mk: 'חבר/ת כנסת', mayor: 'ראש/ת עיר', journalist: 'עיתונאי/ת', donor: 'תורם/ת', business: 'איש/אשת עסקים', union: 'יו"ר ועד', influencer: 'משפיען/ית' }
+export const CAT_LABEL: Record<RoomCat, string> = { mk: 'חבר/ת כנסת', mayor: 'ראש/ת עיר', journalist: 'עיתונאי/ת', donor: 'תורם/ת', business: 'איש/אשת עסקים', union: 'יו"ר ועד', influencer: 'משפיען/ית', former_mk: 'פוליטיקאי/ת לשעבר', security: 'בכיר/ה בביטחון לשעבר', academia: 'איש/ת אקדמיה' }
 
 export interface RoomTarget {
   id: string; name: string; cat: RoomCat; role: string; subtitle: string; isReal: boolean; wants: string; persuasion: string
   party?: string; city?: string; outlet?: string; politicalAffinity?: string; declineKnessetRecruitment: boolean; trust: number; initials: string; kind: 'member' | 'contact'
+  /** MK database (25.12.2026), only for MKs with a profile: leadership style, aspirations and expected game behaviour */
+  style?: string; behavior?: string
 }
 export interface RoomMsg { role: 'player' | 'char'; text: string; mood?: Mood; tags?: string[]; delta?: number; outcome?: { type: OutcomeType; label?: string }; source?: 'llm' | 'local' }
 export interface RoomSession { targetId: string; month: number; startedDate: string; msgs: RoomMsg[]; used: number; trustStart: number; trustNow: number; outcomes: OutcomeType[]; commitment?: { kind: string; text: string }; locked?: boolean }
 export interface RoomSummary { targetId: string; name: string; month: number; turns: number; trustFrom: number; trustTo: number; outcomes: string[] }
 
-const catOf = (c: string): RoomCat | null => c === 'mayor' ? 'mayor' : c === 'journalist' ? 'journalist' : c === 'donor' ? 'donor' : c === 'business' ? 'business' : c === 'union_civic' || c === 'chair' || c === 'orgLeader' ? 'union' : c === 'influencer' ? 'influencer' : null
+const catOf = (c: string): RoomCat | null => c === 'mayor' ? 'mayor' : c === 'journalist' ? 'journalist' : c === 'donor' || c === 'business' ? 'business' : c === 'union_civic' || c === 'chair' || c === 'orgLeader' ? 'union' : c === 'influencer' ? 'influencer' : c === 'former_mk' ? 'former_mk' : c === 'security' ? 'security' : c === 'academia' ? 'academia' : null
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
 const k61 = (s: GameState) => { const k = s.career61; if (!k || !s.career) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); return k }
 
@@ -44,10 +47,12 @@ export function roomTarget(s: GameState, id: string): RoomTarget | null {
   const m = s.members.find(x => x.id === id && x.status === 'active')
   if (m) {
     const party = s.parties.find(p => p.id === m.currentPartyId); const pol = s.politicians.find(p => p.id === id)
+    const nar = getMkNarrative(m)
     const role = m.governmentRole ?? (m.isMinister ? 'שר/ה' : 'חבר/ת כנסת'); const coal = !!party && s.government.coalitionPartyIds.includes(party.id)
     return { id, name: m.fullName, cat: 'mk', role, subtitle: `${role} · ${party?.hebrewName ?? 'ללא מפלגה'}`, isReal: realNames(s).has(m.fullName), kind: 'member', party: party?.hebrewName, politicalAffinity: party?.ideology,
-      wants: pol?.ambitions ? `שאיפה: ${pol.ambitions}` : coal ? 'להראות הישגים לבוחרים מהקואליציה' : 'להבליט עמדה ברורה מול הממשלה', persuasion: 'שיחה ישירה, כבוד לעמדותיו/ה, ורגישות לדרישות המפלגה',
-      declineKnessetRecruitment: false, trust: trustOf(s, id), initials: initials(m.fullName) }
+      wants: nar?.aspiration ? `שאיפה: ${nar.aspiration.replace(/\.$/, '')}` : pol?.ambitions ? `שאיפה: ${pol.ambitions}` : coal ? 'להראות הישגים לבוחרים מהקואליציה' : 'להבליט עמדה ברורה מול הממשלה',
+      persuasion: nar?.style ? `שיחה ישירה וכבוד לעמדותיו/ה. סגנון: ${nar.style.replace(/\.$/, '')}` : 'שיחה ישירה, כבוד לעמדותיו/ה, ורגישות לדרישות המפלגה',
+      declineKnessetRecruitment: false, trust: trustOf(s, id), initials: initials(m.fullName), style: nar?.style, behavior: nar?.behavior }
   }
   const c = contactById(s, id); const cat = c ? catOf(c.cat) : null; if (!c || !cat || c.status !== 'active') return null
   const rel = s.career61?.crm?.rel[id] ?? 30

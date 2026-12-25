@@ -1,14 +1,58 @@
 {
  "_note": "Realism expansion, phase 2 (electoral and party structure). Game-design assumptions (verified:false), documented in docs/BALANCE.md.",
  "verified": false,
- "surplus": { "aiMaxDistance": 70, "max": 4, "playerMax": 1 },
- "bloc": { "maxPopPct": 6, "aiMaxDistance": 90, "minCombinedMargin": 0 },
- "governance": {
-  "byId": { "likud": "primaries", "democrats": "primaries", "labor": "primaries", "yashar": "leader_party", "beyachad": "leader_party", "yeshatid": "leader_party", "beiteinu": "leader_party", "otzma": "leader_party", "nationalunity": "leader_party", "shas": "council_haredi", "utj": "council_haredi" },
-  "fallback": "leader_party",
-  "primaries": { "contactCats": ["mayor", "union_civic", "business"], "minRel": 55, "perAlly": 2, "boost": 1.4, "maxBonus": 14, "rallyBoost": 1.4 },
-  "leader_party": { "closenessWeight": 2, "coupFactor": 0.25 },
-  "council_haredi": { "religionWeight": 1.8, "coupFactor": 0.1 }
+ "surplus": {
+  "aiMaxDistance": 70,
+  "max": 4,
+  "playerMax": 1
  },
- "labels": { "primaries": "פריימריז", "leader_party": "מפלגת מנהיג", "council_haredi": "מועצת חכמים" }
+ "bloc": {
+  "maxPopPct": 6,
+  "aiMaxDistance": 90,
+  "minCombinedMargin": 0
+ },
+ "governance": {
+  "byId": {
+   "likud": "primaries",
+   "democrats": "primaries",
+   "labor": "primaries",
+   "yashar": "leader_party",
+   "beyachad": "leader_party",
+   "yeshatid": "leader_party",
+   "beiteinu": "leader_party",
+   "otzma": "leader_party",
+   "nationalunity": "leader_party",
+   "shas": "council_haredi",
+   "utj": "council_haredi"
+  },
+  "fallback": "leader_party",
+  "primaries": {
+   "contactCats": [
+    "mayor",
+    "union_civic",
+    "business",
+    "former_mk",
+    "security",
+    "academia"
+   ],
+   "minRel": 55,
+   "perAlly": 2,
+   "boost": 1.4,
+   "maxBonus": 14,
+   "rallyBoost": 1.4
+  },
+  "leader_party": {
+   "closenessWeight": 2,
+   "coupFactor": 0.25
+  },
+  "council_haredi": {
+   "religionWeight": 1.8,
+   "coupFactor": 0.1
+  }
+ },
+ "labels": {
+  "primaries": "פריימריז",
+  "leader_party": "מפלגת מנהיג",
+  "council_haredi": "מועצת חכמים"
+ }
 }

@@ -1,10 +1,13 @@
-import type { GameState, InternalFaction, KnessetMember, Party, Politician } from '../types'
+import type { GameState, InternalFaction, KnessetMember, Party, Politician, Positions, Stance } from '../types'
 import { generateUniqueIsraeliName } from '../utils/israeliNames'
 import contactsCfg from '../../config/contactsRoster.json'
+import PUBLIC_FIGURES from '../../config/public_figures_149.json'
 import { GameError } from '../types'
 import { ROSTER_26, ROSTER_SOURCE, type RosterEntry } from '../data/knesset26'
+import { getMkProfileFor, axesOf } from './mkProfiles'
 import { clamp, uid } from '../utils/misc'
 import { Rng } from './rng'
+import { alignment } from './politics'
 
 /* Knesset members + parliamentary arithmetic. All functions mutate an (already cloned) draft state
  * and throw GameError on invalid input. party.seats is DERIVED from active members via syncSeats(),
@@ -62,7 +65,7 @@ export function renamePlaceholderMks(s: GameState) {
   }
   for (const p of s.politicians) if (PLACEHOLDER_RE.test(p.name)) { const g = generateUniqueIsraeliName(used, undefined, `${s.seed ?? 0}|${p.id}`); used.add(g.name); p.name = g.name }
 }
-const CONTACT_NAMES: string[] = (() => { const c = contactsCfg as unknown as { mayors: { name: string }[]; journalists: { name: string }[]; fictional: { name: string }[] }; return [...c.mayors, ...c.journalists, ...c.fictional].map(x => x.name) })()
+const CONTACT_NAMES: string[] = (() => { const c = contactsCfg as unknown as { mayors: { name: string }[]; journalists: { name: string }[] }; return [...c.mayors, ...c.journalists, ...PUBLIC_FIGURES.figures].map(x => x.name) })()
 export function baseMember(id: string, fullName: string, list: string, pos: number, entry: 'elected' | 'replacement', verified: boolean): KnessetMember {
   return {
     id, fullName, originalElectoralList: list, originalListPosition: pos, listPosition: pos, currentPartyId: list, currentFactionId: list,
@@ -114,6 +117,17 @@ export function initMembers(s: GameState, setLeaders = true) {
     if (head) { p.leaderId = head.id; const pol = s.politicians.find(x => x.id === head.id); if (pol) { pol.position = 'יו"ר המפלגה'; pol.partyId = p.id } }
   }
   syncSeats(s)
+}
+
+/** An MK's personal position on the four axes (-100..100, same scale as party positions), from the MK database's 1-10 scores; undefined for MKs without a profile (fictional fillers). */
+export function mkPositions(m: { id: string; fullName: string }): Positions | undefined {
+  const a = axesOf(getMkProfileFor(m)); if (!a) return undefined
+  const f = (v: number) => Math.round((v - 5.5) * (100 / 4.5))
+  return { security: f(a.security), economy: f(a.economy), religion: f(a.religion), judiciary: f(a.judiciary) }
+}
+/** How much more (+) or less (-) this MK likes a bill than his own party does, -1..1; 0 when the MK has no profile. */
+export function mkBillDelta(m: { id: string; fullName: string }, party: { positions: Positions }, stance: Stance): number {
+  const pos = mkPositions(m); return pos ? clamp(alignment(stance, pos) - alignment(stance, party.positions), -1, 1) : 0
 }
 
 export function syncSeats(s: GameState) {
@@ -336,7 +350,7 @@ export function applyRecordedFactions(s: GameState) {
   }
   const ya = s.parties.find(p => p.id === 'yeshatid')
   if (ya && yaSplit) {
-    const lapid = s.members.find(m => m.id === 'mk-23594' && m.status === 'active' && m.currentPartyId === 'yeshatid')
+    const lapid = s.members.find(m => m.id === 'mk-23594' && (m.status === 'resigned' || (m.status === 'active' && m.currentPartyId === 'yeshatid')))
     if (lapid && s.politicians.some(p => p.id === lapid.id)) ya.leaderId = lapid.id
     if (!ya.leaderId) ya.leaderId = pickLeader(s, 'yeshatid')
     ya.spectrum = 48

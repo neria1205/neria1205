@@ -1,5 +1,5 @@
 import { plenumClosed } from './calendar61'
-import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, Politician, Stance } from '../types'
+import type { Bill, BillStage, BillTopic, Committee, Effect, GameState, KnessetMember, Politician, Stance } from '../types'
 import { GameError } from '../types'
 import { clamp, round1, uid } from '../utils/misc'
 import { Rng } from './rng'
@@ -9,7 +9,7 @@ import { alignment } from './politics'
 import { applyPledgesToTally, applyPlayerVote, recordPlayerVote, resolveBillPledges } from './pledges'
 import { judicialTick, reviewOnPass } from './judicial'
 import { runAction } from './action'
-import { partyMembers } from './members'
+import { partyMembers, mkBillDelta } from './members'
 import { remember, traitsOf, grievance } from './memory'
 import { scandalTick } from './scandal'
 import { afterRollCall, applyPairAndRoll, clearBillRequests, committeeForBill, enactLaw, lawTick, takeBias, coLean } from './law61'
@@ -105,10 +105,15 @@ export const committeeFor = (s: GameState, topic: BillTopic): Committee | undefi
 /* ───────── votes ───────── */
 export type MemberVote = { memberId: string; vote: 'for' | 'against' | 'abstain'; breaksLine: boolean; reason: string }
 export interface Tally { for: number; against: number; abstain: number; passes: boolean; members: MemberVote[]; byParty: { partyId: string; for: number; against: number; abstain: number }[] }
+/** weight of an MK's personal axes (MK database) against loyalty points when choosing who breaks the party line */
+const PERSONAL_WEIGHT = 40
 /** Individual voting model: the party's counts are fixed by its line; WHO breaks the line is decided per MK
  *  (rebels first, then the least loyal to the leader), and each deviation carries a reason. */
-function assignVotes(s: GameState, partyId: string, lean: number, pf: number, pa: number, pab: number): MemberVote[] {
-  const mine = partyMembers(s, partyId).map(m => { const pol = s.politicians.find(x => x.id === m.id); return { m, key: (m.rebel ? -100 : 0) + m.loyaltyToLeader - (pol ? grievance(pol) * 10 : 0) } })
+function assignVotes(s: GameState, partyId: string, lean: number, pf: number, pa: number, pab: number, bill?: Bill): MemberVote[] {
+  const party = s.parties.find(x => x.id === partyId); const lineFor = lean > 0
+  /** MK database: an MK whose own axes disagree with the party line on THIS bill breaks it first (0 for MKs without a profile) */
+  const personal = (m: KnessetMember) => { if (!bill || !party) return 0; const d = mkBillDelta(m, party, bill.stance); return lineFor ? d : -d }
+  const mine = partyMembers(s, partyId).map(m => { const pol = s.politicians.find(x => x.id === m.id); return { m, key: (m.rebel ? -100 : 0) + m.loyaltyToLeader - (pol ? grievance(pol) * 10 : 0) + personal(m) * PERSONAL_WEIGHT } })
     .sort((x, y) => x.key - y.key || x.m.id.localeCompare(y.m.id))
   const line: MemberVote['vote'] = lean > 0 ? 'for' : 'against'
   const dev = line === 'for' ? pa + pab : pf + pab   // members who break the line, taken from the front of the loyalty ordering
@@ -117,7 +122,7 @@ function assignVotes(s: GameState, partyId: string, lean: number, pf: number, pa
     if (i < dev) {
       const vote: MemberVote['vote'] = nAbs > 0 ? (nAbs--, 'abstain') : line === 'for' ? 'against' : 'for'
       const pol = s.politicians.find(x => x.id === m.id)
-      const why = m.rebel ? 'מורד/ת בקואליציה' : pol && grievance(pol) > 0.4 ? 'תחושת קיפוח' : `נאמנות נמוכה ליו"ר (${Math.round(m.loyaltyToLeader)})`
+      const why = m.rebel ? 'מורד/ת בקואליציה' : pol && grievance(pol) > 0.4 ? 'תחושת קיפוח' : personal(m) < -0.25 ? 'עמדה אישית שונה מקו המפלגה' : `נאמנות נמוכה ליו"ר (${Math.round(m.loyaltyToLeader)})`
       out.push({ memberId: m.id, vote, breaksLine: true, reason: why })
     } else out.push({ memberId: m.id, vote: line, breaksLine: false, reason: 'קו המפלגה' })
   })
@@ -143,7 +148,7 @@ export function projectVote(s: GameState, bill: Bill, rng?: Rng): Tally {
     if (rng) pf = clamp(pf + (rng.chance(0.3) ? rng.int(-1, 1) : 0), 0, p.seats)
     pf = Math.min(pf, p.seats - pab); const pa = p.seats - pf - pab
     byParty.push({ partyId: p.id, for: pf, against: pa, abstain: pab }); f += pf; a += pa; ab += pab
-    members.push(...assignVotes(s, p.id, lean, pf, pa, pab))
+    members.push(...assignVotes(s, p.id, lean, pf, pa, pab, bill))
   }
   if (s.career61) { // Phase 61-B/C: promises to the player (seeded = the real vote; a forecast assumes they keep their word) and the player's own declared vote
     applyPledgesToTally(s, bill.id, members, byParty, !!rng)

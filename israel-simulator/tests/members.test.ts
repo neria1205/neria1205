@@ -15,10 +15,10 @@ const fresh = () => newGame('t', 11)
 const seatsOk = (s: ReturnType<typeof fresh>) => { expect(sum(s.parties.map(p => p.seats))).toBe(120); expect(activeMembers(s).length).toBe(120); expect(validateMembers(s).errors).toEqual([]); expect(checkConsistency(s)).toEqual([]) }
 
 describe('Knesset roster', () => {
-  it('has 126 unique source records: 120 active + resigned, no duplicate names/ids', () => {
-    expect(ROSTER_26.length).toBe(126)
-    expect(new Set(ROSTER_26.map(r => r.id)).size).toBe(126)
-    expect(new Set(ROSTER_26.map(r => r.name)).size).toBe(126)
+  it('has 131 unique source records: 120 active + resigned, no duplicate names/ids', () => {
+    expect(ROSTER_26.length).toBe(131)
+    expect(new Set(ROSTER_26.map(r => r.id)).size).toBe(131)
+    expect(new Set(ROSTER_26.map(r => r.name)).size).toBe(131)
     expect(ROSTER_26.filter(r => r.status === 'active').length).toBe(120)
   })
   it('active members per original list equal the election result', () => {

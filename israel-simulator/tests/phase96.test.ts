@@ -14,12 +14,12 @@ const setRel = (w: GameState, id: string, v: number) => { const k = w.career61!;
 const first = (w: GameState, cat: string, f: (c: ReturnType<typeof contactsOf>[number]) => boolean = () => true) => contactsOf(w).find(c => c.cat === cat && f(c))!
 
 describe('phase 96: 120 contacts + ally rewards', () => {
-  it('roster is exactly 120 with the requested category counts, 65 real figures, unique ids and names', () => {
+  it('roster: 25 mayors + 40 journalists + the 149 real public figures (148 visible: Redman sits as an MK); unique ids and names; none are sitting MKs', () => {
     const w = begin(); const all = contactsOf(w); const n = (c: string) => all.filter(x => x.cat === c).length
-    expect(all.length).toBe(120); expect([n('mayor'), n('journalist'), n('union_civic'), n('donor'), n('business'), n('influencer')]).toEqual([25, 40, 14, 14, 14, 13])
-    expect(all.filter(x => x.real).length).toBe(65); expect(new Set(all.map(x => x.id)).size).toBe(120); expect(new Set(all.map(x => x.name)).size).toBe(120)
-    const taken = new Set([...w.members.map(m => m.fullName), ...w.politicians.map(p => p.name)]); expect(all.filter(x => taken.has(x.name))).toEqual([])
-    expect(all.some(x => x.cat === 'chair')).toBe(false)
+    expect(all.length).toBe(213); expect([n('mayor'), n('journalist'), n('union_civic'), n('business'), n('influencer'), n('former_mk'), n('security'), n('academia')]).toEqual([25, 40, 39, 13, 13, 40, 15, 28])
+    expect(all.filter(x => x.real).length).toBe(213); expect(new Set(all.map(x => x.id)).size).toBe(213); expect(new Set(all.map(x => x.name)).size).toBe(213)
+    const taken = new Set(w.members.filter(m => m.status === 'active').map(m => m.fullName)); expect(all.filter(x => taken.has(x.name))).toEqual([])
+    expect(all.some(x => x.cat === 'chair' || x.cat === 'donor')).toBe(false)
   })
   it('דני קושמרו: real, חדשות 12, with the requested role / beat / want / persuasion', () => {
     const k = contactsOf(begin()).find(c => c.name === 'דני קושמרו')!
@@ -28,7 +28,7 @@ describe('phase 96: 120 contacts + ally rewards', () => {
   })
   it('tiers: 50 = תמיכה פעילה, 75 = בעל ברית אסטרטגי; below 50 pays nothing', () => {
     expect([allyTier(49), allyTier(50), allyTier(74), allyTier(75)]).toEqual([0, 1, 1, 2])
-    const w = begin(); const d = first(w, 'donor'); setRel(w, d.id, 49); const f0 = w.career61!.funds; allyMonth(w); expect(w.career61!.funds).toBe(f0); expect(allyOf(w).last!.allies).toBe(0)
+    const w = begin(); const d = first(w, 'business'); setRel(w, d.id, 49); const f0 = w.career61!.funds; allyMonth(w); expect(w.career61!.funds).toBe(f0); expect(allyOf(w).last!.allies).toBe(0)
   })
   it('mayor: regional support in the mayor\'s region (+1.5 / +3) and warmth with the affinity party\'s MKs even for a non-member', () => {
     const w = begin(); const m = first(w, 'mayor', c => c.politicalAffinity === 'ליכוד'); const ps = partiesOfAffinity(w, m.politicalAffinity); expect(ps.length).toBeGreaterThan(0)
@@ -44,20 +44,27 @@ describe('phase 96: 120 contacts + ally rewards', () => {
     setRel(w, j.id, 80); allyMonth(w); expect(allyOf(w).mediaTrust).toBeCloseTo(AL.journalist.mediaTrust[0] + AL.journalist.mediaTrust[1], 1)
     const h = first(w, 'journalist', c => c.outletId === 'o-kikar'); setRel(w, h.id, 80); allyMonth(w); expect(w.career61!.groupBonus!['sg-haredi']).toBeGreaterThan(0)
   })
-  it('donor: monthly cash (+3 / +7) and the warm introduction (≥60, 3-month cooldown, donor +12 / MK +10)', () => {
-    const w = begin(); const d = first(w, 'donor'); setRel(w, d.id, 55); let f = w.career61!.funds; allyMonth(w); expect(w.career61!.funds - f).toBe(3)
+  it('business (absorbs donors): monthly cash (+8 / +18) and the warm introduction (≥60, 3-month cooldown, business +12 / MK +10)', () => {
+    const w = begin(); const d = first(w, 'business'); setRel(w, d.id, 55); let f = w.career61!.funds; allyMonth(w); expect(w.career61!.funds - f).toBe(AL.business.cash[0])
     expect(() => applyAction(w, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'donor' })).toThrow()
-    setRel(w, d.id, 80); f = w.career61!.funds; allyMonth(w); expect(w.career61!.funds - f).toBe(7)
-    const other = contactsOf(w).filter(c => c.cat === 'donor' && c.id !== d.id).map(c => c.id)
+    setRel(w, d.id, 80); f = w.career61!.funds; allyMonth(w); expect(w.career61!.funds - f).toBe(AL.business.cash[1])
+    const other = contactsOf(w).filter(c => c.cat === 'business' && c.id !== d.id).map(c => c.id)
     const a = applyAction(w, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'donor' }).world
-    expect(other.map(id => a.career61!.crm!.rel[id] ?? 30).filter(v => v === 42).length).toBe(1)
+    expect(other.map(id => a.career61!.crm!.rel[id] ?? 30).filter(v => v === 30 + AL.business.intro.donorTrust).length).toBe(1)
     expect(() => applyAction(a, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'mk' })).toThrow() // cooldown
-    const m = applyAction(w, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'mk' }).world; const before = w.members.map(x => trustOf(w, x.id)); const diffs = m.members.map((x, i) => trustOf(m, x.id) - before[i]).filter(v => v !== 0); expect(diffs).toEqual([AL.donor.intro.mkTrust])
-    const later = structuredClone(a); later.career61!.month += AL.donor.intro.cooldownMonths; expect(() => applyAction(later, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'donor' })).not.toThrow()
+    const m = applyAction(w, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'mk' }).world; const before = w.members.map(x => trustOf(w, x.id)); const diffs = m.members.map((x, i) => trustOf(m, x.id) - before[i]).filter(v => v !== 0); expect(diffs).toEqual([AL.business.intro.mkTrust])
+    const later = structuredClone(a); later.career61!.month += AL.business.intro.cooldownMonths; expect(() => applyAction(later, { type: 'CAREER61_ALLY', contactId: d.id, act: 'intro', target: 'donor' })).not.toThrow()
+  })
+  it('new categories pay: former MK (MK warmth + network), security (public trust), academia (reputation)', () => {
+    const w = begin(); const f = first(w, 'former_mk'), s = first(w, 'security'), a = first(w, 'academia')
+    for (const c of [f, s, a]) setRel(w, c.id, 55)
+    const n0 = w.career!.network, r0 = w.career!.reputation, p0 = w.indicators.publicTrust; allyMonth(w)
+    expect(w.career!.network).toBeGreaterThan(n0); expect(w.indicators.publicTrust).toBeGreaterThan(p0); expect(w.career!.reputation).toBeGreaterThan(r0); expect(allyOf(w).last!.allies).toBe(3)
+    for (const c of [f, s, a]) expect(allyBenefits(w, c)!.tiers.length).toBe(2)
   })
   it('business: slower trust (×0.75), big cash (+8 / +18), demands that can be accepted or refused, optional big donation', () => {
     const w = begin(); const b = first(w, 'business'); expect(allyOf(w)).toBeTruthy()
-    const slow = begin(); const norm = begin(); const dn = first(norm, 'donor'); const bz = first(slow, 'business'); for (const [x, c] of [[slow, bz], [norm, dn]] as const) { x.career61!.actionsLeft = 5; crmAction(x, { contactId: c.id, act: 'meet' }) }
+    const slow = begin(); const norm = begin(); const dn = first(norm, 'union_civic'); const bz = first(slow, 'business'); for (const [x, c] of [[slow, bz], [norm, dn]] as const) { x.career61!.actionsLeft = 5; crmAction(x, { contactId: c.id, act: 'meet' }) }
     expect((slow.career61!.crm!.rel[bz.id] - 30)).toBeLessThan(norm.career61!.crm!.rel[dn.id] - 30 + 0.001)
     setRel(w, b.id, 55); let f = w.career61!.funds; allyMonth(w); expect(w.career61!.funds - f).toBe(8); expect(allyOf(w).demands[b.id]).toBeTruthy()
     const t0 = w.indicators.publicTrust; const ok = applyAction(w, { type: 'CAREER61_ALLY', contactId: b.id, act: 'accept' }).world
@@ -78,12 +85,12 @@ describe('phase 96: 120 contacts + ally rewards', () => {
     expect(followersOf(w, AL.followersNet) - fl0).toBe(500); expect(w.indicators.publicTrust - pt0).toBeCloseTo(1, 1); expect(w.career61!.funds - f0).toBe(1)
     setRel(w, i.id, 80); allyMonth(w); expect(followersOf(w, AL.followersNet) - fl0).toBe(2000); expect(w.indicators.publicTrust - pt0).toBeCloseTo(3, 1)
   })
-  it('endMonth processes the payoffs and shows "תרומת הקשרים החודש" in the report; the benefits preview exists for all 6 categories; deterministic', () => {
-    const run = () => { let w = begin(); setRel(w, first(w, 'donor').id, 80); setRel(w, first(w, 'influencer').id, 80); const f = w.career61!.funds; w = endMonth(w); return { w, gain: w.career61!.funds - f } }
+  it('endMonth processes the payoffs and shows "תרומת הקשרים החודש" in the report; the benefits preview exists for all 8 categories; deterministic', () => {
+    const run = () => { let w = begin(); setRel(w, first(w, 'business').id, 80); setRel(w, first(w, 'influencer').id, 80); const f = w.career61!.funds; w = endMonth(w); return { w, gain: w.career61!.funds - f } }
     const a = run(); const b = run(); expect(a.gain).toBe(b.gain); expect(allyOf(a.w).last!.followers).toBe(1500)
     const card = a.w.career61!.report!.cards.find(c => c.kind === 'allies'); expect(card?.title).toBe('תרומת הקשרים החודש'); expect(card!.lines.join(' ')).toContain('עוקבים')
-    const w = begin(); for (const c of ['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer']) { const ct = first(w, c); const bf = allyBenefits(w, ct); expect(bf!.summary.length).toBeGreaterThan(5); expect(bf!.tiers.length).toBe(2) }
+    const w = begin(); for (const c of ['mayor', 'journalist', 'business', 'union_civic', 'influencer', 'former_mk', 'security', 'academia']) { const ct = first(w, c); const bf = allyBenefits(w, ct); expect(bf!.summary.length).toBeGreaterThan(5); expect(bf!.tiers.length).toBe(2) }
     expect(allyBenefits(w, first(w, 'business'))!.summary).toBe('מימון גבוה · דרישות גדולות · אמון איטי יותר'); expect(allyBenefits(w, first(w, 'union_civic'))!.summary).toBe('מתפקדים + שטח + תורמים קטנים + עוקבים')
-    expect(contactById(w, 'c-chair-11')!.cat).toBe('union_civic')
+    expect(contactById(w, 'c-chair-11')).toBeUndefined() // removed fictional id: ignored, no throw
   })
 })

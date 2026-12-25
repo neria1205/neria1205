@@ -1,5 +1,4 @@
 import type { GameState } from '../types'
-import { fmtMoney } from '../utils/money'
 import { GameError } from '../types'
 import cfgRaw from '../../config/partylist.json'
 import { partyAccess } from './access'
@@ -9,19 +8,25 @@ import { logEvent } from './log'
 import { Rng } from './rng'
 import { clamp, round1 } from '../utils/misc'
 import { trustOf } from './career61'
+import { contactById, replaceContactWithFictionalSuccessor } from './contactsRoster'
+import { recruitContactToParty } from './recruit'
+import { crmRel, crmOf } from './phase67'
+import { listSlot } from './members'
 
 /** Phase 63-E: what a party LEADER can do to the list: how it is chosen, buying fictional "star" candidates, and joining with small parties. */
 export const PL = cfgRaw as unknown as {
   method: { cooldownMonths: number; leader: Record<string, number>; committee: Record<string, number>; label: Record<Method, string>; blurb: Record<Method, string>; primaries: Record<string, number> }
-  star: { max: number; unityHit: number; pop: number; reputation: number }
-  stars: { id: string; name: string; blurb: string; price: number; pop: number }[]
+  recruit: { cooldownMonths: number; refuseTrust: number; tiers: Record<RecruitTier, { label: string; prestige: number; slot: number; unityHit: number; popMult: number }>
+    chance: { base: number; perTrust: number; idealDistance: number; perDistance: number; idealMin: number; idealMax: number; thresholdPop: number; strongPop: number; thresholdBonus: [number, number, number]; min: number; max: number }
+    catBonus: Record<string, number>; pop: Record<string, number>; eligibleCats: string[] }
   merge: { smallSeats: number; base: number; spectrumWeight: number; influenceWeight: number; min: number; max: number; popBonus: number; trustUnion: number; trustSpectrum: number; alignSpectrum: number; trustWeight: number }
   bloc: { cost: number; popBonus: number }
 }
 export type Method = 'leader' | 'committee' | 'primaries'
+export type RecruitTier = 'top' | 'realistic' | 'list'
+export const RECRUIT_TIERS: RecruitTier[] = ['top', 'realistic', 'list']
 export interface ListState { method: Method; changedMonth?: number; stars: string[]; merged: string[] }
 export const listState = (s: GameState): ListState => (s.career61!.list ??= { method: 'leader', stars: [], merged: [] })
-export const starOf = (id: string) => PL.stars.find(x => x.id === id)
 
 export function leaderParty(s: GameState) {
   const c = s.career; if (!s.career61 || !c) return undefined
@@ -45,7 +50,7 @@ export function unionReason(s: GameState, o: { id: string; spectrum: number; lea
 }
 export const mergeCandidates = (s: GameState) => { const me = leaderParty(s); return s.parties.filter(p => me && p.id !== me.id && p.kind !== 'faction' && unionReason(s, p) !== null) }
 
-export function listAction(s: GameState, a: { act: 'method' | 'star' | 'merge' | 'bloc'; method?: Method; starId?: string; partyId?: string }) {
+export function listAction(s: GameState, a: { act: 'method' | 'merge' | 'bloc'; method?: Method; partyId?: string }) {
   const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER')
   if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
   const me = leaderParty(s); if (!me) throw new GameError('רק יו"ר מפלגה בונה את הרשימה.', 'NOT_LEADER')
@@ -61,15 +66,6 @@ export function listAction(s: GameState, a: { act: 'method' | 'star' | 'merge' |
     logEvent(s, 'player', 'list', `שיטת בחירת הרשימה: ${PL.method.label[a.method]}`); return
   }
   if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
-  if (a.act === 'star') {
-    const star = starOf(a.starId ?? ''); if (!star) throw new GameError('כוכב לא מוכר.', 'NO_TARGET')
-    if (st.stars.includes(star.id)) throw new GameError('הכוכב כבר ברשימה.', 'ALREADY')
-    if (st.stars.length >= PL.star.max) throw new GameError(`אפשר עד ${PL.star.max} כוכבים ברשימה.`, 'FULL')
-    if (k.funds < star.price) throw new GameError(`אין מספיק כסף (נדרש ${fmtMoney(star.price)}).`, 'NO_FUNDS')
-    k.funds = Math.max(0, k.funds - star.price); st.stars.push(star.id); k.actionsLeft -= 1
-    me.popularity = round1(me.popularity + star.pop); normalizePopularity(s); me.unity = clamp(me.unity + PL.star.unityHit); for (const m of s.members) if (m.status === 'active' && m.currentPartyId === me.id && m.listPosition !== undefined && m.listPosition <= 10) m.listPosition += 1; c.reputation = round1(clamp(c.reputation + PL.star.reputation))
-    logEvent(s, 'player', 'list', `${star.name} הצטרפה לרשימה של ${me.hebrewName} (+${star.pop} נק' בסקר)`); return
-  }
   const other = mergeCandidates(s).find(p => p.id === a.partyId); if (!other) throw new GameError('אפשר להציע איחוד למפלגה קרובה אידיאולוגית, או כזו שיו"ר שלה סומך עליכם מאוד.', 'BAD_TARGET')
   if (a.act === 'bloc') {
     if ((s.plannedBlocs ?? []).some(b => b.includes(me.id) || b.includes(other.id))) throw new GameError('כבר נרשם בלוק טכני לאחת המפלגות.', 'ALREADY')
@@ -83,4 +79,58 @@ export function listAction(s: GameState, a: { act: 'method' | 'star' | 'merge' |
     const name = other.hebrewName; mergeParties(s, me.id, other.id); st.merged.push(name); me.popularity = round1(me.popularity + PL.merge.popBonus); normalizePopularity(s)
     logEvent(s, 'player', 'list', `איחוד: ${name} הצטרפה לרשימה המשותפת של ${me.hebrewName}`)
   } else logEvent(s, 'player', 'list', `${other.hebrewName} דחתה את הצעת הרשימה המשותפת`)
+}
+
+/* ───────── direct recruitment of a public figure (any trust level) ───────── */
+export type RecruitContactState = 'ineligible' | 'notLeader' | 'done' | 'cooldown' | 'open'
+const recruitedMap = (s: GameState) => s.career61?.crm?.recruited ?? {}
+/** months left on the refusal cooldown (0 = none) */
+export function recruitCooldownLeft(s: GameState, id: string): number { const k = s.career61; const until = k?.crm?.recruitCd?.[id]; return until === undefined || !k ? 0 : Math.max(0, until - k.month) }
+export function recruitContactState(s: GameState, contactId: string): RecruitContactState {
+  const ct = contactById(s, contactId); const R = PL.recruit
+  if (!ct || ct.status !== 'active' || !R.eligibleCats.includes(ct.cat) || ct.declineKnessetRecruitment) return 'ineligible'
+  if (recruitedMap(s)[contactId] !== undefined) return 'done'
+  if (!leaderParty(s)) return 'notLeader'
+  if (recruitCooldownLeft(s, contactId) > 0) return 'cooldown'
+  return 'open'
+}
+/** Pure, explainable odds that a public figure accepts a slot: trust, ideological distance, slot prestige, the party's threshold odds and the category. Never zero, never locked behind a trust level. */
+export function recruitContactChance(s: GameState, contactId: string, tier: RecruitTier): { pct: number; factors: string[] } {
+  const ct = contactById(s, contactId); const me = leaderParty(s); const Q = PL.recruit.chance
+  if (!ct || !me) return { pct: 0, factors: [] }
+  const rel = crmRel(s, contactId); const dist = Math.abs(me.spectrum - ct.lean)
+  const trustPts = rel * Q.perTrust; const idealPts = clamp((Q.idealDistance - dist) * Q.perDistance, Q.idealMin, Q.idealMax); const prestige = PL.recruit.tiers[tier].prestige
+  const pop = me.popularity; const thr = pop < Q.thresholdPop ? Q.thresholdBonus[0] : pop < Q.strongPop ? Q.thresholdBonus[1] : Q.thresholdBonus[2]
+  const cat = PL.recruit.catBonus[ct.cat] ?? 0
+  const sg = (n: number) => `${n >= 0 ? '+' : '-'}${Math.abs(Math.round(n))}`
+  const factors = [`סיכוי בסיס ${Q.base}`, `אמון ${Math.round(rel)}/100 (${sg(trustPts)})`, `קרבה אידיאולוגית, מרחק ${Math.round(dist)} (${sg(idealPts)})`, `${PL.recruit.tiers[tier].label} (${sg(prestige)})`,
+    `סיכוי לעבור את אחוז החסימה, ${round1(pop)}% בסקר (${sg(thr)})`]
+  if (cat) factors.push(`סוג איש הקשר (${sg(cat)})`)
+  return { pct: Math.round(clamp(Q.base + trustPts + idealPts + prestige + thr + cat, Q.min, Q.max)), factors }
+}
+/** CAREER61_RECRUIT_CONTACT: offer a public figure a slot. Open at ANY trust level; the odds do the gating. Refusal = 3-month cooldown, never a permanent lock. */
+export function recruitContactAction(s: GameState, a: { contactId: string; tier: RecruitTier }) {
+  const k = s.career61; const c = s.career; if (!k || !c) throw new GameError('אין קריירה פעילה.', 'NO_CAREER'); if (c.legacy) throw new GameError('הקריירה הסתיימה.', 'ENDED')
+  const st = recruitContactState(s, a.contactId); const ct = contactById(s, a.contactId)
+  if (!ct || st === 'ineligible') throw new GameError('אי אפשר להציע לדמות הזו להצטרף למפלגה.', 'NO_RECRUIT')
+  if (st === 'notLeader') throw new GameError('רק יו"ר מפלגה מציע/ה מקומות ברשימה.', 'NOT_LEADER')
+  if (st === 'done') throw new GameError('הדמות כבר ברשימת המפלגה.', 'ALREADY')
+  if (st === 'cooldown') throw new GameError(`הדמות דחתה לאחרונה. אפשר שוב בעוד ${recruitCooldownLeft(s, ct.id)} חודשים.`, 'COOLDOWN')
+  if (!(RECRUIT_TIERS as string[]).includes(a.tier)) throw new GameError('סוג מקום לא מוכר.', 'BAD_TIER')
+  if (k.actionsLeft <= 0) throw new GameError('נגמרו הפעולות לחודש הזה.', 'NO_ACTIONS')
+  const me = leaderParty(s)!; const T = PL.recruit.tiers[a.tier]; const odds = recruitContactChance(s, ct.id, a.tier); const crm = crmOf(s)
+  k.actionsLeft -= 1
+  if (!new Rng(s).chance(odds.pct / 100)) {
+    ;(crm.recruitCd ??= {})[ct.id] = k.month + PL.recruit.cooldownMonths; crm.rel[ct.id] = clamp(crmRel(s, ct.id) + PL.recruit.refuseTrust)
+    logEvent(s, 'player', 'crm', `${ct.name} דחה/תה את ההצעה (${T.label}, סיכוי ${odds.pct}%). אפשר לנסות שוב בעוד ${PL.recruit.cooldownMonths} חודשים`); return
+  }
+  const m = recruitContactToParty(s, ct.id, me.id, crmRel(s, ct.id))
+  // slot: shift the members at / below the offered slot and place the recruit there (the end of the list for the plain tier)
+  const slotNow = listSlot(m); const want = Math.min(T.slot, slotNow)
+  if (want < slotNow) { for (const x of s.members) if (x.id !== m.id && x.currentPartyId === me.id && (x.status === 'active' || x.status === 'candidate') && listSlot(x) >= want) x.listPosition = listSlot(x) + 1; m.listPosition = want }
+  ;(crm.recruited ??= {})[ct.id] = k.month; delete crm.recruitCd?.[ct.id]
+  const boost = round1((PL.recruit.pop[ct.cat] ?? PL.recruit.pop.default) * T.popMult); me.popularity = round1(me.popularity + boost); normalizePopularity(s); me.unity = clamp(me.unity + T.unityHit)
+  logEvent(s, 'player', 'crm', `${ct.name} הצטרף/ה למפלגה ${me.hebrewName} (${T.label}, סיכוי ${odds.pct}%): +${boost} נק' בסקר`)
+  ;(crm.hist ??= {})[ct.id] = [{ m: k.month, t: 'recruit' as const, d: 0 }, ...((crm.hist[ct.id]) ?? [])].slice(0, 6)
+  replaceContactWithFictionalSuccessor(s, ct.id, 'entered_politics') // real public figures just leave the contact list; mayors get a fictional successor in their slot
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
-import { BASE_CONTACTS, MEDIA_OUTLETS, contactsOf, archivedOf, contactsMonth, replaceContactWithFictionalSuccessor, runMunicipalElections, isMunicipalYear } from '../src/engine/contactsRoster'
+import { BASE_CONTACTS, MEDIA_OUTLETS, contactsOf, archivedOf, isSittingMk, contactsMonth, replaceContactWithFictionalSuccessor, runMunicipalElections, isMunicipalYear } from '../src/engine/contactsRoster'
 import { allyMonth } from '../src/engine/allies'
 import { crmRel } from '../src/engine/phase67'
 import type { GameState } from '../src/types'
@@ -14,24 +14,33 @@ const count = (s: GameState, cat: string) => contactsOf(s).filter(c => c.cat ===
 describe('phase 89: expanded roster', () => {
   it('category counts and outlets', () => {
     const s = begin()
-    expect(['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer'].map(c => count(s, c))).toEqual([25, 40, 14, 14, 14, 13])
+    // 25.12.2026: 149 real public figures replace the 55 invented ones; Moshe Redman sits as an MK and is hidden from the contact list (13 business here, 14 in the base roster)
+    expect(['mayor', 'journalist', 'business', 'union_civic', 'influencer', 'former_mk', 'security', 'academia'].map(c => count(s, c))).toEqual([25, 40, 13, 39, 13, 40, 15, 28])
+    expect(count(s, 'donor')).toBe(0); expect(BASE_CONTACTS.filter(c => c.cat === 'business')).toHaveLength(14)
     expect(MEDIA_OUTLETS).toHaveLength(17); expect(new Set(MEDIA_OUTLETS.map(o => o.kind))).toEqual(new Set(['tv', 'paper', 'radio', 'sectoral']))
     expect(BASE_CONTACTS.filter(c => c.cat === 'journalist').every(c => MEDIA_OUTLETS.some(o => o.id === c.outletId))).toBe(true)
   })
   it('real people: flagged, neutral, role-based; fictional ones are not real; unique ids and names; no clash with any MK', () => {
-    const s = begin(); const names = new Set<string>(); for (const c of BASE_CONTACTS) { expect(names.has(c.name)).toBe(false); names.add(c.name); expect(c.real).toBe(c.isRealPerson); if (c.real) expect(c.lean).toBe(50) }
+    const s = begin(); const names = new Set<string>(); for (const c of BASE_CONTACTS) { expect(names.has(c.name)).toBe(false); names.add(c.name); expect(c.real).toBe(c.isRealPerson); if (c.real && (c.cat === 'mayor' || c.cat === 'journalist')) expect(c.lean).toBe(50) }
     expect(new Set(BASE_CONTACTS.map(c => c.id)).size).toBe(BASE_CONTACTS.length)
-    for (const m of s.members) expect(names.has(m.fullName)).toBe(false)
+    // only SITTING MKs are excluded: a resigned Norwegian-law MK (Tropper) stays a contact
+    for (const m of s.members.filter(x => x.status === 'active')) expect(names.has(m.fullName), m.fullName).toBe(false)
+    for (const c of contactsOf(s)) expect(isSittingMk(s, c.name), c.name).toBe(false)
     expect(BASE_CONTACTS.filter(c => c.cat === 'mayor').every(c => c.regionId && c.city)).toBe(true)
   })
   it('recruiting a fictional contact removes it and inserts a fictional successor with news', () => {
-    const s = begin(); const old = contactsOf(s).find(c => c.cat === 'donor')!
+    const s = begin(); const old = contactsOf(s).find(c => c.cat === 'mayor')!
     const n = replaceContactWithFictionalSuccessor(s, old.id, 'entered_politics')!
     const live = contactsOf(s); expect(live.some(c => c.id === old.id)).toBe(false); expect(live.some(c => c.id === n.id)).toBe(true)
-    expect(n.isRealPerson).toBe(false); expect(n.cat).toBe('donor'); expect(n.sector).toBe(old.sector)
+    expect(n.isRealPerson).toBe(false); expect(n.cat).toBe('mayor'); expect(n.sector).toBe(old.sector)
     expect(crmRel(s, n.id)).toBeGreaterThanOrEqual(20); expect(crmRel(s, n.id)).toBeLessThanOrEqual(30)
     expect(s.news[0].headline).toContain(old.name); expect(s.news[0].headline).toContain(n.name)
-    expect(archivedOf(s).find(c => c.id === old.id)!.status).toBe('entered_politics'); expect(count(s, 'donor')).toBe(14)
+    expect(archivedOf(s).find(c => c.id === old.id)!.status).toBe('entered_politics'); expect(count(s, 'mayor')).toBe(25)
+  })
+  it('a real public figure who enters politics is archived, never replaced by an invented one', () => {
+    const s = begin(); const old = contactsOf(s).find(c => c.cat === 'former_mk')!; const before = contactsOf(s).length
+    expect(replaceContactWithFictionalSuccessor(s, old.id, 'entered_politics')).toBeUndefined()
+    expect(contactsOf(s).some(c => c.id === old.id)).toBe(false); expect(contactsOf(s)).toHaveLength(before - 1); expect(archivedOf(s).find(c => c.id === old.id)!.status).toBe('entered_politics')
   })
   it('a real journalist who becomes an MK is replaced in the same outlet slot', () => {
     const s = begin(); const j = contactsOf(s).find(c => c.name === 'עמית סגל')!

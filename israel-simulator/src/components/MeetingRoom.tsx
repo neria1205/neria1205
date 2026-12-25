@@ -2,14 +2,14 @@ import { CounterOfferCard } from './Extras61'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { create } from 'zustand'
-import { Briefcase, Building2, FileText, HandCoins, Handshake, Info, Megaphone, Newspaper, Send, TrendingDown, TrendingUp, Users, X, type LucideIcon } from 'lucide-react'
+import { Briefcase, Building2, FileText, GraduationCap, HandCoins, Handshake, Info, Megaphone, Newspaper, Send, Shield, TrendingDown, TrendingUp, UserCheck, Users, X, type LucideIcon } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { CAT_LABEL, MR, roomOf, roomTarget, turnsLeft, type RoomCat, type RoomMsg } from '../engine/meetingroom'
 import { requestLiveMeetingReply } from '../services/meetingAi'
 
 /** PHASE 95 – the live 1-on-1 meeting room (full screen, blueprint). Free text from the first message; the commitment and the quick chips are optional.
  *  Replies come from the live AI (device-local key) or the dynamic local fallback; trust / outcomes go through the validated MEETING_TURN action. */
-const ICON: Record<RoomCat, LucideIcon> = { mk: Users, mayor: Building2, journalist: Newspaper, donor: HandCoins, business: Briefcase, union: Users, influencer: Megaphone }
+const ICON: Record<RoomCat, LucideIcon> = { mk: Users, mayor: Building2, journalist: Newspaper, donor: HandCoins, business: Briefcase, union: Users, influencer: Megaphone, former_mk: UserCheck, security: Shield, academia: GraduationCap }
 const CHIPS: Record<RoomCat, [string, string][]> = {
   mk: [['לבקש תמיכה בחוק', 'אשמח לתמיכה שלך בהצעת החוק שלי. מה יעזור לך להצביע בעד?'], ['להציע ברית', 'אני מציע/ה שנעבוד יחד ונבנה ברית סביב מה שחשוב לשנינו.'], ['להפעיל לחץ', 'אני צריך/ה תשובה ברורה עכשיו, אחרת אאלץ לפעול אחרת.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע מה חשוב לך.']],
   mayor: [['להבטיח תקציב עירוני', 'אני מוכן/ה לדחוף תקציב לעיר שלך. מה הפרויקט הכי דחוף?'], ['לגייס תמיכה אזורית', 'אשמח לתמיכה שלך באזור. איך נוכל לעבוד יחד מול התושבים?'], ['לתאם ביקור בעיר', 'אשמח לבקר בעיר ולראות מקרוב. מתי נוח לך?'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע מה חשוב לך בעיר.']],
@@ -17,16 +17,21 @@ const CHIPS: Record<RoomCat, [string, string][]> = {
   donor: [['לבקש תרומה לקמפיין', 'אשמח לתרומה לקמפיין שלנו. מה היה משכנע אותך לתמוך?'], ['להציג תוכנית פעולה', 'אני רוצה להציג לך תוכנית פעולה ברורה ולשמוע מה חסר בה.'], ['לגייס לתמיכה', 'אשמח לגייס אותך לתמיכה מתמשכת בדרך שלנו.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע מה חשוב לך.']],
   business: [['הפחתת רגולציה', 'אני מתכוון/ת לקדם הפחתת רגולציה. איזו רגולציה הכי מכבידה עליך?'], ['תוכנית צמיחה', 'יש לי תוכנית צמיחה לענף. אשמח לשמוע מה חסר בה מבחינתך.'], ['שיתוף פעולה כלכלי', 'אשמח לשתף פעולה בנושא כלכלי. מה אפשרי בעיניך?'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע על העסק.']],
   union: [['שמירה על זכויות עובדים', 'אני מחויב/ת לשמור על זכויות העובדים. מה העדיפות שלכם?'], ['תקציב למגזר הציבורי', 'אני רוצה לדבר על תקציב למגזר הציבורי. מה הכי דחוף לחברים?'], ['תיאום עמדות', 'בוא נתאם עמדות לפני שהדברים מגיעים להצבעה.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע מה חשוב לעובדים שלך.']],
+  former_mk: [['להציע חזרה לפוליטיקה', 'אני רואה בך חלק מהדרך שלנו. מה יגרום לך לשקול חזרה לזירה?'], ['לבקש סיוע וייעוץ', 'אשמח לייעוץ מניסיונך. מה למדת בשנים בפוליטיקה?'], ['לתאם עמדות', 'בוא נתאם עמדות לפני שהדברים מתחילים להתגלגל.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע מה אתה/את עושה היום.']],
+  security: [['להתייעץ בנושאי ביטחון', 'אשמח לשמוע את הערכתך בנושא הביטחוני. מה הכי מדאיג אותך?'], ['להציע תפקיד ציבורי', 'אני רוצה לשמוע אם תשקול/י תפקיד ציבורי לצידנו.'], ['לתאם מסר ביטחוני', 'בוא נתאם מסר ביטחוני אחראי לציבור.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע על הרקע שלך.']],
+  academia: [['להתייעץ על מדיניות', 'אשמח לשמוע המלצת מדיניות מקצועית. מה הנתונים מראים?'], ['להזמין לייעוץ קבוע', 'אשמח להזמין אותך לייעוץ קבוע לצוות שלנו.'], ['לבדוק הצעת חוק', 'אשמח שתעבור/י על הצעת החוק שלי ותגיב/י.'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע על המחקר שלך.']],
   influencer: [['קמפיין משותף ברשת', 'אשמח לקמפיין משותף ברשת. איזה פורמט עובד אצל הקהל שלך?'], ['ראיון פודקאסט', 'אשמח להתארח אצלך בפודקאסט. על מה הקהל שלך רוצה לשמוע?'], ['מסר לצעירים', 'אני רוצה להעביר מסר לצעירים. איך אפשר לעשות את זה אמיתי?'], ['סתם להכיר', 'שלום, רציתי סתם להכיר ולשמוע על מה אתה/את עובד/ת.']],
 }
 const COMMITS: Record<RoomCat, string[]> = {
   mk: ['להצביע בעד הצעת החוק שלו/ה', 'לתת עדיפות לתקציב בתחום שלו/ה', 'לתמוך במינוי שלו/ה לוועדה'], mayor: ['להעדיף תקציב לעיר', 'לבקר בעיר', 'לקדם פרויקט עירוני'],
   journalist: ['ראיון בלעדי', 'סקופ ראשון', 'תדרוך רקע שוטף'], donor: ['דיווח שקוף על ההוצאות', 'קידום מדיניות שחשובה לתורם', 'מפגש קבוע'], business: ['הפחתת רגולציה', 'תנאי השקעה יציבים', 'ועדת היגוי משותפת'],
   union: ['הגנה על זכויות עובדים', 'תקציב למגזר הציבורי', 'התייעצות לפני חקיקה'], influencer: ['קמפיין משותף', 'ראיון בלעדי בפודקאסט', 'מסר לצעירים'],
+  former_mk: ['ייעוץ פוליטי שוטף', 'תמיכה פומבית', 'תפקיד ברשימה'], security: ['התייעצות ביטחונית', 'מסר ביטחוני משותף', 'תפקיד ציבורי'], academia: ['ייעוץ מדיניות', 'סקירה מקצועית של הצעות חוק', 'מחקר משותף'],
 }
 const OPENING: Record<RoomCat, (n: string, city?: string, outlet?: string) => string> = {
   mk: n => `אתה בלשכתו של ${n} בכנסת.`, mayor: (_n, city) => `אתה בלשכת ראש עיריית ${city ?? 'העיר'}.`, journalist: (n, _c, o) => `אתה בפגישה מול ${n}${o ? ` (${o})` : ''}.`,
   donor: n => `אתה בחדר הישיבות מול ${n}.`, business: n => `אתה בחדר הישיבות מול ${n}.`, union: n => `אתה בחדר הישיבות של הוועד מול ${n}.`, influencer: n => `אתה פוגש את ${n} באולפן.`,
+  former_mk: n => `אתה נפגש עם ${n} בבית קפה בתל אביב.`, security: n => `אתה נפגש עם ${n} בשיחה סגורה.`, academia: n => `אתה נפגש עם ${n} בקמפוס.`,
 }
 const moodLine: Record<string, string> = { warm: 'חם', neutral: 'ניטרלי', skeptical: 'סקפטי', impressed: 'מתרשם', offended: 'נעלב' }
 const Delta = ({ d }: { d: number }) => <span dir="ltr" className={`num inline-flex items-center gap-0.5 rounded-full px-2 min-h-[22px] text-[11px] font-bold ${d >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{d >= 0 ? <TrendingUp size={11} aria-hidden /> : <TrendingDown size={11} aria-hidden />}{d >= 0 ? '+' : '−'}{Math.abs(d)}</span>

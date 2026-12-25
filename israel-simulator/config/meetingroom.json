@@ -1,26 +1,99 @@
 {
-  "_note": "Phase 95: live 1-on-1 meeting room. Tuning assumptions (verified:false). The AI (or the local fallback) proposes trustDelta / outcome; the engine clamps and validates.",
-  "verified": false,
-  "maxTurns": 4,
-  "actionCostFirstMessage": 1,
-  "trustDeltaMin": -10,
-  "trustDeltaMax": 12,
-  "outcomeMinTrust": 60,
-  "outcomeMinDelta": 1,
-  "maxPlayerChars": 400,
-  "maxReplyChars": 600,
-  "historyKept": 6,
-  "meetNetwork": 0.8,
-  "commitmentMonths": 4,
-  "outcomes": {
-    "bill_support": { "cats": ["mk", "union"], "fx": { "network": 0.5, "influence": 0.3 }, "label": "תמיכה בהצעה" },
-    "alliance": { "cats": ["mk"], "fx": { "network": 1.2 }, "label": "ברית נרקמת" },
-    "donation_unlocked": { "cats": ["donor", "business"], "fx": { "funds": 12 }, "fictionalOnly": true, "label": "גישה פתוחה לתרומה" },
-    "interview_booked": { "cats": ["journalist"], "fx": { "recognition": 2 }, "label": "ראיון נקבע" },
-    "regional_support": { "cats": ["mayor", "influencer"], "fx": { "localStanding": 2, "recognition": 0.8 }, "label": "תמיכה אזורית" },
-    "promise_recorded": { "cats": ["mk", "mayor", "journalist", "donor", "business", "union", "influencer"], "fx": {}, "label": "הבטחה נרשמה" }
+ "_note": "Phase 95: live 1-on-1 meeting room. Tuning assumptions (verified:false). The AI (or the local fallback) proposes trustDelta / outcome; the engine clamps and validates.",
+ "verified": false,
+ "maxTurns": 4,
+ "actionCostFirstMessage": 1,
+ "trustDeltaMin": -10,
+ "trustDeltaMax": 12,
+ "outcomeMinTrust": 60,
+ "outcomeMinDelta": 1,
+ "maxPlayerChars": 400,
+ "maxReplyChars": 600,
+ "historyKept": 6,
+ "meetNetwork": 0.8,
+ "commitmentMonths": 4,
+ "outcomes": {
+  "bill_support": {
+   "cats": [
+    "mk",
+    "union",
+    "former_mk",
+    "academia"
+   ],
+   "fx": {
+    "network": 0.5,
+    "influence": 0.3
+   },
+   "label": "תמיכה בהצעה"
   },
-  "local": {
-    "greet": 1, "topic": 3, "wants": 3, "commitment": 2, "pressureLow": -3, "pressureHigh": -1, "pressureTrustFree": 70, "insult": -8, "bioBonus": 1, "shortPenalty": -1
+  "alliance": {
+   "cats": [
+    "mk",
+    "former_mk"
+   ],
+   "fx": {
+    "network": 1.2
+   },
+   "label": "ברית נרקמת"
+  },
+  "donation_unlocked": {
+   "cats": [
+    "donor",
+    "business"
+   ],
+   "fx": {
+    "funds": 12
+   },
+   "label": "גישה פתוחה לתרומה"
+  },
+  "interview_booked": {
+   "cats": [
+    "journalist"
+   ],
+   "fx": {
+    "recognition": 2
+   },
+   "label": "ראיון נקבע"
+  },
+  "regional_support": {
+   "cats": [
+    "mayor",
+    "influencer",
+    "security"
+   ],
+   "fx": {
+    "localStanding": 2,
+    "recognition": 0.8
+   },
+   "label": "תמיכה אזורית"
+  },
+  "promise_recorded": {
+   "cats": [
+    "mk",
+    "mayor",
+    "journalist",
+    "donor",
+    "business",
+    "union",
+    "influencer",
+    "former_mk",
+    "security",
+    "academia"
+   ],
+   "fx": {},
+   "label": "הבטחה נרשמה"
   }
+ },
+ "local": {
+  "greet": 1,
+  "topic": 3,
+  "wants": 3,
+  "commitment": 2,
+  "pressureLow": -3,
+  "pressureHigh": -1,
+  "pressureTrustFree": 70,
+  "insult": -8,
+  "bioBonus": 1,
+  "shortPenalty": -1
+ }
 }

@@ -3,7 +3,7 @@ import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { mergeParties, partyMembers, partyRoster, setPartyRole, listSlot, sortMksByListPosition } from '../src/engine/members'
 import { recruitContactToParty } from '../src/engine/recruit'
-import { contactsOf } from '../src/engine/contactsRoster'
+import { addFictional } from './helpers/fictional'
 import { partyAccess } from '../src/engine/access'
 import { nationAct, orgFundsPerMonth } from '../src/engine/nation'
 import type { GameState } from '../src/types'
@@ -15,7 +15,7 @@ const start = (seed = 5): GameState => {
   const g = newDefaultGame('pf', seed); const p = g.parties.filter(x => x.seats > 4 && x.kind !== 'faction').sort((a, b) => a.id.localeCompare(b.id))[0]
   return applyAction(g, { type: 'CAREER61_START', name: 'בדיקה', opening: 'backbench', background: 'law' as never, difficulty: 'normal', partyId: p.id }).world
 }
-const candidate = (w: GameState, partyId: string) => { const ct = contactsOf(w).find(c => !c.real)!; return recruitContactToParty(w, ct.id, partyId, 60) }
+const candidate = (w: GameState, partyId: string) => { const ct = addFictional(w); return recruitContactToParty(w, ct.id, partyId, 60) }
 
 describe('party fixes', () => {
   it('mergeParties moves recruited candidates to the surviving party, after its last list slot', () => {

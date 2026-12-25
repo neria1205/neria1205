@@ -493,3 +493,6 @@ Design-goal bands checked by `npm run sim:balance` (100 games x 60 months): reac
 - aspiration bonus: +4 influence, +3 reputation. Attendance: no plenum month -2 unity, no field -1.5 local standing, no committee -0.8 influence.
 - recess months 4, 8, 9; special session needs influence 40 and one action. Red-line violation: -10 coalition-partner satisfaction. Debate in the last 2 campaign weeks.
 - story arcs start from month 6 (then every ~3 steps x 2 months); choices move reputation/influence/unity/funds/local standing by at most 3.
+
+## שלב 1: גיוס אישי (25.12.2026, verified:false)
+`config/partylist.json > recruit`: בסיס 10%, 0.45 לנקודת אמון, קרבה אידיאולוגית עד +20, בונוס מדרגה (צמרת +22, ריאלי +10, רשימה 0), בונוס/קנס סקרים (-10/+3/+8), תקרה 3-95. `PERSONAL_WEIGHT=40` בהצבעות; `PRIMARY_ALLY_POWER=4` בברית פריימריז.

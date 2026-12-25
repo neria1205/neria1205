@@ -3,6 +3,7 @@ import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
 import { MR, roomOf, roomTarget, lastRoomOf, turnsLeft } from '../src/engine/meetingroom'
 import { contactsOf } from '../src/engine/contactsRoster'
+import { addFictional } from './helpers/fictional'
 import { localMeetingReply, requestLiveMeetingReply, LiveMeetingAiSchema } from '../src/services/meetingAi'
 import { saveNarrativeSettings } from '../src/narrative/store'
 import { DEFAULT_NARRATIVE } from '../src/narrative/types'
@@ -18,9 +19,9 @@ const turn = (w: GameState, id: string, o: Record<string, unknown> = {}) => appl
 describe('phase 95: live meeting room', () => {
   it('unifies the 7 character types as meeting targets, real ones flagged', () => {
     const w = begin(); const cats = new Set<string>([roomTarget(w, mk(w))!.cat])
-    for (const c of ['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer']) cats.add(roomTarget(w, contactsOf(w).find(x => x.cat === c)!.id)!.cat)
-    expect([...cats].sort()).toEqual(['business', 'donor', 'influencer', 'journalist', 'mayor', 'mk', 'union'])
-    expect(roomTarget(w, contact(w, 'journalist', true))!.isReal).toBe(true); expect(roomTarget(w, contact(w, 'donor'))!.isReal).toBe(false)
+    for (const c of ['mayor', 'journalist', 'business', 'union_civic', 'influencer', 'former_mk', 'security', 'academia']) cats.add(roomTarget(w, contactsOf(w).find(x => x.cat === c)!.id)!.cat)
+    expect([...cats].sort()).toEqual(['academia', 'business', 'former_mk', 'influencer', 'journalist', 'mayor', 'mk', 'security', 'union'])
+    expect(roomTarget(w, contact(w, 'journalist', true))!.isReal).toBe(true); expect(roomTarget(w, contact(w, 'business', true))!.isReal).toBe(true); expect(roomTarget(w, addFictional(w, 'business').id)!.isReal).toBe(false)
   })
   it('opening costs nothing; the first message costs exactly one action; 4 messages max', () => {
     let w = begin(); const id = mk(w); const a0 = w.career61!.actionsLeft
@@ -46,13 +47,13 @@ describe('phase 95: live meeting room', () => {
     expect(x.career61!.crm!.rel[c]).toBe(b0 + 7); expect(x.career61!.crm!.met![c]).toBe(x.career61!.month); expect(x.career61!.crm!.lastMeet[c]).toBe(x.career61!.month)
   })
   it('outcomes: right category, trust bar, positive delta, once; fictional-only money', () => {
-    const w = begin(); const d = contact(w, 'donor'); w.career61!.crm = { rel: { [d]: 70 }, callsMonth: 1, callsUsed: 0, lastMeet: {} }; let x = open(w, d)
+    const w = begin(); const d = addFictional(w, 'business').id; w.career61!.crm!.rel[d] = 70; let x = open(w, d)
     const f0 = x.career61!.funds
     x = turn(x, d, { trustDelta: 4, outcome: { type: 'donation_unlocked' } }); expect(x.career61!.funds).toBe(f0 + 12); expect(roomOf(x, d)!.outcomes).toEqual(['donation_unlocked'])
     x = turn(x, d, { trustDelta: 4, outcome: { type: 'donation_unlocked' } }); expect(x.career61!.funds).toBe(f0 + 12) // once only
     let y = open(w, d)
     y = turn(y, d, { trustDelta: 4, outcome: { type: 'interview_booked' } }); expect(roomOf(y, d)!.outcomes).toEqual([]) // wrong category
-    const w2 = begin(); let z = open(w2, d); z = turn(z, d, { trustDelta: 4, outcome: { type: 'donation_unlocked' } }); expect(roomOf(z, d)!.outcomes).toEqual([]) // trust below the bar
+    const w2 = begin(); addFictional(w2, 'business'); let z = open(w2, d); z = turn(z, d, { trustDelta: 4, outcome: { type: 'donation_unlocked' } }); expect(roomOf(z, d)!.outcomes).toEqual([]) // trust below the bar
     const j = contact(w, 'journalist', true); w.career61!.crm!.rel[j] = 80; let r = open(w, j)
     r = turn(r, j, { trustDelta: 5, outcome: { type: 'interview_booked' } }); expect(roomOf(r, j)!.outcomes).toEqual(['interview_booked'])
   })
@@ -66,7 +67,7 @@ describe('phase 95: live meeting room', () => {
     expect(() => turn(x, j, { reply: 'הוא נאשם בשוחד' })).toThrow(); expect(() => turn(x, j, { text: 'אתה גזען' })).not.toThrow()
   })
   it('local reply is dynamic (not a fixed script), deterministic, reacts to insults and to wants', () => {
-    const w = open(begin(), contact(begin(), 'donor')); const id = roomOf(w)!.targetId
+    const w0 = begin(); const w = open(w0, addFictional(w0, 'business').id); const id = roomOf(w)!.targetId
     const a = localMeetingReply(w, id, 'היי, אשמח לדבר על תקציב ותרומה לקמפיין'); const b = localMeetingReply(w, id, 'היי, אשמח לדבר על תקציב ותרומה לקמפיין'); const c = localMeetingReply(w, id, 'אתה אידיוט שקרן')
     expect(a).toEqual(b); expect(c.trustDelta).toBeLessThan(0); expect(c.mood).toBe('offended'); expect(a.trustDelta).toBeGreaterThan(c.trustDelta); expect(a.source).toBe('local')
     const texts = new Set(['שלום', 'מה שלומך היום', 'אפשר לדבר על חינוך', 'נעים מאוד', 'איך העסקים'].map(t => localMeetingReply(w, id, t).reply)); expect(texts.size).toBeGreaterThan(2)

@@ -520,7 +520,7 @@ export interface Pledge {
   /** Phase 67: follow-up delegated to hired staff (advisor role); halves the breach penalty */
   delegated?: string
 }
-export type InboxTrigger = 'mk_defect_offer' | 'mk_vote_reaction' | 'mk_vote_trade' | 'mk_pairing_offer' | 'mk_faction_ultimatum' | 'contact_slot_request' | 'mayor_local_request' | 'journalist_pre_2000' | 'donor_strings_attached' | 'union_civic_influencer_collab' | 'advisor_crisis_alert' | 'advisor_pledge_warning' | 'advisor_opportunity' | 'party_merger_offer' | 'party_leader_merger_offer'
+export type InboxTrigger = 'mk_defect_offer' | 'mk_vote_reaction' | 'mk_vote_trade' | 'mk_pairing_offer' | 'mk_faction_ultimatum' | 'contact_slot_request' | 'mayor_local_request' | 'journalist_pre_2000' | 'donor_strings_attached' | 'union_civic_influencer_collab' | 'advisor_crisis_alert' | 'advisor_pledge_warning' | 'advisor_opportunity' | 'party_merger_offer' | 'party_leader_merger_offer' | 'contact_primary_alliance'
 export interface InboxChoice { id: string; label: string; hint: string; tone?: 'primary' | 'default' | 'danger'; costFunds?: number }
 /** State-driven character inbox message: always from a named entity in the game state. A message of a no-win dilemma carries only id and month. */
 export interface DecisionState {
@@ -579,7 +579,7 @@ export interface Career61State {
   gender?: 'm' | 'f'
   /** Phase 67: intra-party camp, contacts CRM, simmering storylines */
   camp?: { power: number; rallies: number; ultimatums: number; listProgress?: number; listMethod?: 'primaries' | 'committee'; listTarget?: 'primaries' | 'committee' }
-  crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number>; /** first in-person meeting month per contact */ met?: Record<string, number>; /** recent contact log (newest first) */ hist?: Record<string, { m: number; t: 'call' | 'meet' | 'recruit'; d: number }[]>; /** contacts placed on the party list (month) */ recruited?: Record<string, number> }
+  crm?: { rel: Record<string, number>; callsMonth: number; callsUsed: number; lastMeet: Record<string, number>; /** first in-person meeting month per contact */ met?: Record<string, number>; /** recent contact log (newest first) */ hist?: Record<string, { m: number; t: 'call' | 'meet' | 'recruit'; d: number }[]>; /** contacts placed on the party list (month) */ recruited?: Record<string, number>; /** refusal cooldown: month until which a public figure will not be asked again */ recruitCd?: Record<string, number>; /** primary alliances with outside public figures (month) */ pAlliance?: Record<string, number> }
   brewing?: { id: string; tplId: string; title: string; blurb: string; kind: 'crisis' | 'chance'; startMonth: number; eruptMonth: number; intervened: boolean; done?: 'erupted' | 'defused'; live?: boolean }[]
   report: MonthlyReport | null; reports: MonthlyReport[]
   /** Phase 61-D: the election cycle, the tracks reached (first month), the seat-loss streak and the ending */
@@ -760,7 +760,7 @@ export interface AiData { v: 1; convos: Record<string, AiConversation>; memories
 export interface BioTrait { id: string; label: string; mods: Record<string, number>; tag?: string }
 
 /** Phase 96: ally bookkeeping on career61.ally */
-export interface AllySummary { month: number; allies: number; cash: number; region: number; warmth: number; followers: number; members: number; media: number; segment: number; publicTrust: number; field: number; reported?: boolean }
+export interface AllySummary { month: number; allies: number; cash: number; region: number; warmth: number; followers: number; members: number; media: number; segment: number; publicTrust: number; field: number; network?: number; reputation?: number; reported?: boolean }
 export interface AllyState { mediaTrust: number; partyMembers: number; fieldBoost: number; carry: number; introAt: Record<string, number>; bigAt: Record<string, number>; demandLast: Record<string, number>; demands: Record<string, { id: string; text: string; month: number }>; last?: AllySummary }
 
 export interface MovementState {

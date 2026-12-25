@@ -4,6 +4,8 @@ import { domainOfMinistry } from './cabinet24'
 import { confirmElection, normalizePopularity } from './campaign'
 import { applyListPositions, applyRecordedFactions, createFaction, assignFaction, createParty, moveMember, splitPopularity, setRebel, syncSeats } from './members'
 import { createPolitician, setPrimeMinister } from './government'
+import { remember } from './memory'
+import { getMkProfileFor, getMkRelations, normName } from './mkProfiles'
 import { uid } from '../utils/misc'
 import { ensureIntl, refreshProfile } from './context'
 import { confirmGovernment } from './formation'
@@ -12,12 +14,12 @@ import { applyWorld1219 } from './world1219'
 
 /**
  * Reference scenario: Israel's 38th government (PM Gadi Eisenkot), sworn in 10 Dec 2026.
- * Source: Hebrew Wikipedia article "ממשלת ישראל השלושים ושמונה" (retrieved 2026-12-15; the article reports state
+ * Source: Hebrew Wikipedia article "ממשלת ישראל השלושים ושמונה" (retrieved 2026-12-15, roster synced 2026-12-25; the article reports state
  * as of ~14 Dec 2026). Not independently verified against the official Knesset/PMO sites (blocked for automated
  * reading). Things the source marks as "expected" (ministry renames/mergers, Norwegian-law resignations that had
  * not yet happened) are NOT applied; the table names as listed are used.
  */
-export const GOV38_SOURCE = 'ויקיפדיה העברית – ממשלת ישראל השלושים ושמונה (נבדק ב-15.12.2026; לא אומת מול אתר הכנסת/משרד ראש הממשלה)'
+export const GOV38_SOURCE = 'ויקיפדיה העברית – ממשלת ישראל השלושים ושמונה (נבדק ב-15.12.2026; סגל הכנסת עודכן ל-25.12.2026; לא אומת מול אתר הכנסת/משרד ראש הממשלה)'
 
 interface Post { ministry: string; who: string; also?: string[] }
 /** token = distinctive substring of the MK's name as written in the roster */
@@ -56,6 +58,19 @@ const CLOSED = ['המשרד לעניינים אסטרטגיים', 'המשרד ל
 /** MKs who voted against the government's formation although their faction is in the coalition */
 const REBELS = ['נפתלי בנט', 'אליסף פרץ', 'שרון שרעבי', 'מאיר פרוש', 'אליקים שטארק']
 const OUTSIDE: Record<string, { name: string; party: string }> = { 'קושניר': { name: 'אלכס קושניר', party: 'beiteinu' }, 'גולדקנופ': { name: 'יצחק גולדקנופף', party: 'utj' } }
+
+/** MK database v3 (25.12.2026): mild starting goodwill between listed allies and mild grievance between listed rivals (only when both names resolve to a sitting or resigned MK). Idempotent. */
+export function seedMkRelations(s: GameState): number {
+  const key = (n: string) => normName(n).replace(/[\s'"]/g, '')
+  const byName = new Map(s.members.map(m => [key(m.fullName), m.id] as const)); let n = 0
+  for (const m of s.members) {
+    const pr = getMkProfileFor(m); if (!pr) continue
+    const rel = getMkRelations(pr.name)
+    for (const a of rel.allies) { const id = byName.get(key(a)); if (id && id !== m.id) { remember(s, m.id, { kind: 'supported', otherId: id, text: 'בן ברית לפי מאגר הח"כים', weight: 0.3 }); n++ } }
+    for (const r of rel.rivals) { const id = byName.get(key(r)); if (id && id !== m.id) { remember(s, m.id, { kind: 'criticized', otherId: id, text: 'יריב/ה לפי מאגר הח"כים', weight: 0.3 }); n++ } }
+  }
+  return n
+}
 
 export function applyGovernment38(s: GameState): { notes: string[]; unresolved: string[] } {
   if (s.phase === 'simulation' || s.phase === 'campaign') throw new GameError('אפשר לטעון את תרחיש הממשלה ה-38 רק בשלב הבחירות/הקמת הממשלה.', 'BAD_PHASE')
@@ -128,6 +143,7 @@ export function applyGovernment38(s: GameState): { notes: string[]; unresolved: 
     try { setRebel(s, m.id, true) } catch (e) { unresolved.push(`${name}: ${(e as Error).message}`) }
   }
   ensureIntl(s); refreshProfile(s)
+  seedMkRelations(s)
   notes.push('הרכב הקואליציה לפי ההסכמים: ישר!, ביחד, יש עתיד, הדמוקרטים, ישראל ביתנו, יהדות התורה (55 חברי כנסת). רע"מ תמכה מבחוץ.')
   notes.push('אמון הכנסת: 58 בעד, 50 נגד, 11 נמנעו, 1 נעדר. משרדי הפנים, ירושלים ומסורת והנגב והגליל מוחזקים כרגע בידי ראש הממשלה.')
   notes.push('שינויי שמות/איחודי משרדים שנקבעו בנספח "צפויים" ולא הוחלו; 10 ההתפטרויות מהכנסת לפי החוק הנורווגי לא הוחלו במלואן (המאגר כולל רק את ההתפטרויות שהמקור פירט).')

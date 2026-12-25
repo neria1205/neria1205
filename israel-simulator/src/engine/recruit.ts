@@ -19,9 +19,9 @@ export function recruitContactToParty(s: GameState, contactId: string, targetPar
   const prof = RC.byCat[ct.cat] ?? RC.byCat.default
   const pos = Math.max(0, ...s.members.filter(m => m.currentPartyId === party.id && (m.status === 'active' || m.status === 'candidate')).map(m => listSlot(m))) + 1 // next sequential list position
   const pol = createPolitician(s, { name: ct.name, partyId: party.id, position: 'חבר/ת כנסת' })
-  pol.source = 'fictional'; pol.autonomy = 'auto'; pol.loyalty = round1(clamp(RC.loyaltyBase + trust * RC.loyaltyPerTrust)); pol.popularity = prof.popularity
+  pol.source = ct.isRealPerson ? 'assumption' : 'fictional'; pol.autonomy = 'auto'; pol.loyalty = round1(clamp(RC.loyaltyBase + trust * RC.loyaltyPerTrust)); pol.popularity = prof.popularity
   pol.influence = round1(clamp(prof.influence + trust * RC.influencePerTrust)); pol.personality = `${prof.label}. ${ct.role}`; pol.ambitions = 'קידום במפלגה'
-  pol.history = [{ date: s.currentDate, text: `גויס/ה מרשימת הקשרים (${prof.label})` }]
+  pol.history = [{ date: s.currentDate, text: `גויס/ה מרשימת הקשרים (${prof.label})${ct.isRealPerson ? ' · דמות ציבורית אמיתית, הצגה סאטירית לצורכי סימולציה' : ''}` }]
   const m = baseMember(pol.id, ct.name, party.id, pos, 'replacement', false); m.status = 'candidate'
   m.gender = ct.g === 'f' ? 'female' : 'male'; m.listPosition = pos; m.originalListPosition = pos
   m.politicalInfluence = pol.influence; m.loyaltyToLeader = pol.loyalty

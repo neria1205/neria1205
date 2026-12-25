@@ -15,12 +15,14 @@ export const AL = cfg as unknown as {
   tiers: { active: number; strategic: number }; followersNet: string
   mayor: { region: Pair; regionCap: number; spill: Pair; spillCap: number; affinityParties: Record<string, string[]>; spectrumAffinity: Record<string, Pair> }
   journalist: { segment: Pair; segmentCap: number; mediaTrust: Pair; mediaTrustCap: number; interviewReach: number; interviewGaffe: number; outletSegment: Record<string, string>; segmentGroups: Record<string, string[]>; segmentLabel: Record<string, string> }
-  donor: { cash: Pair; intro: { minTrust: number; cooldownMonths: number; donorTrust: number; mkTrust: number; mkPool: number } }
-  business: { trustGainMultiplier: number; cash: Pair; demandEveryMonths: number; demandExpireMonths: number; acceptTrust: number; acceptPublicTrust: Pair; acceptIntegrityFactor: number; refuseTrust: number; big: { minTrust: number; cooldownMonths: number; funds: number; integrity: number }; demands: { id: string; text: string }[] }
+  former_mk: { mkTrust: Pair; mkTrustCap: number; mkPool: number; network: Pair }
+  security: { publicTrust: Pair }
+  academia: { reputation: Pair }
+  business: { intro: { minTrust: number; cooldownMonths: number; donorTrust: number; mkTrust: number; mkPool: number }; trustGainMultiplier: number; cash: Pair; demandEveryMonths: number; demandExpireMonths: number; acceptTrust: number; acceptPublicTrust: Pair; acceptIntegrityFactor: number; refuseTrust: number; big: { minTrust: number; cooldownMonths: number; funds: number; integrity: number }; demands: { id: string; text: string }[] }
   union_civic: { members: Pair; field: Pair; fieldCap: number; small: Pair; followers: Pair; campPowerPerMember: number }
   influencer: { followers: Pair; publicTrust: Pair; small: Pair }
 }
-export const ALLY_CATS = ['mayor', 'journalist', 'donor', 'business', 'union_civic', 'influencer'] as const
+export const ALLY_CATS = ['mayor', 'journalist', 'business', 'union_civic', 'influencer', 'former_mk', 'security', 'academia'] as const
 export type AllyCat = (typeof ALLY_CATS)[number]
 export const ALLY_ACTS = ['intro', 'accept', 'refuse', 'big'] as const
 export type AllyAct = (typeof ALLY_ACTS)[number]
@@ -63,8 +65,10 @@ export function allyBenefits(s: GameState, ct: Contact): { summary: string; tier
     return { summary: `תמיכה באזור ${reg}${sp}`, tiers: [`תמיכה באזור ${reg} +${f(AL.mayor.region[0])}${ps ? ` · קשרים ב${ps} +${f(AL.mayor.spill[0])}` : ''}`, `תמיכה באזור +${f(AL.mayor.region[1])}${ps ? ` · קשרים ב${ps} +${f(AL.mayor.spill[1])}` : ''}`] } }
   if (C === 'journalist') { const seg = segmentOfOutlet(ct.outletId); const lab = seg ? AL.journalist.segmentLabel[seg] : 'קהל המשדר'
     return { summary: `תמיכה בקהל ${lab} + אמון בתקשורת`, tiers: [`${lab} +${f(AL.journalist.segment[0])} · אמון בתקשורת +${f(AL.journalist.mediaTrust[0])}`, `${lab} +${f(AL.journalist.segment[1])} · אמון בתקשורת +${f(AL.journalist.mediaTrust[1])}`] } }
-  if (C === 'donor') return { summary: 'תקציב חודשי · בקשת חיבור לתורם או ח"כ', tiers: [`₪${f(AL.donor.cash[0])}K לחודש`, `₪${f(AL.donor.cash[1])}K לחודש · בקשת חיבור (אמון ${AL.donor.intro.minTrust}+)`] }
-  if (C === 'business') return { summary: 'מימון גבוה · דרישות גדולות · אמון איטי יותר', tiers: [`₪${f(AL.business.cash[0])}K לחודש · דרישות מדיניות`, `₪${f(AL.business.cash[1])}K לחודש · תרומה חד-פעמית גדולה`] }
+  if (C === 'former_mk') return { summary: 'חום אצל ח"כים + קשרים', tiers: [`חום אצל ${AL.former_mk.mkPool} ח"כים קרובים +${AL.former_mk.mkTrust[0]} · קשרים +${AL.former_mk.network[0]}`, `חום אצל ${AL.former_mk.mkPool} ח"כים קרובים +${AL.former_mk.mkTrust[1]} · קשרים +${AL.former_mk.network[1]}`] }
+  if (C === 'security') return { summary: 'אמון הציבור בנושאי ביטחון', tiers: [`אמון הציבור +${AL.security.publicTrust[0]}`, `אמון הציבור +${AL.security.publicTrust[1]}`] }
+  if (C === 'academia') return { summary: 'מוניטין מקצועי', tiers: [`מוניטין +${AL.academia.reputation[0]}`, `מוניטין +${AL.academia.reputation[1]}`] }
+  if (C === 'business') return { summary: 'מימון גבוה · דרישות גדולות · אמון איטי יותר', tiers: [`₪${f(AL.business.cash[0])}K לחודש · דרישות מדיניות · בקשת חיבור לתורם או ח"כ (אמון ${AL.business.intro.minTrust}+)`, `₪${f(AL.business.cash[1])}K לחודש · תרומה חד-פעמית גדולה`] }
   if (C === 'union_civic') return { summary: 'מתפקדים + שטח + תורמים קטנים + עוקבים', tiers: [`מתפקדים +${f(AL.union_civic.members[0])} · שטח +${Math.round(AL.union_civic.field[0] * 100)}% · ₪${f(AL.union_civic.small[0])}K · עוקבים +${f(AL.union_civic.followers[0])}`, `מתפקדים +${f(AL.union_civic.members[1])} · שטח +${Math.round(AL.union_civic.field[1] * 100)}% · ₪${f(AL.union_civic.small[1])}K · עוקבים +${f(AL.union_civic.followers[1])}`] }
   return { summary: 'עוקבים + אמון הציבור + תורמים קטנים', tiers: [`עוקבים +${AL.influencer.followers[0]} · אמון +${AL.influencer.publicTrust[0]} · ₪${AL.influencer.small[0]}K`, `עוקבים +${AL.influencer.followers[1]} · אמון +${AL.influencer.publicTrust[1]} · ₪${AL.influencer.small[1]}K`] }
 }
@@ -90,8 +94,7 @@ export function allyMonth(s: GameState): AllySummary | undefined {
       const J = AL.journalist; const seg = segmentOfOutlet(ct.outletId); const d = pick2(J.segment, tier)
       for (const g of seg ? J.segmentGroups[seg] ?? [] : []) { const before = gb[g] ?? 0; gb[g] = round1(Math.min(J.segmentCap, before + d)); sum.segment += round1(gb[g] - before) }
       const mt = pick2(J.mediaTrust, tier); const before = st.mediaTrust; st.mediaTrust = round1(Math.min(J.mediaTrustCap, before + mt)); sum.media += round1(st.mediaTrust - before)
-    } else if (C === 'donor') cash += pick2(AL.donor.cash, tier)
-    else if (C === 'business') {
+    } else if (C === 'business') {
       cash += pick2(AL.business.cash, tier); const B = AL.business; const pend = st.demands[ct.id]
       if (pend && k.month - pend.month >= B.demandExpireMonths) { crm.rel[ct.id] = clamp(rel + B.refuseTrust); delete st.demands[ct.id]; logEvent(s, 'ai', 'ally', `${ct.name}: הדרישה לא נענתה בזמן ונגרם נזק ליחסים`) }
       else if (!pend && k.month - (st.demandLast[ct.id] ?? -99) >= B.demandEveryMonths) { const dm = B.demands[hash(`${ct.id}|${k.month}`) % B.demands.length]; st.demands[ct.id] = { ...dm, month: k.month }; st.demandLast[ct.id] = k.month; logEvent(s, 'ai', 'ally', `${ct.name} שולח/ת דרישה: ${dm.text}`) }
@@ -99,6 +102,15 @@ export function allyMonth(s: GameState): AllySummary | undefined {
       const U = AL.union_civic; const mem = pick2(U.members, tier); st.partyMembers += mem; sum.members += mem; cash += pick2(U.small, tier); field += pick2(U.field, tier)
       const fl = pick2(U.followers, tier); sum.followers += fl
       const camp = (k.camp ??= { power: 0, rallies: 0, ultimatums: 0, listProgress: 0 }); camp.power = round1(Math.min(100, camp.power + mem * U.campPowerPerMember))
+    } else if (C === 'former_mk') {
+      const F = AL.former_mk; const d = pick2(F.mkTrust, tier); const spec = (m: { currentPartyId: string | null }) => s.parties.find(p => p.id === m.currentPartyId)?.spectrum ?? 50
+      const near = s.members.filter(m => m.status === 'active' && m.id !== s.career!.personId).sort((x, y) => Math.abs(spec(x) - ct.lean) - Math.abs(spec(y) - ct.lean) || x.id.localeCompare(y.id)).slice(0, F.mkPool)
+      for (const m of near) { const cur = trustOf(s, m.id); const dd = Math.min(d, Math.max(0, F.mkTrustCap - cur)); if (dd > 0) { k.trust[m.id] = clamp(cur + dd); sum.warmth += dd } }
+      const nw = pick2(F.network, tier); s.career!.network = round1(clamp(s.career!.network + nw)); sum.network = round1((sum.network ?? 0) + nw)
+    } else if (C === 'security') {
+      const pt = pick2(AL.security.publicTrust, tier); s.indicators.publicTrust = clamp(round1(s.indicators.publicTrust + pt)); sum.publicTrust += pt
+    } else if (C === 'academia') {
+      const rp = pick2(AL.academia.reputation, tier); s.career!.reputation = round1(clamp(s.career!.reputation + rp)); sum.reputation = round1((sum.reputation ?? 0) + rp)
     } else {
       const I = AL.influencer; const fl = pick2(I.followers, tier); sum.followers += fl; cash += pick2(I.small, tier)
       const pt = pick2(I.publicTrust, tier); s.indicators.publicTrust = clamp(round1(s.indicators.publicTrust + pt)); sum.publicTrust += pt
@@ -116,24 +128,24 @@ export function allySummaryItems(m: AllySummary): [string, string][] {
   const sg = (n: number, pre = '', suf = '') => `${n > 0 ? '+' : '−'}${pre}${Math.abs(n)}${suf}`; const out: [string, string][] = []
   if (m.cash) out.push(['כסף', sg(m.cash, '₪', 'K')]); if (m.region) out.push(['תמיכה אזורית', sg(m.region)]); if (m.warmth) out.push(['חום מפלגתי', sg(m.warmth)])
   if (m.segment) out.push(['תמיכה בקהל התקשורת', sg(m.segment)]); if (m.media) out.push(['אמון בתקשורת', sg(m.media)]); if (m.followers) out.push(['עוקבים', sg(m.followers)])
-  if (m.members) out.push(['מתפקדים', sg(m.members)]); if (m.publicTrust) out.push(['אמון הציבור', sg(m.publicTrust)]); if (m.field) out.push(['בונוס שטח', `+${Math.round(m.field * 100)}%`])
+  if (m.members) out.push(['מתפקדים', sg(m.members)]); if (m.publicTrust) out.push(['אמון הציבור', sg(round1(m.publicTrust))]); if (m.network) out.push(['קשרים', sg(m.network)]); if (m.reputation) out.push(['מוניטין', sg(m.reputation)]); if (m.field) out.push(['בונוס שטח', `+${Math.round(m.field * 100)}%`])
   return out
 }
 export const allySummaryLines = (m: AllySummary): string[] => allySummaryItems(m).map(([l, v]) => `${l} ${v}`)
 
 /* ───────────── active actions ───────────── */
-export function introLeft(s: GameState, id: string): number { const k = s.career61; const at = k?.ally?.introAt[id]; return at === undefined || !k ? 0 : Math.max(0, AL.donor.intro.cooldownMonths - (k.month - at)) }
+export function introLeft(s: GameState, id: string): number { const k = s.career61; const at = k?.ally?.introAt[id]; return at === undefined || !k ? 0 : Math.max(0, AL.business.intro.cooldownMonths - (k.month - at)) }
 export function bigLeft(s: GameState, id: string): number { const k = s.career61; const at = k?.ally?.bigAt[id]; return at === undefined || !k ? 0 : Math.max(0, AL.business.big.cooldownMonths - (k.month - at)) }
 export function allyAction(s: GameState, a: { contactId: string; act: AllyAct; target?: 'donor' | 'mk' }) {
   const { k, c } = need(s); const ct = contactById(s, a.contactId); if (!ct || ct.status !== 'active') throw new GameError('איש קשר לא מוכר.', 'NO_TARGET')
   const st = allyOf(s); const crm = crmOf(s); const rel = relOf(s, ct.id); const rng = side(s, `${ct.id}|${a.act}`)
   if (a.act === 'intro') {
-    if (ct.cat !== 'donor') throw new GameError('בקשת חיבור זמינה מול תורמים.', 'BAD_CAT')
-    const I = AL.donor.intro; if (rel < I.minTrust) throw new GameError(`בקשת חיבור נפתחת באמון ${I.minTrust}+.`, 'LOCKED')
+    if (ct.cat !== 'business') throw new GameError('בקשת חיבור זמינה מול אנשי עסקים ותורמים.', 'BAD_CAT')
+    const I = AL.business.intro; if (rel < I.minTrust) throw new GameError(`בקשת חיבור נפתחת באמון ${I.minTrust}+.`, 'LOCKED')
     const left = introLeft(s, ct.id); if (left > 0) throw new GameError(`אפשר שוב בעוד ${left} חודשים.`, 'COOLDOWN')
     const target = a.target ?? 'donor'
     if (target === 'donor') {
-      const pool = contactsOf(s).filter(x => x.cat === 'donor' && x.id !== ct.id).sort((x, y) => x.id.localeCompare(y.id)); if (!pool.length) throw new GameError('אין תורמים נוספים.', 'NO_TARGET')
+      const pool = contactsOf(s).filter(x => x.cat === 'business' && x.id !== ct.id).sort((x, y) => x.id.localeCompare(y.id)); if (!pool.length) throw new GameError('אין אנשי עסקים נוספים.', 'NO_TARGET')
       const d = pool[rng.int(0, pool.length - 1)]; crm.rel[d.id] = clamp(relOf(s, d.id) + I.donorTrust); logEvent(s, 'player', 'ally', `${ct.name} הציג/ה אותך ל${d.name}: אמון +${I.donorTrust}`)
     } else {
       const spec = (m: { currentPartyId: string | null }) => s.parties.find(p => p.id === m.currentPartyId)?.spectrum ?? 50

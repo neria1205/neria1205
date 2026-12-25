@@ -1,4 +1,4 @@
-import { ALL_CONTACTS } from '../src/engine/phase67'
+import { addFictional } from './helpers/fictional'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -31,7 +31,7 @@ describe('phase 67', () => {
     w = applyAction(w, { type: 'CAREER61_CAMP', act: 'rally' }).world
     expect(w.career61!.actionsLeft).toBe(a0 - 1); expect(w.career61!.funds).toBe(100 - P67.camp.rallyCostFunds); expect(w.career61!.camp!.power).toBeGreaterThan(p0)
     if (alignedMks(w).length < P67.camp.ultimatumAligned) expect(() => applyAction(w, { type: 'CAREER61_CAMP', act: 'ultimatum' })).toThrow()
-    const id = ALL_CONTACTS.find(c => !c.real)!.id; const a1 = w.career61!.actionsLeft
+    const id = addFictional(w).id; const a1 = w.career61!.actionsLeft
     for (let i = 0; i < 3; i++) w = applyAction(w, { type: 'CAREER61_CRM', contactId: id, act: 'call' }).world
     expect(w.career61!.actionsLeft).toBe(a1); expect(callsLeft(w)).toBe(0); expect(() => applyAction(w, { type: 'CAREER61_CRM', contactId: id, act: 'call' })).toThrow()
     w = applyAction(w, { type: 'CAREER61_CRM', contactId: id, act: 'meet' }).world; expect(w.career61!.actionsLeft).toBe(a1 - 1)

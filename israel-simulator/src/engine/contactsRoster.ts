@@ -1,5 +1,7 @@
 import type { GameState } from '../types'
 import cfgRaw from '../../config/contactsRoster.json'
+import figuresRaw from '../../config/public_figures_149.json'
+import { normName } from './mkProfiles'
 import { Rng } from './rng'
 import { MEDIA_PERSUADE, MEDIA_WANT } from '../data/mediaFigures'
 
@@ -10,6 +12,8 @@ export interface Contact {
   id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string
   /** real person: satire disclaimer, no recruitment, unverified affiliation */ real?: boolean; isRealPerson: boolean
   outlet?: string; city?: string; regionId?: string; outletId?: string; outletName?: string; beat?: string; politicalAffinity?: string
+  /** real public figures (MK-less list of 22.12.2026): sub-group, stated ideology, rough age and whether the list marks the status as checked */
+  subGroup?: string; ideology?: string; age?: string; statusChecked?: boolean
   profile?: string; declineKnessetRecruitment?: boolean; retireYear?: number; g?: 'm' | 'f'; status: 'active' | 'entered_politics' | 'retired'
 }
 export interface MediaOutlet { id: string; name: string; kind: 'tv' | 'paper' | 'radio' | 'sectoral' }
@@ -18,7 +22,7 @@ interface Cfg {
   outlets: MediaOutlet[]
   mayors: { id: string; name: string; city: string; regionId: string; politicalAffinity: string; profile: string; declineKnessetRecruitment?: boolean; retireYear?: number }[]
   journalists: { id: string; name: string; outletId: string; outletName: string; role?: string; beat?: string; want?: string; persuade?: string }[]
-  fictional: { id: string; name: string; role: string; cat: string; sector: string; lean: number; want: string; persuade: string }[]
+  figures: { catText: Record<string, { want: string; persuade: string }>; leanRules: [string, number][]; leanDefault: number; femaleFirst: string[]; femaleFull: string[] }
   mayorWants: [string, string][]; profiles: Record<string, string[]>; names: { m: string[]; f: string[]; last: string[] }
   municipal: { startYear: number; cycle: number; month: number; loseChance: number; trustBoostFrom: number; loseChanceBoosted: number; successorTrust: [number, number]; regionBonusTrust: number; regionBonusPerMonth: number; regionBonusCap: number; headlineCities: number }
 }
@@ -31,17 +35,42 @@ const gOf = (name: string): 'm' | 'f' => FEMALE.has(name.split(' ')[0]) ? 'f' : 
 
 const MAYORS: Contact[] = RC.mayors.map(m => ({ id: m.id, name: m.name, role: `ראש עיריית ${m.city}`, cat: 'mayor', sector: 'שלטון מקומי', lean: 50, want: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][0], persuade: RC.mayorWants[Number(m.id.slice(2)) % RC.mayorWants.length][1], real: true, isRealPerson: true, city: m.city, regionId: m.regionId, politicalAffinity: m.politicalAffinity, profile: m.profile, ...(m.declineKnessetRecruitment ? { declineKnessetRecruitment: true } : {}), ...(m.retireYear ? { retireYear: m.retireYear } : {}), g: 'm', status: 'active' }))
 const JOURNALISTS: Contact[] = RC.journalists.map(j => ({ id: j.id, name: j.name, role: j.role ? `${j.role} · ${j.outletName}` : `עיתונאי/ת · ${j.outletName}`, cat: 'journalist', sector: j.outletName, lean: 50, want: j.want ?? MEDIA_WANT, persuade: j.persuade ?? MEDIA_PERSUADE, real: true, isRealPerson: true, beat: j.beat, outlet: j.outletName, outletId: j.outletId, outletName: j.outletName, status: 'active' }))
-const FICTIONAL: Contact[] = RC.fictional.map(f => ({ ...f, real: false, isRealPerson: false, g: gOf(f.name), status: 'active' }))
+/** real public figures outside the Knesset (user-supplied list, 22.12.2026). Text fields come from the list; lean / want / persuade are category-level design values. */
+const TITLES = /^(פרופ'|ד"ר|עו"ד|הרב)\s+/
+const FEM_FIRST = new Set(RC.figures.femaleFirst); const FEM_FULL = new Set(RC.figures.femaleFull)
+const LEAN_RULES = RC.figures.leanRules.map(([re, v]) => [new RegExp(re), v] as const)
+export const leanOfIdeology = (text: string): number => { for (const [re, v] of LEAN_RULES) if (re.test(text)) return v; return RC.figures.leanDefault }
+interface Fig { id: string; name: string; age: string; ideology: string; activity: string; verified: boolean; cat: string; subGroup: string }
+const FIGURES: Contact[] = (figuresRaw as unknown as { figures: Fig[] }).figures.map(f => {
+  const first = f.name.replace(TITLES, '').split(' ')[0]; const female = FEM_FULL.has(f.name) || FEM_FIRST.has(first)
+  const txt = RC.figures.catText[f.cat]
+  return { id: f.id, name: f.name, role: f.activity, cat: f.cat, sector: f.subGroup || f.cat, lean: leanOfIdeology(f.ideology), want: txt.want, persuade: txt.persuade, real: true, isRealPerson: true,
+    g: female ? 'f' : undefined, status: 'active', subGroup: f.subGroup, ideology: f.ideology, age: f.age, statusChecked: f.verified } as Contact
+})
 /** the authored roster (static) */
-export const BASE_CONTACTS: Contact[] = [...MAYORS, ...JOURNALISTS, ...FICTIONAL]
+export const BASE_CONTACTS: Contact[] = [...MAYORS, ...JOURNALISTS, ...FIGURES]
 
 export const rosterOf = (s: GameState): Roster => { const crm = s.career61!.crm ?? (s.career61!.crm = { rel: {}, callsMonth: s.career61!.month, callsUsed: 0, lastMeet: {} }); return ((crm as unknown as { roster?: Roster }).roster ??= { archived: {}, added: [], seq: 0, lastMuniYear: 0 }) }
 const rosterQuiet = (s: GameState): Roster | undefined => (s.career61?.crm as unknown as { roster?: Roster } | undefined)?.roster
 const withStatus = (c: Contact, r?: Roster): Contact => { const a = r?.archived[c.id]; return a ? { ...c, status: a.status } : c }
-/** every contact the player can still deal with (archived ones are removed) */
-export function contactsOf(s: GameState): Contact[] { const r = rosterQuiet(s); return [...BASE_CONTACTS, ...(r?.added ?? [])].filter(c => !r?.archived[c.id]) }
+/** words of a normalised name; two names are "the same person" when they are equal or the shorter (2+ words) is contained in the longer (e.g. "משה רדמן" / "משה רדמן אבוטבול") */
+const words = (n: string) => normName(n).replace(/["']/g, '').split(' ').filter(Boolean)
+const sameWords = (x: string[], y: string[]): boolean => { const [sh, lo] = x.length <= y.length ? [x, y] : [y, x]; return sh.length >= 2 && sh.every(w => lo.includes(w)) }
+export const sameName = (a: string, b: string): boolean => sameWords(words(a), words(b))
+const CONTACT_WORDS = new Map<string, string[]>()
+const wordsOfContact = (c: Contact): string[] => { let w = CONTACT_WORDS.get(c.id); if (!w) { w = words(c.name); CONTACT_WORDS.set(c.id, w) } return w }
+/** the contact is currently a sitting MK (Knesset members only: resigned Norwegian-law MKs stay contacts) */
+export const isSittingMk = (s: GameState, name: string): boolean => s.members.some(m => m.status === 'active' && sameName(m.fullName, name))
+const sittingContactIds = (s: GameState): Set<string> => { const mk = s.members.filter(m => m.status === 'active').map(m => words(m.fullName)); const out = new Set<string>(); for (const c of BASE_CONTACTS) if (c.isRealPerson && c.cat !== 'mayor' && c.cat !== 'journalist') { const w = wordsOfContact(c); if (mk.some(x => sameWords(x, w))) out.add(c.id) } return out }
+/** legacy saves: the removed fictional ids (c-*) are ignored and the old 'donor' category folds into 'business' */
+const legacyFold = (c: Contact): Contact => (c.cat === 'donor' ? { ...c, cat: 'business' } : c)
+/** every contact the player can still deal with (archived ones are removed; real people who sit in the Knesset are not contacts) */
+export function contactsOf(s: GameState): Contact[] {
+  const r = rosterQuiet(s); const sitting = sittingContactIds(s)
+  return [...BASE_CONTACTS, ...(r?.added ?? []).filter(c => !c.id.startsWith('c-')).map(legacyFold)].filter(c => !r?.archived[c.id] && !sitting.has(c.id))
+}
 /** any contact ever created, archived or not (for history lookups) */
-export function contactById(s: GameState, id: string): Contact | undefined { const r = rosterQuiet(s); const c = BASE_CONTACTS.find(x => x.id === id) ?? r?.added.find(x => x.id === id); return c ? withStatus(c, r) : undefined }
+export function contactById(s: GameState, id: string): Contact | undefined { const r = rosterQuiet(s); const c = BASE_CONTACTS.find(x => x.id === id) ?? (id.startsWith('c-') ? undefined : r?.added.find(x => x.id === id)); return c ? withStatus(c, r) : undefined }
 export const archivedOf = (s: GameState): Contact[] => { const r = rosterQuiet(s); return r ? [...BASE_CONTACTS, ...r.added].filter(c => r.archived[c.id]).map(c => withStatus(c, r)) : [] }
 
 const hash = (str: string) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) } return x >>> 0 }
@@ -63,6 +92,7 @@ export function replaceContactWithFictionalSuccessor(s: GameState, contactId: st
   const k = s.career61; if (!k) return undefined
   const old = contactById(s, contactId); if (!old) return undefined
   const r = rosterOf(s); if (r.archived[old.id]) return undefined
+  if (old.isRealPerson && old.cat !== 'mayor' && old.cat !== 'journalist') { r.archived[old.id] = { status: reason === 'entered_politics' ? 'entered_politics' : 'retired', month: k.month, year: yearOf(s) }; return undefined } // real public figures are never replaced by invented ones
   r.seq += 1; const seq = r.seq
   r.archived[old.id] = { status: reason === 'entered_politics' ? 'entered_politics' : 'retired', month: k.month, year: yearOf(s) }
   const g: 'm' | 'f' = old.isRealPerson ? (hash(`${s.seed}|g|${seq}`) % 2 ? 'f' : 'm') : (old.g ?? gOf(old.name))
@@ -89,7 +119,8 @@ export function replaceContactWithFictionalSuccessor(s: GameState, contactId: st
 export function syncContactsWithPolitics(s: GameState): string[] {
   const k = s.career61; if (!k) return []; const me = s.career?.name; const out: string[] = []
   const inPolitics = new Set<string>(); for (const m of s.members) if (m.status === 'active') inPolitics.add(m.fullName); for (const p of s.politicians) if (p.name !== me) inPolitics.add(p.name)
-  for (const c of contactsOf(s)) if (inPolitics.has(c.name)) { const n = replaceContactWithFictionalSuccessor(s, c.id, 'entered_politics'); if (n) out.push(c.id) }
+  const recruits = s.members.filter(m => m.status === 'candidate' || m.status === 'active')
+  for (const c of contactsOf(s)) if (c.isRealPerson && c.cat !== 'mayor' && c.cat !== 'journalist' ? recruits.some(m => m.fullName === c.name) : inPolitics.has(c.name)) { const n = replaceContactWithFictionalSuccessor(s, c.id, 'entered_politics'); if (n) out.push(c.id) }
   return out
 }
 

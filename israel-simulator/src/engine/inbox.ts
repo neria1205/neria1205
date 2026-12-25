@@ -8,6 +8,8 @@ import { addPledge, settleMine } from './pledges'
 import { mergeParties, moveMember } from './members'
 import { recruitContactToParty } from './recruit'
 import { pairingPartner } from './realism1'
+import { governanceOf } from './realism2'
+import { recruitContactState } from './partylist'
 import { inCoalition } from './coalition'
 import { openBills } from './parliament'
 import { applyFx } from './delayed'
@@ -21,7 +23,9 @@ import { clamp, round1, uid } from '../utils/misc'
  *  Choices run real mutations (moves, merges, pledges, pairing, recruitment, funds, trust). No anonymous templates. */
 const COOLDOWN = 6, COOLDOWN_MERGER = 12, MAX_PER_MONTH = 2
 const TH = 3.25
-export const INBOX_TRIGGERS: InboxTrigger[] = ['mk_defect_offer', 'mk_vote_reaction', 'mk_vote_trade', 'mk_pairing_offer', 'mk_faction_ultimatum', 'contact_slot_request', 'mayor_local_request', 'journalist_pre_2000', 'donor_strings_attached', 'union_civic_influencer_collab', 'advisor_crisis_alert', 'advisor_pledge_warning', 'advisor_opportunity', 'party_merger_offer', 'party_leader_merger_offer']
+/** primary-camp power a mutual primary alliance adds (design value, verified:false) */
+const PRIMARY_ALLY_POWER = 4
+export const INBOX_TRIGGERS: InboxTrigger[] = ['contact_primary_alliance', 'mk_defect_offer', 'mk_vote_reaction', 'mk_vote_trade', 'mk_pairing_offer', 'mk_faction_ultimatum', 'contact_slot_request', 'mayor_local_request', 'journalist_pre_2000', 'donor_strings_attached', 'union_civic_influencer_collab', 'advisor_crisis_alert', 'advisor_pledge_warning', 'advisor_opportunity', 'party_merger_offer', 'party_leader_merger_offer']
 type Cand = { m: Omit<DecisionState, 'id' | 'month'>; score: number }
 
 const myPartyId = (s: GameState) => s.career?.partyId ?? null
@@ -87,10 +91,10 @@ function mkUltimatum(s: GameState): Cand[] {
       choices: [ch('promise', 'הבטח תפקיד בוועדה או בממשלה', 'נרשמת הבטחה, נאמנות עולה ב-20', 'primary'), ch('talk', 'שיחת פיוס', 'נאמנות עולה ב-8, אמון עולה ב-5'), ch('reject', 'דחה את האולטימטום', 'נאמנות יורדת ב-12, אחדות יורדת ב-3', 'danger')] } }) }
   return out
 }
-const SLOT_CATS = ['mayor', 'union_civic', 'orgLeader', 'influencer']
+const SLOT_CATS = ['mayor', 'union_civic', 'orgLeader', 'influencer', 'former_mk', 'security', 'academia', 'business']
 function contactSlot(s: GameState): Cand[] {
   const me = leaderOf(s); if (!me) return []
-  return contactsOf(s).filter(c => SLOT_CATS.includes(c.cat) && !c.isRealPerson && !c.declineKnessetRecruitment && crmRel(s, c.id) >= 70 && !['real', 'done'].includes(recruitState(s, c.id))).map(c => ({ score: crmRel(s, c.id), m: { ...contactBase(s, c), triggerType: 'contact_slot_request' as const, contextReason: `קשר חזק עם ${c.name} · אתם עומדים בראש מפלגה`, title: `${c.name} מבקש/ת מקום ברשימה`,
+  return contactsOf(s).filter(c => SLOT_CATS.includes(c.cat) && !c.declineKnessetRecruitment && crmRel(s, c.id) >= 70 && Math.abs(me.spectrum - c.lean) <= 25 && recruitContactState(s, c.id) === 'open' && (c.isRealPerson || !['real', 'done'].includes(recruitState(s, c.id)))).map(c => ({ score: crmRel(s, c.id), m: { ...contactBase(s, c), triggerType: 'contact_slot_request' as const, contextReason: `קשר חזק עם ${c.name} · אתם עומדים בראש מפלגה`, title: `${c.name} מבקש/ת מקום ברשימה`,
     body: `עבדנו יחד הרבה זמן. אני רוצה להיכנס לפוליטיקה, ואין מפלגה שאני מאמין/ה בה יותר מ${pName(me)}. יש מקום ריאלי ברשימה?`, payload: { contactId: c.id, partyId: me.id },
     choices: [ch('slot', 'שריין ברשימת המפלגה', `${c.name} מצטרף/ת לרשימה. אחדות יורדת ב-4, פופולריות המפלגה עולה`, 'primary'), ch('staff', 'הצע תפקיד במטה במקום שריון', 'קשר עולה ב-5, ללא שריון'), ch('decline', 'סרב בנימוס', 'קשר יורד ב-2')] } }))
 }
@@ -155,7 +159,17 @@ function leaderMerger(s: GameState): Cand[] {
         ...(!meLeads ? [ch('lead', 'דרוש להוביל את הרשימה (הצעה נגדית)', 'סיכוי לפי השפעה, הכרות ואמון. בכישלון אמון יורד ב-6')] : []), ch('refuse', 'סרב ושמור על עצמאות המפלגה', 'אחדות עולה ב-3, אמון יורד ב-3', 'danger')] } }) }
   return out
 }
-const GENS: [InboxTrigger, (s: GameState) => Cand[], number][] = [['mk_defect_offer', mkDefect, COOLDOWN], ['mk_vote_reaction', mkVoteReaction, COOLDOWN], ['mk_vote_trade', mkVoteTrade, COOLDOWN], ['mk_pairing_offer', mkPairing, COOLDOWN], ['mk_faction_ultimatum', mkUltimatum, COOLDOWN], ['contact_slot_request', contactSlot, COOLDOWN], ['mayor_local_request', mayorReq, COOLDOWN], ['journalist_pre_2000', journalist, COOLDOWN], ['donor_strings_attached', donor, COOLDOWN], ['union_civic_influencer_collab', collab, COOLDOWN], ['advisor_crisis_alert', advCrisis, COOLDOWN], ['advisor_pledge_warning', advPledge, COOLDOWN], ['advisor_opportunity', advOpp, COOLDOWN], ['party_merger_offer', mergerOffer, COOLDOWN], ['party_leader_merger_offer', leaderMerger, COOLDOWN_MERGER]]
+/** a public figure outside the Knesset who aims for the primaries of the player's own party asks for an endorsement or a mutual primary alliance (only while the precondition holds) */
+const PA_CATS = ['former_mk', 'security', 'business', 'union_civic', 'influencer', 'academia']
+function primaryAlliance(s: GameState): Cand[] {
+  const k = s.career61; const pid = myPartyId(s); const p = party(s, pid); if (!k || !p || !isActiveMk(s) || governanceOf(p) !== 'primaries') return []
+  const done = k.crm?.pAlliance ?? {}
+  return contactsOf(s).filter(c => PA_CATS.includes(c.cat) && c.isRealPerson && !c.declineKnessetRecruitment && done[c.id] === undefined && crmRel(s, c.id) >= 20 && Math.abs(p.spectrum - c.lean) <= 20 && !(k.crm?.recruited ?? {})[c.id])
+    .map(c => ({ score: crmRel(s, c.id) - 3, m: { ...contactBase(s, c), triggerType: 'contact_primary_alliance' as const, contextReason: `פריימריז ב${pName(p)} · קרבה אידיאולוגית`, title: `${c.name} מבקש/ת ברית בפריימריז`,
+      body: `אני שוקל/ת לרוץ בפריימריז של ${pName(p)} וחושב/ת שאנחנו קרובים בדרך. מוצע ברית הדדית: אתם תומכים בי, אני תומך בכם, ונקיים יחד אירוע בחירות. מה אתם אומרים?`, payload: { contactId: c.id, partyId: p.id },
+      choices: [ch('ally', 'ברית הדדית ואירוע משותף', 'קשר עולה ב-8, כוח המחנה בפריימריז עולה, נרשמת הברית', 'primary'), ch('endorse', 'תמוך בו/ה בלי התחייבות', 'קשר עולה ב-4'), ch('decline', 'סרב בנימוס', 'קשר יורד ב-2')] } }))
+}
+const GENS: [InboxTrigger, (s: GameState) => Cand[], number][] = [['mk_defect_offer', mkDefect, COOLDOWN], ['mk_vote_reaction', mkVoteReaction, COOLDOWN], ['mk_vote_trade', mkVoteTrade, COOLDOWN], ['mk_pairing_offer', mkPairing, COOLDOWN], ['mk_faction_ultimatum', mkUltimatum, COOLDOWN], ['contact_slot_request', contactSlot, COOLDOWN], ['contact_primary_alliance', primaryAlliance, COOLDOWN], ['mayor_local_request', mayorReq, COOLDOWN], ['journalist_pre_2000', journalist, COOLDOWN], ['donor_strings_attached', donor, COOLDOWN], ['union_civic_influencer_collab', collab, COOLDOWN], ['advisor_crisis_alert', advCrisis, COOLDOWN], ['advisor_pledge_warning', advPledge, COOLDOWN], ['advisor_opportunity', advOpp, COOLDOWN], ['party_merger_offer', mergerOffer, COOLDOWN], ['party_leader_merger_offer', leaderMerger, COOLDOWN_MERGER]]
 
 /** every message the state allows right now (before cooldowns) */
 export function inboxCandidates(s: GameState): Cand[] {
@@ -224,6 +238,9 @@ function applyChoice(s: GameState, d: DecisionState, choice: string, rng: Rng): 
     case 'contact_slot_request': { const ct = contactById(s, String(pl.contactId)); if (!ct) throw new GameError('איש הקשר לא נמצא.', 'GONE')
       if (choice === 'slot' && me) { recruitContactToParty(s, ct.id, me.id, crmRel(s, ct.id)); ;(k.crm!.recruited ??= {})[ct.id] = k.month; me.unity = clamp(me.unity - 4); myPopBoost(s, 0.3); fx(s, { localStanding: 1 }, lines); lines.push(`${ct.name} ברשימה`, 'אחדות יורדת ב-4', 'פופולריות המפלגה עולה'); news(s, `${ct.name} נכנס/ת לרשימת ${pName(me)}`, ct.role, [me.id]); replaceContactWithFictionalSuccessor(s, ct.id, 'entered_politics') }
       else if (choice === 'staff') crmAdd(s, ct.id, 5, lines); else crmAdd(s, ct.id, -2, lines); break }
+    case 'contact_primary_alliance': { const ct = contactById(s, String(pl.contactId)); if (!ct) throw new GameError('איש הקשר לא נמצא.', 'GONE')
+      if (choice === 'ally') { crmAdd(s, ct.id, 8, lines); const camp = (k.camp ??= { power: 0, rallies: 0, ultimatums: 0, listProgress: 0 }); camp.power = round1(clamp(camp.power + PRIMARY_ALLY_POWER)); fx(s, { network: 1 }, lines); ;((k.crm!.pAlliance ??= {}))[ct.id] = k.month; lines.push(`כוח המחנה בפריימריז +${PRIMARY_ALLY_POWER}`, 'הברית נרשמה'); logEvent(s, 'player', 'crm', `ברית פריימריז הדדית עם ${ct.name}`) }
+      else if (choice === 'endorse') crmAdd(s, ct.id, 4, lines); else crmAdd(s, ct.id, -2, lines); break }
     case 'mayor_local_request': { const ct = contactById(s, String(pl.contactId))!
       if (choice === 'public') { crmAdd(s, ct.id, 10, lines); fx(s, { localStanding: 2 }, lines); myPopBoost(s, 0.15); news(s, `${c.name} מגבה/ת את ${ct.name} בעניין ${ct.city ?? 'העיר'}`, 'תמיכה פומבית בראש העיר.', myPartyId(s) ? [myPartyId(s)!] : []) }
       else if (choice === 'soon') crmAdd(s, ct.id, 3, lines); else crmAdd(s, ct.id, -8, lines); break }
@@ -258,6 +275,11 @@ function applyChoice(s: GameState, d: DecisionState, choice: string, rng: Rng): 
 /** answer the open inbox message with a choice or (when AI is configured) free text read locally into a style */
 export function decideInbox(s: GameState, a: { choiceId?: string; text?: string }) {
   const { k } = need(s); const d = k.decision; if (!d?.triggerType) throw new GameError('אין הודעה שמחכה להחלטה.', 'NO_DECISION')
+  const cid = d.payload?.contactId
+  if (typeof cid === 'string' && !contactById(s, cid)) { // legacy save: the sender was one of the removed fictional contacts (c-*) - close the message quietly
+    const nx = (k.inboxQueue ?? []).shift(); k.decision = nx; if (!k.inboxQueue?.length) k.inboxQueue = undefined
+    return { id: d.id, month: d.month, style: 'closed', text: `${d.senderName}: ההודעה נסגרה (איש הקשר כבר לא ברשימה)`, lines: [] }
+  }
   const rng = new Rng(s); let lines: string[]; let said: string; let style = 'choice'
   if (a.choiceId !== undefined) {
     const chc = d.choices?.find(x => x.id === a.choiceId); if (!chc) throw new GameError('בחירה לא מוכרת.', 'NO_TARGET')

@@ -35,7 +35,7 @@ export function buildMeetingContext(s: GameState, t: RoomTarget, text: string, c
   const c = s.career!; const k = s.career61; const room = roomOf(s, t.id); const party = s.parties.find(p => p.id === c.partyId)
   const tier = c.tier === 3 ? 'מנהיג/ת מפלגה' : c.tier === 2 ? 'חבר/ת כנסת' : 'דמות ציבורית'
   return {
-    target: { name: t.name, role: t.role, category: t.cat, party: t.party, city: t.city, outletName: t.outlet, politicalAffinity: t.politicalAffinity, wants: t.wants, persuasion: t.persuasion, trust: room?.trustNow ?? t.trust, declineKnessetRecruitment: t.declineKnessetRecruitment, isRealPerson: t.isReal },
+    target: { name: t.name, role: t.role, category: t.cat, party: t.party, city: t.city, outletName: t.outlet, politicalAffinity: t.politicalAffinity, wants: t.wants, persuasion: t.persuasion, leadershipStyle: t.style, expectedBehavior: t.behavior, trust: room?.trustNow ?? t.trust, declineKnessetRecruitment: t.declineKnessetRecruitment, isRealPerson: t.isReal },
     player: { playerName: c.name, playerRole: tier, playerParty: party?.hebrewName ?? 'ללא מפלגה', playerBio: k?.bio ? Object.values(k.bio).filter(Boolean).map(v => cap(String(v), 120)).join(' · ') : '', playerBioTraits: (k?.bioTraits ?? []).map(x => x.label), publicTrust: Math.round(s.indicators.publicTrust), influence: Math.round(c.influence), coalitionStatus: party && s.government.coalitionPartyIds.includes(party.id) ? 'coalition' : 'opposition' },
     messages: (room?.msgs ?? []).slice(-MR.historyKept * 2).map(m => ({ from: m.role === 'player' ? 'player' : 'character', text: cap(m.text, 300) })),
     playerMessage: text, optionalCommitment: commitment ?? room?.commitment ?? null, turnsLeft: MR.maxTurns - (room?.used ?? 0) - 1,
@@ -50,9 +50,11 @@ const TOPICS: Record<string, RegExp> = {
   money: /תקציב|תרומה|תרומות|מימון|השקעה|כסף|קמפיין/, growth: /צמיחה|רגולציה|עסקים|תעסוקה|כלכלה|תחרות/, workers: /עובדים|שכר|זכויות|הסכם קיבוצי|מגזר ציבורי|ועד/, city: /עיר|עירוני|מקומי|רשות|שכונה|ביקור|אזור|פריפריה/,
   media: /סקופ|הדלפה|ראיון|בלעדי|רקע|כתבה|תדרוך|פרסום/, social: /רשת|פודקאסט|צעירים|קמפיין משותף|עוקבים|סרטון|טיקטוק|אינסטגרם/, pressure: /אחרת|אתריע|אפעל נגדך|איום|תשלם|אל תתפלא|אין לך ברירה|תתחייב עכשיו/, promise: /אבטיח|מבטיח|אתחייב|התחייבות|מתחייב/,
 }
+TOPICS.security = /ביטחון|צבא|מלחמה|איום|הרתעה|מודיעין|צה"ל/
+TOPICS.policy = /מדיניות|מחקר|נתונים|המלצה|רפורמה|חוק|מומחה/
 const INSULT = /אידיוט|מטומטם|שקרן|עלוב|דביל|טיפש|סתום|תתפוס מרחק|נבל/
-const CAT_TOPICS: Record<RoomCat, string[]> = { mk: ['support', 'ally'], mayor: ['money', 'city'], journalist: ['media'], donor: ['money'], business: ['growth', 'money'], union: ['workers', 'money'], influencer: ['social', 'media'] }
-const CAT_OUTCOME: Record<RoomCat, OutcomeType> = { mk: 'bill_support', mayor: 'regional_support', journalist: 'interview_booked', donor: 'donation_unlocked', business: 'donation_unlocked', union: 'bill_support', influencer: 'regional_support' }
+const CAT_TOPICS: Record<RoomCat, string[]> = { mk: ['support', 'ally'], mayor: ['money', 'city'], journalist: ['media'], donor: ['money'], business: ['growth', 'money'], union: ['workers', 'money'], influencer: ['social', 'media'], former_mk: ['support', 'ally'], security: ['security', 'support'], academia: ['policy', 'support'] }
+const CAT_OUTCOME: Record<RoomCat, OutcomeType> = { mk: 'bill_support', mayor: 'regional_support', journalist: 'interview_booked', donor: 'donation_unlocked', business: 'donation_unlocked', union: 'bill_support', influencer: 'regional_support', former_mk: 'alliance', security: 'regional_support', academia: 'bill_support' }
 const OPEN: Record<Mood, string[]> = {
   impressed: ['אני חייב/ת להודות, זה משמעותי.', 'זה בדיוק סוג השיחה שחיכיתי לה.', 'רגע, זה כבר מעניין אותי באמת.'],
   warm: ['טוב לשמוע ממך ישירות.', 'אני מעריך/ה שבאת לדבר.', 'נעים, אפשר לעבוד עם זה.'],
@@ -68,6 +70,9 @@ const BODY: Record<RoomCat, string[]> = {
   business: ['בעולם העסקים מדברים במספרים ובוודאות. {want}.', 'אני צריך/ה סביבה יציבה כדי להשקיע. {want}.', 'מה שחשוב לי: {want}.'],
   union: ['אצלנו מודדים כל הצעה לפי מה שהיא עושה לעובדים. {want}.', 'הוועד לא מתרגש מהבטחות. {want}.', 'אני אחראי/ת מול החברים שלי, ו{want}.'],
   influencer: ['הקהל שלי מזהה מיד כשמשהו מזויף. {want}.', 'אצלי מה שעובד הוא אמיתי וקצר. {want}.', 'לפני קמפיין אני בודק/ת התאמה. {want}.'],
+  former_mk: ['אחרי שנים בפוליטיקה אני בוחר/ת בקפידה. {want}.', 'אני מכיר/ה את המגרש, ולכן חשוב לי ש{want}.', 'לפני שחוזרים לזירה צריך מסר ברור. {want}.'],
+  security: ['בביטחון לא מתפשרים על אחריות. {want}.', 'הניסיון שלי מלמד שצריך תוכנית, לא סיסמאות. {want}.', 'מה שחשוב לי: {want}.'],
+  academia: ['אני מסתכל/ת על הנתונים לפני הכול. {want}.', 'מדיניות טובה נשענת על ידע. {want}.', 'בעיניי מה שחשוב הוא ש{want}.'],
 }
 const CLOSE: Record<Mood, string[]> = {
   impressed: ['בוא נמשיך מכאן.', 'ספר/י לי עוד.', 'אני פתוח/ה להתקדם.'], warm: ['מה הצעד הבא לדעתך?', 'אשמח לשמוע עוד.', 'בוא נבנה על זה.'],

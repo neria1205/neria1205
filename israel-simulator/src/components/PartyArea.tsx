@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Flag, Lock, Star, ShieldAlert, HeartHandshake, GitBranch, Megaphone, Target } from 'lucide-react'
+import { Flag, Lock, UserPlus, ShieldAlert, HeartHandshake, GitBranch, Megaphone, Target } from 'lucide-react'
 import { useGame } from '../store/gameStore'
 import { Badge, Btn, Card } from './ui'
 import { go } from '../utils/useRoute'
@@ -60,9 +60,9 @@ export function LeaderTools() {
       <p className="text-xs text-tx2">היום: <b>{PL.method.label[st.method]}</b>. {PL.method.blurb[st.method]}</p>
       {(['leader', 'committee', 'primaries'] as const).map(m => <Btn key={m} variant={st.method === m ? 'primary' : 'default'} className="min-h-[48px] text-start" disabled={st.method === m || since < PL.method.cooldownMonths} data-testid={`method-${m}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'method', method: m })}>{PL.method.label[m]}{st.method === m ? ' (נוכחי)' : ''}</Btn>)}
       {since < PL.method.cooldownMonths && <p className="text-[11px] text-tx2">אפשר לשנות שוב בעוד <bdi dir="ltr" className="num inline-block">{PL.method.cooldownMonths - since}</bdi> חודשים.</p>}</div></Card>
-    <Card title="שריון כוכבים ברשימה" id="list-stars"><div className="grid gap-2">
-      <p className="text-[11px] text-tx2 leading-snug">כוכב חיצוני מעלה את הסקר וההכרה, אבל פוגע באחדות המפלגה (<bdi dir="ltr" className="num inline-block">{PL.star.unityHit}</bdi>) כי הוא תופס מקום ברשימה. עד {PL.star.max} כוכבים. דמויות בדויות.</p>
-      {PL.stars.map(x => { const has = st.stars.includes(x.id); return <Btn key={x.id} className="min-h-[56px] text-start" disabled={!canAct || has || st.stars.length >= PL.star.max || k.funds < x.price} data-testid={`star-${x.id}`} onClick={() => apply({ type: 'CAREER61_LIST', act: 'star', starId: x.id })}><span className="grid"><b className="inline-flex items-center gap-1"><Star size={13} strokeWidth={1.75} aria-hidden />{x.name}{has ? ' (ברשימה)' : ''}</b><span className="text-[11px] text-tx2">{x.blurb} · {fmtMoney(x.price)}</span></span></Btn> })}</div></Card>
+    <Card title="גיוס אישי לרשימה" id="list-recruit"><div className="grid gap-2">
+      <p className="text-[11px] text-tx2 leading-snug">מציעים מקום ברשימה לדמות ציבורית ישירות מדף איש הקשר, בכל רמת אמון: פוליטיקאים לשעבר, בכירי ביטחון, אקדמיה, עסקים, ארגונים ומשפיענים. הסיכוי מוצג לפני ההצעה.</p>
+      <button type="button" className="min-h-[48px] rounded-xl border border-accent/50 text-accent font-extrabold text-sm flex items-center justify-center gap-2" onClick={() => go('m-outside')} data-testid="to-contacts-recruit"><UserPlus size={16} strokeWidth={1.75} aria-hidden />לאנשי הקשר</button></div></Card>
     <Card title="איחוד מפלגות ובלוק טכני" id="list-merge-link"><div className="grid gap-2"><p className="text-xs text-tx2 leading-snug">מיזוג מלא (סעיף 60) ובלוק טכני לבחירות מנוהלים במסך אחד, גם כשהמפלגה מחוץ לכנסת.</p>
       <button type="button" className="min-h-[48px] rounded-xl border border-accent/50 text-accent font-extrabold text-sm flex items-center justify-center gap-2" onClick={() => go('m-split')} data-testid="to-merge-screen"><GitBranch size={16} strokeWidth={1.75} aria-hidden />למסך איחוד ופיצול</button></div></Card>
     <Card title="משמעת סיעתית" id="discipline"><div className="grid gap-2">

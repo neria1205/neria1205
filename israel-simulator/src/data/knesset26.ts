@@ -1,6 +1,6 @@
 // Roster of the 26th Knesset (names, list positions, roles) as published by the sources below.
 // SOURCE: apolitit.co.il/knesset-26 (הכירו את הכנסת ה-26), cross-checked with the IDI article
-// https://www.idi.org.il/articles/67164 (final results: 11 lists, 120 seats). Retrieved 2026-12-15.
+// https://www.idi.org.il/articles/67164 (final results: 11 lists, 120 seats). Retrieved 2026-12-15; updated 2026-12-25 from the MK database v3.
 // The official Knesset directory (main.knesset.gov.il) could not be read automatically (JS challenge),
 // so official roles are NOT independently confirmed against it.
 // list = ORIGINAL electoral list; pos = original list position; obs = faction recorded by the source at
@@ -16,15 +16,15 @@ export interface RosterEntry {
   id: string; apId: string; name: string; list: RosterList; pos: number
   /** slot in the party list the MK sits on NOW (1-based): equals pos except replacements and MKs who merged into another faction */
   listPosition: number
-  obs: RosterList | 'yeshatid'; status: 'active' | 'resigned'; entry: 'elected' | 'replacement'
+  obs: RosterList | 'yeshatid' | 'zehut'; status: 'active' | 'resigned'; entry: 'elected' | 'replacement'
   exp: 'new' | 'out' | 'ret' | 'unk'; role?: string; head?: true
 }
-export const ROSTER_SOURCE = { url: 'https://www.apolitit.co.il/knesset-26', cross: 'https://www.idi.org.il/articles/67164', retrieved: '2026-12-15' }
+export const ROSTER_SOURCE = { url: 'https://www.apolitit.co.il/knesset-26', cross: 'https://www.idi.org.il/articles/67164', retrieved: '2026-12-25' }
 export const ROSTER_26: RosterEntry[] = [
   { id: "p-eisenkot", apId: "30836", name: "גדי איזנקוט", list: 'yashar', pos: 1, listPosition: 1, obs: 'yashar', status: 'active', entry: 'elected', exp: 'unk', head: true },
   { id: "mk-30957", apId: "30957", name: "יורם כהן", list: 'yashar', pos: 2, listPosition: 2, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-30685", apId: "30685", name: "אורית פרקש הכהן", list: 'yashar', pos: 3, listPosition: 3, obs: 'yashar', status: 'active', entry: 'elected', exp: 'out', role: "שרת האנרגיה והתשתיות" },
-  { id: "mk-30958", apId: "30958", name: "עדי אלטשולר", list: 'yashar', pos: 4, listPosition: 4, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
+  { id: "mk-30958", apId: "30958", name: "עדי אלטשולר", list: 'yashar', pos: 4, listPosition: 4, obs: 'yashar', status: 'resigned', entry: 'elected', exp: 'new' },
   { id: "mk-30662", apId: "30662", name: "מתן כהנא", list: 'yashar', pos: 5, listPosition: 5, obs: 'yashar', status: 'active', entry: 'elected', exp: 'out' },
   { id: "mk-30683", apId: "30683", name: "חילי טרופר", list: 'yashar', pos: 6, listPosition: 6, obs: 'yashar', status: 'resigned', entry: 'elected', exp: 'new' },
   { id: "mk-30959", apId: "30959", name: "שאול מרידור", list: 'yashar', pos: 7, listPosition: 7, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
@@ -43,8 +43,8 @@ export const ROSTER_26: RosterEntry[] = [
   { id: "mk-30970", apId: "30970", name: "אליסף פרץ", list: 'yashar', pos: 20, listPosition: 20, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-30971", apId: "30971", name: "יפה טבג'ה", list: 'yashar', pos: 21, listPosition: 21, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-31000", apId: "31000", name: "ניר חג'בי", list: 'yashar', pos: 22, listPosition: 6, obs: 'yashar', status: 'active', entry: 'replacement', exp: 'new' },
-  { id: "mk-30924", apId: "30924", name: "קרן טרנר", list: 'beyachad', pos: 3, listPosition: 22, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
-  { id: "mk-30925", apId: "30925", name: "לירן אבישר בן חורין", list: 'beyachad', pos: 5, listPosition: 23, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
+  { id: "mk-30924", apId: "30924", name: "קרן טרנר", list: 'beyachad', pos: 3, listPosition: 22, obs: 'yashar', status: 'resigned', entry: 'elected', exp: 'new' },
+  { id: "mk-30925", apId: "30925", name: "לירן אבישר בן חורין", list: 'beyachad', pos: 5, listPosition: 23, obs: 'yashar', status: 'resigned', entry: 'elected', exp: 'new' },
   { id: "mk-30927", apId: "30927", name: "מיכל נגרי", list: 'beyachad', pos: 7, listPosition: 24, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-30693", apId: "30693", name: "איתן גינזבורג", list: 'beyachad', pos: 8, listPosition: 25, obs: 'yashar', status: 'active', entry: 'elected', exp: 'out', role: "שר הבריאות" },
   { id: "mk-30928", apId: "30928", name: "יונתן שלו", list: 'beyachad', pos: 10, listPosition: 26, obs: 'yashar', status: 'active', entry: 'elected', exp: 'new' },
@@ -76,9 +76,9 @@ export const ROSTER_26: RosterEntry[] = [
   { id: "mk-30975", apId: "30975", name: "שרון שרעבי", list: 'beiteinu', pos: 6, listPosition: 6, obs: 'beiteinu', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-12938", apId: "12938", name: "חמד עמאר", list: 'beiteinu', pos: 7, listPosition: 7, obs: 'beiteinu', status: 'active', entry: 'elected', exp: 'out', role: "סגן שר במשרד הביטחון" },
   { id: "mk-30722", apId: "30722", name: "יבגני סובה", list: 'beiteinu', pos: 8, listPosition: 8, obs: 'beiteinu', status: 'active', entry: 'replacement', exp: 'out' },
-  { id: "mk-23594", apId: "23594", name: "יאיר לפיד", list: 'beyachad', pos: 2, listPosition: 1, obs: 'yeshatid', status: 'active', entry: 'elected', exp: 'out', role: "שר החוץ" },
+  { id: "mk-23594", apId: "23594", name: "יאיר לפיד", list: 'beyachad', pos: 2, listPosition: 1, obs: 'yeshatid', status: 'resigned', entry: 'elected', exp: 'out', role: "שר החוץ" },
   { id: "mk-30102", apId: "30102", name: "מירב בן ארי", list: 'beyachad', pos: 4, listPosition: 2, obs: 'yeshatid', status: 'active', entry: 'elected', exp: 'out', role: "שרת התיירות" },
-  { id: "mk-30926", apId: "30926", name: "נעם תיבון", list: 'beyachad', pos: 6, listPosition: 3, obs: 'yeshatid', status: 'active', entry: 'elected', exp: 'new' },
+  { id: "mk-30926", apId: "30926", name: "נעם תיבון", list: 'beyachad', pos: 6, listPosition: 3, obs: 'yeshatid', status: 'resigned', entry: 'elected', exp: 'new' },
   { id: "mk-30686", apId: "30686", name: "מירב כהן", list: 'beyachad', pos: 9, listPosition: 4, obs: 'yeshatid', status: 'active', entry: 'elected', exp: 'out' },
   { id: "mk-30691", apId: "30691", name: "רם בן ברק", list: 'beyachad', pos: 12, listPosition: 5, obs: 'yeshatid', status: 'active', entry: 'elected', exp: 'out' },
   { id: "p-netanyahu", apId: "965", name: "בנימין נתניהו", list: 'likud', pos: 1, listPosition: 1, obs: 'likud', status: 'active', entry: 'elected', exp: 'unk', head: true },
@@ -141,10 +141,16 @@ export const ROSTER_26: RosterEntry[] = [
   { id: "mk-30765", apId: "30765", name: "אוריאל בוסו", list: 'shas', pos: 8, listPosition: 8, obs: 'shas', status: 'active', entry: 'replacement', exp: 'out' },
   { id: "mk-30770", apId: "30770", name: "יוסף טייב", list: 'shas', pos: 9, listPosition: 9, obs: 'shas', status: 'active', entry: 'replacement', exp: 'out' },
   { id: "p-smotrich", apId: "30055", name: "בצלאל סמוטריץ'", list: 'rzp', pos: 1, listPosition: 1, obs: 'rzp', status: 'active', entry: 'elected', exp: 'unk', head: true },
-  { id: "mk-23556", apId: "23556", name: "משה זלמן פייגלין", list: 'rzp', pos: 2, listPosition: 1, obs: 'rzp', status: 'active', entry: 'elected', exp: 'ret' },
+  { id: "mk-23556", apId: "23556", name: "משה זלמן פייגלין", list: 'rzp', pos: 2, listPosition: 1, obs: 'zehut', status: 'active', entry: 'elected', exp: 'ret' },
   { id: "mk-23551", apId: "23551", name: "אורית מלכה סטרוק", list: 'rzp', pos: 3, listPosition: 2, obs: 'rzp', status: 'active', entry: 'elected', exp: 'out' },
   { id: "mk-30812", apId: "30812", name: "שמחה רוטמן", list: 'rzp', pos: 4, listPosition: 3, obs: 'rzp', status: 'active', entry: 'elected', exp: 'out' },
   { id: "mk-30947", apId: "30947", name: "צבי מור", list: 'rzp', pos: 5, listPosition: 4, obs: 'rzp', status: 'active', entry: 'elected', exp: 'new' },
   { id: "mk-30948", apId: "30948", name: "איתמר איתם", list: 'rzp', pos: 6, listPosition: 5, obs: 'rzp', status: 'active', entry: 'elected', exp: 'new' },
+  // Norwegian-law replacements who entered after the 10.12.2026 swearing-in (MK database v3, 25.12.2026). Faction (obs) follows the MK they replace.
+  { id: "mk-31004", apId: "31004", name: "רון ברקאי", list: 'yashar', pos: 23, listPosition: 4, obs: 'yashar', status: 'active', entry: 'replacement', exp: 'new' },
+  { id: "mk-31005", apId: "31005", name: "אמיר סטרוגו", list: 'beyachad', pos: 13, listPosition: 1, obs: 'yeshatid', status: 'active', entry: 'replacement', exp: 'new' },
+  { id: "mk-31006", apId: "31006", name: "נאור שירי", list: 'beyachad', pos: 14, listPosition: 3, obs: 'yeshatid', status: 'active', entry: 'replacement', exp: 'out' },
+  { id: "mk-31007", apId: "31007", name: "ניסן זאבי", list: 'beyachad', pos: 15, listPosition: 22, obs: 'yashar', status: 'active', entry: 'replacement', exp: 'new' },
+  { id: "mk-31008", apId: "31008", name: "ולדימיר בליאק", list: 'beyachad', pos: 16, listPosition: 23, obs: 'yashar', status: 'active', entry: 'replacement', exp: 'out' },
   { id: "p-bennett", apId: "23511", name: "נפתלי בנט", list: 'beyachad', pos: 1, listPosition: 1, obs: 'beyachad', status: 'active', entry: 'elected', exp: 'unk', head: true },
 ]

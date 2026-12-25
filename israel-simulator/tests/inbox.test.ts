@@ -22,7 +22,7 @@ const rig = (w: GameState) => {
   for (const x of w.parties) if (x.id !== me.id && x.id !== other.id) x.spectrum = me.spectrum + 60 /* keep `other` the only merger candidate */
   const mk = w.members.find(m => m.status === 'active' && m.currentPartyId === other.id && m.id !== other.leaderId)!; mk.loyaltyToLeader = 10; k.trust[mk.id] = 70
   const own = w.members.find(m => m.status === 'active' && m.currentPartyId === me.id && m.id !== w.career!.personId)!; own.loyaltyToLeader = 10; own.isMinister = false; w.government.ministries.forEach(x => { if (x.ministerId === own.id) x.ministerId = null as never }); w.committees.forEach(c => { if (c.chairId === own.id) c.chairId = null }); if (w.government.primeMinisterId === own.id) w.government.primeMinisterId = null as never
-  const ct = contactsOf(w).find(c => ['mayor', 'union_civic', 'orgLeader', 'influencer'].includes(c.cat) && !c.real && !c.isRealPerson && !c.declineKnessetRecruitment)!
+  const ct = contactsOf(w).find(c => ['union_civic', 'influencer', 'former_mk', 'security', 'academia'].includes(c.cat) && !c.declineKnessetRecruitment && Math.abs(me.spectrum - c.lean) <= 25)!
   ;(k.crm ??= { rel: {}, callsMonth: 0, callsUsed: 0, lastMeet: {} }).rel[ct.id] = 80; ;(k.crm.met ??= {})[ct.id] = 1
   return { me, other, mk, own, ct }
 }

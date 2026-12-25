@@ -1,3 +1,4 @@
+import { contactsOf } from '../src/engine/contactsRoster'
 import { describe, it, expect } from 'vitest'
 import { newDefaultGame } from '../src/engine/scenario38'
 import { applyAction } from '../src/engine/actions'
@@ -48,7 +49,7 @@ describe('party status model', () => {
 })
 
 describe('leader with seats === 0', () => {
-  it('keeps list method (incl. primaries), stars and bloc offers; discipline is locked; no challenge/demand acts', () => {
+  it('keeps list method (incl. primaries) and bloc offers; discipline is locked; no challenge/demand acts', () => {
     const w = start(); const p = asLeader(w); p.seats = 0; p.popularity = 4
     expect(partyStatus(w)).toBe('leader'); expect(roleLabel(w)).toBe('יו״ר המפלגה (חוץ-פרלמנטרית)')
     const r = applyAction(w, { type: 'CAREER61_LIST', act: 'method', method: 'primaries' }).world
@@ -62,10 +63,11 @@ describe('leader with seats === 0', () => {
     expect(r.parties.find(x => x.id === p.id)!.unity).toBeGreaterThan(u - 0.01)
     throws(() => applyAction(r, { type: 'CAREER61_LIST', act: 'method', method: 'leader' }), 'COOLDOWN')
   })
-  it('star reservation costs party unity of 6', () => {
-    const w = start(); const p = asLeader(w); w.career61!.funds = 500; const u = p.unity
-    const r = applyAction(w, { type: 'CAREER61_LIST', act: 'star', starId: 'st-general' }).world
-    expect(u - r.parties.find(x => x.id === p.id)!.unity).toBeGreaterThanOrEqual(5.9)
+  it('a leader with seats === 0 can recruit a public figure to the list (top tier costs unity); stars are gone', () => {
+    const w = start(); const p = asLeader(w); p.seats = 0; const u = p.unity
+    const c = contactsOf(w).find(x => x.cat === 'security')!; const r = applyAction(w, { type: 'CAREER61_RECRUIT_CONTACT', contactId: c.id, tier: 'list' }).world
+    expect(r.career61!.actionsLeft).toBe(w.career61!.actionsLeft - 1); expect(r.parties.find(x => x.id === p.id)!.unity).toBeLessThanOrEqual(u)
+    expect(() => applyAction(w, { type: 'CAREER61_LIST', act: 'star' as never, starId: 'st-general' } as never)).toThrow()
   })
 })
 

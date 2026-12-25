@@ -14,7 +14,7 @@ import { autoElection, confirmNight, electionAct, endElectionMonth, finalize, fo
 import { nationAct, NATION_ACTIONS } from './nation'
 import { scheduleConsequence } from './phase1'
 import { socialAction, visitAction } from './social'
-import { listAction } from './partylist'
+import { listAction, recruitContactAction } from './partylist'
 import { decideDilemma } from './clocks'
 import { setDelegation } from './delegation'
 import { decide } from './decision'
@@ -134,6 +134,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_VOTE'), billId: z.string().min(1), vote: z.enum(['for', 'against', 'abstain']) }),
   z.object({ type: z.literal('CAREER61_PUBLIC'), kind: z.enum(['post', 'interview', 'tour']), outletId: z.string().optional(), tone: z.string().max(20).optional(), segmentId: z.string().max(40).optional(), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_RECRUIT'), contactId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('CAREER61_RECRUIT_CONTACT'), contactId: z.string().min(1).max(80), tier: z.enum(['top', 'realistic', 'list']) }),
   z.object({ type: z.literal('CAREER61_GOVRECRUIT'), motion: z.enum(['constructive', 'dissolve']), altId: z.string().max(60).optional(), partyId: z.string().min(1).max(60) }),
   z.object({ type: z.literal('CAREER61_X'), act: z.enum(['fpost', 'aspire', 'debate', 'recess', 'arc', 'challenge', 'counter', 'leak', 'advice', 'nemesis']), tone: z.enum(['unify', 'firm', 'state']).optional(), id: z.string().max(30).optional(), picks: z.array(z.enum(['honest', 'deflect'])).max(3).optional(), idx: z.number().int().min(0).max(3).optional(), yes: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_PARTY'), act: z.string().min(2).max(24), memberId: z.string().max(60).optional() }),
@@ -150,7 +151,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('CAREER61_DECIDE'), presetId: z.string().max(20).optional(), text: z.string().max(200).optional() }),
   z.object({ type: z.literal('REALISM1'), act: z.enum(['govStance', 'compromise', 'freeVote', 'norwegian']), billId: z.string().max(80).optional(), stance: z.enum(['support', 'oppose', 'delay', 'free_vote']).optional(), personId: z.string().max(80).optional() }),
   z.object({ type: z.literal('GOV_CHANGE'), act: z.enum(['constructive', 'dissolve']), votingFor: z.array(z.string().max(60)).max(40), altPartyId: z.string().max(60).optional() }),
-  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'star', 'merge', 'bloc']), method: z.enum(['leader', 'committee', 'primaries']).optional(), starId: z.string().max(40).optional(), partyId: z.string().max(60).optional() }),
+  z.object({ type: z.literal('CAREER61_LIST'), act: z.enum(['method', 'merge', 'bloc']), method: z.enum(['leader', 'committee', 'primaries']).optional(), partyId: z.string().max(60).optional() }),
   z.object({ type: z.literal('CAREER61_SOCIAL'), net: z.string().max(20), format: z.string().max(20), topic: z.string().max(20) }),
   z.object({ type: z.literal('CAREER61_VISIT'), kind: z.enum(['region', 'site']), id: z.string().max(40), media: z.boolean().optional() }),
   z.object({ type: z.literal('CAREER61_FEED_REPLY') }),
@@ -229,6 +230,7 @@ export function applyAction(world: GameState, action: unknown): { world: GameSta
     case 'MEETING_END': endRoom(w, a.targetId); break
     case 'CAREER61_CRM': crmAction(w, a); break
     case 'CAREER61_RECRUIT': recruitAction(w, a); break
+    case 'CAREER61_RECRUIT_CONTACT': recruitContactAction(w, a); break
     case 'CAREER61_LEGAL_SPLIT': legalSplitAction(w, a); break
     case 'CAREER61_BREW': brewAction(w, a.id); break
     case 'CAREER61_SPEECH': giveSpeech(w, a.kind, a.topic, a.tone); break

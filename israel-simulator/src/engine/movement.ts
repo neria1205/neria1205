@@ -86,7 +86,7 @@ export const leaderBlurb = (cat: string): string => { const b = leaderBonusOf(ca
   if (b.members) out.push(`פעילים +${b.members} בחודש`); if (b.cash) out.push(`קופה +₪${b.cash}K בחודש`); if (b.followers) out.push(`עוקבים +${b.followers}`); if (b.region) out.push('תמיכה אזורית +' + b.region); if (b.recognition) out.push(`מוכרות +${b.recognition}`)
   return out.join(' · ') }
 /** contacts that may join the leadership: trust ≥ 45, not already there; allied civic/influencer/donor/local figures first */
-const PRIORITY = ['union_civic', 'influencer', 'donor', 'mayor', 'business', 'journalist']
+const PRIORITY = ['union_civic', 'influencer', 'former_mk', 'security', 'academia', 'mayor', 'business', 'journalist']
 export function leaderCandidates(s: GameState): Contact[] {
   const m = movementOf(s); if (!m) return []
   return contactsOf(s).filter(c => !m.leaders.includes(c.id) && relOf(s, c.id) >= MV.minTrustLeader)

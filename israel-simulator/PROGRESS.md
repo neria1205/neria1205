@@ -1,5 +1,14 @@
 # PROGRESS
 
+## שלב 1 (1A + 1B) - נתוני 120 חברי כנסת ו-149 דמויות ציבוריות (25.12.2026)
+- **1A**: `src/data/knesset26.ts` סונכרן ל-25.12.2026: בדיוק 120 חכ"ים פעילים ב-12 סיעות (ליכוד 27, ישר! 21, ביחד 12, הרשימה המשותפת 11, הדמוקרטים 8, רע"מ 8, ישראל ביתנו 7, עוצמה 7, יהדות התורה 7, ש"ס 6, הציונות הדתית 5, זהות 1). משה פייגלין ב"זהות" (מוצג ברשימה המקורית rzp, `obs:'zehut'`). 10 שרי החוק הנורבגי מסומנים `resigned` ב-ROSTER_26 אך נשארים שרים ב-cabinet24 וב-`s.politicians`; נוספו מחליפים (רון ברקאי, אמיר סטרוגו, נאור שירי, ניסן זאבי, ולדימיר בליאק; הסיעה נגזרת מהחכ"ם שהוחלף - הנחת מודל).
+- `src/engine/mkProfiles.ts` + `config/mk26_profiles_120.json`: ציר ביטחון/דת/כלכלה/משפט 1-10, סגנון, שאיפות, בעלי ברית ויריבים. מחווט להצבעות (`PERSONAL_WEIGHT`), לגרף היחסים ההתחלתי (`seedMkRelations`) ול-AI של הפגישות.
+- **1B**: 149 דמויות אמיתיות (`config/public_figures_149.json`) במקום 55 הבדויות; קטגוריות חדשות `former_mk`, `security`, `academia`; `donor` נטמע ב-`business` (לשחקנים ישנים: ממופה; מזהי `c-*` מוסרים בשקט). משה רדמן מוסתר כל עוד חכ"ם.
+- גיוס "כוכבים" הוסר; במקומו `CAREER61_RECRUIT_CONTACT` (שלושה מדרגות, `recruitContactChance` ציבורי, פתוח בכל רמת אמון, סירוב = קולדאון 3 חודשים).
+- טריגר דואר חדש `contact_primary_alliance`; `contact_slot_request` מורחב לדמויות אמיתיות.
+- שינוי מכוון: `donation_unlocked` כבר לא `fictionalOnly` (כל אנשי העסקים אמיתיים). `schemaVersion` ללא שינוי (שדות אופציונליים בלבד).
+- בדיקות: 802 עברו; סימולציה 30 שנה: 0 הפרות.
+
 ## Round: recess for AI bills, grouped live table
 Root cause of the earlier `phase68` failure found: ids carry a global counter (`uid`) and `leanOf`/other `hash()` decisions use proposal/game ids, so two fresh runs in one process differ whenever such a decision sits near its threshold. The test now resets the counter with `setIdSalt('0')` per run. With that fixed, the recess freeze applies to AI bills too (first reading and final vote wait; budget bill and special sessions exempt) - closes #31. Live cabinet: seats grouped by party, a short generated stance line per minister (marked fictional), 12 tests in `phase56`.
 **Open items left in the 50-item list:** none that I know of as unimplemented; the Phase 4 institutions remain decision chains plus the live cabinet rather than full simulations (see earlier notes).
