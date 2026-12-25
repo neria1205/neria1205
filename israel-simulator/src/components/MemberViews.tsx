@@ -1,3 +1,4 @@
+import { votingRecord } from '../engine/extras61'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
@@ -129,6 +130,7 @@ export function MemberSheet({ id, onClose }: { id: string | null; onClose: () =>
       <h4 className="font-bold text-sm mt-4 mb-1">מאפייני סימולציה (בדיוניים, אינם עובדות על האדם)</h4>
       {row('השפעה פוליטית', m.politicalInfluence)}{row('שאיפות מנהיגות', m.leadershipAmbition)}{row('נאמנות ליו"ר', m.loyaltyToLeader)}
       {m.internalFactionId && row('אגף פנימי', g.factions.find(f => f.id === m.internalFactionId)?.name)}
+      {(() => { const vr = votingRecord(g, m.id); return vr.votes ? <div data-testid="vote-record"><h4 className="font-bold text-sm mt-4 mb-1">רשומת הצבעות (מההצבעות במשחק)</h4>{row('הצבעות שתועדו', vr.votes)}{row('חריגות מקו הסיעה', vr.rebelled)}<ul className="text-[11px] text-tx2 mt-1 grid gap-0.5">{vr.lines.map((l, i) => <li key={i}>{l.date} · {l.bill} · {l.rebel ? 'מרד' : 'בקו הסיעה'}</li>)}</ul></div> : null })()}
       {g.architect?.active ? <>
       <h4 className="font-bold text-sm mt-4 mb-2">פעולות</h4>
       <Field label="העברה לסיעה אחרת"><select aria-label="סיעה חדשה" className="input" value={to} onChange={e => setTo(e.target.value)}><option value="">בחרו סיעה…</option>{g.parties.filter(x => x.id !== m.currentPartyId).map(x => <option key={x.id} value={x.id}>{x.hebrewName} ({x.seats})</option>)}</select></Field>

@@ -603,6 +603,7 @@ export interface Career61State {
   list?: { method: 'leader' | 'committee' | 'primaries'; changedMonth?: number; stars: string[]; merged: string[] }
   /** party-area pass: accumulated list-slot gain (lower slot = better), acts done this month, ex: `act` → month */ partyRank?: { slotGain: number; done: Record<string, number> }
   /** parties recruited for a motion: `constructive:<altPartyId>` or `dissolve` */ govCommit?: Record<string, string[]>
+  /** party-area/extra systems: faction post month, chosen annual aspiration, attendance counters, debate flag, recess special session */ x?: { fpostMonth?: number; aspire?: { id: string; year: number; done?: boolean }; alloc?: Record<string, number>; debateDone?: number; specialMonth?: number; nemesisBills?: number; fu?: Record<string, number>; arc?: { id: string; step: number; branch: number; due: number; log: string[] }; arcsDone?: { id: string; title: string; outcome: string }[]; challenge?: { id: string; startMonth: number; done?: boolean; failed?: boolean; endMonth?: number } }
   /** long-term voter memory */ scars?: import('../engine/scars61').Scar[]
   /** consecutive months of rising (+) / falling (-) momentum */ streak?: number
   /** monthly pools: strategic moves vs routine actions (lazy, reset each month) */ pools?: { strategic: number; routine: number }
@@ -615,7 +616,7 @@ export interface Career61State {
   delayed?: { id: string; dueMonth: number; label: string; fx: Record<string, number> }[]
   outside?: { rel: Record<string, number>; lastMeet: Record<string, number>; lastAsk: Record<string, number> }
 }
-export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number; legacy?: { title: string; lines: string[]; achievements: string[] } }
+export interface Ending61 { date: string; reason: 'retire' | 'lostSeat' | 'weekly'; grade: string; points: number; peak: string; peakLabel: string; months: number; years: number; highlights: string[]; stats: { label: string; value: string }[]; seed: number; share: string; week?: string; score?: number; legacy?: { title: string; lines: string[]; achievements: string[] }; report?: { label: string; value: string }[]; arcLines?: string[] }
 export interface GovDraft { savedAt: string; primeMinisterId: string | null; coalitionPartyIds: string[]; externalSupportPartyIds: string[]; ministries: Ministry[]; extraPositions: ExtraPosition[] }
 export interface GovProfile {
   date: string

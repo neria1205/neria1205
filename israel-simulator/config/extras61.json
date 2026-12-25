@@ -1,0 +1,14 @@
+{ "_doc": "Faction chat posts, annual aspirations, attendance, TV debate, red lines, recess, nemesis counter-play (verified:false game-balance assumptions).", "verified": false,
+  "fpost": { "unify": { "unity": 2.5, "influence": 0, "leak": 0.12, "leakRep": -1.5 }, "firm": { "unity": -1, "influence": 2, "leak": 0.25, "leakRep": -2 }, "state": { "unity": 1, "influence": 0.8, "leak": 0.05, "leakRep": -1 } },
+  "aspire": { "bonusInfluence": 4, "bonusReputation": 3, "list": [
+    { "id": "minister", "label": "להתמנות לשר", "hint": "פנו ליו\"ר הקואליציה והצטרפו לוועדות מפתח" },
+    { "id": "laws3", "label": "להעביר 3 חוקים", "hint": "כתבו הצעות חוק וגייסו להן רוב בוועדה" },
+    { "id": "trust65", "label": "להגיע לאמון ציבור 65", "hint": "ראיונות, שטח ופעילות ציבורית מעלים אמון" },
+    { "id": "influence60", "label": "להגיע להשפעה 60", "hint": "בריתות, מחנה פנימי ופגישות" },
+    { "id": "topple", "label": "לפרק את הקואליציה", "hint": "גייסו שותפות מסויגות ושמרו על לחץ מהאופוזיציה" } ] },
+  "attendance": { "noPlenumUnity": -2, "noFieldLocal": -1.5, "noCommitteeInfluence": -0.8 },
+  "debate": { "weeksLeft": 2, "honestRep": 1, "honestPop": -0.15, "deflectPop": 0.25, "deflectPenaltyPerScar": 0.2 },
+  "recess": { "months": [4, 8, 9], "specialInfluence": 40 },
+  "redLine": { "satisfactionHit": 10 },
+  "nemesis": { "counterBillChance": 0.35, "repHit": -1.2 }
+}

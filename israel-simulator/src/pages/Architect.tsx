@@ -117,7 +117,8 @@ export function DirectorExplainer() {
 
 type Tab = 'direct' | 'inject' | 'auto' | 'free' | 'scen'
 function ArchitectInner() {
-  const { game: g, architect, architectOp, enterArchitect, exitArchitect, undo, redo, toast, saveScenario, branchFrom, startFromScenario, saves } = useGame()
+  const { game: g, architect, architectOp, enterArchitect, exitArchitect, undo, redo, toast, saveScenario, branchFrom, compareWith, startFromScenario, saves } = useGame()
+  const [cmp, setCmp] = useState<ReturnType<typeof compareWith>>(null)
   const [tab, setTab] = useState<Tab>('direct')
   const [group, setGroup] = useState(DIRECT[0].group)
   const [opSel, setOpSel] = useState<string>('')
@@ -189,7 +190,8 @@ function ArchitectInner() {
           <p className="text-xs text-tx2 mb-2">מסתעפים לשמירה חדשה ועצמאית מהמצב הנוכחי או מנקודה קודמת בהפעלה הזו.</p>
           <input className="input w-full mb-2" aria-label="שם הענף" placeholder="שם הענף" value={brName} onChange={e => setBrName(e.target.value)} />
           <Btn size="sm" variant="primary" onClick={() => void branchFrom('now', brName)}>הסתעף מהמצב הנוכחי</Btn>
-          {architect.points.length > 0 && <ul className="mt-3 space-y-1.5">{architect.points.map((p, i) => <li key={i} className="flex items-center gap-2 text-sm"><Badge tone="mute">{i + 1}</Badge><span className="flex-1">לפני: {p.label}</span><span className="text-xs text-tx2">{p.date}</span><Btn size="sm" onClick={() => void branchFrom(i, brName)}>הסתעף</Btn></li>)}</ul>}
+          {architect.points.length > 0 && <ul className="mt-3 space-y-1.5">{architect.points.map((p, i) => <li key={i} className="flex items-center gap-2 text-sm"><Badge tone="mute">{i + 1}</Badge><span className="flex-1">לפני: {p.label}</span><span className="text-xs text-tx2">{p.date}</span><Btn size="sm" onClick={() => setCmp(compareWith(i))} data-testid={`whatif-${i}`}>השווה</Btn><Btn size="sm" onClick={() => void branchFrom(i, brName)}>הסתעף</Btn></li>)}</ul>}
+          {cmp && <div className="mt-3 rounded-xl border border-line p-3 grid gap-2 text-xs" data-testid="whatif-diff"><b>מה היה אילו: {cmp.from} מול {cmp.to}</b><p>ראש ממשלה: {cmp.pm.a} ← {cmp.pm.b}</p>{cmp.seats.length === 0 ? <p className="text-tx2">אין הבדל במנדטים.</p> : <ul className="grid gap-0.5">{cmp.seats.map(r => <li key={r.party} className="flex justify-between"><span>{r.party}</span><b className="num" dir="ltr">{r.a} → {r.b}</b></li>)}</ul>}<ul className="grid gap-0.5 text-tx2">{cmp.metrics.map(r => <li key={r.label} className="flex justify-between"><span>{r.label}</span><b className="num" dir="ltr">{r.a} → {r.b}</b></li>)}</ul></div>}
         </Card>
         <Card title="יומן ארכיטקט"><ul className="text-sm space-y-1">{(g.log ?? []).filter(l => l.source === 'architect').slice(-15).reverse().map(l => <li key={l.seq}><span className="text-xs text-tx2">{l.date}</span> {l.text}</li>)}</ul></Card>
       </div>}

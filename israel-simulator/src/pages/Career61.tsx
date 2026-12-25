@@ -3,6 +3,7 @@ import { KnessetShell, type KnTab } from '../components/KnessetShell'
 import { PlenumBody } from './KnessetArea'
 import { partyPick } from '../store/partyPick'
 import { socialFreeLeft, NETS, followersOf } from '../engine/social'
+import { RecessBanner, DebateCard, AspirationCard, ArcCard, ChallengeCard } from '../components/Extras61'
 import { partyStatus } from '../engine/party61'
 import { PartyGate, SlotCard, RankActions, LeaderTools } from '../components/PartyArea'
 import { DecisionModal, InboxCard } from '../components/DecisionModal'
@@ -203,6 +204,7 @@ const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
       {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
       {k.ending && <EndingCard />}
       <StatusStrip />
+      <RecessBanner /><DebateCard /><ArcCard /><AspirationCard /><ChallengeCard />
       {!k.ending && (k.decision
         ? <section className="grid gap-1.5" data-testid="spotlight" data-kind="decision"><InboxCard d={k.decision} onOpen={() => setDecOpen(true)} /><Btn variant="primary" className="min-h-[48px] w-full" data-testid="decision-cta" onClick={() => setDecOpen(true)}>טפל בפנייה</Btn></section>
         : (minorityCrisis(g) || minorityCovered(g)) ? <div data-testid="spotlight" data-kind="minority"><MinorityBanner /></div>

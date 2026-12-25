@@ -33,6 +33,7 @@ export function ResultsSheet() {
           <div className="flex flex-wrap gap-1.5" data-testid="results-rows">{r.rows.map(x => { const good = BAD_UP.includes(x.label) ? x.delta < 0 : x.delta > 0
             return <span key={x.label} className={`inline-flex items-center gap-1 px-2 py-1 rounded-full border text-[11px] font-bold whitespace-nowrap ${good ? TONE.ok : TONE.bad}`}>{x.label}<span className="num" dir="ltr">{x.delta > 0 ? '+' : ''}{x.delta}{x.unit === '₪K' ? 'K₪' : x.unit === '%' ? '%' : ''}</span></span> })}</div>
           {r.why && <p className="text-xs text-tx2 leading-snug"><b className="text-tx1">למה? </b>{r.why}</p>}
+          {(r.causes?.length ?? 0) > 1 && <details className="text-xs text-tx2" data-testid="results-causes"><summary className="cursor-pointer text-accent font-bold min-h-[36px] flex items-center">פירוט הגורמים</summary><ul className="grid gap-1 list-disc ps-4 pb-1">{r.causes!.map(c => <li key={c}>{c}</li>)}</ul></details>}
         </>}
       </section>
     </div>)

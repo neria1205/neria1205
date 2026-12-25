@@ -1,3 +1,4 @@
+import { nemesisCounterPlay } from './extras61'
 import type { GameState, MemoryEntry, Politician } from '../types'
 import cfg from '../../config/nemesis.json'
 import c61 from '../../config/career61.json'
@@ -108,7 +109,7 @@ export function nemesisMonth(s: GameState) {
   for (const e of b.active) {
     if (k.month - e.lastAction < NM.actionCooldownMonths) continue
     const rng = side(s, hash(s.seed + e.id) + k.month)
-    if (rng.chance(NM.actionChanceBase + NM.actionChancePerLevel * (e.level - 1))) act(s, e, rng)
+    if (rng.chance(NM.actionChanceBase + NM.actionChancePerLevel * (e.level - 1))) { act(s, e, rng); nemesisCounterPlay(s, nameOf(s, e.id), rng) }
   }
   if (b.history.length > NM.historyKept) b.history.length = NM.historyKept
 }

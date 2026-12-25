@@ -1,3 +1,4 @@
+import { FactionPost } from './Extras61'
 import { useEffect, useRef, useState } from 'react'
 import { Handshake, Lock } from 'lucide-react'
 import { partyAccess } from '../engine/access'
@@ -34,6 +35,7 @@ export function FactionChat() {
             <div className={`rounded-2xl rounded-ss-sm px-3 py-1.5 text-sm max-w-[85%] border ${m.tone === 'warn' ? 'bg-amber-500/10 border-amber-500/30' : m.tone === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-white/5 border-line'}`}><div className="text-[11px] font-bold text-accent">{m.who}</div>{m.text}</div></div>))}
         {typing && <div className="flex gap-1 items-center ps-10" data-testid="typing" aria-label="מקלידים"><i className="typing-dot" /><i className="typing-dot" style={{ animationDelay: '.15s' }} /><i className="typing-dot" style={{ animationDelay: '.3s' }} /></div>}
       </div>
+      <div className="mt-2"><FactionPost /></div>
       <p className="text-[11px] text-tx2 mt-1.5">תגובות בדיוניות ומחושבות מהמשחק. אינן ציטוטים של אנשים אמיתיים.</p>
     </Card>)
 }

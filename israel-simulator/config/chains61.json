@@ -1,0 +1,931 @@
+{
+ "_doc": "Story chains: citizen milestones, 3-stage cabinet crises, 4+ month arcs. Choices apply stat effects. Fictional game content, effects are balance assumptions (verified:false).",
+ "verified": false,
+ "idleExpiryMonths": 2,
+ "chains": [
+  {
+   "id": "m_petition",
+   "title": "עצומה שהתפשטה ברשת",
+   "kind": "milestone",
+   "when": {
+    "role": "citizen",
+    "minMonth": 2,
+    "maxMonth": 3
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "העצומה שלכם נגד הפקרת שכונה עברה אלפי חתימות בלילה אחד. עיתונאי מקומי מבקש תגובה.",
+     "choices": [
+      {
+       "label": "לשתף ולהגביר את הקמפיין",
+       "fx": {
+        "recognition": 3,
+        "reputation": 1,
+        "funds": -2
+       },
+       "note": "הנושא הגיע לתקשורת המקומית"
+      },
+      {
+       "label": "להישאר ענייניים ולהמתין",
+       "fx": {
+        "reputation": 2
+       },
+       "note": "התפתחות איטית אך מכובדת"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_debate",
+   "title": "עימות מקומי",
+   "kind": "milestone",
+   "when": {
+    "role": "citizen",
+    "minMonth": 2,
+    "maxMonth": 4
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "הוזמנתם לעימות מקומי מול נציג המועצה, מול קהל של תושבים.",
+     "choices": [
+      {
+       "label": "התקפה ישירה על המועצה",
+       "fx": {
+        "recognition": 3,
+        "localStanding": 2,
+        "reputation": -1
+       },
+       "note": "קהל מתלהב, המועצה נעלבת"
+      },
+      {
+       "label": "הצעה מעשית וסבלנית",
+       "fx": {
+        "reputation": 3,
+        "localStanding": 2
+       },
+       "note": "נתפסתם כאחראים"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_exposed",
+   "title": "תחקיר על תקציב העירייה",
+   "kind": "milestone",
+   "when": {
+    "role": "citizen",
+    "minMonth": 3,
+    "maxMonth": 5
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "קיבלתם מסמך על בזבוז בעירייה. עיתונאי חוקר מוכן לפרסם עם שמכם.",
+     "choices": [
+      {
+       "label": "לפרסם בשמכם",
+       "fx": {
+        "recognition": 4,
+        "integrity": 2,
+        "reputation": -1
+       },
+       "note": "סיפור גדול, אך יש מי שכועס"
+      },
+      {
+       "label": "להעביר בעילום שם",
+       "fx": {
+        "network": 2,
+        "integrity": 1
+       },
+       "note": "הסיפור מתפרסם בלי שמכם"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_interview",
+   "title": "ראיון פריצה",
+   "kind": "milestone",
+   "when": {
+    "role": "citizen",
+    "minMonth": 4,
+    "maxMonth": 6
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "ערוץ חדשות מזמין אתכם לראיון קצר על הנושא שהתפרסם.",
+     "choices": [
+      {
+       "label": "מסר חד וקליט",
+       "fx": {
+        "recognition": 4,
+        "reputation": 1
+       },
+       "note": "קטע הראיון הופץ ברשתות"
+      },
+      {
+       "label": "הסבר מקיף ומפורט",
+       "fx": {
+        "reputation": 3,
+        "network": 1
+       },
+       "note": "אמינות גבוהה, חשיפה מתונה"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_security",
+   "title": "הסלמה ביטחונית בגבול",
+   "kind": "crisis",
+   "when": {
+    "role": "cabinet",
+    "chance": 0.12
+   },
+   "gap": 0,
+   "steps": [
+    {
+     "text": "דיווח מהמטה: ירי מתגבר לעבר יישובי הגבול. הקבינט מתכנס בלילה.",
+     "choices": [
+      {
+       "label": "להורות על תגובה מדודה",
+       "fx": {
+        "indicator:securityCondition": -2,
+        "reputation": 1
+       },
+       "note": "הרגיעה חלקית"
+      },
+      {
+       "label": "להורות על תגובה רחבה",
+       "fx": {
+        "indicator:securityCondition": 3,
+        "indicator:intlRelations": -3,
+        "reputation": -1
+       },
+       "note": "הרתעה, אך לחץ בינלאומי"
+      },
+      {
+       "label": "להמתין לעוד מודיעין",
+       "fx": {
+        "reputation": -2,
+        "influence": -1
+       },
+       "note": "ביקורת על ההיסוס"
+      }
+     ]
+    },
+    {
+     "text": "יום אחרי: שותפי הקואליציה מתחלקים בין תגובה קשה לבין הידברות. התקשורת דורשת הסבר.",
+     "choices": [
+      {
+       "label": "להרכיב קבינט מצומצם",
+       "fx": {
+        "influence": 2,
+        "indicator:coalitionStability": -3
+       },
+       "note": "שותפים נעלבים"
+      },
+      {
+       "label": "להקשיב לכל הצדדים",
+       "fx": {
+        "indicator:coalitionStability": 2,
+        "influence": -1
+       },
+       "note": "שותפים מרוצים, הזמן חולף"
+      }
+     ]
+    },
+    {
+     "text": "הכל נרגע. מה מסרו הציבור?",
+     "choices": [
+      {
+       "label": "נאום ממלכתי מאחד",
+       "fx": {
+        "reputation": 3,
+        "indicator:publicTrust": 2
+       },
+       "note": "נתפסתם כמנהיגים"
+      },
+      {
+       "label": "להתמקד בהישגים מבצעיים",
+       "fx": {
+        "recognition": 2,
+        "indicator:securityCondition": 2
+       },
+       "note": "מוניטין ביטחוני גבוה"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_strike",
+   "title": "שביתה כללית במשק",
+   "kind": "crisis",
+   "when": {
+    "role": "cabinet",
+    "chance": 0.12
+   },
+   "gap": 0,
+   "steps": [
+    {
+     "text": "ההסתדרות מכריזה על שביתה כללית. נמלים ושדה התעופה נסגרים.",
+     "choices": [
+      {
+       "label": "לפתוח במו\"מ מיידי",
+       "fx": {
+        "indicator:economyCondition": 2,
+        "funds": -3
+       },
+       "note": "השביתה מושהית"
+      },
+      {
+       "label": "להכריז על התעקשות",
+       "fx": {
+        "indicator:economyCondition": -4,
+        "influence": 1
+       },
+       "note": "המשק משותק"
+      }
+     ]
+    },
+    {
+     "text": "אוצר ושותפי הקואליציה מחלוקת על מחיר ההסכם.",
+     "choices": [
+      {
+       "label": "לקבל את דרישות העובדים",
+       "fx": {
+        "indicator:coalitionStability": -2,
+        "indicator:publicSupport": 2
+       },
+       "note": "הציבור מרוצה, האוצר זועם"
+      },
+      {
+       "label": "לגשר ולפצל את העלות",
+       "fx": {
+        "reputation": 2,
+        "influence": 1
+       },
+       "note": "פשרה מכבדת"
+      }
+     ]
+    },
+    {
+     "text": "ההסכם נחתם. איך מציגים אותו?",
+     "choices": [
+      {
+       "label": "כניצחון של הממשלה",
+       "fx": {
+        "reputation": 1,
+        "recognition": 2
+       },
+       "note": "הצלחה תקשורתית"
+      },
+      {
+       "label": "כהישג משותף",
+       "fx": {
+        "reputation": 3
+       },
+       "note": "אמון בשיא"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_scandal",
+   "title": "פרשה בלשכתכם",
+   "kind": "crisis",
+   "when": {
+    "role": "cabinet",
+    "chance": 0.12
+   },
+   "gap": 0,
+   "steps": [
+    {
+     "text": "דליפה: יועץ בכיר בלשכה נחשד בטובות הנאה. התקשורת דורשת תגובה.",
+     "choices": [
+      {
+       "label": "לפטר מיד ולפתוח בבדיקה",
+       "fx": {
+        "integrity": 2,
+        "reputation": -1
+       },
+       "note": "נחתם הפרק, הנזק מוגבל"
+      },
+      {
+       "label": "להגן על היועץ עד להכרעה",
+       "fx": {
+        "integrity": -3,
+        "reputation": -3
+       },
+       "note": "הפרשה מתעצמת"
+      }
+     ]
+    },
+    {
+     "text": "היועצת המשפטית מבקשת הסברים. האופוזיציה מגישה הצעה לוועדת חקירה.",
+     "choices": [
+      {
+       "label": "לשתף פעולה במלואה",
+       "fx": {
+        "integrity": 2,
+        "influence": -1
+       },
+       "note": "אמינות משתקמת"
+      },
+      {
+       "label": "לטעון להליך פוליטי",
+       "fx": {
+        "reputation": -2,
+        "indicator:coalitionStability": -2
+       },
+       "note": "הקואליציה מתלבטת"
+      }
+     ]
+    },
+    {
+     "text": "סוף הפרשה: הציבור מחכה למסקנות.",
+     "choices": [
+      {
+       "label": "לפרסם דוח מקיף",
+       "fx": {
+        "reputation": 3,
+        "indicator:publicTrust": 2
+       },
+       "note": "שקיפות משתלמת"
+      },
+      {
+       "label": "לסגור בשקט",
+       "fx": {
+        "reputation": -1
+       },
+       "note": "הפרשה נשכחת לאט"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_draft",
+   "title": "משבר הגיוס",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "מחלוקת על שוויון בנטל הגיוס מתפרצת בקואליציה. מפלגות חרדיות מאיימות לפרוש.",
+     "choices": [
+      {
+       "label": "לתמוך בחוק מרחיב",
+       "fx": {
+        "indicator:coalitionStability": -4,
+        "reputation": 2
+       },
+       "note": "שותפים נעלבים"
+      },
+      {
+       "label": "לדחות את ההכרעה",
+       "fx": {
+        "indicator:coalitionStability": -1,
+        "reputation": -1
+       },
+       "note": "הזמן קונה פשרה"
+      },
+      {
+       "label": "להציע פשרה הדרגתית",
+       "fx": {
+        "influence": 2,
+        "indicator:coalitionStability": 1
+       },
+       "note": "פתח למו\"מ"
+      }
+     ]
+    },
+    {
+     "text": "חודש אחרי: עתירות לבג\"ץ וגל הפגנות משני הצדדים.",
+     "choices": [
+      {
+       "label": "לפנות לדיאלוג עם הרבנים",
+       "fx": {
+        "indicator:socialCohesion": 2,
+        "reputation": 1
+       },
+       "note": "הלחץ יורד"
+      },
+      {
+       "label": "להתעקש על מסלול החוק",
+       "fx": {
+        "indicator:socialCohesion": -3,
+        "influence": 2
+       },
+       "note": "קיטוב גובר"
+      }
+     ]
+    },
+    {
+     "text": "הצבעה מכרעת על הפשרה.",
+     "choices": [
+      {
+       "label": "לגייס רוב מוסכם",
+       "fx": {
+        "influence": 3,
+        "reputation": 2
+       },
+       "note": "הפשרה עוברת"
+      },
+      {
+       "label": "להצביע על פי המצפון",
+       "fx": {
+        "integrity": 3,
+        "influence": -2
+       },
+       "note": "עקביות מול מחיר"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_judicial",
+   "title": "הרפורמה במערכת המשפט",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "הצעת חוק לשינוי מנגנון מינוי השופטים מצטרפת לסדר היום.",
+     "choices": [
+      {
+       "label": "לתמוך בגלוי",
+       "fx": {
+        "reputation": -1,
+        "influence": 2,
+        "indicator:socialCohesion": -2
+       },
+       "note": "הבסיס מרוצה, הציבור מקוטב"
+      },
+      {
+       "label": "לדרוש פשרה רחבה",
+       "fx": {
+        "reputation": 2,
+        "influence": 1
+       },
+       "note": "נתפסתם כמגשרים"
+      },
+      {
+       "label": "להתנגד",
+       "fx": {
+        "integrity": 2,
+        "influence": -1,
+        "indicator:coalitionStability": -2
+       },
+       "note": "התנגדות מהקואליציה"
+      }
+     ]
+    },
+    {
+     "text": "מחאות ברחובות והתראות כלכליות.",
+     "choices": [
+      {
+       "label": "לפרסם נוסח מתוקן",
+       "fx": {
+        "indicator:socialCohesion": 2,
+        "reputation": 1
+       },
+       "note": "הלחץ יורד"
+      },
+      {
+       "label": "להמשיך כמתוכנן",
+       "fx": {
+        "indicator:economyCondition": -2,
+        "influence": 1
+       },
+       "note": "השווקים מגיבים"
+      }
+     ]
+    },
+    {
+     "text": "הצבעה בקריאה שלישית.",
+     "choices": [
+      {
+       "label": "להצביע בעד הנוסח המתוקן",
+       "fx": {
+        "reputation": 2,
+        "influence": 2
+       },
+       "note": "נשמר מרכז"
+      },
+      {
+       "label": "להצביע נגד",
+       "fx": {
+        "integrity": 2,
+        "reputation": -1
+       },
+       "note": "נתפסתם כעקביים"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_regional",
+   "title": "הסכם אזורי חדש",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "מסר דיפלומטי: מדינה ערבית מעוניינת בהסכם נורמליזציה בתמורה לוויתור מדיני.",
+     "choices": [
+      {
+       "label": "לתמוך בהסכם",
+       "fx": {
+        "indicator:intlRelations": 4,
+        "reputation": 1
+       },
+       "note": "אפשרות לפריצת דרך"
+      },
+      {
+       "label": "לדרוש תנאים",
+       "fx": {
+        "indicator:intlRelations": 1,
+        "influence": 1
+       },
+       "note": "מו\"מ מורכב"
+      },
+      {
+       "label": "להתנגד",
+       "fx": {
+        "indicator:intlRelations": -3,
+        "integrity": 2
+       },
+       "note": "הבסיס מרוצה"
+      }
+     ]
+    },
+    {
+     "text": "שותפים בקואליציה מאיימים על ההסכם.",
+     "choices": [
+      {
+       "label": "לגייס תמיכה מהאופוזיציה",
+       "fx": {
+        "influence": 2,
+        "indicator:coalitionStability": -1
+       },
+       "note": "רוב חלופי מתגבש"
+      },
+      {
+       "label": "לפצות את השותפים",
+       "fx": {
+        "funds": -4,
+        "indicator:coalitionStability": 2
+       },
+       "note": "ההסכם ממשיך"
+      }
+     ]
+    },
+    {
+     "text": "טקס חתימה בוושינגטון.",
+     "choices": [
+      {
+       "label": "להשתתף ולהצהיר",
+       "fx": {
+        "reputation": 3,
+        "recognition": 3
+       },
+       "note": "הישג תקשורתי"
+      },
+      {
+       "label": "להישאר בבית ולתת למנהיגים",
+       "fx": {
+        "reputation": 1
+       },
+       "note": "נמנעתם מהזרקור"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_cost",
+   "title": "משבר יוקר המחיה",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "מחירי הדיור והמזון מזנקים. הרחוב דורש תגובה.",
+     "choices": [
+      {
+       "label": "מסים על מונופולים",
+       "fx": {
+        "indicator:publicSupport": 3,
+        "indicator:economyCondition": -1
+       },
+       "note": "התלהבות בציבור"
+      },
+      {
+       "label": "סבסוד מוצרי יסוד",
+       "fx": {
+        "indicator:publicSupport": 2,
+        "funds": -3
+       },
+       "note": "הקלה זמנית"
+      },
+      {
+       "label": "להמתין לאוצר",
+       "fx": {
+        "reputation": -2
+       },
+       "note": "ביקורת על העצלנות"
+      }
+     ]
+    },
+    {
+     "text": "האוצר מזהיר מגירעון.",
+     "choices": [
+      {
+       "label": "לקצץ בתקציב אחר",
+       "fx": {
+        "indicator:economyCondition": 2,
+        "indicator:coalitionStability": -2
+       },
+       "note": "אחריות פיסקלית"
+      },
+      {
+       "label": "להרחיב את הגירעון",
+       "fx": {
+        "indicator:economyCondition": -3,
+        "indicator:publicSupport": 2
+       },
+       "note": "הקלה אך סיכון"
+      }
+     ]
+    },
+    {
+     "text": "דוח חודשי: מה הציבור חושב?",
+     "choices": [
+      {
+       "label": "להציג מסר של תקווה",
+       "fx": {
+        "reputation": 2
+       },
+       "note": "הציבור מקשיב"
+      },
+      {
+       "label": "להציג נתונים בלבד",
+       "fx": {
+        "integrity": 2
+       },
+       "note": "אמינות"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_north",
+   "title": "מתיחות בצפון ובדרום",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "שתי חזיתות מתחממות בו זמנית. הצבא מבקש גיוס מילואים.",
+     "choices": [
+      {
+       "label": "לאשר גיוס מילואים",
+       "fx": {
+        "indicator:securityCondition": 3,
+        "indicator:economyCondition": -2
+       },
+       "note": "כוננות גבוהה"
+      },
+      {
+       "label": "להמתין ולהסלים בהדרגה",
+       "fx": {
+        "indicator:securityCondition": -1,
+        "reputation": -1
+       },
+       "note": "ספק בציבור"
+      }
+     ]
+    },
+    {
+     "text": "הרמטכ\"ל דורש תוספת תקציב.",
+     "choices": [
+      {
+       "label": "לאשר מיד",
+       "fx": {
+        "funds": -4,
+        "indicator:securityCondition": 2
+       },
+       "note": "הצבא נרגע"
+      },
+      {
+       "label": "להתנות בשקיפות",
+       "fx": {
+        "influence": 1,
+        "reputation": 1
+       },
+       "note": "שליטה אזרחית"
+      }
+     ]
+    },
+    {
+     "text": "הסלמה מתפוגגת.",
+     "choices": [
+      {
+       "label": "לקדם הרתעה",
+       "fx": {
+        "indicator:securityCondition": 2,
+        "indicator:intlRelations": -1
+       },
+       "note": "ביטחון"
+      },
+      {
+       "label": "לקדם הסדרה מדינית",
+       "fx": {
+        "indicator:intlRelations": 2
+       },
+       "note": "יציבות"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_budget",
+   "title": "משבר התקציב בקואליציה",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "שותפים דורשים תוספות תקציביות כתנאי להצבעה על התקציב.",
+     "choices": [
+      {
+       "label": "להיענות לשותפים",
+       "fx": {
+        "indicator:coalitionStability": 3,
+        "funds": -3
+       },
+       "note": "התקציב מובטח"
+      },
+      {
+       "label": "לסרב ולהציע פשרה",
+       "fx": {
+        "indicator:coalitionStability": -2,
+        "influence": 2
+       },
+       "note": "מתח"
+      }
+     ]
+    },
+    {
+     "text": "לילה בוועדת הכספים: האופוזיציה מגישה אלפי הסתייגויות.",
+     "choices": [
+      {
+       "label": "לנהל דיון ארוך",
+       "fx": {
+        "influence": 1,
+        "reputation": 1
+       },
+       "note": "נשמר הרוב"
+      },
+      {
+       "label": "לדחוף הצבעה מהירה",
+       "fx": {
+        "integrity": -1,
+        "influence": 2
+       },
+       "note": "האופוזיציה זועמת"
+      }
+     ]
+    },
+    {
+     "text": "יום ההכרעה לפני 31 במרץ.",
+     "choices": [
+      {
+       "label": "להצביע בעד",
+       "fx": {
+        "reputation": 2,
+        "influence": 2
+       },
+       "note": "התקציב עבר"
+      },
+      {
+       "label": "להצביע נגד",
+       "fx": {
+        "integrity": 2,
+        "reputation": -2,
+        "indicator:coalitionStability": -3
+       },
+       "note": "סכנת פיזור"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_coalition",
+   "title": "קואליציה על הקצה",
+   "kind": "arc",
+   "when": {
+    "minMonth": 4,
+    "chance": 0.1
+   },
+   "gap": 1,
+   "steps": [
+    {
+     "text": "שותף בכיר מאיים לפרוש בגלל מינוי שנוי במחלוקת.",
+     "choices": [
+      {
+       "label": "לוותר על המינוי",
+       "fx": {
+        "indicator:coalitionStability": 3,
+        "influence": -1
+       },
+       "note": "הקואליציה נשמרת"
+      },
+      {
+       "label": "לעמוד על המינוי",
+       "fx": {
+        "influence": 2,
+        "indicator:coalitionStability": -3
+       },
+       "note": "שותף נעלב"
+      }
+     ]
+    },
+    {
+     "text": "האופוזיציה מציעה לשותף עסקה חלופית.",
+     "choices": [
+      {
+       "label": "להציע לו תיק נוסף",
+       "fx": {
+        "indicator:coalitionStability": 2,
+        "funds": -2
+       },
+       "note": "השותף נשאר"
+      },
+      {
+       "label": "להזהיר בפרהסיה",
+       "fx": {
+        "reputation": -1,
+        "influence": 1
+       },
+       "note": "מתח ציבורי"
+      }
+     ]
+    },
+    {
+     "text": "הצבעת אמון.",
+     "choices": [
+      {
+       "label": "לגייס תמיכה",
+       "fx": {
+        "influence": 2,
+        "reputation": 2
+       },
+       "note": "עברתם"
+      },
+      {
+       "label": "להסתמך על הרוב",
+       "fx": {
+        "influence": -1
+       },
+       "note": "רוב דחוק"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

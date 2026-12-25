@@ -1,3 +1,4 @@
+import { diffTimelines, type TimelineDiff } from '../engine/whatif'
 import { P1, diffMetrics, metricsOf, type ResultRow } from '../engine/phase1'
 import { sfx, sfxCue } from '../utils/sfx'
 import type { Start61 } from '../engine/career61'
@@ -20,7 +21,7 @@ import { formGovernmentDirect } from '../engine/omni'
 import { applyPreset } from '../engine/cabinet'
 import type { TurnLength } from '../types'
 
-export interface ResultSheet { id: number; rows: ResultRow[]; why: string }
+export interface ResultSheet { id: number; rows: ResultRow[]; why: string; causes?: string[] }
 export interface NewGameOptions { name?: string; scenario: 'gov38' | 'blank' | 'unity'; startDate?: string; difficulty?: 'easy' | 'normal' | 'hard'; turnLength?: TurnLength; autonomy?: 'auto' | 'directed' | 'player'; rosterMode?: RosterMode; mode?: 'free' | 'career' | 'architect'; characterName?: string; consequential?: boolean; llm?: boolean }
 
 export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'error'
@@ -54,6 +55,7 @@ interface Store {
   saveScenario(name: string): Promise<void>
   startFromScenario(id: string): Promise<void>
   branchFrom(index: number | 'now', name: string): Promise<void>
+  compareWith(index: number): TimelineDiff | null
   toast(kind: Toast['kind'], text: string): void
   dismissToast(id: number): void
   setReport(r: ConsequenceReport | null): void
@@ -143,6 +145,7 @@ export const useGame = create<Store>((set, get) => {
         set({ game: g, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'נפתח משחק מתרחיש')
       } catch (e) { fail(e) }
     },
+    compareWith(index) { const a = past[index]; return a ? diffTimelines(a, get().game) : null },
     async branchFrom(index, name) {
       try {
         const g = index === 'now' ? get().game : past[index]; if (!g) throw new GameError('נקודה לא קיימת.')
@@ -156,7 +159,8 @@ export const useGame = create<Store>((set, get) => {
         const after = get().game; const rows = diffMetrics(metricsOf(before), metricsOf(after), after)
         const lastSeq = before.log?.length ? before.log[before.log.length - 1].seq : 0
         const why = after.log.filter(e => e.seq > lastSeq && (e.source === 'player' || e.source === 'system')).map(e => e.text).slice(-1)[0] ?? ''
-        if (rows.length) set({ lastResult: { id: (get().lastResult?.id ?? 0) + 1, rows, why } })
+        const causes = after.log.filter(e => e.seq > lastSeq).map(e => e.text).filter((x, i, a) => a.indexOf(x) === i).slice(-5)
+        if (rows.length) set({ lastResult: { id: (get().lastResult?.id ?? 0) + 1, rows, why, causes } })
       }
       return ok
     },

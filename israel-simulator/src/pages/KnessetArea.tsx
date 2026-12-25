@@ -1,3 +1,4 @@
+import { RedLinesCard } from '../components/Extras61'
 import { KnessetMap } from '../components/KnessetMap'
 import { MinorityBanner } from '../components/Phase1'
 import { minorityCrisis } from '../engine/phase1'
@@ -105,6 +106,7 @@ function CoalitionBody({ arch }: { arch?: boolean }) {
       {!eligible ? <p className="text-xs text-tx2 flex items-start gap-2 rounded-xl border border-line bg-black/20 p-2.5" data-testid="neg-locked"><Lock size={14} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden />פתוח לרה"מ, שר בכיר או יו"ר מפלגה · באישור סופי של רה"מ</p>
         : <><button type="button" className="min-h-[48px] rounded-xl bg-accent text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2" onClick={() => go('negotiation')} data-testid="neg-open"><Handshake size={16} strokeWidth={1.75} aria-hidden />פתח מו"מ לחיזוק הקואליציה</button>
           {!role.isPM && <p className="text-xs text-amber-300 flex items-center gap-1.5" data-testid="neg-approval"><TriangleAlert size={13} strokeWidth={1.75} aria-hidden />ממתין לאישור סופי של ראש הממשלה לפני כל הצטרפות או עזיבה.</p>}</>}</section>}
+    {!arch && <RedLinesCard />}
     <ul className="grid gap-2" data-testid="party-cards">{rows.map(p => { const co = inCoalition(g, p.id); const ex = isExternal(g, p.id); return (
       <li key={p.id} className="card p-3 grid gap-1.5" data-testid="party-card"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 min-w-0"><i className="w-3 h-3 rounded-full shrink-0" style={{ background: p.color }} aria-hidden /><b className="text-[15px] truncate">{p.hebrewName}</b><span className="num text-sm text-tx2 shrink-0">{p.seats}</span></span>
         <span className="shrink-0 flex items-center gap-1.5">{arch && <button type="button" className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-amber-500/50 text-amber-300" aria-label={`עריכת ${p.hebrewName}`} onClick={() => setEdit(p.id)} data-testid="party-edit"><Pencil size={15} strokeWidth={1.75} aria-hidden /></button>}{co ? <Pill tone="ok">בקואליציה</Pill> : ex ? <Pill tone="info">תמיכה חיצונית</Pill> : <Pill tone="mute">באופוזיציה</Pill>}</span></div>
