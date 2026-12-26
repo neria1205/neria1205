@@ -1,0 +1,16 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})
+await p.goto(U+'#/home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+await p.goto(U+'#/news');await p.waitForTimeout(800);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click()
+await p.getByTestId('ntab-outlets').click();
+await p.waitForSelector('[data-testid=ntab-rail]');await p.waitForSelector('[data-testid=outlet-card]')
+console.log('cards',await p.getByTestId('outlet-card').count(),'fictional',/בדיוני\)/.test(await p.locator('body').innerText()))
+const bx=await p.getByTestId('ntab-rail').boundingBox();console.log('tabs box',JSON.stringify(bx),'overflow',await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1))
+await p.screenshot({path:'test-results/media1.png'})
+await p.getByTestId('ori-right').click();console.log('right cards',await p.getByTestId('outlet-card').count());await p.getByTestId('fmt-paper').click();console.log('right papers',await p.getByTestId('outlet-card').count())
+await p.getByTestId('ori-all').click()
+await p.getByTestId('ask-r-n12').click();await p.waitForSelector('[data-testid=interview-sheet]');console.log('interview sheet opened, selected n12:',await p.getByTestId('iv-r-n12').getAttribute('aria-checked'))
+await p.screenshot({path:'test-results/media2.png'})
+console.log('errs',errs.length,errs.slice(0,2));await b.close()})()

@@ -1,0 +1,4 @@
+{
+ "_header": "Phase 3: front page picker. GAME ASSUMPTIONS, see docs/BALANCE.md.",
+ "front": { "windowDays": 40, "minSeverity": "high", "subHeadlines": 2, "openDelayMs": 900 }
+}

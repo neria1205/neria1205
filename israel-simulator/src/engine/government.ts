@@ -1,5 +1,7 @@
 import type { GameState, Ministry, Politician, ExtraPosition, PositionKind, Agreement, AgreementCategory } from '../types'
+import { remember } from './memory'
 import { GameError } from '../types'
+import { domainOfMinistry } from './cabinet24'
 import { uid } from '../utils/misc'
 import { inCoalition } from './coalition'
 
@@ -40,7 +42,9 @@ export function appointMinister(s: GameState, ministryId: string, politicianId: 
   if (held.length && !opts.allowMultiple)
     throw new GameError(`${p.name} כבר מכהן/ת כשר/ה ב${held.map(h => h.name).join(', ')}. כדי למנות לשני תיקים יש לאשר במפורש.`, 'DOUBLE_PORTFOLIO')
   m.ministerId = p.id
+  remember(s, p.id, { kind: 'promoted', text: `מונה לשר ${m.name}`, weight: 0.6 })
   m.deputyIds = m.deputyIds.filter(d => d !== p.id)
+  const mk = s.members?.find(x => x.id === p.id); if (mk) mk.rebel = false // appointment ends a rebellion
   p.history.push({ date: s.currentDate, text: `מונה לשר ${m.name}` })
 }
 
@@ -49,6 +53,7 @@ export function dismissMinister(s: GameState, ministryId: string) {
   if (!m.ministerId) throw new GameError('אין שר מכהן במשרד זה.')
   const p = s.politicians.find(x => x.id === m.ministerId)
   p?.history.push({ date: s.currentDate, text: `פוטר/התפטר מתפקיד שר ${m.name}` })
+  remember(s, p?.id, { kind: 'dismissed', text: `הוצא מתפקיד שר ${m.name}`, weight: 0.8 })
   m.ministerId = null
 }
 
@@ -65,7 +70,7 @@ export function createMinistry(s: GameState, name: string): Ministry {
   const n = name.trim()
   if (!n) throw new GameError('יש להזין שם למשרד.')
   if (s.government.ministries.some(m => m.active && m.name === n)) throw new GameError('כבר קיים משרד בשם זה.')
-  const m: Ministry = { id: uid('min'), name: n, ministerId: null, deputyIds: [], active: true }
+  const m: Ministry = { id: uid('min'), domainId: domainOfMinistry(n)?.id, name: n, ministerId: null, deputyIds: [], active: true }
   s.government.ministries.push(m); return m
 }
 export function renameMinistry(s: GameState, id: string, name: string) {
@@ -103,9 +108,11 @@ export function removeExtraPosition(s: GameState, id: string) {
   s.government.extraPositions = s.government.extraPositions.filter(e => e.id !== id)
 }
 
+import { dueFor } from './commitments'
 export function addAgreement(s: GameState, a: { category: AgreementCategory; text: string; partyId: string | null; tag?: string }): Agreement {
   if (!a.text.trim()) throw new GameError('יש להזין נוסח להסכם.')
   const ag: Agreement = { id: uid('agr'), category: a.category, text: a.text.trim(), partyId: a.partyId, tag: a.tag ?? a.category, fulfilled: null, signedDate: s.currentDate }
+  const due = dueFor({ category: a.category, tag: a.tag }, s.currentDate); if (due) ag.dueDate = due
   s.government.agreements.push(ag); return ag
 }
 export function removeAgreement(s: GameState, id: string) { s.government.agreements = s.government.agreements.filter(a => a.id !== id) }

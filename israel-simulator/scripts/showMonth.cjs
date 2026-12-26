@@ -1,0 +1,7 @@
+const { chromium } = require('playwright')
+;(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:915},locale:'he-IL',hasTouch:true,isMobile:true,deviceScaleFactor:2});await ctx.addInitScript(()=>{window.__IS_TEST__=true;localStorage.setItem('israel-intro-seen','1')});const p=await ctx.newPage()
+await p.goto('http://127.0.0.1:4173/#/home');await p.getByTestId('start-career').click();await p.getByLabel('שם הדמות שלך').fill('נועה לוי');await p.getByLabel('מפלגה',{exact:true}).selectOption({index:3});await p.getByTestId('confirm-career').click();await p.waitForSelector('[data-testid=ceremony]',{timeout:15000});await p.getByTestId('ceremony-skip').click();await p.waitForTimeout(600);if(await p.getByTestId('spot-dismiss').count())await p.getByTestId('spot-dismiss').click()
+await p.evaluate(()=>{location.hash='#/month'});await p.waitForTimeout(800)
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelectorAll('main,[class*=overflow]').forEach(e=>{e.scrollTop=0})});await p.waitForTimeout(400);await p.screenshot({path:'test-results/month-top.png'});await p.evaluate(()=>window.scrollTo(0,640));await p.waitForTimeout(300);await p.screenshot({path:'test-results/month-mid.png'})
+await p.screenshot({path:'test-results/month-full.png',fullPage:true})
+await b.close()})()

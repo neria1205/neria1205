@@ -1,0 +1,45 @@
+{
+  "_header": "Phase 75: legislation pipeline extras. GAME ASSUMPTIONS (verified:false), documented in docs/BALANCE.md.",
+  "committeeRules": [
+    { "name": "ועדת הכספים", "topic": "economy", "words": ["מס", "מיסוי", "תקציב", "ארנונה", "מע\"מ", "הנחה"] },
+    { "name": "ועדת הכלכלה", "topic": "economy", "words": ["שכר", "מחירים", "דיור", "עסקים", "תחבורה", "תשתיות", "יוקר", "פיקוח"] },
+    { "name": "הוועדה המיוחדת לחוק הגיוס", "topic": "religion", "words": ["גיוס", "ישיבות", "שירות אזרחי"] },
+    { "name": "ועדת ביטחון לאומי", "topic": "security", "words": ["משטרה", "פשיעה", "פלילי", "ביטחון פנים", "אלימות", "נשק"] },
+    { "name": "ועדת החוץ והביטחון", "topic": "security", "words": ["צבא", "מילואים", "ביטחון", "הגנה", "חוץ", "מדיני", "הסכם"] },
+    { "name": "ועדת החוקה, חוק ומשפט", "topic": "judiciary", "words": ["אחוז החסימה", "בחירות", "בג\"ץ", "חוק יסוד", "ועדה לבחירת שופטים", "כהונת", "נאשם", "התגברות", "ביקורת שיפוטית", "משפט", "שקיפות"] },
+    { "name": "ועדת הבריאות", "topic": "society", "words": ["בריאות", "רפואה", "בית חולים"] },
+    { "name": "ועדת החינוך", "topic": "society", "words": ["חינוך", "בית ספר", "גן", "סטודנט", "השכלה"] },
+    { "name": "ועדת העבודה והרווחה", "topic": "society", "words": ["רווחה", "קצבה", "קצבאות", "קשישים", "עוני", "עובדים", "שכר מינימום"] },
+    { "name": "ועדת הפנים", "topic": "society", "words": ["רשויות", "עירייה", "אזרחות", "תכנון", "שלטון מקומי", "פנים"] }
+  ],
+  "rules": {
+    "thresholdMin": 1, "thresholdMax": 8, "thresholdDown": 1, "thresholdUp": 0.75, "termLimitDefault": 8,
+    "patterns": {
+      "threshold": ["אחוז החסימה"],
+      "blockIndicted": ["נאשם"],
+      "termLimit": ["כהונת ראש הממשלה", "כהונת רה\"מ", "הגבלת כהונה"],
+      "override": ["פסקת התגברות", "התגברות"],
+      "reviewUp": ["הרחבת הביקורת השיפוטית", "חיזוק הביקורת השיפוטית"],
+      "reviewDown": ["צמצום הביקורת השיפוטית", "הגבלת הביקורת השיפוטית"]
+    },
+    "overrideBasicLaw": "חוק יסוד: פסקת התגברות (חוק משחק)",
+    "reviewStrikeUp": 1.25, "reviewStrikeDown": 0.75,
+    "lawEffects": { "blockIndicted": [{ "key": "publicTrust", "delta": 1.5 }, { "key": "socialCohesion", "delta": -0.5 }], "termLimit": [{ "key": "publicTrust", "delta": 1 }], "override": [{ "key": "publicTrust", "delta": -1.5 }, { "key": "socialCohesion", "delta": -1 }], "reviewUp": [{ "key": "publicTrust", "delta": 0.8 }], "reviewDown": [{ "key": "publicTrust", "delta": -1 }, { "key": "socialCohesion", "delta": -0.6 }], "threshold": [{ "key": "socialCohesion", "delta": -0.3 }] }
+  },
+  "committeeAct": {
+    "support": { "ripe": 3, "chance": 0.25, "aideBonus": 1.5 },
+    "delay": { "chance": -0.45, "delayTurns": 1 },
+    "reserve": { "effectFactor": 0.75, "costFactor": 0.8, "stanceFactor": 0.8, "aideEffectFactor": 0.6, "aideCostFactor": 0.65 },
+    "flood": { "delayTurns": 2, "chance": -0.5, "repHit": 1 },
+    "persuadeAideBonus": 1.5
+  },
+  "aide": {
+    "roles": ["parliament", "legal"], "hiddenCostMin": 0.1, "hiddenCostMax": 0.6, "riskLow": 25, "riskHigh": 50, "reserveRisk": 40, "alignSupport": 0.15,
+    "loopholes": ["סעיף ההגדרות רחב מדי ועלול לחול גם על מי שלא התכוונו אליו", "אין סעיף תחולה מדורגת, והעלות תיפרס על שנים", "הסמכה רחבה לשר לקבוע תקנות ללא פיקוח הכנסת", "חסר סעיף סיום (שקיעה), והחוק יישאר בתוקף ללא בחינה מחודשת", "סתירה חלקית לחוק קיים שתצריך תיקוני חקיקה", "אין מנגנון אכיפה, ולכן ההשפעה בפועל תהיה קטנה מהצפוי"],
+    "ripeBonus": 1.5
+  },
+  "cosponsor": { "minTrust": 40, "leanBonus": 0.3, "ripeBonus": 2.5, "cost": 1 },
+  "pairing": { "minTrust": 25 },
+  "rollcall": { "pressure": 2, "recognition": 1.5, "cost": 1 },
+  "petition": { "minConflict": 25, "probBoost": 8, "joinCost": 1 }
+}

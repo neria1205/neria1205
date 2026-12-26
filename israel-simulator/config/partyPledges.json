@@ -1,0 +1,7 @@
+{
+  "_doc": "Public coalition pledges of party leaders (design assumption from the product owner's brief, verified:false). noPartners: will not sit in a government with these parties. noExternal: will not rely on these parties' external support.",
+  "penalty": 60,
+  "pledges": {
+    "beyachad": { "noPartners": ["utj", "shas"], "noExternal": ["jointlist", "raam"], "label": "בנט התחייב לא לקיים ממשלה עם החרדים או בתמיכת מפלגות ערביות" }
+  }
+}

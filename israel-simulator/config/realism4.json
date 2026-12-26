@@ -1,0 +1,16 @@
+{
+ "_note": "Realism expansion, phase 4 (attorney general, High Court interim orders, 20:00 news leaks, rally and reserve fatigue). Game-design assumptions (verified:false), documented in docs/BALANCE.md.",
+ "verified": false,
+ "ag": { "reservationsMin": 30, "opposedMin": 55,
+   "support": { "petitionMult": 0.7, "strikeMult": 0.65 }, "reservations": { "petitionMult": 1, "strikeMult": 1 }, "opposed": { "petitionMult": 1.3, "strikeMult": 1.35 },
+   "interimBase": 0.35, "interimOpposedBonus": 0.2, "interimMinConflict": 40 },
+ "leak": { "chancePerWeek": 0.12, "max": 6, "playerPartyBias": 0.35, "denyChance": 0.55, "denyRefund": 0.5, "failReputation": 1, "confirmReputation": 0.5, "counterPopularity": 1, "counterReputation": 0.5,
+   "kinds": [
+    { "id": "scandal", "headline": "דליפה ל-20:00: חומרי חקירה נגד בכיר/ה ב{party}", "popularity": -1.2, "tension": 1, "satisfaction": 0 },
+    { "id": "coalition", "headline": "דליפה ל-20:00: {party} שוקלת לפרוש מהקואליציה", "popularity": 0, "tension": 3, "satisfaction": -4 },
+    { "id": "security", "headline": "דליפה ל-20:00: פרטי דיון חשאי בקבינט הביטחוני", "popularity": -0.4, "tension": 1, "satisfaction": 0 },
+    { "id": "budget", "headline": "דליפה ל-20:00: {party} תדרוש תוספת בתקציב", "popularity": 0, "tension": 1.5, "satisfaction": -2 }
+   ] },
+ "fatigue": { "growthPerMonth": 9, "recoverPerMonth": 6, "warn": 50, "confidencePerMonth": 3, "supportPerMonth": 0.8, "tensionPerMonth": 1.2, "rallyDecayExtra": 0.25,
+   "newsHeadline": "שחיקת מילואים: משרתי המילואים מזהירים מקריסה", "rallyTension": 3, "rallyBlameDamp": 0.2 }
+}

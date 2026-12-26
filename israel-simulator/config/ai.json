@@ -1,0 +1,64 @@
+{
+  "intervalDays": 28,
+  "strategy": {
+    "survivalSeats": 5,
+    "mergeSpectrumDistance": 22,
+    "weights": {
+      "SURVIVE": {
+        "belowThreshold": 60,
+        "lowPolls": 25,
+        "lowUnity": 10
+      },
+      "MERGE": {
+        "belowThreshold": 35,
+        "lowPolls": 20,
+        "closePartner": 40
+      },
+      "GOVERN": {
+        "inCoalition": 70,
+        "pm": 20
+      },
+      "OPPOSE": {
+        "inOpposition": 55,
+        "hostileToGov": 15
+      },
+      "GROW": {
+        "risingPolls": 30,
+        "ambition": 25,
+        "healthy": 20
+      }
+    }
+  },
+  "defection": {
+    "weights": {
+      "ambition": 0.45,
+      "grievance": 30,
+      "lowLoyalty": 0.5,
+      "leaderHostility": 0.35,
+      "partyBelowThreshold": 18,
+      "partyUnityLow": 0.25,
+      "loyaltyToLeader": -0.5
+    },
+    "threshold": 78,
+    "perMonthChance": 0.2,
+    "maxPerMonth": 1,
+    "factionSplitMinShare": 0.33,
+    "minPartySeatsToSplit": 6,
+    "cooldownYears": 3,
+    "targetSeatsPenalty": 0.6,
+    "loyaltyAfterMove": 70
+  },
+  "merge": {
+    "perMonthChance": 0.25,
+    "maxSeatsEach": 8
+  },
+  "relationships": {
+    "decayPerMonth": 0.04,
+    "betrayalToLeader": -35,
+    "betrayalGroup": -20
+  },
+  "polls": {
+    "reversionPerTurn": 0.03,
+    "max": 40
+  }
+}

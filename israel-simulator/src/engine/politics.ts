@@ -1,3 +1,4 @@
+import { P1, repairCoalition } from './phase1'
 import type { Agreement, Effect, EffectKey, GameState, GroupReaction, Indicators, Party, PartyReaction, Positions, Stance } from '../types'
 import { GROUPS } from '../data/world'
 import { INDICATOR_LABEL } from './economy'
@@ -158,11 +159,14 @@ export function checkDepartures(s: GameState, rng: Rng, prevStatus: Record<strin
     const wasBad = prevStatus[p.id] === 'threatening' || prevStatus[p.id] === 'rebellion'
     const bad = p.status === 'threatening' || p.status === 'rebellion'
     if (!(wasBad && bad)) continue
-    const prob = leaveProb(p)
+    const co = coalitionParties(s).reduce((t, x) => t + x.seats, 0)
+    // a departure that would topple a majority into a minority is much less likely (AI partners prefer to stay at 61+)
+    const prob = leaveProb(p) * (co >= 61 && co - p.seats < 61 ? P1.coalitionRepair.departureDamp : 1)
     if (rng.chance(prob)) {
       const cause = p.satisfaction < p.loyalty ? 'אי-יישום הסכמים ודרישות שלא נענו' : 'פער עמדות מהותי מול ראש הממשלה'
       leaveCoalition(s, p.id, `${p.shortName} עזבה את הקואליציה בעקבות ${cause}.`)
       out.push(`${p.shortName} עזבה את הקואליציה – ${cause} (${p.seats} מנדטים).`)
+      out.push(...repairCoalition(s))
     }
   }
   return out

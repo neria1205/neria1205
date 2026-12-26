@@ -1,0 +1,15 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++}
+const ctx=await b.newContext({viewport:{width:390,height:844},locale:'he-IL',hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)))
+await p.goto(U+'#/home');await p.getByTestId('start-career').click()
+await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+if(await p.waitForSelector('[data-testid=spotlight]',{timeout:2500}).then(()=>true,()=>false))await p.getByTestId('spot-dismiss').click()
+await p.goto(U+'#/month');await p.waitForSelector('[data-testid=progress-card]')
+ok(await p.getByTestId('stage-label').innerText()!=='','C8: stage label shown')
+const n=await p.getByTestId('goals').locator('li').count();ok(n>=1&&n<=3,'C8: '+n+' goals')
+await p.screenshot({path:'test-results/phaseC78-month.png'})
+await p.goto(U+'#/m-ach');await p.waitForSelector('[data-testid=achievements-card]');ok((await p.getByTestId('achievements-card').locator('li').count())>=8,'C8: achievements list')
+await p.screenshot({path:'test-results/phaseC78-ach.png'})
+const ov=await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);ok(!ov,'no horizontal overflow')
+ok(errs.length===0,'no console errors '+errs.join('|'));await b.close();process.exit(bad?1:0)})()

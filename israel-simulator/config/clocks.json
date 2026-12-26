@@ -1,0 +1,34 @@
+{
+ "_note": "Phase 91: ticking clocks. Turn unit = one career month. verified:false tuning.",
+ "verified": false,
+ "urgentAt": 1,
+ "warnAt": 2,
+ "maxShown": 4,
+ "derived": {
+  "pledgeWindowMonths": 3,
+  "termWindowMonths": 6
+ },
+ "spawn": {
+  "noConfidenceBelowStability": 30,
+  "noConfidenceChance": 0.25,
+  "months": [
+   2,
+   3
+  ]
+ },
+ "coalitionCrisis": {
+  "partySatisfaction": -22,
+  "stability": -6
+ },
+ "noConfidence": {
+  "survivedStability": 3,
+  "survivedUnity": 2
+ },
+ "labels": {
+  "no_confidence": "הצבעת אי-אמון",
+  "coalition_crisis": "משבר קואליציוני",
+  "budget": "אישור תקציב",
+  "pledge": "הבטחה לפני פקיעה",
+  "term": "בחירות"
+ }
+}

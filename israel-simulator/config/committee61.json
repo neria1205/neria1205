@@ -1,0 +1,40 @@
+{
+  "_note": "Phase 69 design assumptions (verified:false). All invitees are fictional roles, never real people.",
+  "needed": 60,
+  "initBase": 8,
+  "memberBonus": 10,
+  "supportWeight": 20,
+  "monthly": 4,
+  "persuade": { "base": 4, "trustWeight": 0.1, "max": 14, "againstFactor": 0.5 },
+  "hearing": { "base": 4, "alignWeight": 10, "perInvitee": 6, "max": 35, "maxInvitees": 2 },
+  "invitees": {
+    "security": [
+      { "id": "sec-mod", "name": "נציג/ת משרד הביטחון", "lean": 40 },
+      { "id": "sec-gen", "name": "אלוף/ת (מיל') וחוקר/ת מכון מחקר", "lean": 0 },
+      { "id": "sec-vet", "name": "נציג/ת ארגון משרתי המילואים", "lean": 20 },
+      { "id": "sec-ngo", "name": "חוקר/ת במכון למדיניות אזורית", "lean": -40 },
+      { "id": "sec-law", "name": "נציג/ת הלשכה המשפטית של הוועדה", "lean": -10 }
+    ],
+    "economy": [
+      { "id": "eco-tre", "name": "נציג/ת משרד האוצר", "lean": 30 },
+      { "id": "eco-bus", "name": "נציג/ת איגוד העסקים", "lean": 50 },
+      { "id": "eco-uni", "name": "נציג/ת ההסתדרות המקצועית", "lean": -50 },
+      { "id": "eco-res", "name": "כלכלן/ית מכון מחקר", "lean": 0 },
+      { "id": "eco-law", "name": "נציג/ת הלשכה המשפטית של הוועדה", "lean": -10 }
+    ],
+    "religion": [
+      { "id": "rel-rab", "name": "נציג/ת מועצה דתית", "lean": 50 },
+      { "id": "rel-sec", "name": "נציג/ת ארגון חילוני", "lean": -50 },
+      { "id": "rel-sch", "name": "חוקר/ת דת ומדינה", "lean": 0 },
+      { "id": "rel-com", "name": "נציג/ת ראשי רשויות", "lean": 10 },
+      { "id": "rel-law", "name": "נציג/ת הלשכה המשפטית של הוועדה", "lean": -10 }
+    ],
+    "judiciary": [
+      { "id": "jud-min", "name": "נציג/ת משרד המשפטים", "lean": 20 },
+      { "id": "jud-bar", "name": "נציג/ת לשכת עורכי הדין", "lean": -30 },
+      { "id": "jud-aca", "name": "פרופ' למשפט חוקתי", "lean": 0 },
+      { "id": "jud-civ", "name": "נציג/ת ארגון זכויות אדם", "lean": -50 },
+      { "id": "jud-law", "name": "נציג/ת הלשכה המשפטית של הוועדה", "lean": -10 }
+    ]
+  }
+}

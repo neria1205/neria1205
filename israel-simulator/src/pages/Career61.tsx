@@ -1,0 +1,237 @@
+import { FrontPageModal } from '../components/FrontPageModal'
+import { KnessetShell, type KnTab } from '../components/KnessetShell'
+import { PlenumBody } from './KnessetArea'
+import { partyPick } from '../store/partyPick'
+import { socialFreeLeft, NETS, followersOf } from '../engine/social'
+import { RecessBanner, DebateCard, AspirationCard, ArcCard, ChallengeCard, MilestonesCard, NemesisChallengeCard, PressCard, AdviceCard } from '../components/Extras61'
+import { partyStatus } from '../engine/party61'
+import { PartyGate, SlotCard, RankActions, LeaderTools } from '../components/PartyArea'
+import { DecisionModal, InboxCard } from '../components/DecisionModal'
+import { LOB } from '../engine/lobby'
+import { useEffect, useMemo, useState } from 'react'
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { MessageSquareQuote, ChevronLeft, ChevronRight, Clapperboard, Flag, Handshake, Landmark, Medal, Megaphone, MapPin, Mic, Smartphone, Users, BarChart3, Briefcase, GitBranch, Library, type LucideIcon } from 'lucide-react'
+import { useGame } from '../store/gameStore'
+import { Badge, Btn, Card, Modal, PageTitle } from '../components/ui'
+import { C61, availableActions61, trustOf, withYou } from '../engine/career61'
+import { stageGoal, stageLabel } from '../engine/career'
+import { momentum } from '../engine/focus61'
+import { ReportView } from '../components/Hud61'
+import { tourPick } from '../store/tourPick'
+import { NewsHub } from '../components/NewsHub'
+import { ContactsScreen } from '../components/Contacts'
+import { CampCard, FactionChat, PledgesTwoSided, Spotlight } from '../components/Phase67'
+import { LegislationSheet } from '../components/LegislationSheet'
+import { LobbyScreen } from '../components/Lobbies'
+import { NetFeed, TourPage, SocialPage, InterviewPage, BriefSheet } from '../components/PeopleMedia'
+import { CommitteesScreen } from '../components/CommitteesScreen'
+import { MeetPicker } from '../components/MeetPicker'
+import { useRoom } from '../components/MeetingRoom'
+import { Bar } from '../components/ui'
+import { openBills } from '../engine/meetings'
+import { ivPick } from '../store/ivPick'
+import { LBar } from '../components/NationActions'
+import Advisors from '../components/Advisors'
+import { FocusCard, Inbox } from '../components/MonthFocus'
+import { MinorityBanner, OnboardingIntro, StarterMissions, StatusStrip, WhatNowCard } from '../components/Phase1'
+import { minorityCovered, minorityCrisis, recommendations } from '../engine/phase1'
+import { RivalsCard } from '../components/Rivals'
+import { ElectionMilestone, LastElectionCard } from './DirElection'
+import { EndingCard, TracksCard, ProgressCard, AchievementsCard, RetireCard } from './Career61End'
+import { go } from '../utils/useRoute'
+import { MyMovementPage, HubEntry } from '../components/Movement'
+import { getPlayerCabinetRole, pendingDesk } from '../engine/cabinet24'
+import { pollPoint } from '../engine/campaign'
+import { FieldPage } from '../components/FieldPage'
+import { CareerMoves } from '../components/CareerMoves'
+import { PartyHeader, OrgTab } from '../components/PartyOrg'
+import { PartyVoice } from '../components/PartyVoice'
+import { BioCard, PopularityCard } from '../components/Phase73'
+
+export default function Career61({ tab, view }: { tab: 'month' | 'people' | 'news'; view?: 'field' | 'bills' | 'public' | 'ach' | 'staff' | 'outside' | 'lobby' | 'party' | 'knesset' | 'committees' | 'movement' }) {
+  const { game: g, apply, enterArchitect } = useGame()
+  const k = g.career61!; const c = g.career!
+  const [tourOpen, setTourOpen] = useState(() => view === 'field' && !!tourPick.region); const [briefOpen, setBriefOpen] = useState(false); const [socOpen, setSocOpen] = useState(false); const [ivOpen, setIvOpen] = useState(false); const [ivOutlet, setIvOutlet] = useState('');
+  useEffect(() => { if (view === 'field' && tourPick.region) setTourOpen(true) }, [view])
+  const role = getPlayerCabinetRole(g); const mo = momentum(g); const exec = role.isPM || role.ministries.length > 0; const deskPend = exec ? pendingDesk(g) : 0
+  const seenKey = `role:${g.id}`
+  const [seenRole, setSeenRole] = useState<string | null>(() => { try { return localStorage.getItem(seenKey) } catch { return null } })
+  const apptOpen = exec && (seenRole ?? k.lastCabinetKey ?? null) !== role.key
+  const closeAppt = () => { try { localStorage.setItem(seenKey, role.key) } catch { /* ignore */ } setSeenRole(role.key) }
+  useEffect(() => { if (ivPick.id) { setIvOutlet(ivPick.id); setIvOpen(true); ivPick.id = '' } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!exec && seenRole) { try { localStorage.removeItem(seenKey) } catch { /* ignore */ } setSeenRole(null) } }, [exec, seenRole, seenKey])
+  const [decOpen, setDecOpen] = useState(false)
+  const [staffTab, setStaffTab] = useState<'team' | 'polls'>('team'); const [achTab, setAchTab] = useState<'bio' | 'ach'>('bio'); const [partyTab, setPartyTab] = useState<'org' | 'camp' | 'voice' | 'moves'>(() => { const t = partyPick.tab || 'org'; partyPick.tab = ''; return t }); const [pickTalk, setPickTalk] = useState(false); const [pickParty, setPickParty] = useState(false); const [showRep, setShowRep] = useState(false)
+  const [spotOff, setSpotOff] = useState(false)
+  const [, bump] = useState(0)
+  useEffect(() => { const f = () => bump(x => x + 1); window.addEventListener('ceremony-done', f); return () => window.removeEventListener('ceremony-done', f) }, [])
+  const spotOn = (() => { try { return !spotOff && k.month === 0 && !k.ending && localStorage.getItem(`ceremony:${g.id}`) != null && localStorage.getItem(`spot:${g.id}`) == null } catch { return false } })()
+  const acts = useMemo(() => availableActions61(g), [g])
+  const goal = stageGoal(g)
+  const run = (act: string, extra: { partyId?: string; targetId?: string } = {}) => apply({ type: 'CAREER61_ACT', act, ...extra })
+  const canAct = k.actionsLeft > 0 && !c.legacy
+  const mks = useMemo(() => g.members.filter(m => m.status === 'active' && m.id !== c.personId).map(m => ({ m, t: trustOf(g, m.id), party: g.parties.find(p => p.id === m.currentPartyId) })).sort((a, b) => b.t - a.t || a.m.fullName.localeCompare(b.m.fullName, 'he')), [g, c.personId])
+  const [filter, setFilter] = useState<'all' | 'with' | 'mine'>('all')
+  const w = withYou(g)
+  const modals = (<>
+      <Modal open={pickParty} onClose={() => setPickParty(false)} title="לאיזו מפלגה להצטרף?">
+        <ul className="grid gap-1.5">{g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats).map(p => <li key={p.id}><button className="card w-full p-2.5 text-start min-h-[48px]" onClick={() => { if (run('joinParty', { partyId: p.id })) setPickParty(false) }}><b>{p.hebrewName}</b> <span className="text-[11px] text-tx2">{p.seats} מנדטים</span></button></li>)}</ul>
+      </Modal>
+      <DecisionModal open={decOpen} onClose={() => setDecOpen(false)} />
+      <Modal open={showRep} onClose={() => setShowRep(false)} title={`דוח חודש ${k.report?.month}`} full>{k.report && <ReportView r={k.report} />}</Modal>
+  </>)
+
+  if (tab === 'news') return <NewsHub />
+
+  if (tab === 'people') return (
+    <div className="grid gap-3"><Btn size="sm" className="min-h-[44px] self-start" onClick={() => go('m-public')} data-testid="back-public">‹ אנשים ותקשורת</Btn><PageTitle title="אנשים" sub={`ח"כים איתך: ${w.count} / 61 · חסרים ${w.missing}`}  />
+      <div className="flex gap-1.5 flex-wrap" role="group" aria-label="סינון">
+        {([['all', 'כולם'], ['with', 'איתי'], ['mine', 'המפלגה שלי']] as const).map(([id, l]) => <Btn key={id} size="sm" variant={filter === id ? 'primary' : 'default'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{l}</Btn>)}
+      </div>
+      <ul className="grid gap-1.5">
+        {mks.filter(x => filter === 'all' || (filter === 'with' ? x.t >= C61.withYouThreshold : x.m.currentPartyId === c.partyId)).slice(0, 130).map(({ m, t, party }) => (
+          <li key={m.id} className="card p-2.5 flex items-center gap-2">
+            <div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{m.fullName}</div><div className="text-[11px] text-tx2 truncate">{party?.hebrewName ?? '-'}</div><Bar value={t} label={`אמון ${m.fullName}`} showNum={false} semantic /></div>
+            <Badge tone={t >= C61.withYouThreshold ? 'ok' : 'mute'}>{t >= C61.withYouThreshold ? 'איתך' : `אמון ${t}`}</Badge>
+            <Btn size="sm" className="min-h-[44px]" disabled={!canAct} onClick={() => { useRoom.getState().open(m.id) }} aria-label={`פגישה עם ${m.fullName}`}>פגישה</Btn>
+          </li>))}
+      </ul>{modals}</div>)
+
+  const GOAL = (
+      <Card title="המטרה הקרובה"><p className="text-sm text-tx2 mb-2">{goal.text}</p>{goal.bars.map(b => <LBar key={b.label} value={b.value} max={b.max} label={b.label} />)}
+        {k.report && <Btn size="sm" className="mt-2" onClick={() => setShowRep(true)}>הדוח החודשי האחרון</Btn>}</Card>
+  )
+  const ACTIONS = <CareerMoves g={g} acts={acts} canAct={canAct} run={id => run(id)} onPickTalk={() => setPickTalk(true)} />
+const fmtF = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`)
+  const totalFol = NETS.reduce((t, n) => t + followersOf(g, n), 0)
+  const costPill = (free?: string) => free ? <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" data-testid="pill-free">חינם · {free}</span> : <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40" data-testid="pill-action">פעולה</span>
+  const PubTile = ({ icon: I, tone, title, sub, tid, onClick, pill }: { icon: LucideIcon; tone: string; title: string; sub: string; tid: string; onClick: () => void; pill: React.ReactNode }) => (
+    <button type="button" className="card bento" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '.5rem' }} data-testid={tid} onClick={onClick}>
+      <span className="flex items-center justify-between gap-2 w-full"><span className={`w-11 h-11 rounded-2xl grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={22} strokeWidth={1.75} /></span><span className="min-w-0">{pill}</span></span>
+      <span className="min-w-0"><b className="block text-[15px] leading-snug">{title}</b><span className="block text-[11px] text-tx2 leading-snug">{sub}</span></span>
+    </button>
+  )
+
+  const PUB = () => (
+    <div className="grid gap-3" data-testid="public-menu">
+      <div className="grid grid-cols-2 gap-2.5" data-testid="pub-grid">
+        <PubTile icon={Handshake} tone="text-sky-300 bg-sky-500/10 border-sky-500/30" title="פגישה" sub={'שיחה עם ח"כ וסגירת עסקאות'} tid="pub-meet" onClick={() => setPickTalk(true)} pill={costPill()} />
+        <PubTile icon={Smartphone} tone="text-emerald-300 bg-emerald-500/10 border-emerald-500/30" title="רשתות חברתיות" sub="X, טיקטוק, אינסטגרם ויוטיוב" tid="pub-social" onClick={() => setSocOpen(true)} pill={socialFreeLeft(g) ? costPill(`${fmtF(totalFol)}`) : costPill()} />
+        <PubTile icon={Mic} tone="text-rose-300 bg-rose-500/10 border-rose-500/30" title="ראיון בתקשורת" sub="הופעה בערוצי החדשות" tid="pub-interview" onClick={() => setIvOpen(true)} pill={costPill()} />
+        <PubTile icon={MessageSquareQuote} tone="text-amber-300 bg-amber-500/10 border-amber-500/30" title="תדרוך / הדלפה לעיתונאי" sub={'שיחה "שלא לייחוס" לקידום סדר יום או לחץ על יריב'} tid="pub-brief" onClick={() => setBriefOpen(true)} pill={<span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">פעולה</span>} />
+      </div>
+      <NetFeed />
+      <PressCard /><AdviceCard />
+      <BriefSheet open={briefOpen} onClose={() => setBriefOpen(false)} />
+    </div>
+  )
+  const PLEDGES = <PledgesTwoSided />
+  const pst = partyStatus(g)
+  const visTabs = (pst === 'leader' ? ['org', 'camp', 'voice', 'moves'] : ['camp', 'voice', 'moves']) as ('org' | 'camp' | 'voice' | 'moves')[]
+  const TAB_LABEL = { org: 'ארגון ומטה', camp: pst === 'leader' ? 'מחנה ופריימריז' : pst === 'member' ? 'פריימריז ורשימה' : 'מחנה ופריימריז', voice: 'הסברה', moves: 'מהלכים' }
+  const pt = visTabs.includes(partyTab) ? partyTab : visTabs[0]
+  const PARTY = pst === 'none' ? <PartyGate /> : (
+    <div className="grid gap-3 pb-36" data-testid="party-hub" data-status={pst}>
+      <PartyHeader collapsed={pt !== 'org'} />
+      <div className={`grid gap-2 ${pst === 'leader' ? 'grid-cols-3' : 'grid-cols-1'}`} data-testid="party-links">{(([pst === 'leader' ? [Landmark, 'לשכה', 'm-bureau', 'to-bureau'] : null, pst === 'leader' || pst === 'mk' ? [GitBranch, pst === 'leader' ? 'פיצול ומיזוג' : 'התפלגות', 'm-split', 'to-split-merge'] : null, [Library, 'ספרייה', 'parties', 'to-directory']]) as ([LucideIcon, string, string, string] | null)[]).filter((x): x is [LucideIcon, string, string, string] => !!x).map(([I, l, to, id]) => <button key={id} type="button" className="min-h-[44px] rounded-xl border border-line bg-white/[.04] text-xs font-bold flex items-center justify-center gap-1.5 px-1 whitespace-nowrap" onClick={() => go(to)} data-testid={id}><I size={15} strokeWidth={1.75} aria-hidden />{l}</button>)}</div>
+      <div role="tablist" aria-label="אזור מפלגה" className={`grid gap-1 rounded-xl border border-line bg-black/20 p-1 ${visTabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`} data-testid="ptab-rail">{visTabs.map(id => <button key={id} role="tab" aria-selected={pt === id} data-testid={`ptab-${id}`} onClick={() => setPartyTab(id)} className={`min-h-[44px] rounded-lg text-[11px] min-[400px]:text-xs font-bold px-0 whitespace-nowrap tracking-tight ${pt === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{TAB_LABEL[id]}</button>)}</div>
+      {pt === 'org' && <OrgTab onCamp={() => setPartyTab('camp')} />}
+      {pt === 'camp' && <>
+      {pst === 'member' && <SlotCard />}
+      {pst !== 'member' && <CampCard />}
+      {pst !== 'leader' && <RankActions />}
+      <button type="button" className="card p-3 flex items-center gap-3 min-h-[56px] text-start" data-testid="meet-activists" onClick={() => setPickTalk(true)}><span className="w-10 h-10 rounded-xl grid place-items-center border text-sky-300 bg-sky-500/10 border-sky-500/30 shrink-0" aria-hidden><Users size={20} strokeWidth={1.75} /></span><span className="min-w-0 flex-1" data-testid="primaries-info"><b className="block text-sm">פריימריז ופעילים</b><span className="block text-[11px] text-tx2 leading-snug">פגישה עם פעילי המפלגה · פעולה 1</span></span><ChevronLeft size={18} aria-hidden /></button>
+      <FactionChat />
+      {pst === 'leader' && <LeaderTools />}
+      </>}
+      {pt === 'voice' && <PartyVoice />}
+      {pt === 'moves' && ACTIONS}
+    </div>
+  )
+  if (g.phase !== 'simulation' && !c.legacy) return <ElectionMilestone />
+  const open2 = openBills(g)
+  const toKnesset = view === 'bills' || view === 'lobby' || view === 'committees'
+  const Back = () => <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={() => go(toKnesset ? 'm-knesset' : 'month')} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{toKnesset ? 'בכנסת' : 'החודש שלי'}</Btn>
+  // live polling: seats projected from current popularity (not the seats won in the last election)
+  const liveSeats = pollPoint(g).seats
+  const polls = [...g.parties].filter(p => p.kind !== 'faction').map(p => ({ ...p, seats: liveSeats[p.id] ?? 0 })).sort((a, b) => b.seats - a.seats).slice(0, 6)
+  const sub = (title: string, body: React.ReactNode, icon?: LucideIcon, pill?: React.ReactNode, back?: { label: string; fn: () => void }) => <div className="grid gap-3"><div className="flex items-center justify-between gap-2"><h1 className="text-xl min-[400px]:text-2xl font-black tracking-tight flex items-center gap-2 min-w-0">{icon && (() => { const I = icon; return <I size={22} strokeWidth={1.75} className="text-accent shrink-0" aria-hidden /> })()}<span className="truncate">{title}</span></h1>{pill}{back ? <Btn size="sm" className="min-h-[44px] rounded-full shrink-0" onClick={back.fn} data-testid="back-month"><ChevronRight size={14} strokeWidth={1.75} aria-hidden />{back.label}</Btn> : <Back />}</div>{k.ending && <EndingCard />}{body}{modals}</div>
+  const kn = (tab: KnTab, body: React.ReactNode, pill?: React.ReactNode) => <KnessetShell tab={tab} pill={pill}>{k.ending && <EndingCard />}{body}{modals}</KnessetShell>
+  const pubBack = { label: view === 'public' ? 'אנשים ותקשורת' : view === 'field' ? 'שטח ופעילות ציבורית' : 'החודש שלי', fn: (close: () => void) => () => { close(); if (view !== 'public' && view !== 'field') go('month') } }
+  if (tourOpen) return sub('סיור בשטח', <TourPage onClose={() => setTourOpen(false)} />, MapPin, undefined, { label: pubBack.label, fn: pubBack.fn(() => setTourOpen(false)) })
+  if (socOpen) return sub('רשתות חברתיות', <SocialPage onClose={() => setSocOpen(false)} />, Smartphone, undefined, { label: pubBack.label, fn: pubBack.fn(() => setSocOpen(false)) })
+  if (ivOpen) return sub('ראיון בתקשורת', <InterviewPage initial={ivOutlet} onClose={() => setIvOpen(false)} />, Mic, undefined, { label: pubBack.label, fn: pubBack.fn(() => setIvOpen(false)) })
+  if (pickTalk) return sub('פגישה', <MeetPicker g={g} rows={mks} onMeet={m => { useRoom.getState().open(m.id); setPickTalk(false) }} />, Handshake, undefined, { label: pubBack.label, fn: pubBack.fn(() => setPickTalk(false)) })
+  if (view === 'field') return sub('שטח ופעילות ציבורית', <FieldPage g={g} acts={acts} canAct={canAct} onPickParty={() => setPickParty(true)} onTour={() => setTourOpen(true)} />, Megaphone)
+  if (view === 'movement') return sub('התנועה שלי', <MyMovementPage />, Megaphone, undefined, { label: 'שטח ופעילות ציבורית', fn: () => go('m-field') })
+  if (view === 'bills') return kn('bills', <LegislationSheet onMeet={m => { useRoom.getState().open(m.id) }} />)
+  if (view === 'public') return sub('אנשים ותקשורת', <>{PUB()}<Btn className="min-h-[48px]" onClick={() => go('people')}>רשימת האנשים והפגישות</Btn></>, Users)
+  if (view === 'knesset') return kn('plenum', <PlenumBody />)
+  if (view === 'party') return sub('המפלגה', <>{PARTY}</>, Flag)
+  if (view === 'committees') return kn('committees', <CommitteesScreen onMeet={m => { useRoom.getState().open(m.id) }} />)
+  if (view === 'lobby') return kn('lobby', <LobbyScreen />, <span className="stat-chip shrink-0" data-testid="lobby-counter" dir="ltr">{g.career61?.lobby?.joined.length ?? 0} / {LOB.maxJoined} שדולות</span>)
+  if (view === 'outside') return sub('קשרים', <ContactsScreen />, Handshake)
+  const TwoTabs = <T extends string>({ tabs, value, onChange, pre }: { tabs: readonly [T, string][]; value: T; onChange: (v: T) => void; pre: string }) => <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-black/20 p-1" data-testid={`${pre}-rail`}>{tabs.map(([id, l]) => <button key={id} role="tab" aria-selected={value === id} data-testid={`${pre}-${id}`} onClick={() => onChange(id)} className={`min-h-[44px] rounded-lg text-sm font-bold ${value === id ? 'bg-accent/20 text-white border border-accent/60' : 'text-tx2'}`}>{l}</button>)}</div>
+  const maxSeats = Math.max(1, ...polls.map(p => p.seats))
+  if (view === 'ach') return sub('הישגים ורקע אישי', <>
+    <TwoTabs pre="atab" tabs={[['bio', 'רקע'], ['ach', 'הישגים']] as const} value={achTab} onChange={setAchTab} />
+    {achTab === 'bio' && <><BioCard />{PLEDGES}<RetireCard canAct={!c.legacy} onRetire={() => apply({ type: 'CAREER61_ACT', act: 'retire' })} /></>}
+    {achTab === 'ach' && <><TracksCard /><AchievementsCard /></>}
+  </>, Medal)
+  if (view === 'staff') return sub('צוות וסקרים', <>
+    <TwoTabs pre="stab" tabs={[['team', 'צוות'], ['polls', 'סקרים']] as const} value={staffTab} onChange={setStaffTab} />
+    {staffTab === 'team' && <Advisors />}
+    {staffTab === 'polls' && <>
+      <PopularityCard />
+      <Card title="סקרים (מנדטים)"><ul className="grid gap-1" data-testid="polls">{polls.map((p, i) => { const mineP = p.id === c.partyId; return (
+        <li key={p.id} data-mine={mineP} className={`flex items-center gap-2 text-sm rounded-lg px-2 min-h-[36px] ${mineP ? 'border border-sky-400/60 bg-sky-400/10 shadow-[0_0_10px_-4px_rgba(56,189,248,.6)]' : ''}`}>
+          <b dir="ltr" className="w-7 tabular-nums text-center">{p.seats}</b>
+          <span className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden" dir="ltr"><i className="block h-full rounded-full" style={{ width: `${(p.seats / maxSeats) * 100}%`, background: mineP ? '#38bdf8' : (p.color || '#64748b') }} /></span>
+          <span className="w-[42%] truncate text-end">{p.hebrewName}{mineP && <span className="block text-[10px] text-sky-300 font-bold">המפלגה שלך · מקום {i + 1}</span>}</span></li>) })}</ul></Card>
+      {GOAL}</>}
+  </>, BarChart3)
+  return (
+    <div className="grid gap-3 pb-32 lg:grid-cols-2 lg:items-start" data-testid="career-main">
+      <header className="flex items-center justify-between gap-2" data-testid="month-header">
+        <div className="min-w-0"><h1 className="font-black text-base leading-tight truncate" data-testid="month-name">{c.name}</h1><p className="text-[12px] text-tx2 truncate" data-testid="month-role">{exec ? role.roleTitle : stageLabel(c.subStage, k.gender)}</p></div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className={`stat-chip border whitespace-nowrap ${mo.dir === 'up' ? 'text-emerald-300 border-emerald-500/50 bg-emerald-500/10' : mo.dir === 'down' ? 'text-rose-300 border-rose-500/50 bg-rose-500/10' : 'text-tx2 border-line bg-white/5'}`} data-testid="momentum-chip" data-dir={mo.dir}>{mo.dir === 'up' ? <TrendingUp size={13} strokeWidth={1.75} aria-hidden /> : mo.dir === 'down' ? <TrendingDown size={13} strokeWidth={1.75} aria-hidden /> : <Minus size={13} strokeWidth={1.75} aria-hidden />}מומנטום {mo.dir === 'up' ? 'עולה' : mo.dir === 'down' ? 'יורד' : 'יציב'}{mo.delta !== 0 && <bdi dir="ltr" className="num">{mo.delta > 0 ? '+' : ''}{mo.delta}</bdi>}</span>
+          <Badge tone="info"><span className="inline-flex items-center gap-1 whitespace-nowrap" data-testid="month-badge">{k.weekly ? `אתגר ${k.weekly.week} · חודש ${Math.min(k.month + 1, k.weekly.months)}/${k.weekly.months}` : `חודש ${k.month + 1}`}</span></Badge></div>
+      </header>
+      <Modal open={apptOpen} onClose={closeAppt} title={`מונית לתפקיד: ${role.isPM ? 'ראשות הממשלה' : role.ministries.map(m => m.name).join(' ו')}`}>
+        <p className="text-sm mb-3">{role.roleTitle}. עכשיו אפשר לנהל את השולחן, לקבל החלטות ולהגיש הצעות לישיבת הממשלה.</p>
+        <Btn variant="primary" className="min-h-[48px] w-full" data-testid="open-office" onClick={() => { closeAppt(); go('government') }}>פתח את לשכת השר</Btn>
+      </Modal>
+      {!!k.directed && <Badge tone="warn">קריירה מבוימת</Badge>}
+      {k.ending && <EndingCard />}
+      <StatusStrip />
+      <RecessBanner /><DebateCard /><ArcCard /><AspirationCard /><ChallengeCard /><NemesisChallengeCard /><MilestonesCard />
+      {!k.ending && (k.decision
+        ? <section className="grid gap-1.5" data-testid="spotlight" data-kind="decision"><InboxCard d={k.decision} onOpen={() => setDecOpen(true)} /><Btn variant="primary" className="min-h-[48px] w-full" data-testid="decision-cta" onClick={() => setDecOpen(true)}>טפל בפנייה</Btn></section>
+        : (minorityCrisis(g) || minorityCovered(g)) ? <div data-testid="spotlight" data-kind="minority"><MinorityBanner /></div>
+        : recommendations(g).length ? <div data-testid="spotlight" data-kind="recs"><WhatNowCard onDecision={() => setDecOpen(true)} /></div>
+        : <div data-testid="spotlight" data-kind="focus"><FocusCard onDecision={() => setDecOpen(true)} /></div>)}
+      {!k.ending && <StarterMissions />}
+      {!k.ending && <FrontPageModal />}
+      <OnboardingIntro />
+      {exec && <button className="w-full p-3 rounded-2xl text-start min-h-[64px] border border-sky-400/40 bg-sky-400/5 flex items-center gap-3" data-testid="gov-feature" onClick={() => go('government')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-accent/15 border border-accent/40 text-accent shrink-0" aria-hidden><Briefcase size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><span className="flex items-center gap-1.5 font-extrabold text-[15px]">הממשלה{deskPend > 0 && <i className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" aria-hidden />}</span><span className="block text-xs text-tx2">{deskPend ? `${deskPend} החלטות ממתינות בשולחן שלך` : 'השולחן נקי. פעולות המשרד והקבינט'}</span></span><span className="text-tx2" aria-hidden>‹</span></button>}
+      <section aria-label="נושאים" data-testid="month-groups" className="grid grid-cols-2 gap-2.5">
+        {([[Landmark, 'בכנסת', 'חוקים, ועדות ונאומים', 'm-knesset', 'grp-knesset', 'text-sky-300 bg-sky-500/10 border-sky-500/30', open2.length ? `${open2.length} הצעות` : ''], [Users, 'אנשים ותקשורת', 'פגישות, רשתות ותקשורת', 'm-public', 'grp-public', 'text-blue-300 bg-blue-500/10 border-blue-500/30', ''], [Megaphone, 'שטח ופעילות ציבורית', 'קמפיינים, מחאות ושטח', 'm-field', 'grp-field', 'text-amber-300 bg-amber-500/10 border-amber-500/30', ''], [Flag, 'המפלגה', 'מחנה פנימי ופריימריז', 'm-party', 'grp-party', 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30', ''], [BarChart3, 'צוות וסקרים', 'עוזרים וסקרים', 'm-staff', 'grp-staff', 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30', ''], [Medal, 'הישגים ורקע אישי', k.opening !== 'realMk' && !Object.values(k.bio ?? {}).some(Boolean) ? 'כתבו את הביוגרפיה שלכם' : 'ביוגרפיה והישגים', 'm-ach', 'grp-ach', 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30', k.pledges.filter(p => p.status === 'open').length ? `${k.pledges.filter(p => p.status === 'open').length} הבטחות` : '']] as const).filter(r => r[3] !== 'm-party' || !!g.career?.partyId).map(([I, t, d, to, id, tone, badge], idx, arr) => (
+          <button key={id} className={`${arr.length % 2 === 1 && idx === arr.length - 1 ? 'col-span-2 ' : ''}min-h-[86px] p-3 rounded-2xl border border-[#1e293b] bg-[#131c31] active:scale-[0.98] transition-transform text-start flex flex-col justify-between gap-2`} data-testid={id} data-tour-id={({ "grp-knesset": "knesset", "grp-public": "people-media" } as Record<string, string>)[id]} onClick={() => go(to)}>
+            <span className="flex items-center justify-between gap-2"><span className={`w-8 h-8 rounded-lg grid place-items-center border shrink-0 ${tone}`} aria-hidden><I size={17} strokeWidth={1.75} /></span>{badge && <span className="stat-chip bg-sky-400 text-slate-950 font-extrabold whitespace-nowrap" data-testid={`${id}-badge`}>{badge}</span>}</span>
+            <span className="min-w-0"><b className="block text-sm leading-tight">{t}</b><span className="block text-[11px] text-tx2 leading-snug">{d}</span></span></button>))}
+      </section>
+      <RivalsCard />
+      {(() => { const open = k.pledges.filter(p => p.status === 'open'); const mine = open.filter(p => p.dir === 'mine').length; const theirs = open.length - mine; const metN = Object.keys(k.meets).length
+        return (open.length > 0 || metN > 0) ? <button className="card p-3 text-start min-h-[56px] flex items-center gap-3" data-testid="my-promises" onClick={() => go('m-ach')}><span className="w-10 h-10 rounded-xl grid place-items-center bg-white/5 border border-line text-tx2 shrink-0" aria-hidden><Handshake size={20} strokeWidth={1.75} /></span><span className="flex-1 min-w-0"><b className="block text-sm">הפגישות וההבטחות שלי</b><span className="block text-xs text-tx2">{open.length ? `${mine} הבטחות שלכם · ${theirs} הבטחות אליכם פתוחות` : 'אין הבטחות פתוחות'} · נפגשתם עם {metN} ח"כים</span></span><span className="text-tx2" aria-hidden>‹</span></button> : null })()}
+      <Inbox />
+      {k.mov && !k.ending && <HubEntry g={g} />}
+      {!k.ending && <LastElectionCard />}
+      {!k.ending && <ProgressCard />}
+      {!k.weekly && <section aria-label="מצב במאי"><button className="w-full rounded-xl border border-line bg-white/[.03] px-3 py-2 min-h-[56px] flex items-center gap-3 text-start opacity-90" data-testid="open-studio" onClick={() => { enterArchitect(); go('architect') }}><Clapperboard size={18} strokeWidth={1.75} className="text-tx2 shrink-0" aria-hidden /><span className="flex-1 min-w-0"><b className="block text-sm text-tx2">סטודיו במאי</b><span className="block text-[11px] text-tx2 truncate">{k.directed ? `שינית את העולם ${k.directed} פעמים` : 'כלי ארגז חול: משנים את העולם ובודקים'}</span></span><ChevronLeft size={16} strokeWidth={1.75} className="text-tx2" aria-hidden /></button></section>}
+      {!canAct && !c.legacy && <p className="text-xs text-warn">נגמרו הפעולות. לחצו "סיום החודש".</p>}
+      {spotOn && <Spotlight onDone={() => { try { localStorage.setItem(`spot:${g.id}`, '1') } catch { /* ignore */ } setSpotOff(true) }} />}
+      {modals}
+    </div>
+  )
+}

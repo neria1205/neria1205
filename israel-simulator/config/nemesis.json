@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "maxActive": 2,
+  "promoteAt": 1.5,
+  "reconcileAt": 0.5,
+  "levelAt": [1.5, 3, 5],
+  "levelLabels": ["מתון", "מסוכן", "קריטי"],
+  "decayPerMonth": 0.04,
+  "promoteCooldownMonths": 6,
+  "actionCooldownMonths": 2,
+  "actionChanceBase": 0.3,
+  "actionChancePerLevel": 0.15,
+  "weights": { "leak": 1, "media": 1.2, "rally": 1.3, "block": 0.8 },
+  "leak": { "reputationPerLevel": 1.5, "recognitionPerLevel": 0.5 },
+  "media": { "reputationPerLevel": 1, "partyPopularityPerLevel": 0.25 },
+  "rally": { "membersBase": 2, "membersPerLevel": 1, "trustDropPerLevel": 4, "grudgeWeight": 0.35 },
+  "block": { "membersBase": 1, "membersPerLevel": 1, "trustDropPerLevel": 3 },
+  "grudges": { "dismissed": 1.1, "replaced": 1.0 },
+  "chat": { "maxGrudges": 3 },
+  "newsOutlet": "חדשות הכנסת (בדיוני)",
+  "historyKept": 12
+}

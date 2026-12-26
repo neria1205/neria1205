@@ -1,0 +1,31 @@
+{
+  "_note": "Phase 63-A: the world outside politics. All entities are FICTIONAL. Numbers are tuning assumptions (verified:false).",
+  "verified": false,
+  "startRel": 30, "meetGain": 9, "meetNetwork": 0.8, "askNeed": 45, "askCooldownMonths": 2, "askRelCost": 14,
+  "decayPerMonth": 1.5, "decayFloor": 20, "backfireChance": 0.18, "backfireIntegrity": -3, "backfireReputation": -2,
+  "gain": {
+    "business": { "funds": 14, "network": 1 },
+    "media": { "recognition": 3, "reputation": 1.5 },
+    "labor": { "localStanding": 3, "reputation": 1 },
+    "community": { "localStanding": 3.5, "recognition": 1 },
+    "civil": { "integrity": 2, "reputation": 2 },
+    "academia": { "reputation": 2.5, "integrity": 1 },
+    "veterans": { "reputation": 2.5, "recognition": 1.5 },
+    "diaspora": { "funds": 9, "reputation": 1.5 }
+  },
+  "kindLabel": { "business": "עסקים", "media": "תקשורת", "labor": "עובדים", "community": "קהילה", "civil": "חברה אזרחית", "academia": "אקדמיה", "veterans": "ביטחון ומילואים", "diaspora": "תפוצות" },
+  "gainLabel": { "funds": "כסף", "network": "קשרים", "recognition": "הכרות", "reputation": "מוניטין", "localStanding": "מעמד מקומי", "integrity": "יושרה" },
+  "entities": [
+    { "id": "o-harbor", "name": "קבוצת נמל הצפון", "kind": "business", "lean": 62, "blurb": "קונצרן יבוא ולוגיסטיקה בדיוני. אוהב יציבות ורגולציה קלה." },
+    { "id": "o-silicon", "name": "פורום הייטק הדרום", "kind": "business", "lean": 40, "blurb": "אגודת חברות טכנולוגיה בדיונית. רוצה ויזות, מיסוי הוגן וחינוך." },
+    { "id": "o-screen", "name": "רשת המסך הפתוח", "kind": "media", "lean": 38, "blurb": "ערוץ חדשות בדיוני. אוהב סיפור טוב ופרשות." },
+    { "id": "o-radio", "name": "רדיו קול העיר", "kind": "media", "lean": 58, "blurb": "תחנה אזורית בדיונית עם קהל נאמן." },
+    { "id": "o-union", "name": "הסתדרות העובדים המאוחדת", "kind": "labor", "lean": 30, "blurb": "ארגון עובדים בדיוני. דורש שכר, פנסיה וביטחון תעסוקתי." },
+    { "id": "o-synod", "name": "מועצת רבני העדה", "kind": "community", "lean": 75, "blurb": "גוף קהילתי-דתי בדיוני. משפיע על קהל גדול." },
+    { "id": "o-neighbors", "name": "ועדי השכונות המאוחדים", "kind": "community", "lean": 45, "blurb": "רשת ועדי שכונה בדיונית. מכירים כל רחוב." },
+    { "id": "o-watch", "name": "עמותת שער פתוח", "kind": "civil", "lean": 28, "blurb": "ארגון שקיפות ושלטון תקין בדיוני. קשה להשיג אותו, ושווה את זה." },
+    { "id": "o-campus", "name": "מכון המחקר המדיני", "kind": "academia", "lean": 42, "blurb": "מכון מחקר בדיוני. נותן עומק ומאמרים שאפשר להישען עליהם." },
+    { "id": "o-reserve", "name": "אחוות המילואימניקים", "kind": "veterans", "lean": 66, "blurb": "ארגון יוצאי יחידות ומילואים בדיוני. נאמן למי שדואג להם." },
+    { "id": "o-abroad", "name": "קרן התפוצות הצעירה", "kind": "diaspora", "lean": 50, "blurb": "קרן תרומות בדיונית מחוץ לארץ. אוהבת מתונים." }
+  ]
+}

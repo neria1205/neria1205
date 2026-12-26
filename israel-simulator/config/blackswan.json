@@ -1,0 +1,18 @@
+{
+  "_note": "Phase 94: Black Swan twists. Low-probability, deterministic (seeded side stream) surprises. All tuning assumptions (verified:false). Texts are role-based and neutral; outlet labelled fictional.",
+  "verified": false,
+  "enabled": true,
+  "baseChancePerWeek": 0.006,
+  "pityStartWeeks": 40,
+  "pityPerWeek": 0.0015,
+  "maxChancePerWeek": 0.05,
+  "cooldownWeeks": 26,
+  "minSeatsParty": 4,
+  "realLeaderWeight": 0.35,
+  "weights": { "secret_bloc_deal": 1, "leader_resignation": 1, "leaked_recording": 1 },
+  "secret_bloc_deal": { "satisfactionDrop": 12, "loyaltyDrop": 10, "unityDrop": 3, "oppositionPopularityGain": 1, "coalitionStabilityDrop": 3 },
+  "leader_resignation": { "unityDrop": 5, "ambitionGain": 4, "publicSupportDrop": 0.5 },
+  "leaked_recording": { "unityDrop": 8, "popularityDrop": 1.2, "publicTrustDrop": 1 },
+  "historyKept": 12,
+  "newsOutlet": "חדשות בדיוניות"
+}

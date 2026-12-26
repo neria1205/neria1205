@@ -1,0 +1,9 @@
+{
+  "_header": "Phase 77: player-initiated faction split under the Knesset Law (חוק הכנסת, התשנ\"ד-1994) section 59(1): a group of at least minMks MKs that is at least 1/fractionDen of the faction. GAME ASSUMPTION of the rule as summarised by the user's brief; verified:false. Sections 59(2) (joint list with a pre-filed split agreement) and 59(3) (dissent on merger) are not modelled and are shown as unavailable.",
+  "verified": false,
+  "fractionDen": 3,
+  "minMks": 2,
+  "newColor": "#8b5cf6",
+  "nameMin": 2,
+  "nameMax": 40
+}

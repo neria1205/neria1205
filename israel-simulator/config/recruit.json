@@ -1,0 +1,69 @@
+{
+ "_note": "Phase 98: a recruited contact becomes a full MK on the leader's list. Stats come from the contact's category and trust (design assumptions, verified:false).",
+ "verified": false,
+ "loyaltyBase": 40,
+ "loyaltyPerTrust": 0.5,
+ "influencePerTrust": 0.15,
+ "byCat": {
+  "mayor": {
+   "background": "local_gov",
+   "influence": 50,
+   "popularity": 55,
+   "label": "ראש עיר לשעבר"
+  },
+  "journalist": {
+   "background": "media",
+   "influence": 42,
+   "popularity": 60,
+   "label": "עיתונאי/ת לשעבר"
+  },
+  "donor": {
+   "background": "business",
+   "influence": 38,
+   "popularity": 35,
+   "label": "תורם/ת ופעיל/ה ציבורי/ת"
+  },
+  "business": {
+   "background": "business",
+   "influence": 42,
+   "popularity": 40,
+   "label": "איש/ת עסקים"
+  },
+  "union_civic": {
+   "background": "activism",
+   "influence": 48,
+   "popularity": 50,
+   "label": "פעיל/ה אזרחי/ת"
+  },
+  "influencer": {
+   "background": "media",
+   "influence": 34,
+   "popularity": 62,
+   "label": "משפיען/ית"
+  },
+  "default": {
+   "background": "other",
+   "influence": 40,
+   "popularity": 40,
+   "label": "פעיל/ה ציבורי/ת"
+  },
+  "former_mk": {
+   "background": "other",
+   "influence": 55,
+   "popularity": 50,
+   "label": "פוליטיקאי/ת לשעבר"
+  },
+  "security": {
+   "background": "military",
+   "influence": 48,
+   "popularity": 52,
+   "label": "בכיר/ה בביטחון לשעבר"
+  },
+  "academia": {
+   "background": "academia",
+   "influence": 40,
+   "popularity": 38,
+   "label": "איש/אשת אקדמיה"
+  }
+ }
+}

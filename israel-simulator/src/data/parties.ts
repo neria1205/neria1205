@@ -1,7 +1,7 @@
 import type { Party, Politician, Positions } from '../types'
 
 /**
- * DEFAULT STARTING DATABASE — "initial game assumptions" (source: 'assumption').
+ * DEFAULT STARTING DATABASE - "initial game assumptions" (source: 'assumption').
  * Seat counts, leaders and positions are configurable starting values, NOT verified election results.
  * Leader names are the publicly reported leaders at time of writing and must be re-verified before
  * being treated as fact. The ONLY place default party colours are defined is this file; every
@@ -64,7 +64,7 @@ const seeds: PartySeed[] = [
     leader: { id: 'p-deri', name: 'אריה דרעי', personality: 'מיומן, פרגמטי, מנהל משא ומתן קשוח', ambitions: 'משרדים חברתיים ותקציבי ציבור' },
     hist: [{ knesset: 25, seats: 11 }],
     mps: [{ id: 'p-shas-1', name: 'ח"כ משה כהן (פיקטיבי)', position: 'חבר כנסת' }, { id: 'p-shas-2', name: 'ח"כ יוסף אזולאי (פיקטיבי)', position: 'חבר כנסת' }] },
-  { id: 'rzp', name: 'Religious Zionist Party – Zehut', shortName: 'הציונות הדתית – זהות', hebrewName: 'הציונות הדתית – זהות', color: '#D88B25', seats: 6,
+  { id: 'rzp', name: 'Religious Zionist Party – Zehut', shortName: 'הציונות הדתית', hebrewName: 'הציונות הדתית', color: '#D88B25', seats: 6,
     ideology: 'ציונות דתית / ימין', spectrum: 92, positions: P(95, 40, 80, 85), unity: 68, ambition: 60,
     leader: { id: 'p-smotrich', name: 'בצלאל סמוטריץ\'', personality: 'אידאולוג, תקיף, ממוקד התיישבות וכלכלה', ambitions: 'שליטה בתקציבי התיישבות ובכלכלה' },
     mps: [{ id: 'p-rzp-1', name: 'ח"כ אורית הלוי (פיקטיבית)', position: 'חברת כנסת' }, { id: 'p-rzp-2', name: 'ח"כ נתנאל ברק (פיקטיבי)', position: 'חבר כנסת' }] },

@@ -1,0 +1,25 @@
+{
+  "_header": "National systems (Phase 5): electorate, security, foreign relations, media, local government, advisors, organization. GAME ASSUMPTIONS; see docs/BALANCE.md.",
+  "electorate": {
+    "temperature": 14, "distanceWeight": 0.55, "inertia": 5, "incumbentEcon": 0.5, "incumbentSecurity": 0.4, "incumbentPerformance": 0.15,
+    "oppositionShare": 0.5, "rallyWeight": 0.9, "blameWeight": 2.4, "agendaWeight": 0.25, "mediaWeight": 0.2, "campaignWeight": 0.3,
+    "smallPartyFloor": 0.2, "pollBlend": 0.22, "electionNoise": 0.05, "pollNoiseCareer": 0.06, "turnoutBase": 0.68, "turnoutSwing": 0.002
+  },
+  "pollFirms": [
+    { "id": "pf-a", "name": "מכון סקרים א' (בדיוני)", "houseEffect": { "right": 0.03, "left": -0.03 }, "noise": 0.05 },
+    { "id": "pf-b", "name": "מכון סקרים ב' (בדיוני)", "houseEffect": { "right": -0.03, "left": 0.03 }, "noise": 0.06 },
+    { "id": "pf-c", "name": "מכון סקרים ג' (בדיוני)", "houseEffect": { "right": 0, "left": 0 }, "noise": 0.04 }
+  ],
+  "security": {
+    "baseThreat": 40, "meanReversion": 0.08, "shockChancePerMonth": 0.07, "shockMin": 12, "shockMax": 30, "frontDecay": 0.06,
+    "readinessSpendWeight": 6, "readinessSpeed": 0.1, "reserveDrain": 0.4, "reserveGdpDrag": 0.05, "reserveReadiness": 12,
+    "confidenceSpeed": 0.12, "rallyOnShock": 0.5, "rallyDecay": 0.15, "blameFloor": 58, "securityIndicatorSpeed": 0.15,
+    "cabinetUnityDrift": 0.05, "fronts": ["north", "south", "east", "cyber", "distant"]
+  },
+  "foreign": { "drift": 0.04, "trustDecay": 0.02, "pressureDecay": 0.05, "dealRelationGain": 8, "negotiationMonths": 4, "trade": 0.1, "intlIndicatorSpeed": 0.1, "crisisChancePerMonth": 0.04 },
+  "media": { "agendaDecay": 0.1, "agendaFromEvent": 18, "agendaFromState": 0.12, "platformDrift": 0.05, "platformAgendaWeight": 0.04, "credibilityDrift": 0.02, "spinGain": 10 },
+  "local": { "satisfactionDrift": 0.04, "govEffect": 0.15, "electionYears": 5, "defectionChance": 0.03, "fundGain": 6, "budgetPerCapita": 1 },
+  "advisor": { "recommendEveryMonths": 3, "quitIntegrity": 25, "leakChance": 0.04, "slotsByTier": { "1": 1, "2": 3, "3": 7 }, "slotsMinister": 5, "fields": { "politics": ["parliament", "chief", "legal", "economic"], "media": ["media"], "strategy": ["strategist", "campaign"] }, "skillEffect": 0.2, "salaryBase": 1 },
+  "organization": { "capitalBase": 4, "capitalPerMonth": 3, "capitalMax": 12, "buildingCost": 4, "buildingFunds": 25, "fundsPerPoint": 8, "maxLevel": 3, "hq": 1, "region": 0.5, "youth": 0.7, "volunteers": 0.6, "policy": 0.8, "campaignBoost": 0.3 },
+  "actions": { "costs": { "taxCut": 3, "taxRise": 2, "spend": 2, "infra": 3, "reform": 4, "subsidy": 2, "mobilize": 2, "readiness": 2, "deescalate": 3, "negotiate": 2, "pressure": 1, "fund": 2, "spin": 2, "hire": 1, "fire": 0 } }
+}

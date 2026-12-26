@@ -1,0 +1,175 @@
+{
+ "_doc": "Faction chat posts, annual aspirations, attendance, TV debate, red lines, recess, nemesis counter-play (verified:false game-balance assumptions).",
+ "verified": false,
+ "fpost": {
+  "unify": {
+   "unity": 2.5,
+   "influence": 0,
+   "leak": 0.12,
+   "leakRep": -1.5
+  },
+  "firm": {
+   "unity": -1,
+   "influence": 2,
+   "leak": 0.25,
+   "leakRep": -2
+  },
+  "state": {
+   "unity": 1,
+   "influence": 0.8,
+   "leak": 0.05,
+   "leakRep": -1
+  }
+ },
+ "aspire": {
+  "bonusInfluence": 4,
+  "bonusReputation": 3,
+  "list": [
+   {
+    "id": "minister",
+    "label": "להתמנות לשר",
+    "hint": "פנו ליו\"ר הקואליציה והצטרפו לוועדות מפתח"
+   },
+   {
+    "id": "laws3",
+    "label": "להעביר 3 חוקים",
+    "hint": "כתבו הצעות חוק וגייסו להן רוב בוועדה"
+   },
+   {
+    "id": "trust65",
+    "label": "להגיע לאמון ציבור 65",
+    "hint": "ראיונות, שטח ופעילות ציבורית מעלים אמון"
+   },
+   {
+    "id": "influence60",
+    "label": "להגיע להשפעה 60",
+    "hint": "בריתות, מחנה פנימי ופגישות"
+   },
+   {
+    "id": "topple",
+    "label": "לפרק את הקואליציה",
+    "hint": "גייסו שותפות מסויגות ושמרו על לחץ מהאופוזיציה"
+   }
+  ]
+ },
+ "attendance": {
+  "noPlenumUnity": -2,
+  "noFieldLocal": -1.5,
+  "noCommitteeInfluence": -0.8
+ },
+ "debate": {
+  "weeksLeft": 2,
+  "honestRep": 1,
+  "honestPop": -0.15,
+  "deflectPop": 0.25,
+  "deflectPenaltyPerScar": 0.2
+ },
+ "recess": {
+  "months": [
+   4,
+   8,
+   9
+  ],
+  "specialInfluence": 40
+ },
+ "redLine": {
+  "satisfactionHit": 10
+ },
+ "nemesis": {
+  "counterBillChance": 0.35,
+  "repHit": -1.2
+ },
+ "milestones": {
+  "months": 12,
+  "reward": {
+   "funds": 4,
+   "influence": 1.5
+  },
+  "list": [
+   {
+    "id": "bill",
+    "label": "להגיש הצעת חוק ראשונה"
+   },
+   {
+    "id": "pledge",
+    "label": "לתת הבטחה ראשונה לבוחרים"
+   },
+   {
+    "id": "committee",
+    "label": "להצטרף לוועדה"
+   },
+   {
+    "id": "contacts",
+    "label": "להכיר 3 אנשי קשר"
+   },
+   {
+    "id": "influence",
+    "label": "להגיע להשפעה 25"
+   },
+   {
+    "id": "trust",
+    "label": "להגיע לאמון ציבור 45"
+   }
+  ]
+ },
+ "counter": {
+  "acceptTrust": 4,
+  "declineTrust": -2,
+  "minTrustToAsk": 50
+ },
+ "press": {
+  "journalists": [
+   {
+    "id": "j1",
+    "name": "נועם ברק",
+    "outlet": "הדיווח היומי"
+   },
+   {
+    "id": "j2",
+    "name": "מיה רגב",
+    "outlet": "חדשות הערב"
+   },
+   {
+    "id": "j3",
+    "name": "עידו שפיר",
+    "outlet": "שידורי הרשת"
+   }
+  ],
+  "leakRep": 1.5,
+  "leakTrust": 8,
+  "coldRep": -1,
+  "coldTrust": -3,
+  "minTrustGood": 30,
+  "start": 35
+ },
+ "advice": {
+  "media": {
+   "rep": 1.2,
+   "integrity": -1
+  },
+  "legal": {
+   "rep": -0.5,
+   "integrity": 1.2
+  }
+ },
+ "municipal": {
+  "firstYear": 2028,
+  "everyYears": 5,
+  "month": 10,
+  "popSwing": 0.5,
+  "localBonus": 2,
+  "localMalus": -1.5
+ },
+ "live": {
+  "rounds": 3,
+  "dealFunds": 3,
+  "persuadeBase": 0.35,
+  "persuadeInfluence": 0.004,
+  "persuadeAgainstPenalty": 0.2,
+  "pressureSat": -3,
+  "pressureStability": -1,
+  "dealSat": 2,
+  "lobbyChance": 0.35,
+  "closeSat": 1
+ }
+}

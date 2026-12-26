@@ -1,0 +1,26 @@
+{
+  "_doc": "Knesset rules pass (תקנון הכנסת): monthly private-bill quota, joining other MKs' bills, ready-made bill library, citizen channels, committee seats/powers. Every number here is documented in docs/BALANCE.md. verified:false = a game-balance number, not a real-world statistic.",
+  "verified": false,
+  "quota": {
+    "junior": { "stages": ["2.1", "2.2"], "limit": 1 },
+    "advanced": { "stages": ["2.3", "2.4", "3.1"], "limit": 2 },
+    "seniorLimit": 3,
+    "unlimitedStages": ["3.2", "3.3", "3.4"],
+    "unlimitedPartySeats": 10,
+    "seniorPortfolios": ["הביטחון", "האוצר", "החוץ", "המשפטים", "הפנים"]
+  },
+  "join": { "cost": 1, "boostAligned": 0.05, "boostCross": 0.09, "trustAuthor": 6, "reputationCross": 1.2, "baseFriction": 2, "alignedSpectrum": 25 },
+  "government": { "boost": 0.12 },
+  "amend": { "repealPosition": 60, "amendPosition": 30 },
+  "citizen": { "cost": 1, "mkMinTrust": 40, "adoptTrustCost": 3, "adoptRecognition": 1.5, "commentRecognition": 0.7, "commentReputation": 0.4, "commentBoost": 0.02, "commentModerate": 4, "hearingRecognition": 1.2, "hearingChairTrust": 3 },
+  "committee": {
+    "size": 11,
+    "classified": ["החוץ והביטחון"],
+    "join": { "cost": 1 },
+    "swap": { "cost": 2, "minInfluence": 25 },
+    "substitute": { "cost": 1 },
+    "prepare": { "cost": 1, "ripe": 8, "boost": 0.04 },
+    "oversight": { "cost": 1, "recognition": 1.2, "influence": 0.6, "reputationOpp": 0.5, "ministerPartySatisfaction": -2 },
+    "regulation": { "cost": 1, "approveSatisfaction": 2, "approveInfluence": 0.4, "blockSatisfaction": -3, "blockInfluence": 0.9 }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_header": "DESIGN DATA (game interpretation). Localities: names are real places; population, leaning and challenges are rough game assumptions (verified:false) and mayors/councils are FICTIONAL placeholders, not real office holders. Map coordinates are schematic (0-100 grid), not geographic.",
+  "verified": false,
+  "localities": [
+    { "id": "l-jerusalem", "name": "ירושלים", "kind": "city", "pop": 950, "x": 52, "y": 55, "leaning": { "security": 25, "economy": -5, "religion": 50, "judiciary": 25 }, "challenge": "יוקר דיור ופערים חברתיים", "mayor": "ראש העיר (בדיוני) א'", "budget": 60 },
+    { "id": "l-telaviv", "name": "תל אביב-יפו", "kind": "city", "pop": 470, "x": 40, "y": 48, "leaning": { "security": -5, "economy": 25, "religion": -70, "judiciary": -50 }, "challenge": "תחבורה ויוקר מחיה", "mayor": "ראש העיר (בדיוני) ב'", "budget": 80 },
+    { "id": "l-haifa", "name": "חיפה", "kind": "city", "pop": 290, "x": 45, "y": 22, "leaning": { "security": 5, "economy": 0, "religion": -35, "judiciary": -25 }, "challenge": "איכות סביבה ותעשייה", "mayor": "ראש העיר (בדיוני) ג'", "budget": 55 },
+    { "id": "l-beersheba", "name": "באר שבע", "kind": "city", "pop": 210, "x": 38, "y": 78, "leaning": { "security": 30, "economy": -10, "religion": 5, "judiciary": 10 }, "challenge": "פיתוח הנגב ותעסוקה", "mayor": "ראש העיר (בדיוני) ד'", "budget": 45 },
+    { "id": "l-rishon", "name": "ראשון לציון", "kind": "city", "pop": 260, "x": 38, "y": 54, "leaning": { "security": 20, "economy": 15, "religion": -25, "judiciary": 0 }, "challenge": "עומסי תשתיות", "mayor": "ראש העיר (בדיוני) ה'", "budget": 60 },
+    { "id": "l-nazareth", "name": "נצרת", "kind": "city", "pop": 80, "x": 50, "y": 27, "leaning": { "security": -65, "economy": -30, "religion": 0, "judiciary": -45 }, "challenge": "תקצוב שוויוני ותעסוקה", "mayor": "ראש העיר (בדיוני) ו'", "budget": 30 },
+    { "id": "l-bneibrak", "name": "בני ברק", "kind": "city", "pop": 220, "x": 43, "y": 46, "leaning": { "security": 25, "economy": -25, "religion": 95, "judiciary": 55 }, "challenge": "צפיפות ותעסוקה", "mayor": "ראש העיר (בדיוני) ז'", "budget": 35 },
+    { "id": "l-eilat", "name": "אילת", "kind": "city", "pop": 55, "x": 30, "y": 96, "leaning": { "security": 30, "economy": 15, "religion": -15, "judiciary": 5 }, "challenge": "תיירות ותלות בעונתיות", "mayor": "ראש העיר (בדיוני) ח'", "budget": 30 },
+    { "id": "l-galil", "name": "המועצה האזורית – גליל", "kind": "regional", "pop": 90, "x": 55, "y": 12, "leaning": { "security": 35, "economy": -10, "religion": 0, "judiciary": 0 }, "challenge": "ביטחון הגבול והחזרת תושבים", "mayor": "ראש המועצה (בדיוני) ט'", "budget": 35 },
+    { "id": "l-negev", "name": "המועצה האזורית – נגב", "kind": "regional", "pop": 60, "x": 28, "y": 85, "leaning": { "security": 40, "economy": -15, "religion": 5, "judiciary": 10 }, "challenge": "ישובי עוטף וחיזוק עורף", "mayor": "ראש המועצה (בדיוני) י'", "budget": 30 }
+  ]
+}

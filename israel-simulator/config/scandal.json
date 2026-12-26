@@ -1,0 +1,12 @@
+{
+  "_header": "A3: in-game legal-trouble chain for FICTIONAL characters only (never real people). All numbers are game assumptions (verified:false).",
+  "enabled": true,
+  "weeklyStartChance": 0.0012,
+  "investigationWeeks": [8, 26],
+  "recommendedWeeks": [6, 16],
+  "trialWeeks": [52, 104],
+  "chanceRecommend": 0.45,
+  "chanceIndict": 0.6,
+  "chanceAcquit": 0.3,
+  "label": "סימולציה בדיונית"
+}

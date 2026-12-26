@@ -1,0 +1,267 @@
+{
+ "_header": "Phase-1 system cohesion: results sheet, starter missions, recommendations, coalition repair, delayed consequences. GAME ASSUMPTIONS; see docs/BALANCE.md.",
+ "results": {
+  "minDelta": 0.1,
+  "maxRows": 6,
+  "autoHideMs": 9000,
+  "majorActions": [
+   "CAREER61_INBOX",
+   "CAREER61_VOTE",
+   "CAREER61_BILL_STEP",
+   "CAREER61_DILEMMA",
+   "CAREER61_DECIDE",
+   "CAB_DILEMMA",
+   "CAB_VOTE",
+   "CAB_PROPOSE",
+   "NATION_ACT",
+   "BUDGET_SUBMIT",
+   "BUDGET_TABLE",
+   "PARTNER_TALK",
+   "CAREER61_MEET",
+   "CAREER61_LIST",
+   "CAREER61_LEGAL_SPLIT",
+   "CAREER61_STRENGTHEN",
+   "CAREER61_ALLY",
+   "LAW61",
+   "PRESS_CONF",
+   "CAREER61_PLEDGE",
+   "MEETING_END"
+  ]
+ },
+ "missions": {
+  "showMonths": 4
+ },
+ "recs": {
+  "max": 2,
+  "lowUnity": 40,
+  "lowFunds": 10,
+  "electionMonths": 6,
+  "manyActions": 2
+ },
+ "coalitionRepair": {
+  "maxDistance": 42,
+  "departureDamp": 0.25,
+  "minSeats": 61
+ },
+ "consequences": [
+  {
+   "id": "taxCut",
+   "on": "NATION_ACT:taxCut",
+   "delay": [
+    3,
+    5
+   ],
+   "title": "הפחתת המסים נותנת את אותותיה",
+   "summary": "לפני {n} חודשים החלטת להפחית מסים. ההשקעות מתעוררות, אבל הקופה הציבורית מרגישה את החסר.",
+   "effects": [
+    {
+     "key": "investment",
+     "delta": 4
+    },
+    {
+     "key": "deficit",
+     "delta": 0.4
+    }
+   ],
+   "career": {
+    "reputation": 1
+   }
+  },
+  {
+   "id": "taxRise",
+   "on": "NATION_ACT:taxRise",
+   "delay": [
+    2,
+    4
+   ],
+   "title": "המחאה על העלאת המסים",
+   "summary": "לפני {n} חודשים העלית מסים. ההכנסות עלו, אך הציבור יוצא לרחובות.",
+   "effects": [
+    {
+     "key": "taxRevenue",
+     "delta": 1
+    },
+    {
+     "key": "costOfLiving",
+     "delta": 1.5
+    }
+   ],
+   "career": {
+    "reputation": -2
+   }
+  },
+  {
+   "id": "reform",
+   "on": "NATION_ACT:reform",
+   "delay": [
+    4,
+    6
+   ],
+   "title": "הרפורמה מבשילה",
+   "summary": "הרפורמה שהובלת לפני {n} חודשים מתחילה להניב צמיחה, אחרי תקופה קשה של התנגדות.",
+   "effects": [
+    {
+     "key": "gdpGrowth",
+     "delta": 0.6
+    },
+    {
+     "key": "investment",
+     "delta": 3
+    }
+   ],
+   "career": {
+    "reputation": 2
+   }
+  },
+  {
+   "id": "subsidy",
+   "on": "NATION_ACT:subsidy",
+   "delay": [
+    3,
+    5
+   ],
+   "title": "החשבון על הסבסוד מגיע",
+   "summary": "הסבסוד שאישרת לפני {n} חודשים הקל על הציבור, אך עכשיו הוא מתבטא באינפלציה ובגירעון.",
+   "effects": [
+    {
+     "key": "inflation",
+     "delta": 0.4
+    },
+    {
+     "key": "deficit",
+     "delta": 0.3
+    }
+   ]
+  },
+  {
+   "id": "spendDown",
+   "on": "NATION_ACT:spendDown",
+   "delay": [
+    2,
+    4
+   ],
+   "title": "קיצוצים בשטח",
+   "summary": "הקיצוץ שאישרת לפני {n} חודשים פוגע בשירותים. ראשי רשויות מתלוננים בפומבי.",
+   "effects": [
+    {
+     "key": "costOfLiving",
+     "delta": 1
+    }
+   ],
+   "career": {
+    "reputation": -1
+   }
+  },
+  {
+   "id": "mobilize",
+   "on": "NATION_ACT:mobilize",
+   "delay": [
+    2,
+    4
+   ],
+   "title": "עייפות מילואים",
+   "summary": "הגיוס שהוצאת לפני {n} חודשים נמשך. משפחות המילואימניקים דורשות סיום, והכלכלה מרגישה.",
+   "effects": [
+    {
+     "key": "gdpGrowth",
+     "delta": -0.3
+    },
+    {
+     "key": "unemployment",
+     "delta": 0.2
+    }
+   ],
+   "career": {
+    "reputation": -1
+   }
+  },
+  {
+   "id": "deescalate",
+   "on": "NATION_ACT:deescalate",
+   "delay": [
+    3,
+    6
+   ],
+   "title": "הרגיעה מחזיקה",
+   "summary": "המהלך להרגעה שהובלת לפני {n} חודשים נשמר. המשקיעים חוזרים והשקט מורגש.",
+   "effects": [
+    {
+     "key": "investment",
+     "delta": 3
+    }
+   ],
+   "career": {
+    "reputation": 2
+   }
+  },
+  {
+   "id": "pressure",
+   "on": "NATION_ACT:pressure",
+   "delay": [
+    2,
+    5
+   ],
+   "title": "תגובה דיפלומטית",
+   "summary": "הלחץ שהפעלת לפני {n} חודשים מקבל מענה: שגרירים מוזמנים לשיחה ותגובה חריפה בתקשורת.",
+   "effects": [
+    {
+     "key": "investment",
+     "delta": -1.5
+    }
+   ],
+   "career": {
+    "reputation": -1
+   }
+  },
+  {
+   "id": "budget",
+   "on": "BUDGET_SUBMIT",
+   "delay": [
+    3,
+    6
+   ],
+   "title": "השלכות התקציב",
+   "summary": "התקציב שהגשת לפני {n} חודשים נכנס לפעולה. הוצאות הממשלה והיקף החוב מתחילים להשפיע על המשק.",
+   "effects": [
+    {
+     "key": "expenditure",
+     "delta": 0.5
+    },
+    {
+     "key": "debt",
+     "delta": 0.4
+    }
+   ]
+  },
+  {
+   "id": "mergerAccept",
+   "on": "CAREER61_INBOX:party_leader_merger_offer:merge",
+   "delay": [
+    2,
+    4
+   ],
+   "title": "האיחוד נבחן בשטח",
+   "summary": "האיחוד שסגרת לפני {n} חודשים מעורר חיכוכים: פעילים משני הצדדים מתקשים להתרגל זה לזה.",
+   "effects": [],
+   "career": {
+    "reputation": -1,
+    "influence": 2
+   }
+  },
+  {
+   "id": "defectAccept",
+   "on": "CAREER61_INBOX:mk_defect_offer:accept",
+   "delay": [
+    2,
+    5
+   ],
+   "title": "הסיעה הישנה מגיבה",
+   "summary": "קיבלת את המעבר של ח\"כ לפני {n} חודשים. הסיעה שנעזבה מאשימה אותך בציד ח\"כים, והעניין מגיע לתקשורת.",
+   "effects": [],
+   "career": {
+    "reputation": -1,
+    "integrity": -1
+   }
+  }
+ ]
+}

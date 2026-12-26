@@ -1,0 +1,23 @@
+const { chromium } = require('playwright'); const U='http://127.0.0.1:4173/'
+;(async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++}
+for(const w of [360,390]){const ctx=await b.newContext({viewport:{width:w,height:844},locale:'he-IL',hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})
+await p.goto(U+'#/home');await p.getByTestId('start-career').click();await p.getByLabel('שם הדמות שלך').fill('נועה');await p.getByLabel('מפלגה').selectOption({index:3});await p.getByTestId('confirm-career').click()
+await p.waitForSelector('[data-testid=ceremony]');await p.getByTestId('ceremony-skip').click();if(await p.getByTestId('ceremony').count())await p.getByTestId('ceremony-skip').click()
+if(await p.getByTestId('spot-dismiss').count()||await p.waitForSelector('[data-testid=spotlight]',{timeout:3000}).then(()=>true,()=>false))await p.getByTestId('spot-dismiss').click()
+await p.goto(U+'#/news');await p.getByTestId('summary-toggle').click();await p.waitForSelector('[data-testid=newspaper]')
+const body=await p.locator('body').innerText()
+ok(/דצמבר 2026/.test(body),`${w} masthead says December 2026`)
+ok(/אולטימטום של 4 חודשים לחמאס/.test(body)&&/שעון החול של תקציב 2027/.test(body),`${w} opening headlines`)
+await p.getByTestId('ntab-chron').click()
+ok((await p.getByTestId('fiscal').innerText()).includes('1.1%')&&(await p.getByTestId('fiscal').innerText()).includes('3.25%')&&(await p.getByTestId('fiscal').innerText()).includes('185'),`${w} fiscal snapshot`)
+const all=await p.getByTestId('chron-item').count();await p.getByTestId('chron-security').click();const sec=await p.getByTestId('chron-item').count()
+ok(all>sec&&sec>0,`${w} chronicle filter ${all}->${sec}`)
+await p.screenshot({path:`test-results/phase71-chron-${w}.png`})
+await p.goto(U+'#/government');await p.getByTestId('tile-brew').click()
+ok(await p.getByTestId('brew-item').count()>=6,`${w} live storylines in מה מתבשל`)
+await p.getByTestId('gov-back').click();await p.getByTestId('tile-cabinet').click();await p.waitForSelector('[data-testid=institutions]')
+ok((await p.getByTestId('institutions').innerText()).includes('מתן כהנא')&&await p.getByTestId('sec-cabinet').locator('span,div').count()>=8,`${w} institutions + security cabinet`)
+ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${w} no overflow`)
+await p.screenshot({path:`test-results/phase71-inst-${w}.png`})
+ok(errs.length===0,`${w} no errors ${errs.join('|').slice(0,200)}`);await ctx.close()}
+await b.close();process.exit(bad)})()

@@ -1,0 +1,385 @@
+{
+  "maxTraits": 4,
+  "maxChars": 280,
+  "periphery": [
+    "חיפה",
+    "באר שבע",
+    "עכו",
+    "אשקלון",
+    "טבריה",
+    "קריית שמונה",
+    "אילת",
+    "דימונה",
+    "שדרות"
+  ],
+  "startMap": {
+    "publicTrust": {
+      "stat": "reputation",
+      "factor": 1
+    },
+    "integrity": {
+      "stat": "integrity",
+      "factor": 1
+    },
+    "startingInfluence": {
+      "stat": "influence",
+      "factor": 1
+    },
+    "startingRecognition": {
+      "stat": "recognition",
+      "factor": 1
+    },
+    "youthSupport": {
+      "stat": "recognition",
+      "factor": 0.5
+    },
+    "regionalSupportBonus": {
+      "stat": "localStanding",
+      "factor": 0.5
+    },
+    "securityCredibility": {
+      "stat": "reputation",
+      "factor": 0.25
+    }
+  },
+  "fundsPerShekel": 0.001,
+  "meeting": {
+    "scale": 0.5,
+    "veteranAge": 50,
+    "defenseSpectrum": [
+      35,
+      70
+    ],
+    "leaderOfficialBonus": 4,
+    "skepticLine": "\"עוד לא יבש הדיו על התואר שלך, תוכיח את עצמך קודם.\"",
+    "respectLine": "\"רקע כמו שלך בשטח שווה הרבה. אני מקשיב.\"",
+    "officialLine": "\"מישהו עם הניסיון שלך מקבל אצלנו התייחסות מהירה.\""
+  },
+  "speech": {
+    "viralToneChance": 1,
+    "chanceScale": 1,
+    "securityTopic": "security",
+    "economyTopic": "economy"
+  },
+  "committee": {
+    "ripePerLegislationPoint": 0.1,
+    "persuadePerCommitteePoint": 0.01
+  },
+  "field": {
+    "effectScale": 1
+  },
+  "news": {
+    "intro": "פנים חדשות בכנסת: {name}, {bio}, מעורר עניין",
+    "introSummary": "ח\"כ חדש/ה עם רקע בולט. הסיפור בדיוני.",
+    "young": "האם {name} צעיר/ה מדי לתפקיד?",
+    "youngSummary": "ותיקי הכנסת מביטים בספקנות. הסיפור בדיוני.",
+    "maxBioLen": 60
+  },
+  "chips": [
+    {
+      "label": "לוחם / מילואים",
+      "text": "לוחם וקצין מילואים"
+    },
+    {
+      "label": "תפקיד בכיר לשעבר",
+      "text": "בעל תפקיד בכיר לשעבר"
+    },
+    {
+      "label": "יזם הייטק",
+      "text": "יזם הייטק"
+    },
+    {
+      "label": "ראש עיר לשעבר",
+      "text": "ראש עיר לשעבר"
+    },
+    {
+      "label": "פעיל שטח צעיר",
+      "text": "פעיל שטח צעיר"
+    },
+    {
+      "label": "עיתונאי / פרשן",
+      "text": "עיתונאי ופרשן"
+    }
+  ],
+  "traits": [
+    {
+      "id": "young_outsider",
+      "label": "פוליטיקאי צעיר",
+      "icon": "Zap",
+      "ageMax": 28,
+      "keywords": [
+        "צעיר",
+        "סטודנט",
+        "דור צעיר",
+        "תנועת נוער",
+        "פעיל צעיר"
+      ],
+      "mods": {
+        "viralMultiplier": 0.15,
+        "youthSupport": 8,
+        "veteranMkTrustDelta": -6
+      },
+      "tag": "חסר ניסיון אך ויראלי",
+      "pills": [
+        {
+          "t": "ויראליות +15%",
+          "k": "special"
+        },
+        {
+          "t": "ספקנות ותיקים",
+          "k": "tradeoff"
+        }
+      ]
+    },
+    {
+      "id": "combat_veteran",
+      "label": "רקע קרבי / לוחם",
+      "icon": "ShieldCheck",
+      "keywords": [
+        "לוחם",
+        "לוחמת",
+        "קרבי",
+        "קצין",
+        "קצינה",
+        "מילואים",
+        "סיירת",
+        "גולני",
+        "צנחנים",
+        "שריון",
+        "טייס",
+        "שייטת",
+        "מפקד",
+        "צה\"ל"
+      ],
+      "mods": {
+        "securityCredibility": 10,
+        "publicTrust": 6,
+        "securitySpeechBonus": 0.15,
+        "defenseMkTrustDelta": 8
+      },
+      "pills": [
+        {
+          "t": "אמינות ביטחונית +10",
+          "k": "buff"
+        },
+        {
+          "t": "אהדת קהל +",
+          "k": "buff"
+        }
+      ]
+    },
+    {
+      "id": "former_senior_official",
+      "label": "בעל תפקיד בכיר לשעבר",
+      "icon": "Award",
+      "keywords": [
+        "ראש עיר",
+        "מנכ\"ל",
+        "מנכל",
+        "שופט",
+        "אלוף",
+        "תת-אלוף",
+        "מפכ\"ל",
+        "בכיר",
+        "סמנכ\"ל",
+        "דירקטור",
+        "יו\"ר",
+        "מפקד חיל",
+        "נציב"
+      ],
+      "mods": {
+        "startingInfluence": 12,
+        "ministerialEligibilityBonus": 10,
+        "coalitionNegotiationBonus": 5,
+        "populistMediaRisk": 5
+      },
+      "tag": "מועמד ממסדי",
+      "pills": [
+        {
+          "t": "השפעה התחלתית +12",
+          "k": "buff"
+        },
+        {
+          "t": "מועמד ממסדי",
+          "k": "tradeoff"
+        }
+      ]
+    },
+    {
+      "id": "tech_economy",
+      "label": "יזם / רקע כלכלי",
+      "icon": "Briefcase",
+      "keywords": [
+        "הייטק",
+        "יזם",
+        "סטארטאפ",
+        "כלכלן",
+        "רואה חשבון",
+        "בנקאי",
+        "פיננסים",
+        "עסקים"
+      ],
+      "mods": {
+        "startingFunds": 25000,
+        "economySpeechBonus": 0.15,
+        "fundraisingBonus": 0.15
+      },
+      "pills": [
+        {
+          "t": "תקציב +₪25K",
+          "k": "buff"
+        },
+        {
+          "t": "גיוס כספים +15%",
+          "k": "buff"
+        }
+      ]
+    },
+    {
+      "id": "legal_parliamentary",
+      "label": "רקע משפטי וחקיקתי",
+      "icon": "Scale",
+      "keywords": [
+        "עורך דין",
+        "עורכת דין",
+        "משפטים",
+        "משפטן",
+        "פרקליט",
+        "חוק",
+        "בג\"ץ"
+      ],
+      "mods": {
+        "legislationPassBonus": 6,
+        "committeeInfluence": 8,
+        "integrity": 6
+      },
+      "pills": [
+        {
+          "t": "חקיקה וועדות +",
+          "k": "buff"
+        },
+        {
+          "t": "יושרה +6",
+          "k": "buff"
+        }
+      ]
+    },
+    {
+      "id": "media_public_figure",
+      "label": "דמות תקשורתית",
+      "icon": "Radio",
+      "keywords": [
+        "עיתונאי",
+        "עיתונאית",
+        "מגיש",
+        "פרשן",
+        "תקשורת",
+        "רדיו",
+        "טלוויזיה",
+        "מרצה",
+        "פובליציסט"
+      ],
+      "mods": {
+        "startingRecognition": 12,
+        "mediaExposureBonus": 0.2,
+        "rivalAttackChance": 5
+      },
+      "pills": [
+        {
+          "t": "הכרות +12",
+          "k": "buff"
+        },
+        {
+          "t": "התקפות יריבים +5%",
+          "k": "tradeoff"
+        }
+      ]
+    },
+    {
+      "id": "grassroots_periphery",
+      "label": "שטח ופריפריה",
+      "icon": "MapPin",
+      "keywords": [
+        "שטח",
+        "מחאה",
+        "מתנדב",
+        "קהילה",
+        "עובד סוציאלי",
+        "מורה",
+        "חינוך"
+      ],
+      "peripheryCity": true,
+      "mods": {
+        "fieldActionBonus": 0.15,
+        "regionalSupportBonus": 10,
+        "publicTrust": 5
+      },
+      "pills": [
+        {
+          "t": "פעולות שטח +15%",
+          "k": "buff"
+        },
+        {
+          "t": "תמיכה אזורית +10",
+          "k": "buff"
+        }
+      ]
+    },
+    {
+      "id": "veteran_statesman",
+      "label": "ניסיון חיים עשיר",
+      "icon": "Award",
+      "ageMin": 58,
+      "keywords": [
+        "ותיק",
+        "ניסיון",
+        "עשרות שנים",
+        "גמלאי",
+        "פרופסור"
+      ],
+      "mods": {
+        "veteranMkTrustDelta": 8,
+        "integrity": 6,
+        "viralMultiplier": -0.1
+      },
+      "pills": [
+        {
+          "t": "אמון ותיקים +8",
+          "k": "buff"
+        },
+        {
+          "t": "ויראליות −10%",
+          "k": "tradeoff"
+        }
+      ]
+    }
+  ],
+  "orientations": [
+    {
+      "id": "left",
+      "label": "שמאל",
+      "spectrum": 10
+    },
+    {
+      "id": "centerLeft",
+      "label": "מרכז-שמאל",
+      "spectrum": 30
+    },
+    {
+      "id": "center",
+      "label": "מרכז",
+      "spectrum": 50
+    },
+    {
+      "id": "centerRight",
+      "label": "מרכז-ימין",
+      "spectrum": 70
+    },
+    {
+      "id": "right",
+      "label": "ימין",
+      "spectrum": 90
+    }
+  ],
+  "partyNameMax": 30
+}

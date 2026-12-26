@@ -1,0 +1,9 @@
+{
+ "_note": "Phase 98: poll realism. 1 seat = 100/120 percentage points. Design assumptions (verified:false).",
+ "verified": false,
+ "maxMonthlyDriftSeats": 2.5,
+ "softSeats": 32, "softGainFactor": 0.4,
+ "stableCapSeats": 35, "hardCapSeats": 45,
+ "unlockTrust": 75, "unlockStability": 60,
+ "collapse": { "pmMin": 0.15, "pmMax": 0.25, "partnerMin": 0.05, "partnerMax": 0.10 }
+}

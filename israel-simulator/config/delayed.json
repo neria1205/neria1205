@@ -1,0 +1,60 @@
+{
+ "_note": "Phase C2: delayed effects. Shares/months are tuning assumptions (verified:false). Splitting keeps the TOTAL effect of an action unchanged; only the timing moves.",
+ "verified": false,
+ "decision": {
+  "firm": {
+   "share": 0.5,
+   "months": 2
+  },
+  "conciliatory": {
+   "share": 0.5,
+   "months": 2
+  },
+  "humor": {
+   "share": 0.4,
+   "months": 1
+  },
+  "honest": {
+   "share": 0.5,
+   "months": 3
+  },
+  "evasive": {
+   "share": 0,
+   "months": 0
+  },
+  "attack": {
+   "share": 0,
+   "months": 0
+  },
+  "generous": {
+   "share": 0.5,
+   "months": 3
+  }
+ },
+ "background": {
+  "share": 0.4,
+  "months": 2
+ },
+ "keep": 8,
+ "actionTiming": {
+  "talk": "אמון מיידי; הוא משפיע על ההצבעה כשהחוק יגיע להצבעה",
+  "primaries": "ההכרעה בסיום החודש",
+  "runCouncil": "ההכרעה בסיום החודש",
+  "book": "חשיפה מיידית; אפשר שוב רק אחרי חצי שנה",
+  "foundParty": "מיידי; האחוז החוסם נבחן בבחירות הבאות",
+  "rally": "הסקרים זזים בסיום החודש",
+  "partyMedia": "הסקרים זזים בסיום החודש",
+  "pressure": "היציבות נבחנת בהצבעות החודש",
+  "listCampaign": "המקום ברשימה נקבע בפריימריז הבאים",
+  "challengeLeader": "ההכרעה מיידית",
+  "retire": "מסיים את הקריירה מיד",
+  "default": "מיידי"
+ },
+ "dilemmaRoles": {
+  "activist": "פעיל/ה",
+  "mk": "חבר/ת כנסת",
+  "minister": "שר/ה",
+  "leader": "יו\"ר מפלגה",
+  "pm": "ראש/ת הממשלה"
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "_note": "Phase 92: delegation / auto-pilot. Numbers are tuning assumptions (verified:false). Funds unit = thousands of shekels.",
+  "verified": false,
+  "stances": {
+    "conservative": { "label": "שמרני", "eff": 0.7, "mishap": 0.03, "fee": 1, "actions": 1, "hit": { "integrity": -1.5, "reputation": -0.5 } },
+    "balanced": { "label": "מאוזן", "eff": 0.9, "mishap": 0.1, "fee": 2, "actions": 2, "hit": { "integrity": -2, "reputation": -1 } },
+    "aggressive": { "label": "אגרסיבי", "eff": 1.2, "mishap": 0.22, "fee": 3, "actions": 3, "hit": { "integrity": -3.5, "reputation": -2 } }
+  },
+  "advisorBonus": { "perAdvisor": 0.04, "max": 0.12 },
+  "domains": {
+    "field": { "label": "שטח", "sub": "פעילות ציבורית וקמפיינים", "acts": { "conservative": ["ngo", "solidarity"], "balanced": ["houseMeeting", "digital", "ngo"], "aggressive": ["demo", "fundraiser", "petition"] } },
+    "committee": { "label": "ועדות", "sub": "דיונים ושכנוע חברי ועדה בהצעות שלך" },
+    "desk": { "label": "שוטף משרדי", "sub": "מהלכים בלשכת השר/ה (לשרים בלבד)" }
+  },
+  "actLabels": { "ngo": "פעילות בעמותה", "solidarity": "פעולת סולידריות", "houseMeeting": "מפגש בית", "digital": "קמפיין דיגיטלי", "demo": "הפגנה", "fundraiser": "אירוע גיוס כספים", "petition": "עצומה" },
+  "grudgeOnPressure": { "w": 0.6, "text": "לחצו עליי בוועדה כדי להעביר את ההצעה" },
+  "summaryMaxLines": 2
+}

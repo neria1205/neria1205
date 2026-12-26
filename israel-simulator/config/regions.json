@@ -1,0 +1,117 @@
+{
+ "_note": "Schematic regions for the map screen. Every number is a fictional-model assumption (verified:false), NOT election data.",
+ "verified": false,
+ "sigma": 16,
+ "religiousWeight": 0.35,
+ "regions": [
+  {
+   "id": "north",
+   "name": "הצפון",
+   "lean": 58,
+   "religious": 0.3,
+   "weight": 14,
+   "label": [
+    158,
+    72
+   ],
+   "points": "150,20 205,35 215,95 160,115 120,100 110,50",
+   "short": "הצפון"
+  },
+  {
+   "id": "haifa",
+   "name": "חיפה",
+   "lean": 42,
+   "religious": 0.1,
+   "weight": 10,
+   "label": [
+    112,
+    130
+   ],
+   "points": "100,100 120,100 160,115 150,150 105,150 90,125",
+   "short": "חיפה"
+  },
+  {
+   "id": "center",
+   "name": "המרכז",
+   "lean": 50,
+   "religious": 0.25,
+   "weight": 22,
+   "label": [
+    118,
+    182
+   ],
+   "points": "90,150 150,150 165,185 130,215 85,210",
+   "short": "המרכז"
+  },
+  {
+   "id": "telaviv",
+   "name": "תל אביב וגוש דן",
+   "lean": 28,
+   "religious": 0.1,
+   "weight": 18,
+   "label": [
+    102,
+    232
+   ],
+   "points": "85,210 130,215 120,245 80,245",
+   "short": "גוש דן"
+  },
+  {
+   "id": "judea",
+   "name": "יהודה ושומרון",
+   "lean": 78,
+   "religious": 0.8,
+   "weight": 10,
+   "label": [
+    193,
+    165
+   ],
+   "points": "160,115 215,95 230,160 225,215 165,215 165,185 150,150",
+   "short": "יו\"ש"
+  },
+  {
+   "id": "jerusalem",
+   "name": "ירושלים",
+   "lean": 65,
+   "religious": 0.7,
+   "weight": 7,
+   "label": [
+    195,
+    243
+   ],
+   "points": "165,215 225,215 220,270 170,260",
+   "short": "ירושלים"
+  },
+  {
+   "id": "south",
+   "name": "הדרום",
+   "lean": 64,
+   "religious": 0.4,
+   "weight": 19,
+   "label": [
+    130,
+    360
+   ],
+   "points": "80,245 120,245 130,215 165,185 170,260 220,270 200,330 170,470 150,510 130,420 70,300 50,270",
+   "short": "הדרום"
+  }
+ ],
+ "battle": {
+  "_note": "מוקדי קרב: gap/multiplier are design assumptions (verified:false); issues are neutral topic labels, not claims about real regions.",
+  "gapPct": 5,
+  "multiplier": 1.5,
+  "tensionSeverity": [
+   "high",
+   "critical"
+  ],
+  "issues": {
+   "north": "ביטחון ושיקום הצפון",
+   "haifa": "משילות ופיתוח",
+   "center": "יוקר המחיה ודיור",
+   "telaviv": "יוקר המחיה ודיור",
+   "judea": "ביטחון ומתח חברתי",
+   "jerusalem": "תחבורה ומתח חברתי",
+   "south": "משילות ופיתוח"
+  }
+ }
+}

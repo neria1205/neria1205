@@ -1,0 +1,20 @@
+{
+  "_header": "Phase C8: visible progress. Game-design values, not facts. Documented in docs/BALANCE.md.",
+  "lawLadder": [1, 3, 5, 10],
+  "pledgeLadder": [1, 3, 5],
+  "trustTarget": 70,
+  "maxGoals": 3,
+  "achievements": [
+    { "id": "firstLaw", "label": "החוק הראשון", "text": "חוק שלכם עבר בכנסת" },
+    { "id": "fiveLaws", "label": "מחוקק/ת פעיל/ה", "text": "5 חוקים שלכם עברו" },
+    { "id": "keeper", "label": "אדם של מילה", "text": "קיימתם 3 הבטחות" },
+    { "id": "clean", "label": "ידיים נקיות", "text": "10 חודשים בלי הבטחה שהופרה" },
+    { "id": "trusted", "label": "אמון הציבור", "text": "אמון הציבור מעל 70" },
+    { "id": "climber", "label": "מטפס/ת", "text": "עליתם שלב בסולם הקריירה" },
+    { "id": "minister", "label": "בלשכה", "text": "מונית לשר/ה או לראש/ת הממשלה" },
+    { "id": "dealmaker", "label": "בעל/ת עסקאות", "text": "התחייבות בהסכם קואליציוני קוימה" },
+    { "id": "veteran", "label": "וותיק/ה", "text": "36 חודשים בפוליטיקה" }
+  ],
+  "veteranMonths": 36,
+  "cleanMonths": 10
+}

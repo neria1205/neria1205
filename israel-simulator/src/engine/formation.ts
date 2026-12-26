@@ -1,3 +1,4 @@
+import { logEvent } from './log'
 import type { FormationReport, GameState } from '../types'
 import { GameError } from '../types'
 import { alignment } from './politics'
@@ -8,6 +9,8 @@ import { coalitionHealth } from './politics'
 import { pollPoint } from './campaign'
 import { generateEvent } from './eventgen'
 import { Rng } from './rng'
+import { pmBarredReason } from './law61'
+import { ensureIntl, refreshProfile } from './context'
 
 export interface FormationCheck { ok: boolean; errors: string[]; warnings: string[] }
 
@@ -17,6 +20,7 @@ export function checkFormation(s: GameState): FormationCheck {
   if (!g.primeMinisterId) errors.push('יש לבחור ראש ממשלה.')
   if (!g.coalitionPartyIds.length) errors.push('יש להכניס לפחות מפלגה אחת לקואליציה.')
   const pm = s.politicians.find(p => p.id === g.primeMinisterId)
+  const barred = pmBarredReason(s, g.primeMinisterId); if (barred) errors.push(barred)
   if (pm?.partyId && !g.coalitionPartyIds.includes(pm.partyId)) warnings.push('מפלגת ראש הממשלה אינה בקואליציה.')
   const m = majorityInfo(s)
   if (m.minority && !g.minorityAccepted && !s.settings.omnipotent) errors.push(`לקואליציה ${m.paper} מנדטים – פחות מ-61. יש לאשר במפורש ממשלת מיעוט או להרחיב את הקואליציה.`)
@@ -49,7 +53,7 @@ export function buildFormationReport(s: GameState): FormationReport {
   const h = coalitionHealth(s)
   const ministerial = s.government.ministries.filter(x => x.active).map(x => {
     const pol = s.politicians.find(p => p.id === x.ministerId)
-    return { ministry: x.name, holder: pol?.name ?? 'לא מאויש', party: s.parties.find(p => p.id === pol?.partyId)?.shortName ?? '—' }
+    return { ministry: x.name, holder: pol?.name ?? 'לא מאויש', party: s.parties.find(p => p.id === pol?.partyId)?.shortName ?? '-' }
   })
   const disagreements: string[] = []
   for (const axis of ['security', 'economy', 'religion', 'judiciary'] as const) {
@@ -82,10 +86,12 @@ export function confirmGovernment(s: GameState) {
   const h = coalitionHealth(s)
   s.indicators.coalitionStability = Math.round(h.stability); s.indicators.coalitionTension = Math.round(h.tension)
   s.formationReport = buildFormationReport(s)
+  ensureIntl(s); refreshProfile(s)
   s.phase = 'simulation'; s.currentTurn = 1
   s.polls.push(pollPoint(s))
   const rng = new Rng(s)
   const ev = generateEvent(s, rng)
   s.events.push(ev); s.currentEventId = ev.id
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'coalition', text: `הממשלה הוקמה: ${s.formationReport.coalitionSeats} מנדטים בקואליציה` })
+  logEvent(s, 'system', 'government', `הממשלה הוקמה בראשות ${s.politicians.find(p => p.id === s.government.primeMinisterId)?.name ?? '-'}: ${s.formationReport.coalitionSeats} מנדטים`)
 }

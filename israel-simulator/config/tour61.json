@@ -1,0 +1,85 @@
+{
+  "_note": "People & media upgrade: tour modifiers and field missions. Design assumptions (verified:false); all places and people are fictional.",
+  "verified": false,
+  "modifier": {
+    "quiet": {
+      "localStanding": 1.5,
+      "reputation": 0.5
+    },
+    "media": {
+      "recognition": 3,
+      "headlineRisk": 0.2,
+      "headlineRep": -1.5
+    }
+  },
+  "missions": [
+    {
+      "id": "emergency",
+      "name": "סיור חירום ביישוב מפונה",
+      "blurb": "תגובה מהירה למשבר בשטח עם סיקור חדשותי",
+      "icon": "AlertTriangle",
+      "tone": "rose",
+      "reputation": 4,
+      "recognition": 3,
+      "integrity": 1,
+      "risk": 0.25,
+      "riskRep": -3,
+      "headline": true,
+      "riskLabel": "סיכון בינוני"
+    },
+    {
+      "id": "mayor",
+      "name": "סיור משותף עם ראש עיר",
+      "blurb": "הגעה לעיר עם ראש הרשות לחיזוק אזורי",
+      "icon": "Handshake",
+      "tone": "emerald",
+      "crm": 15,
+      "regionBonus": 8,
+      "localStanding": 2,
+      "mayor": true
+    },
+    {
+      "id": "townhall",
+      "name": "אסיפת תושבים פתוחה",
+      "blurb": "שאלות פתוחות מהקהל בלי פילטרים",
+      "icon": "MessageSquare",
+      "tone": "sky",
+      "reputation": 3,
+      "recognition": 4,
+      "risk": 0.3,
+      "riskRep": -2,
+      "riskRecognition": -1,
+      "riskLabel": "סיכון שאלה קשה"
+    },
+    {
+      "id": "roundtable",
+      "name": "שולחן עגול: עסקים וחקלאים",
+      "blurb": "גיבוש תוכנית כלכלית מקומית עם נציגי השטח",
+      "icon": "Briefcase",
+      "tone": "amber",
+      "cost": 2,
+      "influence": 4,
+      "network": 3,
+      "reputation": 1
+    }
+  ],
+  "reply": {
+    "recognition": 0.8,
+    "reputation": 0.2
+  },
+  "brief": {
+    "influence": 2,
+    "billBoost": 0.06,
+    "billBoostMonths": 6,
+    "pressure": {
+      "influence": 1,
+      "reputation": -0.5
+    },
+    "image": {
+      "reputation": 2
+    },
+    "exposeChance": 0.2,
+    "exposeIntegrity": -3,
+    "exposeReputation": -1
+  }
+}

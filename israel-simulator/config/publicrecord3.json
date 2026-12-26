@@ -1,0 +1,42 @@
+{
+  "_doc": "Phase 3 (public record, debate, action split, momentum, counter-offers). All values are design numbers (verified:false).",
+  "record": { "cap": 20, "dedupDays": 60, "weights": { "pledge_broken": 2, "flagship_bill": 2, "party_defection": 2, "coalition_collapse": 3 } },
+  "debate": {
+    "trustMin": -5, "trustMax": 6, "popMin": -1.2, "popMax": 1.5, "noise": 0.05, "maxScars": 2,
+    "weights": {
+      "own_it": { "integrity": 0.5, "charisma": 0.3, "experience": 0.2 },
+      "counter_attack": { "media": 0.5, "charisma": 0.3, "slip": 0.2 },
+      "pivot_achievement": { "media": 0.35, "charisma": 0.25, "experience": 0.2, "base": 0.2 }
+    },
+    "noAchievementScore": 0.1, "weightPenalty": 0.05,
+    "labels": {
+      "own_it": { "label": "לקחת אחריות", "hint": "כנות. עובד טוב כשהיושרה שלכם גבוהה" },
+      "counter_attack": { "label": "התקפת נגד", "hint": "תוקפים בחזרה. תלוי בכריזמה ובמדיה, מסוכן כשיש כתם כבד" },
+      "pivot_achievement": { "label": "מעבר להישג", "hint": "מפנים את הדיון להישג מהרשומה הציבורית. בלי הישג אין על מה להישען" }
+    },
+    "outcomes": {
+      "great": "תשובה חזקה: הקהל מגיב בחום",
+      "good": "תשובה סבירה, בלי נזק גדול",
+      "bad": "התשובה לא משכנעת, ההתקפה נקלטת"
+    },
+    "tiers": { "great": 0.66, "good": 0.4 },
+    "scarQuestion": "{name} מפנה/ה אליכם: \"{title}\". {quote} איך תסבירו?",
+    "achievementQuestion": "{name} שואל/ת על ההישג הציבורי שלכם: \"{title}\". באמת עשיתם זאת, או שזה סיפור יחסי ציבור?",
+    "macroQuestions": {
+      "security": "{name}: מצב הביטחון בשיא של חרדה ציבורית. מה התוכנית שלכם?",
+      "economy": "{name}: יוקר המחיה מכביד על כל משפחה. איפה התוצאות?",
+      "general": "{name}: למה שהציבור יסמוך עליכם ולא עלינו?"
+    }
+  },
+  "momentum": { "surgeAt": 3, "slumpAt": -3, "surgeRoutineBonus": 1, "surgeTrust": 1, "slumpUnity": -1.5, "slumpTrust": -1 },
+  "counter": {
+    "triggers": ["mk_vote_trade", "donor_strings_attached", "contact_slot_request", "contact_primary_alliance", "union_civic_influencer_collab"],
+    "base": 25, "perRel": 0.35, "perNegotiation": 0.25, "perDistance": 0.3, "min": 5, "max": 90, "walkAwayBelow": 40,
+    "kinds": {
+      "soften_cost": { "label": "בקשה להפחתת העלות", "mod": 0, "refundShare": 0.5, "flatFunds": 2 },
+      "ask_committee_backing": { "label": "בקשת גיבוי בוועדה", "mod": -5, "influence": 2, "network": 1 },
+      "demand_endorsement": { "label": "דרישת תמיכה פומבית", "mod": -10, "reputation": 2, "recognition": 1 }
+    },
+    "frictionMin": 3, "frictionMax": 5
+  }
+}

@@ -1,12 +1,10 @@
+import m24 from '../../config/ministries24.json'
+import { REAL_OUTLETS, type Orientation } from './realMedia'
 import type { GroupDef, Ministry, Positions, EventCategory } from '../types'
 
-export const DEFAULT_MINISTRY_NAMES: string[] = [
-  'ביטחון', 'אוצר', 'משפטים', 'חוץ', 'ביטחון לאומי', 'פנים', 'חינוך', 'בריאות', 'תחבורה', 'כלכלה',
-  'תקשורת', 'אנרגיה', 'חקלאות', 'הגנת הסביבה', 'רווחה', 'שירותי דת', 'עלייה וקליטה', 'תרבות וספורט',
-  'תיירות', 'מדע וטכנולוגיה', 'שיתוף פעולה אזורי',
-]
+/** A4: the one canonical list of 24 portfolios (config/ministries24.json). Formation and cabinet24 both go by Ministry.domainId. */
 export function defaultMinistries(): Ministry[] {
-  return DEFAULT_MINISTRY_NAMES.map((name, i) => ({ id: `min-${i + 1}`, name, ministerId: null, deputyIds: [], active: true }))
+  return (m24 as unknown as { domains: { id: string; name: string }[] }).domains.map((d, i) => ({ id: `min-${i + 1}`, domainId: d.id, name: d.name, ministerId: null, deputyIds: [], active: true }))
 }
 
 const P = (security: number, economy: number, religion: number, judiciary: number): Positions => ({ security, economy, religion, judiciary })
@@ -23,16 +21,11 @@ export const GROUPS: GroupDef[] = [
   { id: 'civil', name: 'ארגוני חברה אזרחית', positions: P(-40, -30, -60, -85), sensitivity: { publicTrust: 1, socialCohesion: 0.7 }, coalitionAffinity: -0.6 },
 ]
 
-export interface Outlet { id: string; name: string; govBias: number; reach: number; medium: string }
-/** Fictional in-game outlets – not real media organisations. */
-export const OUTLETS: Outlet[] = [
-  { id: 'o-channel', name: 'חדשות הערב (ערוץ בדיוני)', govBias: 0, reach: 90, medium: 'טלוויזיה' },
-  { id: 'o-paper', name: 'הדור (עיתון בדיוני)', govBias: -0.5, reach: 60, medium: 'עיתון' },
-  { id: 'o-patriot', name: 'קול הלאום (ערוץ בדיוני)', govBias: 0.7, reach: 65, medium: 'טלוויזיה' },
-  { id: 'o-web', name: 'נטפרסום (אתר בדיוני)', govBias: -0.2, reach: 75, medium: 'אתר חדשות' },
-  { id: 'o-social', name: 'הרשת (רשתות חברתיות בדיוניות)', govBias: -0.1, reach: 95, medium: 'רשתות חברתיות' },
-  { id: 'o-radio', name: 'רדיו הצהריים (בדיוני)', govBias: 0.2, reach: 55, medium: 'רדיו ופודקאסט' },
-]
+export interface Outlet { id: string; name: string; /** static lean toward the right (+) or left (-); the live attitude toward the government is computed in engine/media.ts */ govBias: number; reach: number; medium: string; orientation: Orientation; kind: 'site' | 'channel' | 'paper'; url: string }
+const LEAN: Record<Orientation, number> = { right: 0.7, center: 0, left: -0.7, none: 0 }
+const MEDIUM = { channel: 'טלוויזיה', paper: 'עיתון', site: 'אתר' } as const
+/** The real Israeli outlets (src/data/realMedia.ts), strongest reach first. The outlets are real; all coverage in the game is a fictional simulation. */
+export const OUTLETS: Outlet[] = [...REAL_OUTLETS].sort((a, b) => b.reach - a.reach || a.id.localeCompare(b.id)).map(o => ({ id: o.id, name: o.name, govBias: LEAN[o.orientation], reach: o.reach, medium: MEDIUM[o.kind], orientation: o.orientation, kind: o.kind, url: o.url }))
 
 export const CATEGORY_LABEL: Record<EventCategory, string> = {
   security: 'ביטחון לאומי', foreign: 'מדיניות חוץ', economy: 'כלכלה', religion: 'דת ומדינה',

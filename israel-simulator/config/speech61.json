@@ -1,0 +1,181 @@
+{
+  "_doc": "Phase 73: speeches (1 action each, once per month per kind). Game assumptions, verified:false.",
+  "verified": false,
+  "kinds": {
+    "plenum": {
+      "label": "נאום במליאה",
+      "stat": {
+        "recognition": [
+          2,
+          4
+        ],
+        "influence": [
+          0.5,
+          1.5
+        ],
+        "reputation": [
+          0.5,
+          1.5
+        ]
+      },
+      "flopFactor": 0.4,
+      "base": 0.55,
+      "influenceWeight": 0.003
+    },
+    "convention": {
+      "label": "נאום בכנס מפלגה",
+      "stat": {
+        "closeness": [
+          2,
+          4
+        ],
+        "recognition": [
+          1,
+          2
+        ],
+        "network": [
+          0.5,
+          1.5
+        ]
+      },
+      "camp": [
+        2,
+        4
+      ],
+      "flopFactor": 0.4,
+      "base": 0.6,
+      "influenceWeight": 0.003
+    },
+    "activists": {
+      "label": "עבודה עם פעילי המפלגה",
+      "stat": {
+        "network": [
+          1,
+          2.5
+        ],
+        "closeness": [
+          1,
+          2
+        ]
+      },
+      "camp": [
+        2,
+        5
+      ],
+      "flopFactor": 0.5,
+      "base": 0.65,
+      "influenceWeight": 0.002,
+      "primariesMultiplier": 1.5
+    },
+    "recruit": {
+      "label": "מפקד מתפקדים",
+      "stat": {
+        "network": [
+          1,
+          2
+        ],
+        "recognition": [
+          0.5,
+          1.5
+        ]
+      },
+      "camp": [
+        2,
+        4
+      ],
+      "flopFactor": 0.5,
+      "base": 0.65,
+      "influenceWeight": 0.002,
+      "primariesMultiplier": 1.6
+    },
+    "video": {
+      "label": "סרטון קמפיין דיגיטלי",
+      "stat": {
+        "recognition": [
+          3,
+          5
+        ]
+      },
+      "funds": -3,
+      "flopFactor": 0.5,
+      "base": 0.65,
+      "influenceWeight": 0.002
+    },
+    "article": {
+      "label": "כתבה אוהדת בתקשורת",
+      "stat": {
+        "reputation": [
+          2,
+          3
+        ],
+        "recognition": [
+          0.5,
+          1
+        ]
+      },
+      "flopFactor": 0.4,
+      "base": 0.6,
+      "influenceWeight": 0.003
+    },
+    "message": {
+      "label": "הודעה ממוקדת לפעילים",
+      "stat": {
+        "network": [
+          0.5,
+          1
+        ]
+      },
+      "camp": [
+        1,
+        2
+      ],
+      "free": true,
+      "flopFactor": 0.6,
+      "base": 0.8,
+      "influenceWeight": 0.001
+    }
+  },
+  "topics": {
+    "economy": "כלכלה",
+    "security": "ביטחון",
+    "religion": "דת ומדינה",
+    "judiciary": "משפט ושלטון"
+  },
+  "tones": {
+    "state": {
+      "label": "ממלכתי",
+      "goodBonus": 0.15,
+      "mult": 0.9,
+      "extra": {
+        "reputation": [
+          0.5,
+          1
+        ]
+      }
+    },
+    "firm": {
+      "label": "תקיף",
+      "goodBonus": 0,
+      "mult": 1.1,
+      "extra": {
+        "influence": [
+          0.5,
+          1
+        ]
+      }
+    },
+    "viral": {
+      "label": "ויראלי",
+      "goodBonus": -0.2,
+      "mult": 1.0,
+      "extra": {
+        "recognition": [
+          2,
+          3
+        ]
+      },
+      "followersShare": 0.05,
+      "headline": true
+    }
+  }
+}

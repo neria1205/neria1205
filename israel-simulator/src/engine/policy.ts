@@ -1,7 +1,9 @@
 import type { Effect, GameState, Stance } from '../types'
 import { GameError } from '../types'
+import { assertDirect } from './powers'
 import { clone } from '../utils/misc'
 import { runAction } from './action'
+import { closeBudgetBill } from './budget'
 
 export interface PolicyDef {
   id: string; label: string; benefits: string; costs: string; politicalCost: string; risks: string; shortTerm: string; longTerm: string
@@ -39,6 +41,7 @@ export const POLICIES: PolicyDef[] = [
 export function applyPolicy(input: GameState, id: string) {
   if (input.phase !== 'simulation') throw new GameError('מדיניות כלכלית ניתנת ליישום בשלב סימולציית הממשלה.', 'WRONG_PHASE')
   const p = POLICIES.find(x => x.id === id); if (!p) throw new GameError('המדיניות לא נמצאה.')
+  assertDirect(input, id.startsWith('defense') ? 'security' : 'economy')
   const s = clone(input)
   const report = runAction(s, { label: p.label, kind: 'economy', stance: p.stance, effects: p.effects, delayed: p.delayed, strength: 0.7 })
   s.lastReport = report
@@ -49,7 +52,7 @@ export function approveBudget(input: GameState) {
   if (input.phase !== 'simulation') throw new GameError('אישור תקציב אפשרי בשלב הסימולציה.', 'WRONG_PHASE')
   if (input.economy.budgetApproved) throw new GameError('התקציב כבר אושר.', 'ALREADY_APPROVED')
   const s = clone(input)
-  s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0
+  s.economy.budgetApproved = true; s.economy.budgetOverdueMonths = 0; s.economy.budgetFailed = false; delete s.economy.budgetPlan; closeBudgetBill(s)
   const report = runAction(s, { label: 'אישור תקציב המדינה', kind: 'economy', stance: { economy: 10 }, effects: [{ key: 'investment', delta: 1.5, reason: 'ודאות תקציבית' }], strength: 0.5 })
   s.lastReport = report
   return { state: s, report }

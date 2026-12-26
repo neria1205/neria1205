@@ -11,7 +11,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load resource/.test(m.text())) errors.push(m.text()) })
-  await page.goto(URL); await page.waitForSelector('text=מרכז הפיקוד')
+  await page.addInitScript(() => localStorage.setItem('israel-start', 'blank'))
+  await page.goto(URL + '#/overview'); await page.waitForSelector('text=מרכז הפיקוד')
   ok(await page.evaluate(() => document.documentElement.dir) === 'rtl', 'RTL document')
   await page.screenshot({ path: `${SHOTS}/01-overview-election.png` })
   // Elections
@@ -26,7 +27,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.waitForSelector('text=ראש הממשלה', { timeout: 5000 })
   // Coalition
   await page.selectOption('select[aria-label="ראש הממשלה"]', { label: 'בנימין נתניהו – הליכוד' })
-  for (const [label, role] of [['הליכוד', 'co'], ['ש"ס', 'co'], ['יהדות התורה', 'co'], ['עוצמה יהודית', 'co'], ['הציונות הדתית – זהות', 'co']]) {
+  for (const [label, role] of [['הליכוד', 'co'], ['ש"ס', 'co'], ['יהדות התורה', 'co'], ['עוצמה יהודית', 'co'], ['הציונות הדתית', 'co']]) {
     await page.selectOption(`select[aria-label="מעמד ${label}"]`, role).catch(async () => { await page.selectOption(`select[aria-label^="מעמד"] >> nth=0`, role) })
   }
   ok(await page.locator('text=ממשלת מיעוט').count() > 0 || await page.locator('text=מיעוט').count() > 0, 'minority flagged (53 seats)')
@@ -37,10 +38,10 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   // Government: appoint a minister
   await page.click('aside >> text=ממשלה'); await page.waitForSelector('text=לא מאויש')
   await page.locator('.card:has-text("ביטחון") >> button:has-text("מינוי")').first().click()
-  await page.selectOption('[role=dialog] select', { index: 1 }); await page.click('[role=dialog] >> text=אישור')
+  await page.selectOption('[role=dialog] select[aria-label="פוליטיקאי"]', { index: 1 }); await page.click('[role=dialog] >> text=אישור')
   await page.waitForSelector('text=מונה/תה', { timeout: 3000 }).catch(() => {})
   await page.screenshot({ path: `${SHOTS}/04-government.png` })
-  await page.click('aside >> text=קואליציה'); await page.getByRole('button', { name: 'אישור והקמת הממשלה' }).click()
+  await page.getByRole('tab', { name: 'קואליציה' }).or(page.locator('aside >> text=כנסת')).first().click(); await page.getByRole('tab', { name: 'קואליציה' }).click(); await page.getByRole('button', { name: 'אישור והקמת הממשלה' }).click()
   await page.waitForSelector('text=אירוע מרכזי – נדרשת החלטה', { timeout: 5000 })
   ok(await page.locator('[role=radio]').count() === 4, 'exactly four decision options')
   await page.screenshot({ path: `${SHOTS}/05-event.png`, fullPage: true })
@@ -72,8 +73,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await page.getByRole('button', { name: 'אישור תוצאות הבחירות' }).click(); await page.waitForSelector('text=הקמת הממשלה', { timeout: 5000 })
   ok(await page.locator('text=הקמת הממשלה').count() > 0, 'back to government formation after election')
   // mobile
-  const m = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'he-IL' }); const mp = await m.newPage()
-  await mp.goto(URL); await mp.waitForSelector('text=מרכז הפיקוד').catch(() => {}); await mp.waitForTimeout(500)
+  const m = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'he-IL' }); const mp = await m.newPage(); await mp.addInitScript(() => localStorage.setItem('israel-start', 'blank'))
+  await mp.goto(URL + '#/overview'); await mp.waitForSelector('text=מרכז הפיקוד').catch(() => {}); await mp.waitForTimeout(500)
   ok(await mp.locator('nav[aria-label="ניווט מהיר"]').isVisible(), 'mobile bottom nav visible')
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2)
   ok(!overflow, 'no horizontal overflow on mobile (overview)')

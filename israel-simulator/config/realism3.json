@@ -1,0 +1,13 @@
+{
+ "_note": "Realism expansion, phase 3 (state budget table, arrangements law, one/two-year budget). Game-design assumptions (verified:false), documented in docs/BALANCE.md.",
+ "verified": false,
+ "demand": { "byId": { "shas": 0.4, "utj": 0.3 }, "perSeat": 0.025, "min": 0.1, "max": 0.35,
+   "grantSatisfaction": 8, "trimShare": 0.5, "trimSatisfaction": 1, "rejectSatisfaction": -10, "trimBlockProb": 0.25, "aiShare": 0.5 },
+ "reforms": [
+  { "id": "monopolies", "label": "צמצום מונופולים וייבוא מקביל", "hint": "מוריד יוקר מחיה ומעודד צמיחה, מכעיס בעלי עניין", "deficit": 0, "gdpGrowth": 0.3, "inflation": -0.3, "publicSupport": -1, "stability": -1 },
+  { "id": "wagefreeze", "label": "הקפאת שכר במגזר הציבורי", "hint": "מקטין את הגירעון, מכעיס את ההסתדרות והציבור", "deficit": -0.3, "publicSupport": -2, "stability": -2 },
+  { "id": "defense", "label": "תוספת תקציב ביטחון", "hint": "מחזקת את המוכנות, מגדילה את הגירעון", "deficit": 0.3, "security": 3, "stability": 0 }
+ ],
+ "fiscal": { "deficitWarn": 0.6, "creditHit": 2, "investmentHit": 1, "newsWarn": "נגיד בנק ישראל מזהיר: הגדלת הגירעון בתקציב תפגע בדירוג האשראי" },
+ "twoYear": { "creditHit": 3, "investmentHit": 3, "news": "נגיד בנק ישראל מזהיר מתקציב דו-שנתי: פחות גמישות מול משברים" }
+}

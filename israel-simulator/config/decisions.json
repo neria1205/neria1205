@@ -1,0 +1,128 @@
+{
+ "_note": "Phase 63-D: decision events. All characters and situations are FICTIONAL. Numbers and keyword lists are tuning assumptions (verified:false). Anonymous scenarios retired: decisions are now state-driven character messages (src/engine/inbox.ts).",
+ "verified": false,
+ "chance": 0.55,
+ "avoidRepeat": 3,
+ "ignorePenalty": {
+  "reputation": -1
+ },
+ "maxText": 200,
+ "logMax": 20,
+ "styleLabel": {
+  "firm": "תקיף",
+  "conciliatory": "מפויס",
+  "humor": "הומור",
+  "honest": "כן וישיר",
+  "evasive": "מתחמק",
+  "attack": "התקפי",
+  "generous": "נדיב"
+ },
+ "lexicon": {
+  "firm": [
+   "לא אשנה",
+   "עומד מאחורי",
+   "עומדת מאחורי",
+   "בשום פנים",
+   "חד משמעי",
+   "תקיף",
+   "לא אסוג",
+   "עמדתי ברורה"
+  ],
+  "conciliatory": [
+   "בואו נדבר",
+   "אשמח לשבת",
+   "מבין אותך",
+   "מבינה אותך",
+   "נמצא פתרון",
+   "פשרה",
+   "יחד",
+   "נשתף פעולה",
+   "סליחה"
+  ],
+  "humor": [
+   "חחח",
+   "בדיחה",
+   "מצחיק",
+   "צוחק",
+   "צוחקת",
+   "בחיוך",
+   "😂",
+   "😅"
+  ],
+  "honest": [
+   "האמת",
+   "אני מודה",
+   "טעיתי",
+   "בכנות",
+   "אומר ישר",
+   "אומרת ישר",
+   "לא נעים אבל"
+  ],
+  "evasive": [
+   "לא יודע",
+   "לא יודעת",
+   "ללא תגובה",
+   "נבדוק",
+   "נראה",
+   "בהמשך",
+   "אחזור אליכם",
+   "אין לי מה להוסיף"
+  ],
+  "attack": [
+   "שקר",
+   "מתפרצים",
+   "פופוליסט",
+   "בושה",
+   "תתביישו",
+   "אתם שקרנים",
+   "מגוחך",
+   "מטומטם"
+  ],
+  "generous": [
+   "אפרגן",
+   "אעזור",
+   "אתרום",
+   "בשמחה",
+   "תודה רבה",
+   "אשמח לעזור",
+   "נעזור"
+  ]
+ },
+ "defaults": {
+  "firm": {
+   "reputation": 1.5,
+   "integrity": 0.5,
+   "influence": -0.5
+  },
+  "conciliatory": {
+   "closeness": 1.5,
+   "network": 1,
+   "reputation": 0.5
+  },
+  "humor": {
+   "recognition": 2,
+   "reputation": 0.5,
+   "integrity": -0.5
+  },
+  "honest": {
+   "integrity": 2,
+   "reputation": 1,
+   "recognition": 0.5
+  },
+  "evasive": {
+   "reputation": -1,
+   "recognition": -0.5
+  },
+  "attack": {
+   "recognition": 1.5,
+   "reputation": -1.5,
+   "network": -1
+  },
+  "generous": {
+   "localStanding": 2,
+   "integrity": 1,
+   "funds": -3
+  }
+ },
+ "scenarios": []
+}

@@ -1,0 +1,14 @@
+{
+  "_header": "Phase C7: coalition promises with teeth. Game-design values, not facts. Documented in docs/BALANCE.md.",
+  "agreementMonths": 12,
+  "rotationMonths": 18,
+  "keptSatisfaction": 6,
+  "brokenSatisfaction": -14,
+  "brokenLoyalty": -6,
+  "brokenTrust": -8,
+  "brokenIntegrity": -2,
+  "topics": { "periphery": "society", "draft": "religion", "housing": "society", "defense": "security", "cost": "economy" },
+  "avoid": ["status"],
+  "avoidTopic": "religion",
+  "recallMonths": 12
+}

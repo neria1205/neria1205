@@ -1,0 +1,817 @@
+{
+ "_doc": "Phase 89: expanded contacts roster. Real mayors/journalists: verified:false, role-based generic wants, lean neutral 50, no behaviour claims; the party affinity strings come from the project owner's brief and are NOT verified. | 25.12.2026: the 55 fictional donor/business/union_civic/influencer entries were removed; 149 real public figures load from config/public_figures_149.json (text from the user-supplied list, lean/want/persuade are category-level design values, verified:false).",
+ "verified": false,
+ "outlets": [
+  {
+   "id": "o-kan11",
+   "name": "כאן 11",
+   "kind": "tv"
+  },
+  {
+   "id": "o-n12",
+   "name": "חדשות 12",
+   "kind": "tv"
+  },
+  {
+   "id": "o-n13",
+   "name": "רשת 13",
+   "kind": "tv"
+  },
+  {
+   "id": "o-c14",
+   "name": "ערוץ 14",
+   "kind": "tv"
+  },
+  {
+   "id": "o-i24",
+   "name": "i24NEWS (ערוץ 15)",
+   "kind": "tv"
+  },
+  {
+   "id": "o-ynet",
+   "name": "ידיעות אחרונות / ynet",
+   "kind": "paper"
+  },
+  {
+   "id": "o-israelhayom",
+   "name": "ישראל היום",
+   "kind": "paper"
+  },
+  {
+   "id": "o-haaretz",
+   "name": "הארץ",
+   "kind": "paper"
+  },
+  {
+   "id": "o-maariv",
+   "name": "מעריב",
+   "kind": "paper"
+  },
+  {
+   "id": "o-galatz",
+   "name": "גלי צה\"ל",
+   "kind": "radio"
+  },
+  {
+   "id": "o-103fm",
+   "name": "103FM",
+   "kind": "radio"
+  },
+  {
+   "id": "o-kanb",
+   "name": "כאן ב'",
+   "kind": "radio"
+  },
+  {
+   "id": "o-kikar",
+   "name": "כיכר השבת",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-mishpacha",
+   "name": "מגזין משפחה",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-kolhai",
+   "name": "רדיו קול חי",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-annas",
+   "name": "רדיו א-נאס",
+   "kind": "sectoral"
+  },
+  {
+   "id": "o-makor",
+   "name": "מקור ראשון / ערוץ 7",
+   "kind": "sectoral"
+  }
+ ],
+ "mayors": [
+  {
+   "id": "m-01",
+   "name": "משה ליאון",
+   "city": "ירושלים",
+   "regionId": "jerusalem",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed",
+   "declineKnessetRecruitment": true
+  },
+  {
+   "id": "m-02",
+   "name": "רון חולדאי",
+   "city": "תל אביב-יפו",
+   "regionId": "telaviv",
+   "politicalAffinity": "מרכז-שמאל",
+   "profile": "secular",
+   "declineKnessetRecruitment": true,
+   "retireYear": 2028
+  },
+  {
+   "id": "m-03",
+   "name": "יונה יהב",
+   "city": "חיפה",
+   "regionId": "haifa",
+   "politicalAffinity": "מרכז",
+   "profile": "mixed",
+   "retireYear": 2028
+  },
+  {
+   "id": "m-04",
+   "name": "רז קינסטליך",
+   "city": "ראשון לציון",
+   "regionId": "center",
+   "politicalAffinity": "עצמאי",
+   "profile": "secular"
+  },
+  {
+   "id": "m-05",
+   "name": "רמי גרינברג",
+   "city": "פתח תקווה",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-06",
+   "name": "יחיאל לסרי",
+   "city": "אשדוד",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-07",
+   "name": "אבי סלמה",
+   "city": "נתניה",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-08",
+   "name": "רוביק דנילוביץ'",
+   "city": "באר שבע",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-09",
+   "name": "חנוך זייברט",
+   "city": "בני ברק",
+   "regionId": "telaviv",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-10",
+   "name": "שי קינן",
+   "city": "חולון",
+   "regionId": "telaviv",
+   "politicalAffinity": "עצמאי",
+   "profile": "secular"
+  },
+  {
+   "id": "m-11",
+   "name": "כרמל שאמה הכהן",
+   "city": "רמת גן",
+   "regionId": "telaviv",
+   "politicalAffinity": "ליכוד",
+   "profile": "secular"
+  },
+  {
+   "id": "m-12",
+   "name": "תומר גלאם",
+   "city": "אשקלון",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-13",
+   "name": "מתן דיל",
+   "city": "רחובות",
+   "regionId": "center",
+   "politicalAffinity": "דתי-לאומי / ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-14",
+   "name": "חיים ביבס",
+   "city": "מודיעין-מכבים-רעות",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "secular"
+  },
+  {
+   "id": "m-15",
+   "name": "שמואל גרינברג",
+   "city": "בית שמש",
+   "regionId": "jerusalem",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-16",
+   "name": "אלון דוידי",
+   "city": "שדרות",
+   "regionId": "south",
+   "politicalAffinity": "הציונות הדתית",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-17",
+   "name": "אביחי שטרן",
+   "city": "קריית שמונה",
+   "regionId": "north",
+   "politicalAffinity": "עצמאי",
+   "profile": "periphery"
+  },
+  {
+   "id": "m-18",
+   "name": "צביקה ברוט",
+   "city": "בת ים",
+   "regionId": "telaviv",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-19",
+   "name": "יאיר רביבו",
+   "city": "לוד",
+   "regionId": "center",
+   "politicalAffinity": "ליכוד",
+   "profile": "mixed"
+  },
+  {
+   "id": "m-20",
+   "name": "טלאל אל-קרינאווי",
+   "city": "רהט",
+   "regionId": "south",
+   "politicalAffinity": "עצמאי",
+   "profile": "arab"
+  },
+  {
+   "id": "m-21",
+   "name": "יהודה בוטבול",
+   "city": "אלעד",
+   "regionId": "center",
+   "politicalAffinity": "ש\"ס",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-22",
+   "name": "יעקב גוטרמן",
+   "city": "מודיעין עילית",
+   "regionId": "center",
+   "politicalAffinity": "יהדות התורה",
+   "profile": "haredi"
+  },
+  {
+   "id": "m-23",
+   "name": "מאזן גנאים",
+   "city": "סכנין",
+   "regionId": "north",
+   "politicalAffinity": "רע\"מ",
+   "profile": "arab"
+  },
+  {
+   "id": "m-24",
+   "name": "סמיר מחאמיד",
+   "city": "אום אל-פחם",
+   "regionId": "north",
+   "politicalAffinity": "עצמאי",
+   "profile": "arab"
+  },
+  {
+   "id": "m-25",
+   "name": "הייתם טאהא",
+   "city": "כפר קאסם",
+   "regionId": "center",
+   "politicalAffinity": "רע\"מ / עצמאי",
+   "profile": "arab"
+  }
+ ],
+ "journalists": [
+  {
+   "id": "j-01",
+   "name": "איתי בלומנטל",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-02",
+   "name": "טל ברמן",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-03",
+   "name": "יפעת גליק",
+   "outletId": "o-kan11",
+   "outletName": "כאן 11"
+  },
+  {
+   "id": "j-04",
+   "name": "עמית סגל",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-05",
+   "name": "דנה וייס",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-06",
+   "name": "יונית לוי",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-07",
+   "name": "ברק רביד",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12"
+  },
+  {
+   "id": "j-08",
+   "name": "רביב דרוקר",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-09",
+   "name": "מוריה אסרף",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-10",
+   "name": "לוסי אהריש",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-11",
+   "name": "אור הלר",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-12",
+   "name": "ינון מגל",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-13",
+   "name": "מגי טביבי",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-14",
+   "name": "שמעון ריקלין",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-15",
+   "name": "איילה חסון",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-16",
+   "name": "נוה דרומי",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-17",
+   "name": "עמיחי שטיין",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-18",
+   "name": "צבי יחזקאלי",
+   "outletId": "o-i24",
+   "outletName": "i24NEWS (ערוץ 15)"
+  },
+  {
+   "id": "j-19",
+   "name": "עמוס הראל",
+   "outletId": "o-haaretz",
+   "outletName": "הארץ"
+  },
+  {
+   "id": "j-20",
+   "name": "גדעון לוי",
+   "outletId": "o-haaretz",
+   "outletName": "הארץ"
+  },
+  {
+   "id": "j-21",
+   "name": "בן כספית",
+   "outletId": "o-maariv",
+   "outletName": "מעריב"
+  },
+  {
+   "id": "j-22",
+   "name": "אלון בן דוד",
+   "outletId": "o-maariv",
+   "outletName": "מעריב"
+  },
+  {
+   "id": "j-23",
+   "name": "נחום ברנע",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-24",
+   "name": "רונן ברגמן",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-25",
+   "name": "נדב איל",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet"
+  },
+  {
+   "id": "j-26",
+   "name": "יואב לימור",
+   "outletId": "o-israelhayom",
+   "outletName": "ישראל היום"
+  },
+  {
+   "id": "j-27",
+   "name": "שירית אביטן כהן",
+   "outletId": "o-israelhayom",
+   "outletName": "ישראל היום"
+  },
+  {
+   "id": "j-28",
+   "name": "רינו צרור",
+   "outletId": "o-galatz",
+   "outletName": "גלי צה\"ל"
+  },
+  {
+   "id": "j-29",
+   "name": "גדעון אוקו",
+   "outletId": "o-103fm",
+   "outletName": "103FM"
+  },
+  {
+   "id": "j-30",
+   "name": "קלמן ליבסקינד",
+   "outletId": "o-kanb",
+   "outletName": "כאן ב'"
+  },
+  {
+   "id": "j-31",
+   "name": "ישי כהן",
+   "outletId": "o-kikar",
+   "outletName": "כיכר השבת / חדשות 12"
+  },
+  {
+   "id": "j-32",
+   "name": "אריה ארליך",
+   "outletId": "o-mishpacha",
+   "outletName": "מגזין משפחה / כאן ב'"
+  },
+  {
+   "id": "j-33",
+   "name": "אבי מימרן",
+   "outletId": "o-kolhai",
+   "outletName": "רדיו קול חי"
+  },
+  {
+   "id": "j-34",
+   "name": "ידידיה מאיר",
+   "outletId": "o-kolhai",
+   "outletName": "רדיו קול חי"
+  },
+  {
+   "id": "j-35",
+   "name": "יקי אדמקר",
+   "outletId": "o-c14",
+   "outletName": "ערוץ 14"
+  },
+  {
+   "id": "j-36",
+   "name": "מוחמד מג'אדלה",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12 / רדיו א-נאס"
+  },
+  {
+   "id": "j-37",
+   "name": "סולימאן מסוודה",
+   "outletId": "o-n13",
+   "outletName": "רשת 13"
+  },
+  {
+   "id": "j-38",
+   "name": "עמיחי אתאלי",
+   "outletId": "o-ynet",
+   "outletName": "ידיעות אחרונות / ynet / 103FM"
+  },
+  {
+   "id": "j-39",
+   "name": "חגי סגל",
+   "outletId": "o-makor",
+   "outletName": "מקור ראשון / ערוץ 7"
+  },
+  {
+   "id": "j-40",
+   "name": "דני קושמרו",
+   "outletId": "o-n12",
+   "outletName": "חדשות 12",
+   "role": "מגיש אולפן שישי והמהדורה המרכזית",
+   "beat": "אקטואליה, ביטחון ופוליטיקה",
+   "want": "ראיון מרכזי ובלעדי לשישי בערב",
+   "persuade": "כנות ישירה, נתונים ברורים ועמידה בשאלות קשות"
+  }
+ ],
+ "mayorWants": [
+  [
+   "תקציב לתחבורה ולתשתיות",
+   "הצעה קונקרטית לתקציב עירוני"
+  ],
+  [
+   "תוספת למעונות ולחינוך",
+   "תוכנית חינוך עם מימון"
+  ],
+  [
+   "מענקי איזון לרשות",
+   "הצגת נתוני הפער התקציבי"
+  ],
+  [
+   "הסדרת תכנון ובנייה",
+   "קיצור תהליכי רישוי"
+  ],
+  [
+   "שיפור ביטחון אישי ברחובות",
+   "תוכנית משותפת עם המשטרה"
+  ],
+  [
+   "פיתוח אזורי תעסוקה",
+   "השקעה בפארק תעשייה"
+  ]
+ ],
+ "profiles": {
+  "haredi": [
+   "יהדות התורה",
+   "ש\"ס",
+   "עצמאי"
+  ],
+  "arab": [
+   "רע\"מ",
+   "חד\"ש-תע\"ל",
+   "עצמאי"
+  ],
+  "secular": [
+   "מרכז",
+   "מרכז-שמאל",
+   "עצמאי"
+  ],
+  "mixed": [
+   "ליכוד",
+   "מרכז",
+   "עצמאי"
+  ],
+  "periphery": [
+   "עצמאי",
+   "ליכוד",
+   "מרכז"
+  ]
+ },
+ "names": {
+  "m": [
+   "איתן",
+   "נועם",
+   "יובל",
+   "אסף",
+   "רועי",
+   "גל",
+   "עידו",
+   "אורן",
+   "ליאור",
+   "דור",
+   "שחר",
+   "עומר",
+   "תומר",
+   "אלון",
+   "מתן",
+   "רן",
+   "גיא",
+   "ארז",
+   "אביב",
+   "יהונתן",
+   "דניאל",
+   "ניר",
+   "עמית",
+   "אלי",
+   "שי",
+   "בועז",
+   "זיו",
+   "קובי",
+   "רפי",
+   "מאור"
+  ],
+  "f": [
+   "נועה",
+   "תמר",
+   "שירה",
+   "הילה",
+   "ענבר",
+   "מיכל",
+   "רוני",
+   "יעל",
+   "דנה",
+   "ליאת",
+   "מור",
+   "אורית",
+   "קרן",
+   "טל",
+   "סתיו",
+   "עדי",
+   "נגה",
+   "מירב",
+   "אביגיל",
+   "שרון",
+   "רותם",
+   "גילי",
+   "אפרת",
+   "לימור",
+   "מעיין",
+   "ספיר",
+   "אדוה",
+   "ורד",
+   "חן",
+   "נילי"
+  ],
+  "last": [
+   "אלמוג",
+   "שדה",
+   "גבע",
+   "אופק",
+   "נחמני",
+   "בן-שושן",
+   "אריאל",
+   "רוזנברג",
+   "פרץ",
+   "מלכה",
+   "דגן",
+   "שחר",
+   "נוי",
+   "אשכנזי",
+   "סבג",
+   "הרשקוביץ",
+   "בן-עמי",
+   "טולדנו",
+   "לוין",
+   "גרוס",
+   "קדוש",
+   "וולף",
+   "אברהמי",
+   "רחמים",
+   "ממן",
+   "זכאי",
+   "אורבך",
+   "שטרית",
+   "פינטו",
+   "חביב",
+   "ברוכי",
+   "אלקיים",
+   "שלום",
+   "עזריה",
+   "קורן",
+   "יוגב",
+   "מימון",
+   "סלע",
+   "כרמי",
+   "הררי"
+  ]
+ },
+ "municipal": {
+  "startYear": 2028,
+  "cycle": 4,
+  "month": 10,
+  "loseChance": 0.4,
+  "trustBoostFrom": 60,
+  "loseChanceBoosted": 0.28,
+  "successorTrust": [
+   20,
+   30
+  ],
+  "regionBonusTrust": 50,
+  "regionBonusPerMonth": 0.25,
+  "regionBonusCap": 6,
+  "headlineCities": 2
+ },
+ "newsOutletKinds": [
+  "tv",
+  "paper",
+  "radio"
+ ],
+ "figures": {
+  "catText": {
+   "business": {
+    "want": "סביבה עסקית יציבה ותנאים להשקעה ולצמיחה",
+    "persuade": "תוכנית כלכלית כתובה עם יעדים מדידים"
+   },
+   "union_civic": {
+    "want": "הכרה בארגון ובמטרותיו והשפעה על סדר היום הציבורי",
+    "persuade": "שיתוף פעולה אמיתי סביב הנושא שהארגון מוביל"
+   },
+   "influencer": {
+    "want": "קהל, חשיפה וזווית משלהם",
+    "persuade": "ראיון פתוח וגישה לתוכן בלעדי"
+   },
+   "former_mk": {
+    "want": "חזרה אפשרית לפוליטיקה ותפקיד בכיר",
+    "persuade": "מקום מכובד ומסר ברור על דרכם"
+   },
+   "security": {
+    "want": "שימוש בניסיון הביטחוני וקול בדיון הציבורי",
+    "persuade": "אחריות ביטחונית אמיתית וכבוד לניסיון"
+   },
+   "academia": {
+    "want": "השפעה על מדיניות ומקום לרעיונות",
+    "persuade": "קבלת המלצות מקצועיות ושקיפות"
+   }
+  },
+  "leanRules": [
+   [
+    "פלסטינ",
+    25
+   ],
+   [
+    "מרכז-שמאל|שמאל-מרכז",
+    38
+   ],
+   [
+    "שמאל",
+    20
+   ],
+   [
+    "מרכז-ימין|ימין-מרכז|ימין ליברלי|ימין ממלכתי",
+    60
+   ],
+   [
+    "דתי-לאומי|ציונות דתית|מתנחל|לאומית דתית|ימין דתי|ימין שמרני|ימין לאומי|ימין ציוני",
+    80
+   ],
+   [
+    "ימין|ימני|ליכודי|ערוץ 14",
+    70
+   ],
+   [
+    "חרדי",
+    65
+   ],
+   [
+    "מרכז|ממלכתי|ליברל",
+    50
+   ]
+  ],
+  "leanDefault": 50,
+  "femaleFirst": [
+   "שקמה",
+   "עינב",
+   "רות",
+   "סוזי",
+   "תהילה",
+   "שולה",
+   "תמר",
+   "עליזה",
+   "איילת",
+   "אורלי",
+   "ציפי",
+   "אורנה",
+   "רחל",
+   "סתיו",
+   "אמילי",
+   "מרב",
+   "שלי",
+   "גידאא",
+   "עאידה",
+   "סונדוס",
+   "קסניה",
+   "אלה",
+   "עינת",
+   "גדיר"
+  ],
+  "femaleFull": [
+   "אמל אלסאנע-אלחג'וג'"
+  ]
+ }
+}

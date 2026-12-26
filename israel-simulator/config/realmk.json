@@ -1,0 +1,15 @@
+{
+  "_doc": "Play-as-a-real-MK starting profiles (phase 72). Game assumptions only (verified:false): they describe game standing, not claims about the real people.",
+  "verified": false,
+  "listScale": 25,
+  "expBonus": { "new": 0, "unk": 0.5, "out": 0.8, "ret": 1 },
+  "female": ["אורית", "אושרת", "אימאן", "אפרת", "ברוריה", "גילה", "דבורה", "חוה", "טלי", "טליה", "לימור", "לירן", "מיכל", "מירב", "מירי", "נהאיה", "נעמה", "סומיה", "ענבר", "פאתן", "קרן", "שירה", "תאיר", "יפה", "יוליה", "מהא", "בריה"],
+  "profiles": {
+    "pm":        { "recognition": [92, 92], "influence": [85, 85], "network": [80, 80], "closeness": [75, 75], "reputation": [60, 60], "localStanding": [40, 40], "activity": [70, 70], "camp": [85, 85], "funds": [120, 120], "followers": [500000, 500000] },
+    "minister":  { "recognition": [65, 80], "influence": [60, 75], "network": [60, 70], "closeness": [55, 70], "reputation": [40, 55], "localStanding": [30, 40], "activity": [55, 65], "camp": [55, 75], "funds": [60, 90], "followers": [80000, 250000] },
+    "leader":    { "recognition": [75, 95], "influence": [70, 85], "network": [65, 80], "closeness": [70, 70], "reputation": [45, 60], "localStanding": [35, 45], "activity": [60, 70], "camp": [75, 90], "funds": [70, 110], "followers": [150000, 500000] },
+    "speaker":   { "recognition": [55, 65], "influence": [55, 65], "network": [60, 70], "closeness": [55, 65], "reputation": [40, 50], "localStanding": [30, 35], "activity": [45, 55], "camp": [40, 50], "funds": [45, 55], "followers": [40000, 80000] },
+    "chair":     { "recognition": [40, 55], "influence": [40, 55], "network": [45, 60], "closeness": [45, 60], "reputation": [30, 40], "localStanding": [25, 35], "activity": [40, 50], "camp": [35, 50], "funds": [30, 45], "followers": [15000, 50000] },
+    "mk":        { "recognition": [12, 45], "influence": [10, 40], "network": [10, 40], "closeness": [15, 50], "reputation": [5, 25], "localStanding": [10, 25], "activity": [15, 35], "camp": [15, 45], "funds": [8, 35], "followers": [1000, 40000] }
+  }
+}

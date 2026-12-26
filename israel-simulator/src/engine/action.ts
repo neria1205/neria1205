@@ -38,7 +38,7 @@ export function runAction(s: GameState, a: ActionSpec): ConsequenceReport {
   const changes = diffChanges(before, snapshot(s), bag)
   const sc = s.indicators.publicSupport - prevInd.publicSupport
   const headlines = a.headline === false ? [] : makeHeadlines(s, a.label, '', sc, rng).map(h => ({ ...h, headline: h.headline.replace(': –', ':') }))
-  for (const h of headlines) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: h.headline, summary: `${h.outlet} (בדיוני)`, category: 'politics', severity: 'moderate', partyIds: [], outlet: h.outlet })
+  for (const h of headlines) s.news.unshift({ id: uid('news'), date: s.currentDate, headline: h.headline, summary: `פורסם ב${h.outlet}`, category: 'politics', severity: 'moderate', partyIds: [], outlet: h.outlet })
   s.news.length = Math.min(s.news.length, 150)
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: a.kind, text: a.label })
   const report: ConsequenceReport = {

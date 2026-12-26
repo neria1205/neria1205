@@ -1,0 +1,371 @@
+{
+  "_header": "Career progression. Game-design values, not facts. Documented in docs/BALANCE.md.",
+  "actionPointsPerWeek": 4,
+  "decay": {
+    "recognitionPerWeek": 0.4,
+    "closenessPerWeek": 0.1,
+    "activityPerWeek": 0.3
+  },
+  "scandal": {
+    "weeklyChanceBase": 0.004,
+    "lowIntegrityBelow": 50,
+    "integrityHit": 12,
+    "recognitionHit": 4,
+    "dropBelowIntegrity": 20
+  },
+  "gates": {
+    "1.1": {
+      "recognition": 70,
+      "network": 14
+    },
+    "1.2": {
+      "influence": 60
+    },
+    "1.4": {
+      "primariesRecognition": 60,
+      "primariesCloseness": 30
+    },
+    "2.1": {
+      "activity": 30,
+      "closeness": 25,
+      "influenceAlt": 50
+    },
+    "2.2": {
+      "reputation": 35,
+      "closeness": 30
+    },
+    "minister": {
+      "reputation": 50,
+      "closeness": 40,
+      "weeklyChance": 0.05
+    },
+    "deputy": {
+      "weeklyChance": 0.08
+    },
+    "council": {
+      "minLocalStanding": 40,
+      "base": 0.2,
+      "perLocal": 0.0067,
+      "perRecognition": 0.0033,
+      "failLocalHit": 12,
+      "cooldownWeeks": 26
+    },
+    "primaries": {
+      "base": 0.15,
+      "divisor": 400,
+      "failClosenessHit": 8,
+      "cooldownWeeks": 26
+    },
+    "challenge": {
+      "minInfluence": 40,
+      "base": 0.5,
+      "divisor": 150,
+      "failInfluenceHit": 15,
+      "cooldownWeeks": 52
+    },
+    "foundParty": {
+      "minRecognition": 55,
+      "popularityPerRecognition": 0.1,
+      "maxPopularity": 8
+    },
+    "list": {
+      "size": 40,
+      "qualityWeight": 0.9
+    }
+  },
+  "tier3": {
+    "rallyPopularity": 0.12,
+    "mediaPopularity": 0.08,
+    "pressureStability": 3
+  },
+  "actions": {
+    "post": {
+      "ap": 1,
+      "stages": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "recognition": 1.2,
+      "integrityRisk": 0.02
+    },
+    "demo": {
+      "ap": 2,
+      "stages": [
+        "1.1"
+      ],
+      "recognition": 3.0,
+      "network": 0.5,
+      "integrityRisk": 0.05
+    },
+    "ngo": {
+      "ap": 2,
+      "stages": [
+        "1.1",
+        "1.3"
+      ],
+      "recognition": 1.5,
+      "network": 1.0,
+      "localStanding": 1
+    },
+    "oped": {
+      "ap": 2,
+      "stages": [
+        "1.1",
+        "1.4"
+      ],
+      "recognition": 2.4,
+      "network": 0.4,
+      "integrityRisk": 0.03
+    },
+    "joinMovement": {
+      "ap": 1,
+      "stages": [
+        "1.1"
+      ],
+      "recognition": 0.5,
+      "network": 1.5
+    },
+    "joinParty": {
+      "ap": 1,
+      "stages": [
+        "1.1",
+        "1.2"
+      ],
+      "special": "joinParty",
+      "influence": 3
+    },
+    "recruit": {
+      "ap": 2,
+      "stages": [
+        "1.2"
+      ],
+      "influence": 4,
+      "network": 0.3,
+      "recognition": 0.5
+    },
+    "branch": {
+      "ap": 2,
+      "stages": [
+        "1.2"
+      ],
+      "influence": 3,
+      "network": 0.5,
+      "localStanding": 2
+    },
+    "struggle": {
+      "ap": 3,
+      "stages": [
+        "1.2"
+      ],
+      "influence": 6,
+      "closeness": -2,
+      "integrityRisk": 0.15
+    },
+    "localAlliance": {
+      "ap": 2,
+      "stages": [
+        "1.3"
+      ],
+      "localStanding": 5,
+      "network": 0.5
+    },
+    "committee": {
+      "ap": 2,
+      "stages": [
+        "1.3"
+      ],
+      "localStanding": 4,
+      "recognition": 1
+    },
+    "runCouncil": {
+      "ap": 3,
+      "stages": [
+        "1.3"
+      ],
+      "special": "runCouncil"
+    },
+    "media": {
+      "ap": 2,
+      "stages": [
+        "1.4"
+      ],
+      "recognition": 3,
+      "integrityRisk": 0.03
+    },
+    "book": {
+      "ap": 4,
+      "stages": [
+        "1.4"
+      ],
+      "recognition": 8,
+      "cooldownWeeks": 26
+    },
+    "meetLeader": {
+      "ap": 1,
+      "stages": [
+        "1.4",
+        "1.5",
+        "2.1",
+        "2.2"
+      ],
+      "closeness": 5,
+      "network": 0.4
+    },
+    "primaries": {
+      "ap": 3,
+      "stages": [
+        "1.4"
+      ],
+      "special": "primaries"
+    },
+    "listCampaign": {
+      "ap": 2,
+      "stages": [
+        "1.5"
+      ],
+      "recognition": 2,
+      "influence": 1
+    },
+    "speech": {
+      "ap": 1,
+      "stages": [
+        "2.1",
+        "2.2"
+      ],
+      "activity": 3,
+      "recognition": 1,
+      "influence": 0.3
+    },
+    "question": {
+      "ap": 1,
+      "stages": [
+        "2.1",
+        "2.2"
+      ],
+      "activity": 2
+    },
+    "privateBill": {
+      "ap": 3,
+      "stages": [
+        "2.1",
+        "2.2"
+      ],
+      "special": "privateBill",
+      "activity": 6,
+      "recognition": 1
+    },
+    "ally": {
+      "ap": 1,
+      "stages": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "closeness": 4,
+      "network": 1,
+      "influence": 1.5
+    },
+    "hearing": {
+      "ap": 2,
+      "stages": [
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "reputation": 4,
+      "recognition": 1.5,
+      "influence": 1
+    },
+    "expose": {
+      "ap": 3,
+      "stages": [
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "reputation": 3,
+      "recognition": 3,
+      "integrityRisk": 0.08
+    },
+    "ministryWork": {
+      "ap": 2,
+      "stages": [
+        "2.3",
+        "2.4"
+      ],
+      "reputation": 3,
+      "recognition": 1
+    },
+    "challengeLeader": {
+      "ap": 4,
+      "stages": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "special": "challengeLeader"
+    },
+    "foundParty": {
+      "ap": 4,
+      "stages": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "special": "foundParty"
+    },
+    "rally": {
+      "ap": 2,
+      "stages": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "special": "rally",
+      "recognition": 0.5,
+      "integrityRisk": 0.02
+    },
+    "partyMedia": {
+      "ap": 2,
+      "stages": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "special": "partyMedia",
+      "recognition": 2
+    },
+    "pressure": {
+      "ap": 2,
+      "stages": [
+        "3.2"
+      ],
+      "special": "pressure"
+    },
+    "retire": {
+      "ap": 0,
+      "stages": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "1.5",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "special": "retire"
+    }
+  }
+}

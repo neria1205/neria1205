@@ -14,13 +14,16 @@ export interface EventTemplate {
   persistent: boolean
   outcomes: string[]
   weight?: (s: GameState) => number
-  options: [Omit<DecisionOption, 'id'>, Omit<DecisionOption, 'id'>, Omit<DecisionOption, 'id'>]
+  /** Phase D-C: reasons shown to the player; and the parties the event is about, from live state */
+  why?: (s: GameState) => string[]
+  dynActors?: (s: GameState) => string[]
+  options: Omit<DecisionOption, 'id'>[]
 }
 
 const fx = (key: EffectKey, delta: number, reason: string) => ({ key, delta, reason })
 function opt(kind: OptionKind, title: string, description: string, stance: Stance, effects: ReturnType<typeof fx>[],
-  o: { resolve?: number; vol?: number; fulfills?: string } = {}): Omit<DecisionOption, 'id'> {
-  return { kind, title, description, stance, effects, resolveChance: o.resolve ?? 0.6, volatility: o.vol ?? 0.3, fulfills: o.fulfills }
+  o: { resolve?: number; vol?: number; fulfills?: string; partyFx?: DecisionOption['partyFx'] } = {}): Omit<DecisionOption, 'id'> {
+  return { kind, title, description, stance, effects, resolveChance: o.resolve ?? 0.6, volatility: o.vol ?? 0.3, fulfills: o.fulfills, partyFx: o.partyFx }
 }
 const low = (s: GameState, k: keyof GameState['indicators']) => Math.max(0, 60 - s.indicators[k]) / 20
 
@@ -212,7 +215,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   // ───────── SOCIETY ─────────
   { id: 'health-crisis', category: 'society', title: 'משבר במערכת הבריאות', severity: 'high', persistent: true,
     background: 'עומס במחלקות, מחסור ברופאים ובאחיות ופיצוץ בתורים לרופאים.', development: 'ארגוני רופאים מאיימים בפעולות שיבוש.',
-    actors: ['democrats', 'shas', 'yashar'], interests: 'כולם מסכימים על הבעיה — לא על מקור המימון.', publicImplications: 'פגיעה ישירה באיכות החיים.',
+    actors: ['democrats', 'shas', 'yashar'], interests: 'כולם מסכימים על הבעיה - לא על מקור המימון.', publicImplications: 'פגיעה ישירה באיכות החיים.',
     outcomes: ['הסכם', 'שיבוש מתמשך'], weight: s => 1 + low(s, 'healthcare'),
     options: [
       opt('firm', 'תוכנית חירום ממשלתית', 'הקצאה מיידית לגיוס כוח אדם ותוספת מיטות.', { economy: -40 },
@@ -342,7 +345,17 @@ import { EVENT_BATCH_5 } from './events5'
 import { EVENT_BATCH_6 } from './events6'
 import { EVENT_BATCH_7 } from './events7'
 import { EVENT_BATCH_8 } from './events8'
-EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7, ...EVENT_BATCH_8)
+import { CONTEXT_TEMPLATES } from './events9'
+import { DIRECTOR_TEMPLATES } from './eventsDirector'
+EVENT_TEMPLATES.push(...MORE_TEMPLATES, ...EVEN_MORE_TEMPLATES, ...EVENT_BATCH_4, ...EVENT_BATCH_5, ...EVENT_BATCH_6, ...EVENT_BATCH_7, ...EVENT_BATCH_8, ...CONTEXT_TEMPLATES, ...DIRECTOR_TEMPLATES)
 
 export const TEMPLATE_BY_ID: Record<string, EventTemplate> = Object.fromEntries(EVENT_TEMPLATES.map(t => [t.id, t]))
 export const OPTION_KIND_LABEL: Record<OptionKind, string> = { firm: 'פעולה תקיפה', negotiate: 'משא ומתן ופשרה', alternative: 'אסטרטגיה חלופית', custom: 'החלטה מותאמת אישית' }
+
+/** Event templates merged into a surviving twin (templates audit, dedupe pass). Old saves/chains that still name a removed id resolve through this map. */
+export const TEMPLATE_ALIAS: Record<string, string> = {
+  'bond-downgrade': 'credit-warning', 'startup-exodus': 'tech-exodus', 'oil-price-shock': 'fuel-prices', 'state-comptroller': 'comptroller-report',
+  'kashrut-reform': 'rabbinate-reform', 'school-core': 'core-curriculum', 'northern-evacuees': 'northern-rehab', 'media-regulation': 'media-law', 'public-transport': 'rail-collapse',
+  'university-funding': 'higher-ed-budget', 'hospital-crisis': 'health-crisis', 'labor-union-strike': 'labor-strike', 'military-procurement': 'defense-procurement', 'coalition-agreement-breach': 'agreement-dispute',
+}
+export const templateOf = (id: string): EventTemplate | undefined => TEMPLATE_BY_ID[id] ?? TEMPLATE_BY_ID[TEMPLATE_ALIAS[id]]

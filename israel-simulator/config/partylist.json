@@ -1,0 +1,120 @@
+{
+ "_note": "Phase 63-E: list-building powers of a party leader. Stars are FICTIONAL. Numbers are tuning assumptions (verified:false). 25.12.2026: the generic fictional \"star\" purchase was removed; direct recruitment of real public figures (config.recruit) replaces it (verified:false design values).",
+ "verified": false,
+ "method": {
+  "cooldownMonths": 3,
+  "leader": {
+   "unity": -3,
+   "influence": 3
+  },
+  "committee": {
+   "unity": 3,
+   "influence": -3
+  },
+  "label": {
+   "leader": "בחירת היו\"ר",
+   "committee": "ועדה מסדרת",
+   "primaries": "פריימריז פתוחים למתפקדים"
+  },
+  "blurb": {
+   "leader": "שליטה מלאה ברשימה, אבל מי שיירד בדירוג ירגיש פגוע ואחדות המפלגה תיפגע.",
+   "committee": "ועדה של 3 חברים בונה את הרשימה איתך. אחדות המפלגה עולה, והשפעתך על הרשימה יורדת.",
+   "primaries": "הרשימה נקבעת בבחירות פתוחות למתפקדים: לגיטימציה דמוקרטית, נאמנות פעילים ועלייה בסקרים, אבל פחות שליטה ישירה שלך ברשימה."
+  },
+  "primaries": {
+   "unity": 2,
+   "influence": -4,
+   "pop": 0.6,
+   "reputation": 0.8
+  }
+ },
+ "merge": {
+  "smallSeats": 7,
+  "base": 38,
+  "spectrumWeight": 0.6,
+  "influenceWeight": 0.15,
+  "min": 8,
+  "max": 85,
+  "popBonus": 0.5,
+  "trustUnion": 65,
+  "trustSpectrum": 35,
+  "alignSpectrum": 22,
+  "trustWeight": 0.25
+ },
+ "bloc": {
+  "cost": 1,
+  "popBonus": 0.3
+ },
+ "recruit": {
+  "cooldownMonths": 3,
+  "refuseTrust": -2,
+  "tiers": {
+   "top": {
+    "label": "מקום מובטח בצמרת",
+    "prestige": 22,
+    "slot": 3,
+    "unityHit": -4,
+    "popMult": 1.0
+   },
+   "realistic": {
+    "label": "מקום ריאלי ברשימה",
+    "prestige": 10,
+    "slot": 12,
+    "unityHit": -1.5,
+    "popMult": 0.7
+   },
+   "list": {
+    "label": "מקום ברשימה / פריימריז",
+    "prestige": 0,
+    "slot": 99,
+    "unityHit": 0,
+    "popMult": 0.4
+   }
+  },
+  "chance": {
+   "base": 10,
+   "perTrust": 0.45,
+   "idealDistance": 20,
+   "perDistance": 0.5,
+   "idealMin": -15,
+   "idealMax": 20,
+   "thresholdPop": 3.25,
+   "strongPop": 8,
+   "thresholdBonus": [
+    -10,
+    3,
+    8
+   ],
+   "min": 3,
+   "max": 95
+  },
+  "catBonus": {
+   "former_mk": 5,
+   "union_civic": 0,
+   "security": 0,
+   "business": -3,
+   "academia": -3,
+   "influencer": -2,
+   "mayor": -8
+  },
+  "pop": {
+   "former_mk": 0.5,
+   "union_civic": 0.35,
+   "security": 0.45,
+   "business": 0.2,
+   "academia": 0.2,
+   "influencer": 0.5,
+   "mayor": 0.4,
+   "default": 0.25
+  },
+  "eligibleCats": [
+   "union_civic",
+   "influencer",
+   "business",
+   "former_mk",
+   "security",
+   "academia",
+   "mayor"
+  ]
+ }
+}

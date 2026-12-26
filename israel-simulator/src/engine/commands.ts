@@ -10,6 +10,7 @@ import { isHexColor } from '../utils/partyColors'
 import { newGame } from './init'
 import { advanceTurn } from './turn'
 import { majorityInfo } from './coalition'
+import { moveMember, partyMembers, syncSeats } from './members'
 
 /** Omnipotent commands. Each returns a NEW state; `simulate` controls whether consequences are simulated. */
 function sim(s: GameState) { return s.settings.simulateOverrides }
@@ -30,7 +31,7 @@ export function replacePrimeMinister(input: GameState, politicianId: string) {
   stripPosts(s, p.id)
   let report = null
   if (s.phase === 'simulation' && sim(s)) {
-    report = runAction(s, { label: `החלפת ראש הממשלה: ${old?.name ?? '—'} → ${p.name}`, kind: 'command', stance: { ...p.positions }, strength: 0.9, effects: [{ key: 'publicTrust', delta: -1, reason: 'החלפת ראש ממשלה יוצרת אי-ודאות' }], overridden: true, actors: p.partyId ? [p.partyId] : [] })
+    report = runAction(s, { label: `החלפת ראש הממשלה: ${old?.name ?? '-'} → ${p.name}`, kind: 'command', stance: { ...p.positions }, strength: 0.9, effects: [{ key: 'publicTrust', delta: -1, reason: 'החלפת ראש ממשלה יוצרת אי-ודאות' }], overridden: true, actors: p.partyId ? [p.partyId] : [] })
     for (const q of s.parties) if (s.government.coalitionPartyIds.includes(q.id) && old?.partyId === q.id && q.id !== p.partyId) { q.loyalty = clamp(q.loyalty - 12); q.satisfaction = clamp(q.satisfaction - 10); q.reasonLog.unshift({ date: s.currentDate, text: 'ראש הממשלה מהמפלגה הוחלף' }) }
   } else s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'command', text: `מונה ראש ממשלה: ${p.name}` })
   s.lastReport = report ?? s.lastReport
@@ -51,9 +52,9 @@ export function fireMinister(input: GameState, ministryId: string) {
   return { state: s, message: `${pol?.name} פוטר/ה ממשרד ${m.name}.` }
 }
 
-export function appointMinisterCmd(input: GameState, ministryId: string, politicianId: string, allowOutside = false) {
+export function appointMinisterCmd(input: GameState, ministryId: string, politicianId: string) {
   const s = clone(input)
-  appointMinister(s, ministryId, politicianId, { allowOutsideCoalition: allowOutside || s.settings.omnipotent })
+  appointMinister(s, ministryId, politicianId, { allowOutsideCoalition: true, allowMultiple: true })
   const pol = s.politicians.find(p => p.id === politicianId)!; const m = s.government.ministries.find(x => x.id === ministryId)!
   const party = s.parties.find(p => p.id === pol.partyId)
   if (party && s.government.coalitionPartyIds.includes(party.id) && s.phase === 'simulation' && sim(s)) party.satisfaction = clamp(party.satisfaction + 4)
@@ -117,7 +118,10 @@ function transferSeats(s: GameState, fromId: string, toId: string, n: number) {
   const from = s.parties.find(p => p.id === fromId); const to = s.parties.find(p => p.id === toId)
   if (!from || !to) throw new GameError('מפלגה לא קיימת.')
   if (from.seats < n) throw new GameError(`ל${from.hebrewName} אין מספיק מנדטים (${from.seats}).`)
-  from.seats -= n; to.seats += n
+  // members follow the seats: the lowest-ranked non-leader members of the source party move
+  const movable = partyMembers(s, from.id).filter(m => m.id !== from.leaderId).sort((a, b) => b.originalListPosition - a.originalListPosition).slice(0, n)
+  for (const m of movable) moveMember(s, m.id, to.id, false)
+  if (movable.length < n) { from.seats -= n - movable.length; to.seats += n - movable.length }
   const mv = Math.min(from.popularity, (n / 120) * 100); from.popularity = round1(from.popularity - mv); to.popularity = round1(to.popularity + mv)
   if (from.seats === 0) s.government.coalitionPartyIds = s.government.coalitionPartyIds.filter(x => x !== from.id)
 }
@@ -131,6 +135,7 @@ export function mergeParties(input: GameState, aId: string, bId: string, name: s
   const tot = a.seats + b.seats
   const wa = a.seats || 1, wb = b.seats || 1
   const mixPos = (k: keyof Party['positions']) => Math.round((a.positions[k] * wa + b.positions[k] * wb) / (wa + wb))
+  for (const m of partyMembers(s, b.id)) moveMember(s, m.id, a.id, false)
   a.hebrewName = name.trim(); a.name = name.trim(); a.shortName = name.trim(); a.color = color; a.seats = tot
   a.positions = { security: mixPos('security'), economy: mixPos('economy'), religion: mixPos('religion'), judiciary: mixPos('judiciary') }
   a.spectrum = Math.round((a.spectrum * wa + b.spectrum * wb) / (wa + wb)); a.popularity = round1(a.popularity + b.popularity); a.unity = clamp(Math.min(a.unity, b.unity) - 8)
@@ -141,6 +146,7 @@ export function mergeParties(input: GameState, aId: string, bId: string, name: s
   g.coalitionPartyIds = g.coalitionPartyIds.filter(x => x !== b.id); g.externalSupportPartyIds = g.externalSupportPartyIds.filter(x => x !== b.id && x !== a.id || (x === a.id && false))
   for (const ag of g.agreements) if (ag.partyId === b.id) ag.partyId = a.id
   s.parties = s.parties.filter(p => p.id !== b.id)
+  syncSeats(s)
   s.timeline.push({ id: uid('tl'), date: s.currentDate, kind: 'command', text: `איחוד מפלגות: ${name.trim()}` })
   return { state: s, message: `המפלגות אוחדו ל"${name.trim()}" (${tot} מנדטים).` }
 }
@@ -169,6 +175,7 @@ export function renameParty(input: GameState, id: string, patch: Partial<Pick<Pa
 export function removeParty(input: GameState, id: string) {
   const s = clone(input); const p = s.parties.find(x => x.id === id); if (!p) throw new GameError('המפלגה לא קיימת.')
   if (p.seats > 0 && s.phase !== 'election' && s.phase !== 'campaign') throw new GameError('אפשר להסיר מפלגה עם מנדטים רק בשלב הבחירות. העבירו קודם את המנדטים.')
+  for (const m of s.members) if (m.currentPartyId === id && m.status === 'active') m.status = 'replaced'
   s.parties = s.parties.filter(x => x.id !== id)
   const g = s.government; g.coalitionPartyIds = g.coalitionPartyIds.filter(x => x !== id); g.externalSupportPartyIds = g.externalSupportPartyIds.filter(x => x !== id)
   g.agreements = g.agreements.filter(a => a.partyId !== id)

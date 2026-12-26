@@ -1,0 +1,10 @@
+{
+ "_doc": "Multi-month momentum streaks (verified:false, game-balance assumptions).",
+ "verified": false,
+ "every": 3,
+ "upFunds": 10,
+ "upBonusActions": 0,
+ "downReputation": -2,
+ "downUnity": -3,
+ "upInfluence": 1.5
+}

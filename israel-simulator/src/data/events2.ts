@@ -148,7 +148,7 @@ export const MORE_TEMPLATES: EventTemplate[] = [
   // ───────── SOCIETY ─────────
   { id: 'arab-crime', category: 'society', title: 'גל פשיעה ואלימות ביישובים ערביים', severity: 'high', persistent: true,
     background: 'ראשי רשויות מדווחים על עלייה בהרג ובפשיעה מאורגנת; הנהגות דורשות תוכנית לאומית.', development: 'המשטרה מבקשת תקציב ותגבורים.',
-    actors: ['jointlist', 'raam', 'otzma', 'democrats'], interests: 'ביטחון אישי, תקציבים וסמכויות משטרה.', publicImplications: 'פגיעה קשה בבטחון אזרחים ובאמון במוסדות.', outcomes: ['הפחתת אלימות', 'החרפה'],
+    actors: ['jointlist', 'raam', 'otzma', 'democrats'], interests: 'ביטחון אישי, תקציבים וסמכויות משטרה.', publicImplications: 'פגיעה קשה בביטחון האזרחים ובאמון במוסדות.', outcomes: ['הפחתת אלימות', 'החרפה'],
     weight: s => 0.7 + low(s, 'socialCohesion') * 0.4,
     options: [
       opt('firm', 'תגבור אכיפה וסמכויות משטרה', 'תוכנית אכיפה רחבה.', { security: 60, judiciary: 35 }, [fx('securityCondition', 1, 'אכיפה'), fx('socialCohesion', -0.5, 'חששות מפגיעה בזכויות')], { resolve: 0.4, vol: 0.5 }),
@@ -165,7 +165,7 @@ export const MORE_TEMPLATES: EventTemplate[] = [
       opt('alternative', 'תוכנית ארוכת טווח לחוסן אנרגיה', 'השקעה בהתפלה ובאגירה.', { economy: -10 }, [fx('infrastructure', 3, 'השקעה ארוכת טווח'), fx('deficit', 0.4, 'עלות')], { resolve: 0.6 }),
     ] },
   { id: 'rail-collapse', category: 'society', title: 'תקלות רחבות ברכבת ובתחבורה הציבורית', severity: 'moderate', persistent: false,
-    background: 'תקלות חוזרות ברכבת מושבתות מאות אלפי נוסעים; עובדים מאיימים בשביתה.', development: 'שר התחבורה מתחייב לתוכנית חירום.',
+    background: 'תקלות חוזרות ברכבת משביתות מאות אלפי נוסעים; עובדים מאיימים בשביתה.', development: 'שר התחבורה מתחייב לתוכנית חירום.',
     actors: ['democrats', 'beyachad', 'shas'], interests: 'ניהול ובעלות על המערכת.', publicImplications: 'פגיעה בפריון ובאיכות החיים.', outcomes: ['שיפור', 'השבתה'],
     weight: s => 0.5 + low(s, 'infrastructure') * 0.5,
     options: [

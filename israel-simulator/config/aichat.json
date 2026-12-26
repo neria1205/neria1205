@@ -1,0 +1,38 @@
+{
+  "turnsKept": 16,
+  "dailyLlmLimit": 0,
+  "dailyLlmLimitDoc": "0 = no cap (personal use). Set a number to cap model calls per day on this device.",
+  "chatMaxTokens": 1200,
+  "narrativeMaxTokens": 700,
+  "tokensDoc": "Hebrew tokenises at ~1.5-2 chars/token: an 800-char reply + 3 memories of 300 chars is ~1000-1300 tokens, so the old 500 could truncate. Truncation (stop_reason max_tokens) is counted in device-local usage.",
+  "turnsFolded": 8,
+  "summaryMax": 480,
+  "turnTextMax": 600,
+  "memoriesPerCharacter": 40,
+  "memoryTextMax": 160,
+  "memoriesPerTurn": 3,
+  "retrieve": 6,
+  "keepImportance": 4,
+  "dedupeSimilarity": 0.7,
+  "recentTurnsInContext": 6,
+  "maxCharacters": 80,
+  "promiseMonths": 6,
+  "scoring": {
+    "importance": 2,
+    "recencyDays": 365,
+    "recencyWeight": 1.5,
+    "keywordWeight": 3
+  },
+  "texts": {
+    "badge": "AI Simulation – Fictional Conversation",
+    "disclaimer": "שיחה מדומה ובדיונית. הדמות מדברת בשם הסימולציה ואינה מייצגת את האדם האמיתי.",
+    "proposalNote": "ההצעה היא רק זימון לפגישה. התוצאה נקבעת במנוע המשחק ואינה מובטחת. הפגישה עולה פעולה אחת."
+  },
+  "proposals": {
+    "maxPendingTotal": 3,
+    "maxPerMonthPerChar": 2,
+    "keep": 30,
+    "allianceRe": "ברית|נשתף פעולה|לעבוד יחד|נתאגד",
+    "supportRe": "תמיכ|תצביע|תצביעו|בעד|הצעת החוק|החוק שלי|הצבעה"
+  }
+}
