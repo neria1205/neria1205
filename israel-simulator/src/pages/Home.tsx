@@ -2,7 +2,7 @@ import { SaveTransfer } from '../components/SaveTransfer'
 import { ROSTER_LABEL, type RosterMode } from '../engine/roster'
 import { DISCLAIMER } from '../utils/disclaimer'
 import { useMemo, useRef, useState } from 'react'
-import { Copy, Dices, Download, FolderOpen, Info, Landmark, Pencil, Play, Plus, TrendingUp, User, UserCheck, UserPlus, Check, FileText, Settings, Trash2, Trophy, Wrench } from 'lucide-react'
+import { Copy, Dices, Download, FolderOpen, Info, Landmark, Pencil, Star, Play, Plus, TrendingUp, User, UserCheck, UserPlus, Check, FileText, Settings, Trash2, Trophy, Wrench } from 'lucide-react'
 import { useGame, type NewGameOptions } from '../store/gameStore'
 import { Badge, Btn, Card, Confirm, Empty, Field, Modal } from '../components/ui'
 import { go } from '../utils/useRoute'
@@ -14,6 +14,8 @@ import type { Background61, Difficulty61, Opening61 } from '../types'
 import { isoWeek, weeklySetup } from '../engine/weekly'
 import { bestOf, loadWeekly } from '../utils/weeklyHistory'
 import { RealMkPicker } from '../components/RealMkPicker'
+import { NewCareerExtras, PublicFigurePicker } from '../components/NewCareerExtras'
+import type { PlayerAxes } from '../engine/playerAxes'
 import { BioPreview } from '../components/BioTraits'
 import { parseBiographyTraits, BIO } from '../engine/biographyTraits'
 import { realMkRoster } from '../engine/realmk'
@@ -33,6 +35,7 @@ function Hemi61() {
 const MODES = [
   { id: 'bottom_of_list', Ic: User, title: 'ח"כ בתחתית הרשימה', sub: 'מתחילים כבר בכנסת, בסוף הרשימה של מפלגה קיימת.' },
   { id: 'from_scratch', Ic: TrendingUp, title: 'קריירה מאפס (מחוץ לכנסת)', sub: 'מתחילים מחוץ לכנסת עם הכרות נמוכה ומטפסים כל הדרך למעלה.' },
+  { id: 'public_figure', Ic: Star, title: 'איש ציבור מוכר', sub: 'נכנסים לנעלי דמות ציבורית אמיתית מחוץ לכנסת: עסקים, ביטחון, אקדמיה, ארגונים או רשת.' },
   { id: 'real_mk', Ic: UserCheck, title: 'לשחק ח"כ אמיתי', sub: 'נכנסים לנעלי ח"כ, שר או ראש ממשלה מהכנסת ה-26.' },
 ] as const
 const SCENARIOS: { id: NewGameOptions['scenario']; title: string; desc: string }[] = [
@@ -53,8 +56,9 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
   const [wOpen, setWOpen] = useState(false); const startWeekly = useGame(s => s.startWeekly)
   const week = isoWeek(new Date()); const wsu = weeklySetup(week); const wHist = wOpen ? loadWeekly() : []
   const startCareer61 = useGame(s => s.startCareer61); const enterArchitect = useGame(s => s.enterArchitect)
-  const mode = cf.opening === 'backbench' ? 'bottom_of_list' : cf.opening === 'realMk' ? 'real_mk' : 'from_scratch'
-  const selectMode = (m: string) => setCf({ ...cf, opening: m === 'bottom_of_list' ? 'backbench' : m === 'real_mk' ? 'realMk' : cf.opening === 'founder' ? 'founder' : 'activist' })
+  const [ext, setExt] = useState<{ figId: string; figLean?: number; axes?: PlayerAxes; scenario: 'gov38' | 'blank' | 'unity' }>({ figId: '', scenario: 'gov38' })
+  const mode = cf.opening === 'backbench' ? 'bottom_of_list' : cf.opening === 'realMk' ? 'real_mk' : cf.opening === 'publicFigure' ? 'public_figure' : 'from_scratch'
+  const selectMode = (m: string) => setCf({ ...cf, opening: m === 'bottom_of_list' ? 'backbench' : m === 'real_mk' ? 'realMk' : m === 'public_figure' ? 'publicFigure' : cf.opening === 'founder' ? 'founder' : 'activist' })
   const bioTraits = useMemo(() => (cf.opening === 'realMk' ? [] : parseBiographyTraits({ bioText: cf.why, age: Number(cf.age) || undefined, city: cf.city })), [cf.opening, cf.why, cf.age, cf.city])
   const realRows = useMemo(() => (cOpen && cf.opening === 'realMk' ? realMkRoster(newDefaultGame('x', 1)) : []), [cOpen, cf.opening])
   const actives = g.parties.filter(p => p.seats > 0 && p.kind !== 'faction').sort((a, b) => b.seats - a.seats)
@@ -137,10 +141,12 @@ export default function Home({ onEnter }: { onEnter: () => void }) {
           {cf.opening === 'realMk' ? <RealMkPicker rows={realRows} value={cf.personId} onPick={r => setCf({ ...cf, personId: r.id, name: r.name, partyId: r.partyId, gender: r.female ? 'f' : 'm' })} /> : <Field label="רקע" hint={gnd(C61.backgrounds[cf.background].blurb, cf.gender)}><select aria-label="רקע" className="input" value={cf.background} onChange={e => setCf({ ...cf, background: e.target.value as Background61 })}>{PICKER_BACKGROUNDS.map(b => <option key={b} value={b}>{gnd(C61.backgrounds[b].label, cf.gender)}</option>)}</select></Field>}
           {cf.opening === 'founder' && <div className="grid gap-2" data-testid="new-party-fields"><Field label="שם המפלגה החדשה"><input aria-label="שם המפלגה החדשה" data-testid="new-party-name" className="input" maxLength={BIO.partyNameMax} placeholder={cf.name.trim() ? `מפלגת ${cf.name.trim()}` : 'למשל: דרך חדשה'} value={cf.partyName} onChange={e => setCf({ ...cf, partyName: e.target.value })} /></Field><Field label="נטייה פוליטית"><select aria-label="נטייה פוליטית" data-testid="new-party-orientation" className="input" value={cf.orientation} onChange={e => setCf({ ...cf, orientation: e.target.value })}>{BIO.orientations.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></Field></div>}
           {(cf.opening === 'backbench' || cf.opening === 'activist') && <Field label={cf.opening === 'activist' ? 'מפלגה (לא חובה)' : 'מפלגה'}><select aria-label="מפלגה" className="input" value={cf.partyId} onChange={e => setCf({ ...cf, partyId: e.target.value })}><option value="">בחרו מפלגה…</option>{actives.map(p => <option key={p.id} value={p.id}>{p.hebrewName} ({p.seats})</option>)}</select></Field>}
+          {cf.opening === 'publicFigure' && <PublicFigurePicker g={g} value={ext.figId} onPick={(id, name, female, lean) => { setExt(v => ({ ...v, figId: id, figLean: lean, axes: undefined })); setCf(v => ({ ...v, name, gender: female ? 'f' : 'm' })) }} />}
           <Field label="רמת קושי" hint={`${C61.difficulty[cf.difficulty].actionsPerMonth} פעולות בחודש`}><select aria-label="רמת קושי" className="input" value={cf.difficulty} onChange={e => setCf({ ...cf, difficulty: e.target.value as Difficulty61 })}><option value="easy">קלה</option><option value="normal">רגילה</option><option value="hard">קשה</option></select></Field>
+          <NewCareerExtras g={g} opening={cf.opening} difficulty={cf.difficulty} background={cf.background} partyId={cf.partyId} personId={cf.personId} figId={ext.figId} figLean={ext.figLean} axes={ext.axes} setAxes={a => setExt(v => ({ ...v, axes: a }))} scenario={ext.scenario} setScenario={s => setExt(v => ({ ...v, scenario: s }))} />
           <p className="text-[11px] text-tx2">התקופה: הכנסת ה-{g.currentKnesset} הנוכחית. העולם הנוכחי נשמר ברשימה.</p>
           <div className="flex gap-2 justify-end sticky bottom-0 bg-card py-2 -mx-1 px-1 z-10 border-t border-line"><Btn className="min-h-[48px]" onClick={() => setCOpen(false)}>ביטול</Btn>
-            <Btn variant="primary" className="min-h-[48px]" data-testid="confirm-career" disabled={cf.opening === 'realMk' ? !cf.personId : cf.name.trim().length < 2 || (cf.opening === 'backbench' && !cf.partyId)} onClick={async () => { await saveNow(); if (await startCareer61({ ...cf, name: cf.name.trim(), partyId: (cf.opening === 'backbench' || cf.opening === 'activist') && cf.partyId ? cf.partyId : undefined, ...(cf.opening === 'founder' ? { newParty: { ...(cf.partyName.trim() ? { name: cf.partyName.trim() } : {}), orientation: cf.orientation } } : {}), personId: cf.opening === 'realMk' ? cf.personId : undefined, bio: cf.opening === 'realMk' ? undefined : { age: cf.age || undefined, city: cf.city.trim() || undefined, why: cf.why.trim() || undefined } })) { setCOpen(false); onEnter(); go('month') } }}>התחל קריירה</Btn></div>
+            <Btn variant="primary" className="min-h-[48px]" data-testid="confirm-career" disabled={cf.opening === 'realMk' ? !cf.personId : cf.opening === 'publicFigure' ? !ext.figId : cf.name.trim().length < 2 || (cf.opening === 'backbench' && !cf.partyId)} onClick={async () => { await saveNow(); if (await startCareer61({ ...cf, name: cf.name.trim(), partyId: (cf.opening === 'backbench' || cf.opening === 'activist') && cf.partyId ? cf.partyId : undefined, ...(cf.opening === 'founder' ? { newParty: { ...(cf.partyName.trim() ? { name: cf.partyName.trim() } : {}), orientation: cf.orientation } } : {}), personId: cf.opening === 'realMk' ? cf.personId : undefined, publicFigureId: cf.opening === 'publicFigure' ? ext.figId : undefined, playerAxes: ext.axes, scenario: ext.scenario, bio: cf.opening === 'realMk' ? undefined : { age: cf.age || undefined, city: cf.city.trim() || undefined, why: cf.why.trim() || undefined } })) { setCOpen(false); onEnter(); go('month') } }}>התחל קריירה</Btn></div>
         </div>
       </Modal>
       <Modal open={wOpen} onClose={() => setWOpen(false)} title={`אתגר השבוע · \u2066${week}\u2069`}>
