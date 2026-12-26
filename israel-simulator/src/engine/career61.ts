@@ -1,4 +1,8 @@
 import { resetBudget } from './pools61'
+import { BASE_CONTACTS, isSittingMk, type Contact } from './contactsRoster'
+import { axesFit, axesFromLean, validAxes, AXIS_FIT } from './playerAxes'
+import { getMkAxes } from './mkProfiles'
+import pfsRaw from '../../config/publicFigureStart.json'
 import { maybeTriggerEmergencyCrisis } from './emergencyCabinet'
 import { updateAspirationProgress } from './aspirations'
 import { rivalPushbackMonth } from './ai'
@@ -73,11 +77,19 @@ export const OPENINGS: { id: Opening61; label: string; blurb: string }[] = [
   { id: 'founder', label: 'מקימים מפלגה חדשה', blurb: 'מתחילים כיו"ר מפלגה צעירה מחוץ לכנסת, עם הכרות נמוכה.' },
   { id: 'realMk', label: 'לשחק ח"כ אמיתי', blurb: 'נכנסים לנעליים של חבר/ת כנסת, שר/ה או ראש הממשלה מהכנסת ה-26, עם המפלגה, התפקיד והמעמד האמיתיים.' },
   { id: 'activist', label: 'קריירה ארוכה מפעיל/ה', blurb: 'מתחילים כפעיל/ה אנונימי/ת ומטפסים בכל שלבי הדרך.' },
+  { id: 'publicFigure', label: 'איש ציבור מוכר', blurb: 'נכנסים לנעליים של דמות ציבורית אמיתית מחוץ לכנסת (עסקים, ביטחון, אקדמיה, ארגונים או רשת), עם יתרון התחלתי לפי התחום.' },
 ]
 export const STAT_HE: Record<string, string> = { recognition: 'הכרות', network: 'קשרים', influence: 'השפעה', localStanding: 'מעמד מקומי', closeness: 'קרבה ליו"ר', activity: 'פעילות', reputation: 'מוניטין', integrity: 'יושרה' }
 const STATS = ['recognition', 'network', 'influence', 'localStanding', 'closeness', 'activity', 'reputation', 'integrity'] as const
 
-export interface Start61 { newParty?: { name?: string; orientation?: string }; name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string } }
+const PFS = pfsRaw
+/** MKs whose own profile axes sit close to the player's warm up at the start (up to +maxShift trust); distant ones cool down */
+function seedAxisTrust(s: GameState) {
+  const k = s.career61; const a = k?.playerAxes; if (!k || !a) return
+  for (const m of s.members) { if (m.status !== 'active' || m.id === s.career?.personId) continue; const ax = getMkAxes(m.fullName); if (!ax) continue
+    const d = Math.round((axesFit(a, ax) - AXIS_FIT.neutral) * 2 * AXIS_FIT.maxShift); if (d) k.trust[m.id] = clamp(trustOf(s, m.id) + d) }
+}
+export interface Start61 { newParty?: { name?: string; orientation?: string }; name: string; opening: Opening61; background: Background61; difficulty: Difficulty61; partyId?: string; weekly?: string; gender?: 'm' | 'f'; personId?: string; bio?: { age?: string; city?: string; why?: string }; publicFigureId?: string; playerAxes?: { security: number; religion: number; economy: number; judiciary: number }; scenario?: 'gov38' | 'blank' | 'unity' }
 
 /** Month-1 poll starts at the seats actually won: support = seats/120 with a small deterministic jitter (±~1.5 seats), side rng only. */
 function anchorOpeningPoll(s: GameState) {
@@ -123,8 +135,15 @@ export function startCareer61(s: GameState, o: Start61) {
     if (!mem && !s.government.ministries.some(m => m.active && m.ministerId === pol0.id)) throw new GameError('הדמות שנבחרה אינה חברת כנסת מכהנת או שרה.', 'NO_REAL_MK')
     real = realMkStart(s, pol0.id, mem); o = { ...o, name: mem?.fullName ?? pol0.name }
   }
+  let fig: Contact | undefined
+  if (o.opening === 'publicFigure') {
+    fig = BASE_CONTACTS.find(x => x.id === o.publicFigureId && x.isRealPerson && !['mayor', 'journalist'].includes(x.cat)) ?? BASE_CONTACTS.find(x => x.id === o.publicFigureId && x.isRealPerson)
+    if (!fig) throw new GameError('בחרו איש ציבור מהרשימה.', 'NO_FIGURE')
+    if (isSittingMk(s, fig.name)) throw new GameError('איש הציבור שנבחר כבר חבר כנסת מכהן. בחרו "לשחק ח"כ אמיתי".', 'FIGURE_IS_MK')
+    o = { ...o, name: fig.name }
+  }
   startCareer(s, o.name); const c = s.career!
-  const funds = df.startFunds + (real ? real.funds : bg.funds)
+  const funds = df.startFunds + (real ? real.funds : bg.funds) + (fig ? ((PFS.fundsPerCat as Record<string, number>)[fig.cat] ?? 0) : 0)
   if (o.opening === 'backbench') {
     const party = s.parties.find(p => p.id === o.partyId && p.seats > 0 && p.kind !== 'faction')
     if (!party) throw new GameError('בחרו מפלגה פעילה שבה תיכנסו לכנסת.', 'NO_PARTY')
@@ -153,10 +172,13 @@ export function startCareer61(s: GameState, o: Start61) {
     c.personId = pol.id; c.partyId = np.id; c.subStage = '1.4'; c.tier = 1; c.peak = '1.4'
     c.history.unshift({ date: s.currentDate, text: `${c.name} הקים/ה את ${np.hebrewName}.` })
   }
+  if (fig) { const b = (PFS.perCat as Record<string, Record<string, number>>)[fig.cat] ?? PFS.default; for (const key of ['recognition', 'network', 'influence', 'reputation'] as const) c[key] = round1(clamp(c[key] + (b[key] ?? 0))); c.history.unshift({ date: s.currentDate, text: `${c.name} (${fig.role}) נכנס/ת לזירה הפוליטית כאיש ציבור מוכר.` }) }
   if (!real) for (const [k, v] of Object.entries(bg.start)) { const key = k as typeof STATS[number]; c[key] = round1(clamp(c[key] + (key === 'integrity' ? v - c.integrity : v))) }
   if (!real) refresh(s)
   s.career61 = {
-    opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0, actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
+    opening: o.opening, background: o.background, difficulty: o.difficulty, month: 0,
+    ...(fig ? { publicFigureId: fig.id, isRealPerson: true } : {}),
+    ...(validAxes(o.playerAxes) ? { playerAxes: { ...o.playerAxes } } : fig ? { playerAxes: axesFromLean(s, fig.lean) } : {}), actionsLeft: df.actionsPerMonth, actionsMax: df.actionsPerMonth,
     funds: Math.max(0, funds), trust: {}, pledges: [], meets: {}, allies: [], votes: {}, voteLog: [], startDate: s.currentDate, report: null, reports: [], founded: o.opening === 'founder',
     ...(o.gender ? { gender: o.gender } : {}),
     ...(o.bio && o.opening !== 'realMk' && Object.values(o.bio).some(Boolean) ? { bio: { ...o.bio } } : {}),
@@ -171,7 +193,7 @@ export function startCareer61(s: GameState, o: Start61) {
     s.career61.lastCabinetKey = getPlayerCabinetRole(s).key
     c.history.unshift({ date: s.currentDate, text: realMkHistory(s, real.role, c.name, s.parties.find(p => p.id === c.partyId)?.hebrewName ?? '', s.career61.gender) })
   }
-  brewMonth(s); seedOpening(s)
+  brewMonth(s); seedOpening(s); seedAxisTrust(s)
   if (!real) { // Phase 87: biography traits shape the opening (stats, funds, a personalised headline)
     const k = s.career61; const age = Number(o.bio?.age) || undefined
     const traits = parseBiographyTraits({ bioText: o.bio?.why ?? '', age, city: o.bio?.city })
@@ -182,7 +204,7 @@ export function startCareer61(s: GameState, o: Start61) {
       if (hasTrait(s, 'young_outsider')) s.news.unshift({ id: 'news-open-young', date: s.currentDate, headline: gnd(BIO.news.young, k.gender).replace('{name}', c.name), summary: BIO.news.youngSummary, category: 'politics', severity: 'low', partyIds: [], outlet })
       c.history.unshift({ date: s.currentDate, text: `רקע אישי: ${traits.map(t => t.label).join(', ')}.` })
     }
-    if (o.opening === 'activist' && o.partyId && s.parties.some(p => p.id === o.partyId && p.seats > 0 && p.kind !== 'faction')) k.prefPartyId = o.partyId
+    if ((o.opening === 'activist' || o.opening === 'publicFigure') && o.partyId && s.parties.some(p => p.id === o.partyId && p.seats > 0 && p.kind !== 'faction')) k.prefPartyId = o.partyId
   }
   logEvent(s, 'player', 'career', `${c.name} מתחיל/ה קריירה (${C61.backgrounds[o.background].label}, ${OPENINGS.find(x => x.id === o.opening)!.label})`)
 }

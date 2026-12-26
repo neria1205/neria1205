@@ -531,7 +531,8 @@
   "openingWeights": {
    "backbench": 6,
    "founder": 2,
-   "activist": 2
+   "activist": 2,
+   "publicFigure": 0
   },
   "score": {
    "stageWeight": 1,

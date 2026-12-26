@@ -1,0 +1,16 @@
+{
+  "_doc": "Opening 'publicFigure': starting standing by the figure's category (design numbers, verified:false). The figure starts OUTSIDE the Knesset and party, like an activist, with a head start in recognition, network, reputation and funds.",
+  "fundsPerCat": { "business": 30, "union_civic": 8, "influencer": 12, "former_mk": 10, "security": 14, "academia": 6, "mayor": 10, "journalist": 8 },
+  "perCat": {
+    "business": { "recognition": 8, "network": 10, "influence": 0, "reputation": 4 },
+    "union_civic": { "recognition": 9, "network": 12, "influence": 0, "reputation": 6 },
+    "influencer": { "recognition": 14, "network": 5, "influence": 0, "reputation": 3 },
+    "former_mk": { "recognition": 12, "network": 14, "influence": 2, "reputation": 6 },
+    "security": { "recognition": 13, "network": 8, "influence": 0, "reputation": 9 },
+    "academia": { "recognition": 6, "network": 8, "influence": 0, "reputation": 8 },
+    "mayor": { "recognition": 10, "network": 12, "influence": 0, "reputation": 6 },
+    "journalist": { "recognition": 12, "network": 8, "influence": 0, "reputation": 5 }
+  },
+  "default": { "recognition": 6, "network": 5, "influence": 0, "reputation": 3 },
+  "mkFit": { "maxShift": 5, "neutral": 0.5 }
+}

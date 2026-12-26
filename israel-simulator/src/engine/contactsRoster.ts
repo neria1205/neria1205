@@ -67,7 +67,8 @@ const legacyFold = (c: Contact): Contact => (c.cat === 'donor' ? { ...c, cat: 'b
 /** every contact the player can still deal with (archived ones are removed; real people who sit in the Knesset are not contacts) */
 export function contactsOf(s: GameState): Contact[] {
   const r = rosterQuiet(s); const sitting = sittingContactIds(s)
-  return [...BASE_CONTACTS, ...(r?.added ?? []).filter(c => !c.id.startsWith('c-')).map(legacyFold)].filter(c => !r?.archived[c.id] && !sitting.has(c.id))
+  const me = s.career61?.publicFigureId // the player never meets themselves in Contacts
+  return [...BASE_CONTACTS, ...(r?.added ?? []).filter(c => !c.id.startsWith('c-')).map(legacyFold)].filter(c => !r?.archived[c.id] && !sitting.has(c.id) && c.id !== me)
 }
 /** any contact ever created, archived or not (for history lookups) */
 export function contactById(s: GameState, id: string): Contact | undefined { const r = rosterQuiet(s); const c = BASE_CONTACTS.find(x => x.id === id) ?? (id.startsWith('c-') ? undefined : r?.added.find(x => x.id === id)); return c ? withStatus(c, r) : undefined }

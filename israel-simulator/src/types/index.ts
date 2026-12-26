@@ -501,7 +501,7 @@ export interface CareerState {
   history: { date: string; text: string }[]
   legacy?: { date: string; text: string }
 }
-export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk'
+export type Opening61 = 'backbench' | 'founder' | 'activist' | 'realMk' | 'publicFigure'
 export type Background61 = 'military' | 'local' | 'media' | 'academia' | 'business' | 'activism' | 'law' | 'economist'
 export type Difficulty61 = 'easy' | 'normal' | 'hard'
 export interface ReportCard { kind: 'headline' | 'poll' | 'vote' | 'reaction' | 'opportunity' | 'threat' | 'stats' | 'delayed' | 'delegation' | 'allies' | 'movement'; title: string; lines: string[] }
@@ -578,6 +578,8 @@ export interface Career61State {
   /** month index of the last free monthly social post */
   socialFree?: number
   opening: Opening61; background: Background61; difficulty: Difficulty61
+  /** Phase 6: the player's own ideological axes (1-10: security, religion, economy, judiciary) and, for the publicFigure opening, the roster figure the player is (hidden from Contacts) */
+  playerAxes?: { security: number; religion: number; economy: number; judiciary: number }; publicFigureId?: string; isRealPerson?: boolean
   /** completed months (0 = the first month is in progress) */
   month: number; actionsLeft: number; actionsMax: number; funds: number
   /** Schema 13: set when a legacy weekly career was converted on load */

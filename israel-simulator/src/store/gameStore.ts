@@ -11,6 +11,7 @@ import { GameError } from '../types'
 import { newGame } from '../engine/init'
 import { weeklySetup } from '../engine/weekly'
 import { newDefaultGame } from '../engine/scenario38'
+import { buildWorld } from '../engine/newWorld'
 import { checkConsistency } from '../engine/coalition'
 import { clone, randomSeed, setIdSalt } from '../utils/misc'
 
@@ -215,7 +216,7 @@ export const useGame = create<Store>((set, get) => {
     },
     async startCareer61(o) {
       try {
-        const g = newDefaultGame(`קריירה – ${o.name.trim()}`, randomSeed())
+        const g = buildWorld(o.scenario ?? 'gov38', `קריירה – ${o.name.trim()}`, randomSeed())
         const w = applyAction(g, { type: 'CAREER61_START', ...o, name: o.name.trim() }).world
         past = []; future = []; labels = []
         set({ game: w, report: null, saveStatus: 'unsaved' }); await get().saveNow(); get().toast('success', 'הקריירה התחילה. בהצלחה!'); return true
